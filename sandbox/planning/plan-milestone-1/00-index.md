@@ -11,10 +11,12 @@ aliases: [Milestone 1 Planning]
 
 ## 📚 Danh sách
 
-Chưa có kế hoạch nào được ghi nhận.
-
 | # | Tài liệu | Nội dung |
 |---|---|---|
+| 01 | [[sandbox/planning/plan-milestone-1/01-m1-requirements-review\|Rà soát requirements M1]] | 41 điểm chưa rõ của đề, kèm nguyên văn, số trang và bên xử lý |
+| 02 | [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan\|Kế hoạch tuần 23–27/11]] | Việc ngày 23/11, yêu cầu teamwork cần làm ngay, cách xử lý từng điểm chưa rõ và Decisions Log |
+| 03 | [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1\|Câu hỏi cho thầy về M1]] | Năm câu hỏi và email đã gửi ngày 22/11 |
+| 04 | [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda\|Các điểm cần chốt với lead PP]] | Lập trường của CP cho buổi gặp lead PP và câu trả lời cho R-01 đến R-12 |
 
 ## 🔗 Liên kết kiến thức
 - [[assignment-requirements/milestone-1/01-milestone-1-overview|Milestone 1 Overview and Rubric]]

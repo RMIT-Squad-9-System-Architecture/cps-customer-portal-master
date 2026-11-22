@@ -38,11 +38,11 @@ Các lựa chọn được chốt trong buổi rà requirements sau khi squad n�
 | D3 | Spring Boot, PostgreSQL, Redis, Kafka | Đã chốt, chờ team CP xác nhận ở kickoff | Lam Dao Duc (ddl0620) | 2026-11-21 |
 | P1 | Cách chia microservice | Đang thảo luận, xem [[design-rationales/architecture-design-rationales/02-cp-bounded-context-proposal\|đề xuất bounded context]]. Chia sai thì luồng booking và Premium phải gọi qua lại nhiều service, rất khó sửa về sau | | |
 
-Các việc còn mở sau quyết định này (level tích hợp với PP, shard key, chọn module cho component diagram) được theo dõi trong [[sandbox/handoffs/handoffs-milestone-1/01-cp-architecture-levels-handoff|handoff]].
+Level tích hợp (K17, chờ PP xác nhận) và hai service cho component diagram (K06) đã được chốt sau đó. Việc còn mở là cách chia service và shard key, được theo dõi trong [[sandbox/handoffs/handoffs-milestone-1/01-cp-architecture-levels-handoff|handoff]].
 
 ## 3. D1: Backend Ultimo (microservices)
 
-**Quyết định.** Backend CP gồm nhiều microservice. Mỗi service có bounded context riêng (BE-U01), giao tiếp với service khác qua Kafka (BE-U02), sở hữu database riêng (BE-U03), và nhận request HTTP qua API Gateway (BE-U05) với Discovery Service (BE-U06).
+**Quyết định.** Backend CP gồm nhiều microservice. Mỗi service có bounded context riêng (BE-U01), giao tiếp với service khác qua Kafka (BE-U02), sở hữu database riêng (BE-U03), và nhận request HTTP qua API Gateway (BE-U05) với Service Discovery (BE-U06).
 
 **Lý do kỹ thuật**
 - Nhiều requirement Ultimo của CP cần các đơn vị chạy độc lập. Rating phải có instance dự phòng để request của PP vẫn được trả lời khi instance chính chết (CP SRS mục 3). Login phải fail fast qua circuit breaker mà không kéo cả backend xuống theo (BE-U08, CP-LOGIN-U06). Microservices cho phép chạy instance dự phòng cho riêng rating và đặt circuit breaker trước riêng identity. Modular monolith cũng làm được dự phòng bằng cách chạy nhiều bản của cả backend, và CP-RATING-U01 ghi rõ tích hợp rating phải chạy được với cả hai kiểu, nên đây là lợi thế về mức độ chứ không phải điều kiện bắt buộc.
@@ -61,7 +61,7 @@ Các việc còn mở sau quyết định này (level tích hợp với PP, shar
 
 | Cái giá phải trả | Cách giảm |
 |---|---|
-| Phải vận hành Kafka, API Gateway và Discovery Service (BE-U02, BE-U05, BE-U06). Số máy phụ thuộc level deploy: Ultimo cần ít nhất 5 máy cho mỗi team (DEP-U01), Medium chỉ cần nhiều máy nối mạng (DEP-M01). Đề không nói rõ backend microservices có bắt buộc deploy theo Ultimo hay không (điểm B7 trong note rà soát) | Dùng Docker Compose cho môi trường dev. Máy 4 (Kafka, Gateway, Discovery) được phép dùng chung với PP (DEP-U04) |
+| Phải vận hành Kafka, API Gateway và Service Discovery (BE-U02, BE-U05, BE-U06). Số máy phụ thuộc level deploy: Ultimo cần ít nhất 5 máy cho mỗi team (DEP-U01), Medium chỉ cần nhiều máy nối mạng (DEP-M01). Đề không nói rõ backend microservices có bắt buộc deploy theo Ultimo hay không (điểm B7 trong note rà soát) | Dùng Docker Compose cho môi trường dev. Máy 4 (Kafka, Gateway, Discovery) được phép dùng chung với PP (DEP-U04) |
 | Dữ liệu nằm rải trên nhiều service nên chỉ nhất quán sau một khoảng trễ, và luồng booking trở thành một saga | Idempotency theo `orderId`, `outcomeId` và `correlationId` như contract quy định. Thêm transactional outbox phía CP; đây là đề xuất của team, vì contract chỉ quy định outbox phía PP |
 | Khối lượng M2 lớn cho 5 người trong khoảng 5 tuần có kỳ nghỉ lễ | Làm trọn các luồng Simplex trên khung microservices trước, rồi mới nâng từng tính năng lên Medium và Ultimo. Viết chung một thư viện cho Kafka envelope và idempotency |
 | Một request đi qua nhiều service nên khó debug | Mọi service ghi log `X-Request-Id` và `correlationId`, như contract đã quy định |
@@ -73,7 +73,7 @@ Các việc còn mở sau quyết định này (level tích hợp với PP, shar
 | Maintainability | Mỗi service nhỏ và có người sở hữu rõ ràng. Đổi lại, số repo, cấu hình và pipeline tăng lên |
 | Scalability | Có thể thêm instance cho riêng từng service, ví dụ search hoặc review |
 | Performance | Mỗi request đi thêm một bước qua gateway, và Kafka thêm độ trễ. Redis cache bù lại một phần |
-| Security | Gateway là cửa vào của mọi request HTTP, từ frontend và từ PP khi tích hợp bằng REST, và áp rate limit tại đó (BE-U04). Request Kafka của PP ở Ultimo đi thẳng vào topic, không qua gateway. Service muốn đăng ký vào discovery phải có credentials (BE-U06) |
+| Security | Token được kiểm tra ở gateway rồi kiểm tra lại ở từng service (K32). Gateway là cửa vào của mọi request HTTP, từ frontend và từ PP khi tích hợp bằng REST, và áp rate limit tại đó (BE-U04). Request Kafka của PP ở Ultimo đi thẳng vào topic, không qua gateway. Service muốn đăng ký vào discovery phải có credentials (BE-U06) |
 | Resilience | Lỗi bị giới hạn trong một service. Có instance dự phòng và circuit breaker |
 | Extensibility | Năng lực mới được thêm bằng service mới mà không phải sửa service cũ |
 

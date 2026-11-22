@@ -5,7 +5,7 @@ aliases: [M1 Requirements Review, Rà soát requirements M1]
 # 🔎 Rà soát requirements Milestone 1 — Nguyên văn các điểm mâu thuẫn và chưa rõ
 
 > [!abstract] Tóm tắt
-> Rà soát Common Requirements v1.0, hai SRS v1.0, hai trang Milestone trên Canvas và thông báo bonus của lecturer, cập nhật ngày 2026-11-22. Có 41 điểm: 12 điểm đề nói ngược nhau (nhóm A), 22 điểm đọc được hai cách (nhóm B) và 7 điểm đề để team tự quyết (nhóm C). Mỗi điểm có nguyên văn kèm số trang, chỗ chưa rõ, cách xử lý đề xuất và bên xử lý. Mục 2 gom các điểm theo bên xử lý, theo các quyết định của lead CP ngày 2026-11-22 (K01 đến K22 trong kế hoạch tuần 23–27/11).
+> Rà soát Common Requirements v1.0, hai SRS v1.0, hai trang Milestone trên Canvas và các thông báo của lecturer, cập nhật tối 2026-11-22. Có 41 điểm: 12 điểm đề nói ngược nhau (nhóm A), 22 điểm đọc được hai cách (nhóm B) và 7 điểm đề để team tự quyết (nhóm C). Mỗi điểm có nguyên văn kèm số trang, chỗ chưa rõ, cách xử lý đề xuất và bên xử lý. Mục 2 gom các điểm theo bên xử lý, theo các quyết định của lead CP ngày 2026-11-22 (K01 đến K35 trong kế hoạch tuần 23–27/11).
 
 **Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-1/00-index|Milestone 1 Planning]] · [[assignment-requirements/milestone-1/01-milestone-1-overview|Milestone 1 Rubric]]
 
@@ -25,9 +25,9 @@ aliases: [M1 Requirements Review, Rà soát requirements M1]
 | Common Requirements | v1.0 |
 | Customer Portal SRS | v1.0 |
 | Provider Portal SRS | v1.0 |
-| Trang Milestone 1 và Milestone 2 trên Canvas | Bản lưu ngày 2026-11-17, không có số trang |
+| Trang Milestone 1 và Milestone 2 trên Canvas | Bản trên Canvas tối 2026-11-22, không có số trang. Trang M1 sửa gần nhất ngày 2026-11-19 |
 | API contract `squad-9-room-scanner-api-contract` | Bản 0.2.0, commit `58d6f94`; pull lại ngày 2026-11-22, không có commit mới |
-| [[assignment-requirements/announcements/01-bonus-features-announcement\|Thông báo chuyển ba nhóm requirement thành bonus]] | Ghi nhận ngày 2026-11-22 |
+| [[assignment-requirements/announcements/00-index\|Các thông báo liên quan tới project]] | Đối chiếu đủ 18 thông báo trên Canvas tối 2026-11-22 |
 
 Nguyên văn được trích bằng `pdftotext` rồi đối chiếu với bản PDF. Số trang là số trang của PDF. Chỉ sửa những từ bị ngắt khi xuống dòng, ví dụ "third-party". Dấu … đánh dấu đoạn được lược bớt.
 
@@ -41,10 +41,11 @@ Vì câu này, các điểm ở nhóm C không cần hỏi lecturer. Team tự q
 
 | Bên xử lý | Điểm | Ghi chú |
 |---|---|---|
-| Hỏi thầy, email M1 gửi ngày 23/11 | B19, B12, A9, B14, B20 | Danh sách và bản nháp email ở [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1\|câu hỏi M1]] |
-| Hỏi thầy, email M2 gửi ngay sau khi nộp M1 | B17, A6, B7 | Danh sách và bản nháp email ở [[sandbox/planning/plan-milestone-2/01-lecturer-questions-m2\|câu hỏi M2]] |
+| Đã có câu trả lời trên Canvas hoặc trong bài giảng | A9, B12, B17, B19, B20, C7 | K24 đến K27, K29, K30, K33 |
+| Chờ thầy trả lời email M1 gửi ngày 22/11 | Phần còn lại của B14 | K28, [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1\|câu hỏi M1]] |
+| Hỏi thầy, email M2 gửi ngay sau khi nộp M1 | A6, B7 | Danh sách và bản nháp email ở [[sandbox/planning/plan-milestone-2/01-lecturer-questions-m2\|câu hỏi M2]] |
 | Chốt với PP | A5, B15, B16, B18, B21 | Lập trường của CP ở [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda\|các điểm cần chốt với PP]] |
-| CP tự chốt, ghi vào thiết kế và report | A1 đến A4, A7, A8, A10, A12, B1, B3 đến B6, B8 đến B11, B13, B18, B22, C1 đến C7 | Lead đã duyệt ngày 2026-11-22. Owner của từng service xác nhận các điểm thuộc mảng của mình; B8 bàn ở kickoff |
+| CP tự chốt, ghi vào thiết kế và report | A1 đến A4, A7, A8, A10, A12, B1, B3 đến B6, B8 đến B11, B13, B18, B22, C1 đến C6 | Lead đã duyệt ngày 2026-11-22. Owner của từng service xác nhận các điểm thuộc mảng của mình; B8 bàn ở kickoff |
 | Không cần xử lý | A11, B2 | CP đã chọn Spring Boot, và đã chọn Ultimo cho cả backend lẫn frontend |
 
 B18 nằm ở cả hai dòng: CP tự chốt phần của CP, và hỏi PP có làm PP-EVENT-U01 không. Quyết định và lý do của từng dòng nằm ở Decisions Log trong [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|kế hoạch tuần 23–27/11]].
@@ -109,7 +110,7 @@ B18 nằm ở cả hai dòng: CP tự chốt phần của CP, và hỏi PP có l
 
 - **Chỗ chưa rõ:** với CP thì escrow là bắt buộc, còn PP SRS vừa nói bắt buộc vừa nói tùy chọn. Release và refund nằm phía PP, nên nếu PP bỏ qua thì CP không tự demo được.
 - **Sau thông báo bonus:** [[assignment-requirements/announcements/01-bonus-features-announcement|thông báo của lecturer]] chuyển CP-MONEY-U04 và PP-MONEY-U01 thành bonus, nên không cần hỏi lecturer nữa.
-- **Quyết định ngày 2026-11-22:** CP thiết kế escrow ở M1 dù PP có làm PP-MONEY-U01 hay không (K12). Câu "bonus có được tính khi chỉ thiết kế không" là B20.
+- **Quyết định ngày 2026-11-22:** CP thiết kế escrow ở M1 dù PP có làm PP-MONEY-U01 hay không (K12). Câu "bonus có được tính khi chỉ thiết kế không" là B20. Sang M2, escrow là requirement gốc (K29).
 - **Bên xử lý:** chốt với PP phần release và refund của PP.
 
 ### A6. Kafka chung máy hay máy riêng
@@ -155,8 +156,8 @@ B18 nằm ở cả hai dòng: CP tự chốt phần của CP, và hỏi PP có l
 > **PP-ROOM-S01** (PP SRS trang 6): The city and country of the branch must be in the squad's assigned subregion.
 
 - **Chỗ chưa rõ:** chọn "two" hay "at least two" nước; và chưa thấy Squad 9 được giao sub-region nào. Danh sách thành phố (`cityCode`) và seed data phụ thuộc vào điểm này.
-- **Xử lý tạm:** thiết kế cho hai nước bất kỳ; dữ liệu mẫu dùng Việt Nam. Chọn đúng hai nước là đúng với cả "two" lẫn "at least two", nên chỉ cần hỏi vùng được giao.
-- **Bên xử lý:** hỏi thầy trong email M1 (K03).
+- **Trả lời (Canvas 19/11):** "Furthermore, since the squad number is set, I will not appoint a country to your squad to avoid further confusion. You are free to choose two countries at the interest of your squad to implement your system in Milestone 2 ;)" Squad tự chọn hai nước cùng PP, và so với sub-region của squad đối tác PMS trước khi chốt (K27).
+- **Bên xử lý:** chốt với PP, không cần hỏi thầy.
 
 ### A10. Danh sách tiện ích
 
@@ -281,7 +282,7 @@ B18 nằm ở cả hai dòng: CP tự chốt phần của CP, và hỏi PP có l
 
 - **Chỗ chưa rõ:** không nói trường hợp khách đã gỡ favorite. Và "two months" tính theo lịch thì là ngày 12/2, nhưng ví dụ lấy ngày 11/2 cho event ngày 12/4/2027, tức 60 ngày.
 - **Xử lý đề xuất:** bỏ thông báo nếu khách đã gỡ favorite, và tính 60 ngày. Contract đã ghi cả hai điểm này.
-- **Sau thông báo bonus:** CP-EVENT-U03 đã thành bonus theo [[assignment-requirements/announcements/01-bonus-features-announcement|thông báo của lecturer]]. Cách tính 60 ngày chỉ còn quan trọng nếu team làm phần bonus này; cách xử lý favorite đã gỡ vẫn áp cho CP-EVENT-U02.
+- **Sau thông báo bonus:** CP-EVENT-U03 là bonus ở M1 theo [[assignment-requirements/announcements/01-bonus-features-announcement|thông báo của lecturer]], và là requirement gốc ở M2 (K29). Cách tính 60 ngày vì vậy vẫn cần, và cách xử lý favorite đã gỡ áp cho cả CP-EVENT-U02.
 - **Bên xử lý:** CP tự chốt.
 
 ### B11. Business component trong FE-U01
@@ -298,11 +299,11 @@ B18 nằm ở cả hai dòng: CP tự chốt phần của CP, và hỏi PP có l
 
 > **Trang Milestone 1:** One representative of the Squad submits a zip file containing two folders. Each folder contains the following deliverables of a team:
 >
-> **Trang Milestone 1:** Each Team submits the Squad's System Design and Data Model in the team's submission on Canvas
+> **Trang Milestone 1, bản sửa 19/11:** Each Team submits the Squad's Data Model in the team's submission on Canvas
 
-- **Chỗ chưa rõ:** phần của squad gồm những gì, và nộp một lần cho cả squad hay mỗi team một lần.
-- **Xử lý tạm:** thư mục của mỗi team có thêm C1 của cả squad và sơ đồ quan hệ dữ liệu giữa hai subsystem.
-- **Bên xử lý:** hỏi thầy trong email M1 (K01).
+- **Thay đổi:** bản lưu ngày 17/11 ghi "Squad's System Design and Data Model". Bản sửa ngày 19/11 chỉ còn data model của squad.
+- **Xử lý:** T36 là data model của CP, T05 là data model của squad, không vẽ C1 của squad (K24). Một đại diện squad nộp một zip có hai folder. Còn phải kiểm trên Canvas xem group nộp bài là team hay squad (K25).
+- **Bên xử lý:** CP và PP, không cần hỏi thầy.
 
 ### B13. Data model được chấm ở đâu
 
@@ -326,9 +327,10 @@ B18 nằm ở cả hai dòng: CP tự chốt phần của CP, và hỏi PP có l
 >
 > **PP-PMS-S02** (PP SRS trang 13): Permit the agreed cross-platform customer/room operations only while the premium membership is active.
 
-- **Chỗ chưa rõ:** PMS là bắt buộc hay chỉ là yêu cầu nâng cao; ai xây và host PMS; BE-U09 có áp cho backend CP không; "premium membership" là gói của provider hay Premium của khách. Squad cũng chưa có squad đối tác.
+- **Đã rõ:** thông báo 26/10 ghi "This semester also includes an "Ultra HD" requirement involving collaboration across Squads." PP SRS mục 3 ghi "implementation ownership agreed by the two integrating squads.", nên ai xây và host là do hai squad thoả thuận, với máy dùng chung theo DEP-U05. "Premium membership" ở PP-PMS-S02 được hiểu là gói PMS của provider, vì PP SRS mục 2.9 tách gói này khỏi Premium của khách. Lead cho biết đã có squad đối tác, nhưng vault chưa ghi số squad.
+- **Chỗ còn chưa rõ:** PMS bắt buộc tới mức nào, và BE-U09 có bắt CP tự nối PMS không. PP-API-13 ghi CP không nối, nhưng đó mới là đề xuất của PP.
 - **Xử lý tạm:** CP không nối trực tiếp với PMS; ghi BE-U09 là điểm mở trong thiết kế.
-- **Bên xử lý:** hỏi thầy trong email M1 (K04).
+- **Bên xử lý:** chờ thầy trả lời email M1 cho phần còn chưa rõ (K28).
 
 ### B15. Tài khoản nhận tiền của provider ở Medium
 
@@ -364,9 +366,9 @@ B18 nằm ở cả hai dòng: CP tự chốt phần của CP, và hỏi PP có l
 >
 > **TW-S06** (Common trang 7): Record the contract as a separate repository in the Squad GitHub Organization by Friday of Week N−2 for submission in Week N
 
-- **Chỗ chưa rõ:** M2 nộp vào thứ Tư 13/1/2027. Nếu tuần được tính liên tục theo lịch thì hạn contract là thứ Sáu 1/1/2027, ngày nghỉ lễ. Đề không nói hạn có được dời không.
-- **Xử lý tạm:** nộp trước 18:00 ngày 31/12/2026. Nếu thầy chỉ đếm tuần học và bỏ tuần nghỉ lễ thì hạn thật có thể sớm hơn, là 25/12 hoặc 18/12.
-- **Bên xử lý:** hỏi thầy trong email M2 (K07).
+- **Trả lời (bài giảng 27/10, phút 14, phụ đề tự động):** "And this is on Friday of week 4 and Friday of week 10." Tuần 1 bắt đầu ngày 26/10/2026, nên thứ Sáu tuần 10 là 1/1/2027. Chưa có thông báo nào dời hạn vì ngày lễ.
+- **Xử lý:** giữ hạn nội bộ 18:00 ngày 31/12/2026 (K30).
+- **Bên xử lý:** CP tự chốt, không cần hỏi lại.
 
 ### B18. Event qua Kafka sau thông báo bonus
 
@@ -379,12 +381,12 @@ B18 nằm ở cả hai dòng: CP tự chốt phần của CP, và hỏi PP có l
 > **CP-EVENT-U02** (CP SRS trang 9): Use a dedicated Kafka consumer to receive Provider Portal's event messages and display notifications in the Customer Portal frontend only to eligible active Premium customers who favored that event.
 
 - **Chỗ chưa rõ:** tên của nhóm bonus chỉ nói tới mốc hai tháng, nhưng danh sách lại có PP-EVENT-U01, tức toàn bộ việc PP publish thông báo qua Kafka. CP-EVENT-U01 và CP-EVENT-U02 không nằm trong danh sách. Nếu PP không làm PP-EVENT-U01 thì CP không có tin Kafka nào để nhận khi demo với PP thật.
-- **Quyết định ngày 2026-11-22:** CP vẫn thiết kế CP-EVENT-U01 và CP-EVENT-U02 như requirement bắt buộc (K08), và đối chiếu lại khi bản requirement sửa đổi được đăng.
+- **Quyết định ngày 2026-11-22:** CP vẫn thiết kế CP-EVENT-U01 và CP-EVENT-U02 như requirement bắt buộc (K08), và đối chiếu lại khi bản requirement sửa đổi được đăng. Ở M2, PP-EVENT-U01 là requirement gốc (K29), nên câu hỏi cho PP chỉ còn cho phần thiết kế ở M1.
 - **Bên xử lý:** CP tự chốt phần của CP; hỏi PP có làm PP-EVENT-U01 không.
 
 ### B19. Project Charter nộp riêng hay nằm trong zip
 
-> **M1-P04** (Common trang 3): Submit the Project Charter before Milestone 1.
+> **M1-D02** (Common trang 3): Submit the Project Charter before Milestone 1.
 >
 > **TW-E04** (Common trang 9): Submit the Project Charter before Milestone 1.
 >
@@ -394,17 +396,17 @@ B18 nằm ở cả hai dòng: CP tự chốt phần của CP, và hỏi PP có l
 >
 > **Trang Milestone 1:** Project Charter according to this template
 
-- **Chỗ chưa rõ:** "before Milestone 1" có thể là một bài nộp riêng sớm hơn 4/12, hoặc chỉ là phần trong zip M1. Cũng chưa rõ mỗi team một bản hay cả squad một bản.
-- **Xử lý tạm:** CP viết xong Charter của Team 18 trước 27/11 và đặt trong folder của team (K02).
-- **Bên xử lý:** hỏi thầy trong email M1.
+- **Trả lời (Canvas 13/11):** "The Project Charter is submitted on Milestone 1, NOT before Milestone 1, as we started the project late." Đề M1 đặt Charter trong folder của từng team, nên mỗi team một bản.
+- **Xử lý:** nộp cùng M1, giữ hạn nội bộ 27/11 (K26, T14).
+- **Bên xử lý:** CP tự làm, không cần hỏi thầy.
 
 ### B20. Bonus có được tính khi chỉ thiết kế ở M1
 
 > **Thông báo của lecturer:** if you implement them, you get a bonus, but if not, no penalty is applied.
 
-- **Chỗ chưa rõ:** M1 là thiết kế, M2 mới code. Thông báo dùng chữ "implement", nên chưa rõ thiết kế ba nhóm bonus ở M1 có được tính không.
-- **Xử lý tạm:** thiết kế cả ba nhóm bonus ở M1 thành luồng tùy chọn, quyết định code ở M2 (K12 đến K14).
-- **Bên xử lý:** hỏi thầy trong email M1.
+- **Trả lời (Canvas 13/11):** "Note that the bonus features applied only to Milestone 1, Milestone 2 still have the original requirements." M1 chỉ có thiết kế, nên team suy ra bonus của M1 tính trên thiết kế. Đây là suy luận, thầy chưa nói nguyên văn như vậy.
+- **Xử lý:** thiết kế cả ba nhóm ở M1. Ở M2 phải code vì chúng là requirement gốc (K29).
+- **Bên xử lý:** không cần hỏi lại.
 
 ### B21. "OR semantics" của Full Text Search
 
@@ -480,8 +482,8 @@ Các điểm dưới đây thuộc phạm vi của câu "teams document … in t
 >
 > **TW-U02** (Common trang 8): Invalid tasks must be strictly less than 10% of all tasks moved to Done during the milestone.
 
-- **Chỗ chưa rõ:** đề chỉ bắt squad dùng chung một GitHub Organization, không nói một board cho cả squad hay mỗi team một board. Nếu dùng chung board, tỉ lệ 10% có thể bị tính chung cho cả hai team.
-- **Quyết định ngày 2026-11-22:** board riêng cho CP (K19). Kiểm tra cùng ngày: board `Customer-Portal-Board` đủ 8 cột theo Common mục 4.1 nhưng chưa có trường deadline và cost/effort estimate mà TW-S03 bắt buộc từ Sprint Backlog trở đi.
+- **Trả lời (Canvas 13/11):** mỗi team một board: "every team has their own GitHub Project."
+- **Quyết định ngày 2026-11-22:** board riêng cho CP (K19, K33). Board `Customer-Portal-Board` đã có đủ 8 cột, các trường Deadline, Estimate (h), Peer reviewer, Sprint và 63 task.
 
 ## 6. Không phải lỗi của đề
 
@@ -517,7 +519,7 @@ Các điểm dưới đây thuộc phạm vi của team PP. Team CP không phả
 
 > **PP-SEARCH-S01** (PP SRS trang 7): Provide CP the list of Accommodation Provider whose name is included in the search term and rooms matched a selected city and room category (Resort, Hotel, Hostel/Motel, and Homestay).
 
-**PP5. Số người của team PP.** Không ảnh hưởng tới CP. Team PP có 3 người.
+**PP5. Số người của team PP.** Team PP có 3 người, và thông báo ngày 13/11 cho team 3 người làm 80% functional requirement. Việc PP bỏ phần nào là của PP, nhưng nếu phần đó chạm API CP dùng thì CP phải sửa contract và diagram, nên CP hỏi ở điểm 16 của agenda.
 
 > **Trang Milestone 1 và Milestone 2:** Squad: Comprises of 2 teams, with 4-5 students per team
 

@@ -56,7 +56,7 @@ Theo cách chia A ở mục 5 của [[design-rationales/architecture-design-rati
 |---|---|---|
 | PP | Xin quote (PP-API-06), tạo booking (PP-API-07), huỷ booking (PP-API-08), xem trạng thái (PP-API-09). Ở Ultimo chạy qua các topic `rs.booking.quote.*`, `rs.booking.create.*` và `rs.booking.cancel.*` | Contract 0.2.0, CP-MONEY-U01 đến U03 |
 | PP | Nhận outcome của booking (CP-API-04, topic `rs.booking.outcome`) | Contract 0.2.0 |
-| External system | PayPal: thanh toán booking ở Medium (CP-MONEY-M01), và authorize, capture của escrow nếu làm bonus (CP-MONEY-U04) | K15, K12 |
+| External system | PayPal: thanh toán booking ở Medium (CP-MONEY-M01), và authorize, capture của escrow (CP-MONEY-U04, bonus ở M1 và requirement gốc ở M2) | K15, K12, K29 |
 | Service khác của CP | Nhận `membership.changed` từ premium-service, nhận `review.created` và `review.archived` từ review-service, phát `order.confirmed` và `order.cancelled` cho notification-service | Đề xuất bounded context mục 3 và mục 5 |
 
 **premium-service**
@@ -68,12 +68,12 @@ Theo cách chia A ở mục 5 của [[design-rationales/architecture-design-rati
 | External system | PayPal: mua gói Premium | CP-SUB-S01, K15 |
 | Service khác của CP | Phát `membership.changed` cho order-service và `notification.requested` cho notification-service | Đề xuất bounded context mục 3 và mục 5 |
 
-Phác thảo component bên trong, để cho thấy các component gọi nhau. Owner chốt khi vẽ, theo quy ước C4 của thầy.
+Phác thảo component bên trong, để cho thấy các component gọi nhau. Owner chốt khi vẽ, theo check L1 và template mục 2.2 của [[c4-rules/02-c4-level-rules|C4 Level Rules]]. Security Filter kiểm tra lại token (K32).
 
 | Service | Component dự kiến |
 |---|---|
-| order-service | API cho checkout và danh sách booking, service xử lý quote và order, PayPal client, bộ điều phối saga booking, outbox relay, Kafka requester gửi request sang PP, listener nhận outcome, listener cập nhật bản sao membership và review, repository |
-| premium-service | API mua gói, API quản lý event cho admin, service xử lý gói, service xử lý favorite, PayPal client, Kafka producer gửi favorite, listener nhận gợi ý từ PP, job kết thúc gói hết hạn, repository |
+| order-service | Security Filter và Dispatcher, API cho checkout và danh sách booking, service xử lý quote và order, PayPal client, bộ điều phối saga booking, outbox relay, Kafka requester gửi request sang PP, listener nhận outcome, listener cập nhật bản sao membership và review, repository |
+| premium-service | Security Filter và Dispatcher, API mua gói, API quản lý event cho admin, service xử lý gói, service xử lý favorite, PayPal client, Kafka producer gửi favorite, listener nhận gợi ý từ PP, job kết thúc gói hết hạn, repository |
 
 ## 4. Kiểm tra theo từng cách đọc
 
@@ -107,7 +107,7 @@ Theo cách đọc lỏng còn nhiều cặp khác dùng được, ví dụ revie
 | Chọn R2-B (payment-service riêng) | order-service và premium-service mất PayPal. payment-service có PayPal nhưng không có PP | Hỏi thầy cách đọc ARCH-D02 |
 | Chọn cách chia C (cả R1-B lẫn R2-B) | Không còn cặp nào đạt cách đọc chặt | Hỏi thầy cách đọc ARCH-D02 |
 | Chọn cách chia B (gộp search vào order, bỏ notification-service) | Cả hai service vẫn đạt | Không cần làm gì |
-| Bỏ bonus escrow | order-service vẫn gọi PayPal cho thanh toán Medium | Không cần làm gì |
+| Bỏ phần thiết kế escrow ở M1, vốn là bonus | order-service vẫn gọi PayPal cho thanh toán Medium. Ở M2 escrow là requirement gốc | Không cần đổi cặp diagram |
 
 ## 7. Lợi ích, cái giá và cách giảm
 

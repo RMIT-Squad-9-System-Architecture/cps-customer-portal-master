@@ -25,6 +25,7 @@ Chỉ cập nhật trạng thái khi có bằng chứng trong tài liệu hoặc
 | Thư mục | Trách nhiệm |
 |---|---|
 | `assignment-requirements/` | Lưu yêu cầu assignment và nguồn chính thức. Phải tuân thủ nghiêm ngặt; ưu tiên tối đa hóa điểm theo rubric tại `milestone-1/01-milestone-1-overview.md`. Không sửa nội dung PDF nguồn. |
+| `c4-rules/` | Bộ quy tắc bắt buộc khi thiết kế, vẽ, review và giải thích sơ đồ C4 (nguồn: convention C4 của thầy, cùng quy ước riêng của dự án về Excalidraw và multi-instance). Ưu tiên cao hơn `knowledge/` và sơ đồ cũ. |
 | `codebase/` | Chứa các repository ứng dụng sẽ được clone vào sau này. Thư mục này bị ignore toàn bộ; không đưa mã ứng dụng vào repository master. |
 | `design-rationales/` | Lưu các quyết định/đề xuất thiết kế kỹ thuật. Mọi prompt thể hiện ý định thay đổi kỹ thuật phải được ghi lại tại đây; phân biệt rõ đề xuất với quyết định đã duyệt. |
 | `documents/` | Lưu tài liệu phi kỹ thuật của dự án, ví dụ branding và tài liệu stakeholder. |
@@ -50,6 +51,16 @@ Mọi thư mục dùng để chứa tài liệu Markdown phải có `00-index.md
 - Mermaid phải tương thích với Obsidian và đảm bảo tương phản chữ/nền theo guidelines. Chart phải khai báo đúng cú pháp plugin; radar dùng thang 1–5 và `beginAtZero: true`.
 - Biên bản họp giữ nội dung raw; không diễn giải lại quyết định hay phát biểu. Có thể thêm frontmatter, tiêu đề, abstract và điều hướng để đáp ứng chuẩn.
 
+## 3a. Quy tắc bắt buộc khi vẽ C4
+
+**Mọi sơ đồ C4 (Context, Container, Component) phải vẽ bằng Excalidraw** và strictly follow bộ quy tắc trong `c4-rules/`, theo convention của thầy. Không dùng Mermaid/PlantUML cho sơ đồ C4 chính thức.
+
+1. Đọc theo thứ tự trước khi vẽ: `c4-rules/01-c4-modeling-rules.md` (ưu tiên cao nhất sau đề bài), `02-c4-level-rules.md`, `03-excalidraw-c4-drawing.md`, `04-c4-review-and-discussion.md`.
+2. Khi xung đột: đề bài, rubric và câu trả lời của thầy thắng trước, rồi tới `c4-rules/01`, rồi các note còn lại. `c4-rules/` thắng `knowledge/`, C4 chuẩn và sơ đồ cũ. Ghi rõ convention đã dùng.
+3. Luôn chạy mandatory checks **L1** (đủ Controller, Service, Repository, Model, Interface và DTO) và **L2** (`Service Discovery` cho microservices) trước khi hoàn thành.
+4. **Container nhiều instance**: vẽ một box và ghi số instance trong mô tả, không vẽ box chồng nhau (chi tiết MI-1 đến MI-9 trong `c4-rules/03-excalidraw-c4-drawing.md`).
+5. Lưu file `.excalidraw.md` trong `technical-documents/c4/`, kèm ảnh SVG và note giải thích (spec, requirement, luồng tính năng), rồi cập nhật index.
+
 ## 4. Quy trình cập nhật và lưu vết
 
 1. Với yêu cầu/ý định thay đổi kỹ thuật, tạo hoặc cập nhật rationale trong `design-rationales/`; ghi bối cảnh, quyết định/đề xuất, lựa chọn thay thế, trade-offs, tác động quality attributes và trạng thái phê duyệt.
@@ -70,3 +81,4 @@ Mọi thư mục dùng để chứa tài liệu Markdown phải có `00-index.md
 - [[obsidian-skills/00-index|Obsidian Skills]]
 - [[assignment-requirements/milestone-1/01-milestone-1-overview|Milestone 1 Overview and Rubric]]
 - [[technical-documents/devops/00-index|DevOps Documentation]]
+- [[c4-rules/00-index|C4 Rules]]

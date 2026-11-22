@@ -384,7 +384,7 @@ B18 nằm ở cả hai dòng: CP tự chốt phần của CP, và hỏi PP có l
 
 ### B19. Project Charter nộp riêng hay nằm trong zip
 
-> **M1-P04** (Common trang 3): Submit the Project Charter before Milestone 1.
+> **M1-D02** (Common trang 3): Submit the Project Charter before Milestone 1.
 >
 > **TW-E04** (Common trang 9): Submit the Project Charter before Milestone 1.
 >

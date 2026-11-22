@@ -30,7 +30,7 @@ aliases: [M1 Week 5 Plan, Kế hoạch tuần 23-27/11]
 | Email M1 cho thầy | Lead đã gửi ngày 22/11, sớm một ngày so với kế hoạch |
 | Buổi gặp lead PP | Đã đặt lịch. Kickoff CP chưa hẹn và phải diễn ra trước buổi này |
 | Biên bản họp, Project Charter | Chưa có |
-| Project Board | Board `Customer-Portal-Board` (project số 4 của org), kiểm tra ngày 22/11: đủ 8 cột theo Common mục 4.1, chưa có task nào, chưa có trường deadline và cost/effort estimate mà TW-S03 bắt buộc từ Sprint Backlog trở đi |
+| Project Board | Board `Customer-Portal-Board` (project số 4 của org) đủ 8 cột theo Common mục 4.1. Ngày 22/11 đã thêm trường Deadline, Estimate (h), Peer reviewer và Sprint, và tạo 53 task (issue #2 đến #54 của repo vault CP) theo [[sandbox/planning/plan-milestone-1/05-m1-task-split\|note chia việc]] |
 
 ## 2. Việc ngày 23/11
 
@@ -38,7 +38,7 @@ aliases: [M1 Week 5 Plan, Kế hoạch tuần 23-27/11]
 |---|---|---|---|
 | 1 | Push các note của vault CP lên GitHub trước buổi họp để team đọc trước | Lead | Xong ngày 22/11: PR từ branch `feature/lam-add-m1-planning-notes`, commit dưới tên ddl0620 |
 | 2 | Gửi email M1 cho thầy theo [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1\|note câu hỏi M1]] | Lead | Xong ngày 22/11. A9, B12 và B14 ảnh hưởng cả squad, nên chia sẻ câu trả lời của thầy với lead PP |
-| 3 | Thêm vào board CP các trường deadline, cost/effort estimate (TW-S03) và reviewer (TW-M02), thêm task "API contract" vào cột Documentation, tạo sẵn task cho buổi kickoff | Lead | Board đã đủ 8 cột theo Common mục 4.1 (kiểm tra ngày 22/11) |
+| 3 | Thêm vào board CP các trường deadline, cost/effort estimate (TW-S03) và reviewer (TW-M02), thêm task "API contract" vào cột Documentation, tạo sẵn task cho buổi kickoff | Lead | Xong ngày 22/11, chờ Quan review (T20). Task "API contract" là T53 |
 | 4 | Xem Canvas: bản requirement sửa đổi, lịch buổi retrospective, lịch interview | Lead | Bản sửa đổi liên quan tới B18 và thông báo bonus |
 | 5 | Họp kickoff team CP, tính là stand-up thứ nhất của tuần | Team CP, lead dẫn | Chưa hẹn. Phải diễn ra trước việc 7. Chương trình ở dưới |
 | 6 | Thử PayPal sandbox: `payee`, email người trả tiền, authorize rồi capture vào tài khoản platform, Payouts và refund bằng app thứ hai trên cùng tài khoản | Lead | Làm trước việc 7, thay cho owner order-service (K23). Ghi kết quả vào [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|rationale tích hợp và thanh toán]] |
@@ -49,7 +49,7 @@ Chương trình kickoff:
 1. Mỗi người nói việc đã làm (did), việc đang làm (do) và việc bị chặn (blocks).
 2. Xác nhận D1 đến D3 trong [[design-rationales/architecture-design-rationales/01-cp-architecture-levels-and-stack|rationale level kiến trúc]].
 3. Chốt R1 đến R7 và cách chia service theo mục 9 của [[design-rationales/architecture-design-rationales/02-cp-bounded-context-proposal|đề xuất bounded context]]. Đề xuất là cách chia A. Nếu team chọn cách chia C, hoặc chọn R1-B hay R2-B, thì phải xem lại K06.
-4. Giao mảng dọc theo K20. Mỗi người sở hữu trọn một service: entity của service trong data model, phần của service trong container diagram, component diagram nếu đó là order-service hoặc premium-service, các màn hình liên quan, đoạn report và code ở M2.
+4. Giao mảng dọc theo K20. Mỗi người sở hữu trọn một service: entity của service trong data model, phần của service trong container diagram, component diagram nếu đó là order-service hoặc premium-service, các màn hình liên quan, đoạn report và code ở M2. Đề xuất người nhận từng mảng và danh sách task ở [[sandbox/planning/plan-milestone-1/05-m1-task-split|note chia việc]].
 5. Chốt shard key: account (B8, đang đề xuất country of residence, cần bàn việc dữ liệu dễ lệch về một nước) và review (R-10, đề xuất `providerId`).
 6. Mỗi owner xác nhận các điểm tự chốt trong [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|note rà soát]] thuộc mảng của mình (K21).
 7. Giao người viết Project Charter của Team 18, hạn 27/11 (K02).
@@ -69,7 +69,7 @@ Chương trình kickoff:
 
 **Stand-up (TW-S04).** Mỗi tuần ít nhất hai buổi. Biên bản ghi did, do, blocks của từng người và được upload lên Project Board trong 24 giờ sau buổi họp. Nếu squad gặp vấn đề tích hợp trong buổi retrospective với thầy, thầy sẽ đọc các biên bản ghi blocks, và team thiếu biên bản hoặc gây trễ bị trừ điểm teamwork. Vì vậy, việc nào CP đang chờ PP (gateway, review contract, các phần bonus) phải được ghi vào cột blocks.
 
-**Project Charter (TW-E04, M1-P04).** Phải nộp trước M1, thiếu thì bị trừ 2 điểm (P4). Câu hỏi nộp riêng hay nằm trong zip đã đưa vào email M1.
+**Project Charter (TW-E04, M1-D02).** Phải nộp trước M1, thiếu thì bị trừ 2 điểm (P4). Câu hỏi nộp riêng hay nằm trong zip đã đưa vào email M1.
 
 **Đóng góp của từng người (TW-S07).** Mỗi người phải có sản phẩm nhận ra được, hoặc góp ý đáng kể, ở cả năm mảng: Data Model, System Architecture, UX/UI Design, Technical Report và code. Rubric M1 ghi ai không đóng góp vào Data Model thì 0 điểm phần đó. Contribution Declaration cần bằng chứng trên GitHub (TW-E01), nên mỗi người commit phần của mình bằng tài khoản của mình.
 
@@ -137,7 +137,7 @@ Chương trình kickoff:
 | 6 | PR contract 1.0.0 | Việc 3, việc 4 và việc 5 | Khoảng 25/11 |
 | 7 | Project Charter Team 18 | Việc 3, để có người viết | 27/11 |
 | 8 | Data model và diagram | Việc 3 và việc 6, để diagram khớp contract; câu trả lời A9, B12, B14 nếu đã có | Khoảng 30/11 |
-| 9 | Report và các justification theo M1-P02 | Việc 8 | Khoảng 2/12 |
+| 9 | Report, luồng tính năng (M1-P02) và justification sáu thuộc tính chất lượng (M1-P03) | Việc 8 | Khoảng 2/12 |
 | 10 | Đóng gói zip, nộp Canvas và GitHub | Việc 7, việc 9 và câu trả lời B12 | 4/12 trước 18:00 |
 | 11 | Gửi email M2 | Việc 10 | Ngay sau 4/12 |
 
@@ -145,6 +145,7 @@ Chương trình kickoff:
 - [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1|Câu hỏi cho thầy về M1]]
 - [[sandbox/planning/plan-milestone-2/01-lecturer-questions-m2|Câu hỏi cho thầy về M2]]
 - [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda|Các điểm cần chốt với lead PP]]
+- [[sandbox/planning/plan-milestone-1/05-m1-task-split|Chia việc M1]]
 - [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|Rà soát requirements M1]]
 - [[sandbox/handoffs/handoffs-milestone-1/01-cp-architecture-levels-handoff|Handoff: kiến trúc CP và việc tiếp theo]]
 - [[assignment-requirements/milestone-1/01-milestone-1-overview|Milestone 1 Overview and Rubric]]

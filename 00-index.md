@@ -23,7 +23,8 @@ aliases: [PPS Project Index, Customer Portal Vault Home]
 | 08 | [[sandbox/00-index\|Sandbox]] | Planning và handoffs |
 | 09 | [[technical-documents/00-index\|Technical Documents]] | Tài liệu kỹ thuật và DevOps |
 | 10 | [[templates/00-index\|Templates]] | Mục lục mẫu tài liệu |
-| 11 | `codebase/` | Vị trí clone repository ứng dụng; Git ignore toàn bộ |
+| 11 | [[c4-rules/00-index\|C4 Rules]] | Quy tắc vẽ C4 theo convention của thầy |
+| 12 | `codebase/` | Vị trí clone repository ứng dụng; Git ignore toàn bộ |
 
 ## 🔗 Liên kết kiến thức
 - [[AGENTS|Project Rules and State]]

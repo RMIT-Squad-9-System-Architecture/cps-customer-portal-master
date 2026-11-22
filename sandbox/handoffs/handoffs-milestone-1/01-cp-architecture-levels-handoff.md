@@ -31,6 +31,7 @@ Lý do, lựa chọn thay thế và trade-offs nằm ở [[design-rationales/arc
 | [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1\|Câu hỏi cho thầy về M1]] | Đã gửi email ngày 22/11, chờ thầy trả lời |
 | [[sandbox/planning/plan-milestone-2/01-lecturer-questions-m2\|Câu hỏi cho thầy về M2]] | Bản nháp email, gửi ngay sau khi nộp M1 |
 | [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda\|Các điểm cần chốt với lead PP]] | Đã đặt lịch gặp; kickoff CP và việc thử PayPal phải xong trước |
+| [[sandbox/planning/plan-milestone-1/05-m1-task-split\|Chia việc M1]] | 53 task đã lên board và giao cho owner; kickoff xác nhận hoặc đổi người |
 | [[assignment-requirements/announcements/01-bonus-features-announcement\|Thông báo bonus]] | Chờ bản requirement sửa đổi trên Canvas |
 
 ## Việc tiếp theo
@@ -39,7 +40,7 @@ Lý do, lựa chọn thay thế và trade-offs nằm ở [[design-rationales/arc
 |---|---|---|---|
 | 1 | Push các note của vault CP lên GitHub để team đọc trước kickoff | Lead | Xong 22/11: PR từ branch `feature/lam-add-m1-planning-notes` |
 | 2 | Gửi email M1 (Project Charter, B12, A9, B14, bonus ở M1) theo [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1\|note câu hỏi M1]], báo lead PP | Lead | Xong 22/11 |
-| 3 | Thêm vào board CP các trường deadline, cost/effort estimate (TW-S03) và reviewer (TW-M02), rồi thêm task "API contract" vào cột Documentation. Kiểm tra ngày 22/11: board đã đủ 8 cột theo Common mục 4.1 và chưa có task nào | Lead | Trước kickoff |
+| 3 | Thêm vào board CP các trường deadline, cost/effort estimate (TW-S03) và reviewer (TW-M02), rồi thêm task "API contract" vào cột Documentation. Kiểm tra ngày 22/11: board đã đủ 8 cột theo Common mục 4.1 | Lead | Xong 22/11: thêm bốn trường và 53 task (issue #2 đến #54), chờ Quan review (T20) |
 | 4 | Họp kickoff, tính là stand-up thứ nhất của tuần: xác nhận D1 đến D3, chốt R1 đến R7, giao mảng dọc, chốt shard key của account (B8) và review (R-10), giao người viết Project Charter. Chương trình ở mục 2 của [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan\|kế hoạch tuần]] | Team CP, lead dẫn | Chưa hẹn; phải trước việc 5 |
 | 5 | Gặp lead PP theo [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda\|các điểm cần chốt với PP]] | Lead CP và lead PP | Đã đặt lịch; sau việc 4 và việc 7 |
 | 6 | Upload biên bản kickoff và biên bản họp với PP lên board trong 24 giờ, lưu bản Markdown vào `meeting-minutes/` (TW-S04) | Thư ký buổi họp | 24 giờ sau mỗi buổi |

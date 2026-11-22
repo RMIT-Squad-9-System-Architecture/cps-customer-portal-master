@@ -11,10 +11,9 @@ aliases: [Milestone 1 Handoffs]
 
 ## 📚 Danh sách
 
-Chưa có handoff nào được ghi nhận.
-
 | # | Tài liệu | Nội dung |
 |---|---|---|
+| 01 | [[sandbox/handoffs/handoffs-milestone-1/01-cp-architecture-levels-handoff\|Kiến trúc CP và việc tiếp theo]] | Quyết định kiến trúc đã chốt, tài liệu đang mở và danh sách việc tiếp theo của M1, cập nhật cuối ngày 2026-11-22 |
 
 ## 🔗 Liên kết kiến thức
 - [[assignment-requirements/milestone-1/00-index|Milestone 1 Requirements]]

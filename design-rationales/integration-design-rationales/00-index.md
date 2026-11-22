@@ -1,0 +1,20 @@
+---
+tags: [moc, design-rationales, integration, pps]
+aliases: [Integration Design Rationales]
+---
+# Integration Design Rationales — Mục lục
+
+> [!abstract] Phạm vi
+> Các rationale về tích hợp giữa Customer Portal với Provider Portal và với external system như payment gateway.
+
+**Điều hướng:** ⬆ [[design-rationales/00-index|Design Rationales]]
+
+## 📚 Danh sách
+
+| # | Tài liệu | Nội dung |
+|---|---|---|
+| 01 | [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|Lập trường tích hợp và thanh toán của CP]] | PayPal, `payee` trong Quote, escrow, Kafka cho mọi tương tác và ba nhóm bonus; chờ PP đồng ý |
+
+## 🔗 Liên kết kiến thức
+- [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda|Các điểm cần chốt với lead PP]]
+- [[sandbox/handoffs/handoffs-milestone-1/00-index|Milestone 1 Handoffs]]

@@ -5,7 +5,7 @@ aliases: [Bonus Features Announcement, Thông báo chuyển requirement thành b
 # 📢 Thông báo của lecturer — Ba nhóm requirement chuyển thành bonus
 
 > [!abstract] Tóm tắt
-> Lecturer Tri Huynh thông báo trên Canvas rằng vì các nhóm được chốt muộn, ba nhóm requirement chuyển thành tính năng bonus: làm thì được cộng điểm, không làm thì không bị trừ. Ba nhóm gồm Escrow Payment, thông báo event đã favorite trong khoảng hai tháng, và Full Text Search. Bản requirement sửa đổi sẽ được đăng sau. Vault ghi nhận thông báo ngày 2026-11-22; ngày đăng trên Canvas chưa được ghi lại.
+> Lecturer Tri Huynh thông báo trên Canvas rằng vì các nhóm được chốt muộn, ba nhóm requirement chuyển thành tính năng bonus: làm thì được cộng điểm, không làm thì không bị trừ. Ba nhóm gồm Escrow Payment, thông báo event đã favorite trong khoảng hai tháng, và Full Text Search. Bản requirement sửa đổi sẽ được đăng sau. Thông báo đăng lúc 17:53 ngày 2026-11-19. Theo [[assignment-requirements/announcements/04-project-clarification|thông báo ngày 13/11]], bonus chỉ áp dụng ở M1, sang M2 ba nhóm này là requirement gốc.
 
 **Điều hướng:** ⬆ [[assignment-requirements/announcements/00-index|Announcements]] · [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|Rà soát requirements M1]]
 
@@ -45,9 +45,11 @@ Nguyên văn ba requirement của CP:
 >
 > **CP-SEARCH-M01** (CP SRS trang 7): Use the partner's multi-field Full-Text Search capability through the agreed API, and combine it with room and service filters using an OR semantics. For example, searching “Single Bed Free WiFi Homestay” returns all Homestay providers offering Single Bed and Free WiFi.
 
-## 3. Phần CP vẫn phải làm
+## 3. Phần CP vẫn phải làm ở M1
 
-Bảng dưới đây dựa trên thông báo. Khi bản requirement sửa đổi được đăng, cần đối chiếu lại.
+> **Thông báo ngày 13/11:** Note that the bonus features applied only to Milestone 1, Milestone 2 still have the original requirements.
+
+Vì vậy bảng dưới đây chỉ đúng cho M1. Ở M2, CP làm cả cột "Thành bonus". Bảng dựa trên thông báo. Khi bản requirement sửa đổi được đăng, cần đối chiếu lại.
 
 | Nhóm | CP vẫn phải làm | Thành bonus |
 |---|---|---|
@@ -58,6 +60,7 @@ Bảng dưới đây dựa trên thông báo. Khi bản requirement sửa đổi
 Thông báo còn một điểm chưa rõ: danh sách bonus có PP-EVENT-U01, là toàn bộ việc PP publish thông báo qua Kafka, nhưng không có CP-EVENT-U01 và CP-EVENT-U02. Phân tích và cách xử lý tạm nằm ở điểm B18 của [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|note rà soát]].
 
 ## 🔗 Liên kết kiến thức
+- [[assignment-requirements/announcements/04-project-clarification|Thông báo làm rõ project ngày 13/11]]
 - [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|Rà soát requirements M1]]
 - [[sandbox/handoffs/handoffs-milestone-1/01-cp-architecture-levels-handoff|Handoff: kiến trúc CP và việc tiếp theo]]
 - [[assignment-requirements/milestone-2/01-milestone-2-overview|Milestone 2 Overview and Rubric]]

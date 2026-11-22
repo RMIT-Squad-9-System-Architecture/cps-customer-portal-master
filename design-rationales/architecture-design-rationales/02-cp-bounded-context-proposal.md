@@ -6,7 +6,7 @@ status: proposed
 # 🧭 Ranh giới bounded context và cách chia microservice của CP — Đề xuất để thảo luận
 
 > [!abstract] Tóm tắt
-> Tài liệu gom mọi điểm cần quyết định khi chia backend CP (đã chốt là microservices) thành các service. Mỗi đường ranh có các phương án, bằng chứng từ requirement, ưu nhược và một đề xuất. Đề xuất tổng hợp là 6 service nghiệp vụ (identity, search, premium, review, order, notification) cùng API Gateway và Discovery Service. Trạng thái: **đề xuất**, chờ team CP thảo luận và chốt.
+> Tài liệu gom mọi điểm cần quyết định khi chia backend CP (đã chốt là microservices) thành các service. Mỗi đường ranh có các phương án, bằng chứng từ requirement, ưu nhược và một đề xuất. Đề xuất tổng hợp là 6 service nghiệp vụ (identity, search, premium, review, order, notification) cùng API Gateway và Service Discovery. Trạng thái: **đề xuất**, chờ team CP thảo luận và chốt. Riêng chỗ kiểm tra token đã được lead chốt ngày 2026-11-22 (R6, K32).
 
 **Điều hướng:** [[design-rationales/00-index|Design Rationales]] · [[design-rationales/architecture-design-rationales/00-index|Architecture Rationale Index]] · [[design-rationales/architecture-design-rationales/01-cp-architecture-levels-and-stack|Level kiến trúc và stack CP]]
 
@@ -41,7 +41,7 @@ Mục 2 và mục 3 mô tả bài toán. Mục 4 có các đường ranh cần c
 |---|---|---|---|---|---|
 | Identity | 2.1 đến 2.3, BE-U08 | Account (có shard), mật khẩu, liên kết SSO, role, profile, avatar, refresh token | Email không trùng trong subsystem, kể cả khi hai account nằm ở hai shard khác nhau. Chỉ login được sau khi kích hoạt. Khoá sau 5 lần sai trong 60 giây. Sửa profile làm đổi shard thì phải migrate mà login vẫn chạy | Không có | Email (kích hoạt tài khoản), SSO provider |
 | Search | 2.4 | Không có, chỉ có cache danh sách thành phố | Không có | PP-API-01 đến PP-API-05 | Không có |
-| Premium | 2.5.1 | Gói Premium, kỳ hạn, giao dịch mua | Chỉ kích hoạt sau khi thanh toán thành công. Hết hạn sau một năm. Gửi email khi hết hạn (chỉ có trong phần Required evidence của CP-SUB-S02, không có trong requirement) | Không trực tiếp, vì Order mới là bên gửi hạng Premium sang PP | Payment gateway (PayPal hoặc Stripe, chưa chốt), email |
+| Premium | 2.5.1 | Gói Premium, kỳ hạn, giao dịch mua | Chỉ kích hoạt sau khi thanh toán thành công. Hết hạn sau một năm. Gửi email khi hết hạn (chỉ có trong phần Required evidence của CP-SUB-S02, không có trong requirement) | Không trực tiếp, vì Order mới là bên gửi hạng Premium sang PP | Payment gateway (CP chọn PayPal theo K15, chờ PP đồng ý), email |
 | Event | 2.5.1 đến 2.5.3 | Event, favorite, các gợi ý nhận từ PP | Chỉ admin quản lý event. Chỉ khách Premium xem được event. Chỉ Premium còn hạn được favorite. Mỗi favorite chỉ có một thông báo (quy tắc của contract, SRS không nói). Thông báo chỉ hiện cho khách Premium còn hạn đã favorite event đó (CP-EVENT-U02); bỏ thông báo khi khách đã gỡ favorite là cách hiểu của contract | PP-API-12, topic `rs.event.favorite` và `rs.event.notification` (CP tạo cả hai) | Không có |
 | Review | 2.6 | Review (có shard), bản archive, danh mục preset option | Chỉ tạo được khi PP xác nhận đủ điều kiện. Option phải khớp nhóm sao. Comment tối đa 1.000 từ. Xoá nghĩa là chuyển sang archive | Cung cấp CP-API-01 đến CP-API-03, gọi PP-API-10 | Không có |
 | Order | 2.7 | Order, thanh toán booking, các outcome đã xử lý | Số phòng không vượt quá người lớn cộng trẻ em (CP-BOOK-S02). Trả tiền xong mới gửi booking (CP-MONEY-M01). Ba quy tắc sau đến từ contract, SRS không nói: số tiền phải bằng quote, mỗi outcome chỉ xử lý một lần, và PP từ chối thì CP tự hoàn tiền | Gọi PP-API-06 đến PP-API-09, nhận CP-API-04 | Payment gateway, email |
@@ -53,7 +53,7 @@ Khối Order chính là phần "booking" phía CP. Tài liệu này đề xuất
 
 | # | Service cần | Dữ liệu | Thuộc khối | Lúc nào cần | Đề xuất cách lấy |
 |---|---|---|---|---|---|
-| N1 | Mọi service và gateway | accountId, role | Identity | Mọi request | Claim trong JWE. Gateway kiểm tra token rồi chuyển claim xuống service |
+| N1 | Mọi service và gateway | accountId, role | Identity | Mọi request | Claim trong JWE. Gateway kiểm tra token trước, rồi từng service kiểm tra lại và đọc claim |
 | N2 | Order | Họ tên, email, phone, nước của khách (PP-API-07 bắt buộc có) | Identity | Lúc tạo booking | Frontend điền sẵn từ profile, khách xác nhận trong form đặt phòng, Order lưu snapshot vào order. Order không phải gọi Identity |
 | N3 | Order | tier, validUntil | Premium | Lúc xin quote và tạo booking | Bản sao trong Order, cập nhật qua event `membership.changed` |
 | N4 | Order | Khách đã review provider này chưa | Review | Lúc hiển thị ba nhóm booking (ID CP-BOOK-S02 thứ hai) | Bản sao trong Order, cập nhật qua event `review.created` và `review.archived` |
@@ -79,7 +79,7 @@ Bằng chứng: SRS gộp hai phần này trong cùng mục 2.5 "Premium members
 
 ### R2. Thanh toán: service riêng hay nằm trong service trả tiền
 
-Bằng chứng: CP trả tiền ở hai chỗ, là mua Premium (CP-SUB-S01, có từ Simplex) và thanh toán booking (CP-MONEY-M01, cùng CP-MONEY-U04 giờ là bonus). Contract coi thanh toán là bước đầu của saga booking, và khi PP từ chối thì CP tự hoàn tiền. SRS không nói trường hợp đã thu tiền mà PP từ chối booking; quy tắc này là của contract.
+Bằng chứng: CP trả tiền ở hai chỗ, là mua Premium (CP-SUB-S01, có từ Simplex) và thanh toán booking (CP-MONEY-M01, cùng CP-MONEY-U04, là bonus ở M1 và là requirement gốc ở M2). Contract coi thanh toán là bước đầu của saga booking, và khi PP từ chối thì CP tự hoàn tiền. SRS không nói trường hợp đã thu tiền mà PP từ chối booking; quy tắc này là của contract.
 
 | Phương án | Ưu | Nhược |
 |---|---|---|
@@ -122,8 +122,8 @@ Bằng chứng: BE-U02 yêu cầu các service giao tiếp với nhau qua Kafka.
 
 Đề xuất giữ đăng ký, login, token, profile, avatar và tài khoản admin trong **một** identity-service. Lý do là login và profile dùng chung aggregate Account đã được shard. Khi sửa profile làm account đổi shard (CP-PROFILE-U02), bảng định tuyến từ email và phone sang shard phải được cập nhật cùng lúc, nếu không login sẽ hỏng. Nếu tách thành hai service thì ràng buộc này bị chia ra hai nơi.
 
-Hai điểm cần team chốt thêm:
-- Gateway giải mã JWE và kiểm tra revocation trong Redis riêng (CP-LOGIN-M04) rồi chuyển claim xuống service, hay mỗi service tự kiểm tra token. Tài liệu đề xuất làm ở gateway, để chỉ một chỗ giữ khoá giải mã. Revocation áp cho mọi account, theo điểm A3 trong [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|note rà soát]].
+Hai điểm đi kèm, trong đó điểm đầu đã chốt:
+- **Nơi kiểm tra token, lead chốt ngày 2026-11-22 (O2 của [[c4-rules/01-c4-modeling-rules|C4 Modeling Rules]], K32):** gateway kiểm tra trước, rồi Security Filter của từng service kiểm tra lại JWE và revocation trong Redis riêng (CP-LOGIN-M04), theo convention của thầy. Phương án không chọn là chỉ kiểm tra ở gateway: chỉ một chỗ giữ khoá giải mã, nhưng service sẽ tin mọi request tới được nó. Cái giá của phương án đã chốt là nhiều service cùng phải giải mã được token và mỗi request thêm một lần kiểm tra. Revocation áp cho mọi account, theo điểm A3 trong [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|note rà soát]].
 - Tài khoản admin được seed sẵn với role ADMIN, không có form đăng ký admin.
 
 ### R7. Ai sở hữu phần giao tiếp với PP
@@ -146,7 +146,7 @@ Với REST ở Simplex và Medium, gateway nhận request của PP tại `{CP_GA
 | Chia cho 5 người | Mỗi người một service, riêng search và notification giao chung cho một người | Bốn service cho năm người, khó chia đều | Có người phải ôm hai service |
 | Khối lượng M2 | Vừa | Nhẹ nhất | Nặng nhất |
 
-Cả ba cách đều có thêm API Gateway (Spring Cloud Gateway lo định tuyến, rate limit theo BE-U04 và circuit breaker cho login theo BE-U08) và Discovery Service (Eureka có credentials theo BE-U06). Review chạy ít nhất 2 instance. Identity cũng nên chạy 2 instance, để circuit breaker có chỗ chuyển request sang khi một instance hỏng.
+Cả ba cách đều có thêm API Gateway (Spring Cloud Gateway lo định tuyến, rate limit theo BE-U04 và circuit breaker cho login theo BE-U08) và Service Discovery (Eureka có credentials theo BE-U06). Review chạy ít nhất 2 instance. Identity cũng nên chạy 2 instance, để circuit breaker có chỗ chuyển request sang khi một instance hỏng.
 
 ```mermaid
 flowchart LR
@@ -187,7 +187,7 @@ Mọi mũi tên giữa các service của CP là event đi qua Kafka. Mũi tên 
 **Checkout và booking**
 1. Frontend lấy chi tiết phòng từ search-service, và search-service hỏi PP.
 2. Frontend xin quote từ order-service. Order đọc validUntil của khách trong bản sao của mình, rồi gửi QuoteRequest sang PP.
-3. Khách nhập thông tin người ở (đã được điền sẵn từ profile) và thanh toán. Order tạo giao dịch trên payment gateway, khách duyệt thanh toán, rồi Order capture tiền (Medium). Nếu squad làm phần bonus escrow (CP-MONEY-U04), Order authorize rồi capture vào tài khoản giữ tiền.
+3. Khách nhập thông tin người ở (đã được điền sẵn từ profile) và thanh toán. Order tạo giao dịch trên payment gateway, khách duyệt thanh toán, rồi Order capture tiền (Medium). Với escrow (CP-MONEY-U04, thiết kế ở M1 theo K12 và là requirement gốc ở M2), Order authorize rồi capture vào tài khoản giữ tiền.
 4. Order ghi order, payment và message outbox trong một transaction, rồi gửi BookingRequest sang PP với idempotency key là `orderId`. Theo contract 0.2.0, request mang thêm `payment.capturedAt` (R-02) và, ở Medium, `payment.payoutReceiver` là nơi PP gửi khoản payout trả về khách khi huỷ (R-01), nên Order phải lưu cả hai cùng payment.
 5. Nếu PP từ chối (`NOT_ENOUGH_ROOMS`, hoặc `QUOTE_EXPIRED` khi tiền được capture sau `expiresAt`), Order tự hoàn khoản tiền vừa thu và đánh dấu order thất bại.
 6. Khi outcome của PP tới, Order cập nhật order rồi phát `order.confirmed` hoặc `order.cancelled`. Notification gửi email xác nhận, hoặc đẩy thông báo huỷ real-time.
@@ -197,7 +197,7 @@ Identity không nằm trên đường này. Khách được xác thực bằng t
 **Favorite event và thông báo**
 1. Khách Premium favorite một event. premium-service kiểm tra validUntil ngay trong database của mình.
 2. Premium gửi EventFavorite sang PP (REST ở Medium, Kafka ở Ultimo).
-3. PP trả EventSuggestion, hoặc ngay lập tức, hoặc vào mốc 60 ngày trước event (WebSocket ở Medium, Kafka ở Ultimo). Mốc 60 ngày là phần bonus CP-EVENT-U03; cách tính 60 ngày nằm ở điểm B10 trong note rà soát.
+3. PP trả EventSuggestion, hoặc ngay lập tức, hoặc vào mốc 60 ngày trước event (WebSocket ở Medium, Kafka ở Ultimo). Mốc 60 ngày là CP-EVENT-U03, bonus ở M1 và requirement gốc ở M2; cách tính 60 ngày nằm ở điểm B10 trong note rà soát.
 4. Premium kiểm tra favorite vẫn còn và Premium vẫn còn hạn, lưu gợi ý, rồi phát `notification.requested`.
 5. Notification đẩy thông báo qua WebSocket. Nếu khách đang offline, thông báo nằm trong hộp thư cho tới khi khách kết nối lại, và bị bỏ đi nếu lúc đó Premium đã hết hạn.
 
@@ -215,7 +215,7 @@ Identity không nằm trên đường này. Khách được xác thực bằng t
 | Phần việc | Theo cách chia A |
 |---|---|
 | Data model | Mỗi service một schema PostgreSQL. Identity và Review có shard. Order giữ snapshot thông tin khách, provider và phòng tại lúc đặt, cùng hai bản sao: validUntil và danh sách provider khách đã review |
-| Container diagram BE | 6 service, API Gateway, Discovery Service, Kafka, Redis (có một instance riêng cho revocation), database của từng service và các shard. Ngoài boundary là PP, payment gateway, email provider và SSO provider |
+| Container diagram BE | 6 service, API Gateway, Service Discovery, Redis (có một instance riêng cho revocation), Kafka thể hiện bằng topic trên mũi tên chứ không thành hộp, database của từng service và các shard. Ngoài boundary là PP, payment gateway, email provider và SSO provider |
 | Component diagram BE | order-service và premium-service |
 | API contract | Ghi rõ service nào của CP sở hữu từng API: CP-API-01 đến CP-API-03 thuộc review-service, CP-API-04 thuộc order-service, CP-API-05 thuộc premium-service |
 | Chia việc | Năm người sở hữu identity, premium, review, order, và cặp search với notification. Gateway, Discovery và Kafka cần một người phụ trách hạ tầng, có thể là lead |
@@ -227,8 +227,8 @@ Mô tả đầy đủ của từng điểm nằm ở [[sandbox/planning/plan-mil
 
 | # | Điểm | Ảnh hưởng tới ranh giới |
 |---|---|---|
-| E1 | Level tích hợp với PP cho từng tương tác (REST hay Kafka), chốt với PP | Quyết định service nào chạy Kafka consumer cho partner, hay chỉ expose REST qua gateway |
-| E2 | Escrow đã thành bonus (A5) | Nếu squad không làm escrow thì order-service chỉ cần thanh toán trực tiếp qua sandbox (CP-MONEY-M01) |
+| E1 | Level tích hợp: CP đã chốt Kafka cho mọi tương tác, trừ hai API chỉ chạy REST (K17), chờ PP xác nhận | Quyết định service nào chạy Kafka consumer cho partner |
+| E2 | Escrow là bonus ở M1 và requirement gốc ở M2 (A5, K29) | order-service thiết kế escrow ở M1 (K12). Phần release và refund chờ PP xác nhận |
 | E3 | PMS và BE-U09 (B14) | Nếu lecturer yêu cầu CP tự nối PMS thì cần thêm một adapter, có thể đặt trong search-service |
 | E4 | Tài khoản nhận tiền của provider (B15) | Ảnh hưởng tới thư viện client của payment gateway mà Order và Premium dùng chung |
 
@@ -243,7 +243,7 @@ Bàn theo thứ tự từ trên xuống. Sau buổi họp, ghi kết quả vào 
 | R3 | Search riêng hay gộp vào Order | search-service riêng (R3-A) | Chờ họp |
 | R4 | Có notification-service riêng không | Có (R4-A) | Chờ họp |
 | R5 | Cách lấy dữ liệu cho N1 đến N8 | Theo cột "Đề xuất cách lấy" ở mục 3; không dùng request/reply giữa các service của CP | Chờ họp |
-| R6 | Phạm vi của Identity và chỗ kiểm tra token | Một identity-service; gateway kiểm tra token | Chờ họp |
+| R6 | Phạm vi của Identity và chỗ kiểm tra token | Một identity-service; gateway và từng service đều kiểm tra token | Token đã chốt 22/11 (K32). Phạm vi Identity chờ họp |
 | R7 | Ai sở hữu phần giao tiếp với PP | Service sở hữu dữ liệu tự nói chuyện với PP (R7-A) | Chờ họp |
 | | Cách chia cuối cùng và người sở hữu từng service | Cách chia A ở mục 5 | Chờ họp |
 

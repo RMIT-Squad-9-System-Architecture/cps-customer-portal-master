@@ -5,18 +5,19 @@ aliases: [Lecturer Questions M1, Câu hỏi cho thầy về M1]
 # ✉️ Câu hỏi cho thầy về Milestone 1 — Danh sách và bản nháp email
 
 > [!abstract] Tóm tắt
-> Năm câu hỏi cần thầy trả lời trước khi chốt thiết kế M1, được lead CP chọn ngày 2026-11-22: Project Charter, cấu trúc bài nộp, sub-region, PMS và bonus. Mỗi câu kèm cách team đang định làm để thầy chỉ cần xác nhận hoặc sửa. Lead đã gửi email ngày 22/11, sớm một ngày so với kế hoạch; slide giới thiệu môn ghi thầy trả lời trong tối đa 48 giờ. Các câu về M2 nằm ở note riêng và gửi sau khi nộp M1.
+> Năm câu hỏi lead CP đã gửi thầy qua email ngày 2026-11-22: Project Charter, cấu trúc bài nộp, sub-region, PMS và bonus. Đối chiếu lại tối cùng ngày thì phần lớn đã có đáp án trên Canvas hoặc trong đề (mục 3). Chỉ còn phần PMS phải chờ thầy. Các câu về M2 nằm ở note riêng và gửi sau khi nộp M1.
 
 **Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-1/00-index|Milestone 1 Planning]] · [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|Kế hoạch tuần 23–27/11]]
 
 ## Mục lục
 1. Danh sách câu hỏi
 2. Bản nháp email
-3. Sau khi thầy trả lời
+3. Đáp án đã có
+4. Sau khi thầy trả lời
 
 ## 1. Danh sách câu hỏi
 
-Thứ tự trong email đi theo mức ảnh hưởng: câu có phạt điểm và có hạn sớm đứng trước.
+Thứ tự trong email đi theo mức ảnh hưởng: câu có phạt điểm và có hạn sớm đứng trước. Bảng này và email ở mục 2 được giữ như lúc gửi để lưu vết. Cách làm hiện tại nằm ở mục 3.
 
 | # | Điểm | Câu hỏi | Cách team đang định làm | Quyết định liên quan |
 |---|---|---|---|---|
@@ -26,7 +27,7 @@ Thứ tự trong email đi theo mức ảnh hưởng: câu có phạt điểm v�
 | 4 | B14 PMS | PMS là bắt buộc hay nâng cao? Squad nào xây và host? Squad 9 đã có squad đối tác chưa? BE-U09 có áp cho backend CP không? | Thiết kế M1 của CP không nối thẳng với PMS, BE-U09 ghi là điểm mở | K04 |
 | 5 | B20 bonus | Bonus có được tính khi tính năng chỉ được thiết kế ở M1, hay chỉ khi được code ở M2? | Thiết kế cả ba nhóm bonus ở M1 thành luồng tùy chọn, quyết định code ở M2 | K12, K13, K14 |
 
-Các câu A9, B12 và B14 ảnh hưởng cả squad, nên CP chia sẻ câu trả lời của thầy với lead PP (điểm 11 trong [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda|note các điểm chốt với PP]]).
+Đáp án của A9, B12 và B14 ảnh hưởng cả squad, nên CP chia sẻ với lead PP (điểm 11 trong [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda|note các điểm chốt với PP]]).
 
 ## 2. Bản nháp email
 
@@ -71,16 +72,28 @@ Student ID: [student ID]
 Team 18 (Customer Portal), Squad 9
 ```
 
-## 3. Sau khi thầy trả lời
+## 3. Đáp án đã có
+
+Đối chiếu tối 2026-11-22. Không gửi lại câu nào trong bảng.
+
+| # | Kết luận | Nguồn | Quyết định |
+|---|---|---|---|
+| 1 | Đã trả lời: nộp cùng M1, mỗi team một bản | [[assignment-requirements/announcements/04-project-clarification\|13/11]]: "The Project Charter is submitted on Milestone 1, NOT before Milestone 1, as we started the project late." | K26 |
+| 2 | Trả lời phần lớn: một zip hai folder, có data model của squad, không còn System Design của squad. Còn tự kiểm group nộp bài | [[assignment-requirements/milestone-1/01-milestone-1-overview\|Đề M1 sửa 19/11]]: "One representative of the Squad submits a zip file containing two folders." và "Each Team submits the Squad's Data Model in the team's submission on Canvas" | K24, K25 |
+| 3 | Đã trả lời: squad tự chọn hai nước | [[assignment-requirements/announcements/08-group-formation\|19/11]]: "Furthermore, since the squad number is set, I will not appoint a country to your squad to avoid further confusion. You are free to choose two countries at the interest of your squad to implement your system in Milestone 2 ;)" | K27 |
+| 4 | Trả lời một phần: PMS là Ultra HD giữa các squad, ai xây và host do hai squad thoả thuận. Còn chờ mức bắt buộc và BE-U09 | [[assignment-requirements/announcements/03-group-assignment-release\|26/10]]: "This semester also includes an "Ultra HD" requirement involving collaboration across Squads." PP SRS mục 3: "implementation ownership agreed by the two integrating squads." | K28 |
+| 5 | Không cần hỏi lại: bonus chỉ ở M1, M2 phải code. Bonus M1 tính trên thiết kế là suy luận của team | [[assignment-requirements/announcements/04-project-clarification\|13/11]]: "Note that the bonus features applied only to Milestone 1, Milestone 2 still have the original requirements." | K29 |
+
+## 4. Sau khi thầy trả lời
 
 - [ ] Ghi nguyên văn câu trả lời vào một mục mới của note này, kèm ngày nhận.
-- [ ] Câu 1: cập nhật K02 và việc viết Charter trong [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|kế hoạch tuần]].
-- [ ] Câu 2: cập nhật K01 và cấu trúc zip.
-- [ ] Câu 3: cập nhật K03, gửi danh sách thành phố cho PP để chốt giá trị `cityCode` (R-04).
-- [ ] Câu 4: cập nhật K04 và container diagram backend nếu PMS phải có mặt.
-- [ ] Câu 5: cập nhật K12 đến K14. Nếu bonus chỉ tính khi code, xem lại có giữ escrow trong thiết kế M1 không.
-- [ ] Cập nhật điểm tương ứng trong [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|note rà soát]] và báo PP những câu ảnh hưởng cả squad.
-- [ ] Câu nào chưa được trả lời thì mang tới buổi retrospective với thầy.
+- [x] Câu 1, 2, 3 và 5: cập nhật theo đáp án đã có (K24 đến K27, K29).
+- [x] Cập nhật các điểm tương ứng trong note rà soát.
+- [ ] Câu 2: kiểm group nộp bài trên Canvas là team hay squad.
+- [ ] Câu 3: chốt hai nước và danh sách thành phố với PP cho `cityCode` (R-04).
+- [ ] Câu 4: cập nhật K28 và container diagram backend nếu PMS phải có mặt.
+- [ ] Báo PP các đáp án ảnh hưởng cả squad.
+- [ ] Phần PMS chưa được trả lời thì mang tới Progress Meeting.
 
 ## 🔗 Liên kết kiến thức
 - [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|Kế hoạch tuần 23–27/11]]

@@ -18,7 +18,7 @@ status: proposed
 5. Definition of Done
 6. Quy tắc trên board
 7. Việc đang chờ người khác
-8. Quyền GitHub cần sửa trước khi commit
+8. Quyền GitHub
 9. Điều chỉnh tối 22/11
 
 ## 1. Nguyên tắc chia
@@ -44,7 +44,7 @@ Giờ trong bảng chưa tính wireframe ở mục 4, thời gian review và h�
 
 Lý do giao như trên:
 - Dat và Bach Nguyen vẽ hai component diagram backend (K06), là hai diagram nặng nhất, nên không nhận thêm việc chung lớn. Dat nhận thêm data model của squad vì order-service là service trao đổi với PP nhiều nhất.
-- identity-service không có phần nào trong PR contract 1.0.0, nên Quan có thời gian viết Project Charter trong tuần đầu (hạn 27/11). Quan có ít giờ nhất nên review nhiều việc nhất.
+- identity-service không có phần nào trong PR contract 1.0.0, nên Quan có thời gian viết Project Charter trong tuần đầu (hạn 27/11). Quan cũng nhận Contribution Declaration và diễn tập interview để bớt việc cho lead.
 - Lam nhận search và notification vì đây là hai service ít dữ liệu nhất, và notification nhận event từ mọi service khác, hợp với vai trò giữ phần tích hợp của lead.
 - Mỗi thuộc tính chất lượng giao cho người có ví dụ rõ nhất trong mảng của mình: Security ở identity (JWE, revocation token, khoá tài khoản sau 5 lần sai trong 60 giây), Resilience ở order (saga, outbox, tự hoàn tiền khi PP từ chối), Scalability ở review (shard theo `providerId`, hai instance), Performance ở search (đường nóng, cache danh sách thành phố), Extensibility và Maintainability ở premium (event và các bonus thêm vào gói Premium, thư viện payment dùng chung với order).
 - Ai nhận mảng nào chưa tính sở trường của từng người, vì vault chưa ghi thông tin này. Lead đổi người ở kickoff nếu cần; cột reviewer đổi theo.
@@ -206,21 +206,34 @@ Khi tạo task trên board, chép checklist của loại việc vào phần mô 
 |---|---|
 | T05 Data model của squad | Có entity của cả CP và PP, ghi bên sở hữu. Mọi đường nối là tham chiếu ID theo contract. Đánh dấu dữ liệu sao chép. Kiểm tra bằng ba luồng booking, review và favorite event. Hai folder nộp bài dùng cùng một bản |
 | T14 Project Charter | Nộp cùng M1 (Canvas 13/11). Đủ các mục của template trên Canvas, milestone theo sprint hai tuần, có chữ ký của năm người. Thành viên theo thứ tự roster. Cả team đồng ý ở stand-up khoảng 26/11. Bản cuối lưu trong `group-contract/` |
-| T20 Board | Có trường Deadline (Date), Estimate (Number, đơn vị giờ), Reviewer (Single select gồm năm người) và Sprint (Iteration: 23–29/11 và 30/11–4/12). Có task "API contract" ở cột Documentation. Mọi việc trong note này và việc của lead trong kế hoạch tuần đều có task với assignee, deadline, estimate, reviewer và DoD |
+| T20 Board | Có trường Deadline (Date), Estimate (Number, đơn vị giờ), Peer reviewer (Single select gồm năm người và PP reviewer) và Sprint (Iteration, đang chờ gộp thành 23/11 đến 4/12 theo K34). Có task "API contract" ở cột Documentation. Mọi việc trong note này và việc của lead trong kế hoạch tuần đều có task với assignee, deadline, estimate, reviewer và DoD |
 | T21 Quyền GitHub | Mọi thành viên có quyền write trên vault CP và repo contract. Thành viên hai team khớp roster. Mỗi người push thử được một branch |
 | T22 Quy ước C4 và khung justification | Quy ước vẽ C4 của thầy nằm trong `c4-rules/`. Khung năm phần kèm một đoạn mẫu nằm trong note 04 của `c4-rules/`. Team được nhắc đọc ở stand-up trước khi vẽ |
-| T30 Ghép report | Report có data model, hai container diagram, bốn component diagram, luồng tính năng và sáu thuộc tính chất lượng (M1-D01, M1-P02, M1-P03). Kiểm tra: tên service, topic, entity và API khớp giữa report, diagram, data model và contract. Mọi mã requirement của CP trỏ được tới diagram hoặc data model, hoặc được ghi là điểm mở. Thuật ngữ thống nhất (M1-P04) |
+| T30 Ghép report | Report có data model của CP, hai container diagram, bốn component diagram, luồng tính năng và sáu thuộc tính chất lượng (M1-D01, M1-P02, M1-P03). Kiểm tra: tên service, topic, entity và API khớp giữa report, diagram, data model và contract. Mọi mã requirement của CP trỏ được tới diagram hoặc data model, hoặc được ghi là điểm mở. Thuật ngữ thống nhất (M1-P04) |
 | T31 Contribution Declaration | Theo template TeamworkContribution.xlsx. Có bằng chứng GitHub của từng người (TW-E01), lấy sau khi repo public, tức không sớm hơn 18:00 ngày 3/12 và sau khi quét secret. Mỗi người xác nhận dòng của mình. Kèm Project Charter (TW-S09) |
 | T32 Nộp bài | Một đại diện squad nộp một zip gồm hai folder. Mỗi folder có report của team, data model của squad, Contribution Declaration và Project Charter. Xem group nộp bài trên Canvas là team hay squad, nếu là team thì hai team nộp cùng một zip. Không public repo trước 18:00 ngày 3/12 và quét secret trước khi public. Nộp Canvas và đặt cùng file vào một GitHub Release (K05). Nộp xong trước 12:00 ngày 4/12 |
 | T52 Thử PayPal | `payee` đưa tiền thẳng tới tài khoản sandbox của provider. Email PayPal của khách có trong kết quả capture (R-01). Authorize rồi capture vào tài khoản platform. App thứ hai trên cùng tài khoản platform gửi được Payout và refund được (R-03). Kết quả và ảnh chụp ghi vào rationale tích hợp và thanh toán |
-| T53 API contract | Link tới từng phiên bản contract: 0.2.0 ở commit `58d6f94`, rồi 1.0.0. Link tới PR 1.0.0 cùng góp ý của người PP review và câu trả lời của CP (TW-M02) |
+| T53 API contract | Link tới từng phiên bản contract: 0.2.0 ở commit `58d6f94`, rồi 1.0.0. Link tới PR 1.0.0 cùng góp ý của người PP review và câu trả lời của CP (TW-M02). Kiểm tra mọi link mở đúng phiên bản, và reviewer đã comment |
+| T54 Progress Meeting | Squad book đúng một slot. Trước buổi họp có bản nháp data model và BE container diagram, danh sách việc bị chặn, và mỗi người đã tập một câu kiến trúc, một câu data model. Biên bản lên board trong 24 giờ. Reviewer đã comment |
+| T55 Diễn tập interview | Mỗi người tập đủ bốn tiêu chí Presentation và giải thích được SOLID ở phần của mình. Tài liệu mở nhanh (M1-P04). Ghi lại chỗ còn hổng. Reviewer đã comment |
+| T56 Peer review | Mỗi người tự nộp tối đa một trang A4 trước 18:00 ngày 6/12 và xác nhận trên issue, không ghi nội dung. Lead kiểm đủ năm xác nhận |
+| T57 đến T63 Feature | Trước khi vào Sprint Backlog phải chia task có assignee, deadline, estimate, reviewer. Đủ mọi requirement của mục SRS, kiểm theo Required evidence, được review và qua cột Deployment ở M2 |
+
+**Mục thêm cho từng task**
+
+| Việc | Mục thêm ngoài checklist của loại |
+|---|---|
+| T17 | Chỉ ra hai UI element và hai business component dùng headless (FE-U01) |
+| T24 | README của contract không còn chờ thầy giao sub-region |
+| T26, T27 | Kafka thể hiện bằng topic, không thành hộp. PMS (BE-U09) ghi là điểm mở |
+| T46 | Review kết quả đã làm, và retrospective ghi điều hiệu quả, rào cản, rủi ro, cải thiện (TW-S05) |
 
 ## 6. Quy tắc trên board
 
 Board [Customer-Portal-Board](https://github.com/orgs/8Knights-Squad-System-Architecture/projects/4) có đủ 8 cột theo Common mục 4.1. Ngày 22/11 lead đã chuẩn bị board cho M1 (T20, đang chờ Quan review):
 - Thêm bốn trường: Deadline, Estimate (h), Peer reviewer và Sprint. Sprint là trường iteration gồm Sprint 1 (23–29/11) và Sprint 2 (30/11–4/12). Trường reviewer phải đặt tên Peer reviewer vì GitHub giữ tên Reviewer cho trường Reviewers có sẵn, và trường có sẵn đó chỉ hiện reviewer của pull request.
-- Tạo 53 task là issue #2 đến #54 (tối cùng ngày thêm #55 đến #64, xem mục 9) của repo `cps-customer-portal-master`, giao cho owner, gắn milestone "Milestone 1" và một trong tám nhãn: `data-model`, `architecture`, `ux-ui`, `report` (bốn mảng đóng góp của TW-S07), `api-contract`, `teamwork`, `minutes`, `optional`.
-- Task của Sprint 1 nằm ở Sprint Backlog. Task của Sprint 2 nằm ở Product Backlog và chuyển sang Sprint Backlog ở buổi Sprint 1 review. Biên bản và T53 nằm ở Documentation.
+- Tạo 53 task là issue #2 đến #54 (tối cùng ngày thêm #55 đến #64, xem mục 9) của repo `cps-customer-portal-master`, giao cho owner, gắn milestone "Milestone 1" (riêng bảy feature T57 đến T63 chưa giao, không gắn milestone, mang nhãn `enhancement`) và một trong tám nhãn: `data-model`, `architecture`, `ux-ui`, `report` (bốn mảng đóng góp của TW-S07), `api-contract`, `teamwork`, `minutes`, `optional`.
+- Lúc tạo, task của Sprint 1 nằm ở Sprint Backlog. Task của Sprint 2 nằm ở Product Backlog và chuyển sang Sprint Backlog ở buổi Sprint 1 review. Biên bản và T53 nằm ở Documentation.
 - Nội dung task viết bằng tiếng Anh vì thầy đọc board khi chấm. Mỗi issue có bảng owner, reviewer, hạn, giờ, sprint và checklist DoD lấy từ mục 5.
 
 - Từ Sprint Backlog trở đi, task phải có assignee, deadline, estimate và DoD dạng checklist (TW-S03, Common mục 4.1).
@@ -243,9 +256,10 @@ Khi một việc còn chờ, owner ghi vào cột blocks của stand-up (TW-S04)
 | T33, T34 | Shard key của review (R-10) | Chốt ở kickoff |
 | T37, T38 | Business component cho FE component diagram (việc 11 của handoff) | Chốt ở kickoff |
 | T05 | Data model của PP | Xin lead PP, chưa có thì ghi blocks |
+| T26, T27 | PMS và BE-U09: thầy trả lời và squad đối tác thống nhất (K28) | Ghi là điểm mở, chưa vẽ |
 | T32 | Biết group nộp bài trên Canvas là team hay squad | Làm một zip hai folder theo đề M1 |
 
-## 8. Quyền GitHub cần sửa trước khi commit
+## 8. Quyền GitHub
 
 Kiểm tra bằng `gh` ngày 22/11:
 - Kiểm lại lúc 18:54: cả tám sinh viên đều là owner của org, nên không ai bị chặn commit dù quyền cấp team còn thiếu.

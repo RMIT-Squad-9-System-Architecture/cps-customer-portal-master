@@ -27,7 +27,7 @@ status: proposed
 | Nguồn yêu cầu | PP-MONEY-M01, PP-MONEY-M02, CP-MONEY-M01, CP-MONEY-U04, CP-SUB-S01, INT-U01 đến INT-U03, thông báo bonus của thầy |
 | Contract | Bản 0.2.0, commit `58d6f94`. Mục R-01 đến R-03 trong `04-pp-review-of-cp-draft.md` |
 | Điểm chưa rõ liên quan | A5, B15, B16, B18, B21 và B22 trong [[sandbox/planning/plan-milestone-1/01-m1-requirements-review\|note rà soát]] |
-| Quyết định trong kế hoạch tuần | K12 đến K17 trong [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan\|kế hoạch tuần 23–27/11]] |
+| Quyết định trong kế hoạch tuần | K12 đến K17 và K29 trong [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan\|kế hoạch tuần 23–27/11]] |
 
 ## 2. Trạng thái phê duyệt
 
@@ -37,7 +37,7 @@ status: proposed
 | I2 | PP trả `payee` trong Quote | Đã chốt | Chờ buổi gặp |
 | I3 | Escrow giữ tiền ở tài khoản platform dùng chung | Đề xuất, owner order-service chốt chi tiết | Chờ buổi gặp |
 | I4 | Kafka cho mọi tương tác, trừ PP-API-01 và PP-API-09 | Đã chốt | PP đã đồng ý danh sách topic trong review; chờ xác nhận khối lượng |
-| I5 | Thiết kế ba nhóm bonus ở M1 | Đã chốt; hỏi thầy bonus có tính ở M1 không | Chờ PP trả lời có làm phần của PP không |
+| I5 | Thiết kế ba nhóm bonus ở M1 | Đã chốt. Ở M2 cả ba là requirement gốc (K29) | Chờ PP trả lời có thiết kế phần của PP ở M1 không |
 
 ## 3. I1: PayPal sandbox
 
@@ -92,7 +92,7 @@ status: proposed
 
 ## 7. I5: Thiết kế ba nhóm bonus ở M1
 
-**Lập trường.** Thiết kế cả escrow, thông báo theo mốc hai tháng và Full Text Search ở M1, quyết định code ở M2. Escrow được thiết kế dù PP có làm PP-MONEY-U01 hay không. Hỏi thầy bonus có được tính khi chỉ thiết kế ở M1 không.
+**Lập trường.** Thiết kế cả escrow, thông báo theo mốc hai tháng và Full Text Search ở M1, và code cả ba ở M2. Theo [[assignment-requirements/announcements/04-project-clarification|thông báo ngày 13/11]], bonus chỉ áp dụng ở M1, sang M2 đây là requirement gốc (K29). Escrow được thiết kế ở M1 dù PP có làm PP-MONEY-U01 ở M1 hay không.
 
 | Nhóm | Phía CP | Cần PP |
 |---|---|---|
@@ -100,7 +100,7 @@ status: proposed
 | Mốc hai tháng (CP-EVENT-U03) | Gần như không thêm việc ngoài CP-EVENT-U02 | Phần hẹn giờ 60 ngày (PP-EVENT-U02) |
 | Full Text Search (CP-SEARCH-M01) | Gửi `matchMode` `ANY`, hiển thị theo `matchScore` | Phần tìm kiếm (PP-SEARCH-M01) và định nghĩa OR hay AND trong contract (B21) |
 
-**Rủi ro đã nêu khi lead chốt.** Nếu PP không làm release và refund thì CP không demo được escrow. Thêm luồng không bắt buộc làm tăng chỗ lệch giữa diagram, data model và contract; mức Good của rubric M1 được mô tả là "several inconsistencies or flaws". Cách giảm: vẽ các luồng bonus tách riêng và ghi rõ là tùy chọn.
+**Rủi ro đã nêu khi lead chốt.** Nếu PP không làm release và refund thì CP không demo được escrow. Thêm luồng không bắt buộc ở M1 làm tăng chỗ lệch giữa diagram, data model và contract; mức Good của rubric M1 được mô tả là "several inconsistencies or flaws". Cách giảm: vẽ các luồng bonus tách riêng và ghi rõ là bonus của M1.
 
 ## 8. Tác động tới quality attributes
 

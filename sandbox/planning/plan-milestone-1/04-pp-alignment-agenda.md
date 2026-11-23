@@ -42,6 +42,9 @@ Buổi gặp đã đặt lịch. Kickoff CP phải diễn ra trước, vì R-10 
 
 ## 2. Câu trả lời cho R-01 đến R-12
 
+> [!info] Bản chính thức
+> Từ ngày 2026-11-24, bảng dưới đây và lập trường B16 (điểm 8 ở mục 1) nằm ở [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions|rationale tích hợp và thanh toán]].
+
 Nguồn: `04-pp-review-of-cp-draft.md` trong repo contract, bản 0.2.0.
 
 | Mục | PP đề nghị | Câu trả lời của CP |

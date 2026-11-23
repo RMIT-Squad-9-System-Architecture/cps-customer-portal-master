@@ -2,10 +2,10 @@
 tags: [group-contract, teamwork, board, pps]
 aliases: [Board Rules and Definition of Done, Quy tắc board và DoD]
 ---
-# 📋 Quy tắc board và Definition of Done của Team 18
+# 📋 Quy tắc board, Definition of Done và stand-up của Team 18
 
 > [!abstract] Tóm tắt
-> Checklist Definition of Done theo loại việc và quy tắc dùng Customer-Portal-Board của Team 18 (Customer Portal), chép từ mục 5 và mục 6 của note chia việc M1 theo trạng thái tối 2026-11-23. Áp dụng cho mọi task của CP trên board; team PP có thể dùng để đối chiếu khi hai team làm chung. DoD riêng của từng task M1 vẫn nằm trong issue của task đó trên board.
+> Checklist Definition of Done theo loại việc và quy tắc dùng Customer-Portal-Board của Team 18 (Customer Portal), chép từ mục 5 và mục 6 của note chia việc M1 theo trạng thái tối 2026-11-23. Mục 3 là quy tắc stand-up, chép từ mục 4 của kế hoạch tuần 23–27/11. Áp dụng cho mọi task của CP trên board; team PP có thể dùng để đối chiếu khi hai team làm chung. DoD riêng của từng task M1 vẫn nằm trong issue của task đó trên board.
 
 **Điều hướng:** ⬆ [[group-contract/00-index|Group Contract]]
 
@@ -82,6 +82,12 @@ Quy tắc khi làm việc trên board:
 - Góp ý của reviewer và cách owner xử lý nằm trong PR hoặc comment của issue (TW-M02). PR ghi "Refs #số-issue" thay vì "Closes", vì workflow mặc định của board chuyển issue vừa đóng thẳng sang Done, bỏ qua Staging.
 - Biên bản stand-up và task "API contract" (T53) nằm ở cột Documentation; review và retrospective (T44, T67) nằm ở cột Retrospective Meeting. Toàn văn biên bản chỉ nằm trong issue, không lưu bản trong vault (K40).
 - Đổi trạng thái task ngay khi bắt đầu hoặc xong một bước, vì thầy chấm việc dùng board thường xuyên (TW-U03).
+
+## 3. Stand-up
+
+Chép từ mục 4 của [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|kế hoạch tuần 23–27/11]].
+
+**Stand-up (TW-S04).** Mỗi tuần ít nhất hai buổi. Biên bản ghi did, do, blocks của từng người và được upload lên Project Board trong 24 giờ sau buổi họp. Nếu squad gặp vấn đề tích hợp trong buổi retrospective với thầy, thầy sẽ đọc các biên bản ghi blocks, và team thiếu biên bản hoặc gây trễ bị trừ điểm teamwork. Vì vậy, việc nào CP đang chờ PP (gateway, review contract, các phần bonus) phải được ghi vào cột blocks.
 
 ## 🔗 Liên kết kiến thức
 - [[design-rationales/01-decisions-log|Decisions Log]]

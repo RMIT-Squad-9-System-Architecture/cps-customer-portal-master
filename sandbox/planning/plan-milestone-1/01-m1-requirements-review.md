@@ -39,6 +39,9 @@ Vì câu này, các điểm ở nhóm C không cần hỏi lecturer. Team tự q
 
 ## 2. Tóm tắt theo bên xử lý
 
+> [!info] Bản chính thức
+> Từ ngày 2026-11-24, cách xử lý đã duyệt của 22 điểm CP tự chốt nằm ở mục 3 của [[design-rationales/01-decisions-log|Decisions Log]]. Note này giữ phần trích đề và phân tích.
+
 | Bên xử lý | Điểm | Ghi chú |
 |---|---|---|
 | Đã có câu trả lời trên Canvas hoặc trong bài giảng | A9, B12, B17, B19, B20, C7 | K24 đến K27, K29, K30, K33 |

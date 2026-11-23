@@ -5,7 +5,7 @@ aliases: [Decisions Log, CP Decisions Log, Nhật ký quyết định CP]
 # 📒 Decisions Log — Các quyết định đang có hiệu lực của Customer Portal
 
 > [!abstract] Tóm tắt
-> Bản chính thức của Decisions Log từ ngày 2026-11-24, cho cả team CP và team PP. Bảng chỉ giữ các quyết định đang có hiệu lực theo thông tin mới nhất tới tối 2026-11-23, kể cả câu trả lời của thầy trên Project Discussion. Các dòng đã bị thay không được chép sang; bản đầy đủ để lưu vết vẫn nằm trong kế hoạch tuần 23–27/11.
+> Bản chính thức của Decisions Log từ ngày 2026-11-24, cho cả team CP và team PP. Bảng chỉ giữ các quyết định đang có hiệu lực theo thông tin mới nhất tới tối 2026-11-23, kể cả câu trả lời của thầy trên Project Discussion. Các dòng đã bị thay không được chép sang; bản đầy đủ để lưu vết vẫn nằm trong kế hoạch tuần 23–27/11. Mục 3 giữ cách xử lý đã duyệt của 22 điểm CP tự chốt (K21).
 
 **Điều hướng:** ⬆ [[design-rationales/00-index|Design Rationales]]
 
@@ -13,11 +13,11 @@ aliases: [Decisions Log, CP Decisions Log, Nhật ký quyết định CP]
 
 - Mã K giữ nguyên số của bản gốc, nên các note và issue đang ghi "K36" vẫn chỉ đúng quyết định.
 - Chín dòng đã bị dòng sau thay hẳn không được chép sang: K01 đến K04, K07, K11, K19, K28 và K34. Chúng vẫn nằm trong [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|kế hoạch tuần 23–27/11]].
-- Bốn dòng được cập nhật khi chép sang, có ghi ở cột Topic: K09 và K10 theo câu trả lời của thầy ngày 23/11, K12 bỏ ý hỏi thầy theo K29, và K33 theo số task và cột mới của board ngày 23/11. Các dòng còn lại giữ nguyên chữ của bản gốc.
+- Bốn dòng được cập nhật khi chép sang, có ghi ở cột Topic: K09 và K10 theo câu trả lời của thầy ngày 23/11, K12 bỏ ý hỏi thầy theo K29, và K33 theo số task và cột mới của board ngày 23/11. K18 và K21 chỉ đổi chỗ trỏ từ note trong sandbox sang bản chính thức: bảng R-01 đến R-12 ở mục 10 của rationale tích hợp, và 22 điểm tự chốt ở mục 3 của note này. Các dòng còn lại giữ nguyên chữ của bản gốc.
 - Cột Source ghi Interview khi lead chốt qua phỏng vấn, và Drift Accepted khi team chấp nhận thay đổi theo đề hoặc câu trả lời của thầy.
 - Quyết định mới ghi tiếp vào bảng này từ K44. Nếu quyết định mới thay một dòng thì bỏ dòng cũ và ghi mã dòng bị thay ở cột Topic, để bảng chỉ còn quyết định đang có hiệu lực.
 
-Các note được nhắc trong bảng: [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|note rà soát]] (K21), [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda|note các điểm chốt với PP]] (K18), [[sandbox/planning/plan-milestone-1/05-m1-task-split|note chia việc]] (K35) và [[c4-rules/01-c4-modeling-rules|note 01 của c4-rules]] (K32). Nguyên văn các câu trả lời của thầy nằm ở [[assignment-requirements/lecturer-answers/00-index|Lecturer Answers]].
+Các note được nhắc trong bảng: [[sandbox/planning/plan-milestone-1/05-m1-task-split|note chia việc]] (K35) và [[c4-rules/01-c4-modeling-rules|note 01 của c4-rules]] (K32). Nguyên văn các câu trả lời của thầy nằm ở [[assignment-requirements/lecturer-answers/00-index|Lecturer Answers]].
 
 ## 2. Các quyết định
 
@@ -34,9 +34,9 @@ Các note được nhắc trong bảng: [[sandbox/planning/plan-milestone-1/01-m
 | K15 | Payment gateway | PayPal sandbox | Có sẵn `payee`, Payouts và authorize rồi capture sau. Stripe cần Connect cho mọi provider và mọi khách nhận tiền. Xem [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|rationale tích hợp và thanh toán]] | Interview | 2026-11-22 |
 | K16 | B15 tài khoản nhận tiền | PP trả `payee` của provider trong Quote (PP-API-06) | Đúng ranh giới contract (PP giữ dữ liệu provider), và escrow release dùng lại được giá trị này | Interview | 2026-11-22 |
 | K17 | Level tích hợp | Kafka cho mọi tương tác như contract 0.2.0, trừ PP-API-01 và PP-API-09. Chỗ nào PP chỉ làm REST thì ghi vào biên bản là PP chọn | Đúng với cả hai cách đọc INT-U01, và PP đã đồng ý danh sách topic | Interview | 2026-11-22 |
-| K18 | R-01 đến R-12 | Chấp nhận cả 12 mục theo bảng trong note các điểm chốt với PP. R-10 là `providerId`, xác nhận ở kickoff. Owner của từng service viết thay đổi vào PR 1.0.0 | Các mục đều chỉ thêm, không phá phần CP đang dùng. Mỗi người có commit trong contract và hiểu API của mình khi interview | Interview | 2026-11-22 |
+| K18 | R-01 đến R-12 | Chấp nhận cả 12 mục theo bảng ở mục 10 của [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|rationale tích hợp]]. R-10 là `providerId`, xác nhận ở kickoff. Owner của từng service viết thay đổi vào PR 1.0.0 | Các mục đều chỉ thêm, không phá phần CP đang dùng. Mỗi người có commit trong contract và hiểu API của mình khi interview | Interview | 2026-11-22 |
 | K20 | Chia việc | Mỗi người một mảng dọc, commit bằng tài khoản của mình. Lead review và giữ phần chung (gateway, discovery, Kafka) | TW-S07 và câu "0 point for the Data Model section" trong rubric M1 | Interview | 2026-11-22 |
-| K21 | 22 điểm tự chốt | Duyệt theo đề xuất trong note rà soát. B8 bàn ở kickoff | Common mục 1 để team tự quyết rồi ghi vào thiết kế. B8 dễ làm dữ liệu lệch về một shard | Interview | 2026-11-22 |
+| K21 | 22 điểm tự chốt | Duyệt theo đề xuất trong note rà soát; cách xử lý đã duyệt nằm ở mục 3 của note này. B8 bàn ở kickoff | Common mục 1 để team tự quyết rồi ghi vào thiết kế. B8 dễ làm dữ liệu lệch về một shard | Interview | 2026-11-22 |
 | K22 | Tên team | Team 17 là Provider Portal, Team 18 là Customer Portal | Khớp với README của contract sau PR #2 | Interview | 2026-11-22 |
 | K23 | Thử PayPal sandbox | Lead tự thử trước buổi gặp PP, thay cho owner order-service. Bốn điểm cần thử: `payee` đưa tiền thẳng tới provider, email PayPal của khách có trong kết quả capture (R-01), authorize rồi capture vào tài khoản platform, và app thứ hai trên cùng tài khoản platform gửi được Payout và refund được (R-03) | Gateway ảnh hưởng cả squad và cần chốt ở buổi gặp, trong khi owner order-service chỉ có sau kickoff | Interview | 2026-11-22 |
 | K24 | Data model của squad (thay K01) | T36 giữ data model của CP. T05 đổi từ C1 thành data model của squad, ghép model CP và PP, hai folder dùng chung một bản | Đề M1 sửa 19/11: "Each Team submits the Squad's Data Model in the team's submission on Canvas" | Interview | 2026-11-22 |
@@ -58,8 +58,38 @@ Các note được nhắc trong bảng: [[sandbox/planning/plan-milestone-1/01-m
 | K42 | Độ dài sprint (thay K34) | Một sprint hai tuần từ 23/11 đến 4/12. Board đã gộp ngày 23/11; T44 thành review giữa sprint, review cuối sprint là T67 | Thông báo Welcome: "Our Sprint duration is two weeks." | Interview | 2026-11-23 |
 | K43 | Ngày kickoff | Kickoff thứ Tư 25/11 vì 24/11 là ngày nghỉ lễ. Các hạn 24/11 (T21, T22, T52, T54) thành 25/11; biên bản kickoff (T41) hạn 26/11 | Thông báo 23/11 (15:24): "tomorrow 24 Nov is a holiday (the Vietnamese Culture Day)" | Interview | 2026-11-23 |
 
+## 3. Các điểm CP tự chốt (K21)
+
+Cách xử lý mà lead duyệt ngày 2026-11-22 cho 22 điểm đề để CP tự quyết, chép từ [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|note rà soát]]; phần trích đề và chỗ chưa rõ của từng điểm vẫn ở note đó. Owner của từng service xác nhận các điểm thuộc mảng của mình ở kickoff ngày 25/11. Shard key của account (B8) và hai business component theo B11 còn chờ team CP chốt từ buổi kickoff. Các điểm A1, A2, A4, A10, B6, B10 và C3 chạm tới contract hoặc phía PP.
+
+| Điểm | Chủ đề | Cách xử lý đã duyệt |
+|---|---|---|
+| A1 | Review cho phòng hay cho provider | Review cho provider, theo mục 2.6, PP SRS và contract. |
+| A2 | Quy tắc email | Theo cách viết của PP-REG-M02. Local-part vẫn không được có dấu chấm, nên cần sửa ví dụ `customer.email` (`linh.nguyen@mail.example`) trong contract. Ví dụ này nằm ở `cp-expected/02-booking-payment.md` (CP tự sửa) và `pp-provided/02-booking-payment.md` (nhờ PP sửa). |
+| A3 | Revocation token | Áp revocation cho mọi account. |
+| A4 | Refund hay payout khi huỷ booking | Theo PP-MONEY-M02 và contract (`RETURN_PAYOUT`); giao diện CP gọi là "return payout". |
+| A7 | Hạn báo sai contribution declaration | Theo mốc chặt hơn là 12 giờ. |
+| A10 | Danh sách tiện ích | Contract đã gộp thành 7 giá trị `Amenity`; bộ lọc của CP hiển thị đủ 7 giá trị. |
+| A12 | Lỗi đánh số trong CP SRS | Trong bảng trace gọi là CP-BOOK-S02a, CP-BOOK-S02b, CP-MONEY-M02a và CP-MONEY-M02b; hiểu "CP-SEARCH-01" là CP-SEARCH-S01. |
+| B3 | BE-M07 và BE-M08 khi backend là Ultimo | Vẫn shard review (theo CP-RATING-U02) và account (theo CP-REG-U03), và vẫn dùng Redis cache, vì rubric Deployment M2 có nhắc "redis cache". |
+| B4 | BE-U02 | Mọi giao tiếp giữa các service của CP đi qua Kafka. |
+| B5 | BE-U03 | Mỗi service một database riêng, có thể nằm chung một PostgreSQL server; diagram vẽ mỗi service một database. |
+| B6 | BE-U04 | Rate limit ở gateway cho request HTTP. Với request Kafka của PP, dùng quota của Kafka theo user SASL của PP. Ghi rõ cách hiểu này trong report. |
+| B8 | Shard key của account | Shard theo country of residence để demo được việc chuyển shard. Khách có thể sống ở bất kỳ nước nào (CP-REG-S04), nên cần một bảng gom các nước vào số shard cố định. |
+| B9 | Ba nhóm booking | Final booking date là ngày check-out. Nhóm 1 gồm booking chưa qua ngày check-out. Nhóm 2 gồm booking đã qua check-out mà chưa review. Nhóm 3 gồm booking đã qua check-out và đã review. Booking đã huỷ nằm ở một tab riêng. |
+| B10 | Thông báo event | Bỏ thông báo nếu khách đã gỡ favorite, và tính 60 ngày. Contract đã ghi cả hai điểm này. Sau thông báo bonus: CP-EVENT-U03 là bonus ở M1 theo [[assignment-requirements/announcements/01-bonus-features-announcement\|thông báo của lecturer]], và là requirement gốc ở M2 (K29). Cách tính 60 ngày vì vậy vẫn cần, và cách xử lý favorite đã gỡ áp cho cả CP-EVENT-U02. |
+| B11 | Business component trong FE-U01 | Chọn hai component nghiệp vụ dùng lại ở nhiều trang, ví dụ form review và form đặt phòng. |
+| B13 | Data model được chấm ở đâu | Vẫn làm data model đầy đủ. Tiêu chí Presentation có mục "Data Model Justification". |
+| C1 | Khoá tài khoản | Khoá 15 phút; khách có thể mở sớm bằng link đặt lại mật khẩu gửi qua email. |
+| C2 | Login bằng phone ở Ultimo | Thêm một bảng định tuyến từ phone sang shard trong Redis, giống như với email. |
+| C3 | Mẫu số của phần trăm preset option | Đã chốt trong contract (CP-API-01). Mẫu số là số review có điểm của subcategory đó rơi vào nhóm sao của option. |
+| C4 | Premium | Không cho mua lại khi gói còn hạn; gửi email vào ngày hết hạn. |
+| C5 | Tài khoản admin | Seed sẵn tài khoản có role ADMIN. Trang admin là một khu vực trong frontend CP mà chỉ role ADMIN vào được. |
+| C6 | Thông báo khi khách đang offline | Giữ thông báo trong hộp thư và hiện khi khách vào lại, nếu lúc đó Premium vẫn còn hạn. |
+
 ## 🔗 Liên kết kiến thức
 - [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|Kế hoạch tuần 23–27/11, bản lưu vết của Decisions Log]]
 - [[assignment-requirements/lecturer-answers/00-index|Lecturer Answers]]
 - [[group-contract/01-board-rules-and-definition-of-done|Quy tắc board và Definition of Done]]
+- [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions|Rationale tích hợp và thanh toán]]
 - [[sandbox/handoffs/handoffs-milestone-1/01-cp-architecture-levels-handoff|Handoff: kiến trúc CP và việc tiếp theo]]

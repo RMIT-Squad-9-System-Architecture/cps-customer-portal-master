@@ -6,7 +6,7 @@ status: proposed
 # 💳 Lập trường của CP về tích hợp với PP và thanh toán — Design Rationale
 
 > [!abstract] Tóm tắt
-> Ngày 2026-11-22, lead kỹ thuật CP chốt lập trường của CP cho năm điểm cần thống nhất với PP: chọn PayPal sandbox, PP trả `payee` của provider trong Quote, escrow giữ tiền ở tài khoản platform dùng chung, Kafka cho mọi tương tác với PP, và thiết kế cả ba nhóm bonus ở M1. Trạng thái `proposed`: phía CP đã chốt, chờ PP đồng ý ở buổi gặp hai lead.
+> Ngày 2026-11-22, lead kỹ thuật CP chốt lập trường của CP cho năm điểm cần thống nhất với PP: chọn PayPal sandbox, PP trả `payee` của provider trong Quote, escrow giữ tiền ở tài khoản platform dùng chung, Kafka cho mọi tương tác với PP, và thiết kế cả ba nhóm bonus ở M1. Trạng thái `proposed`: phía CP đã chốt, chờ PP đồng ý ở buổi gặp hai lead. Từ ngày 2026-11-24, note cũng giữ lập trường B16 (I6) và câu trả lời của CP cho 12 mục review R-01 đến R-12 của PP, chép từ note các điểm chốt với PP.
 
 **Điều hướng:** [[design-rationales/00-index|Design Rationales]] · [[design-rationales/integration-design-rationales/00-index|Integration Rationale Index]] · [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda|Các điểm cần chốt với PP]]
 
@@ -19,15 +19,17 @@ status: proposed
 6. I4: Kafka cho mọi tương tác với PP
 7. I5: Thiết kế ba nhóm bonus ở M1
 8. Tác động tới quality attributes
+9. I6: CP cung cấp favorite và thống kê rating từ Simplex
+10. Câu trả lời cho R-01 đến R-12
 
 ## 1. Bối cảnh
 
 | Hạng mục | Nội dung |
 |---|---|
 | Nguồn yêu cầu | PP-MONEY-M01, PP-MONEY-M02, CP-MONEY-M01, CP-MONEY-U04, CP-SUB-S01, INT-U01 đến INT-U03, thông báo bonus của thầy |
-| Contract | Bản 0.2.0, commit `58d6f94`. Mục R-01 đến R-03 trong `04-pp-review-of-cp-draft.md` |
+| Contract | Bản 0.2.0, commit `58d6f94`. Mục R-01 đến R-12 trong `04-pp-review-of-cp-draft.md` |
 | Điểm chưa rõ liên quan | A5, B15, B16, B18, B21 và B22 trong [[sandbox/planning/plan-milestone-1/01-m1-requirements-review\|note rà soát]] |
-| Quyết định trong kế hoạch tuần | K12 đến K17 và K29 trong [[design-rationales/01-decisions-log\|Decisions Log]] |
+| Quyết định liên quan | K12 đến K18 và K29 trong [[design-rationales/01-decisions-log\|Decisions Log]] |
 
 ## 2. Trạng thái phê duyệt
 
@@ -38,6 +40,8 @@ status: proposed
 | I3 | Escrow giữ tiền ở tài khoản platform dùng chung | Đề xuất, owner order-service chốt chi tiết | Chờ buổi gặp |
 | I4 | Kafka cho mọi tương tác, trừ PP-API-01 và PP-API-09 | Đã chốt | PP đã đồng ý danh sách topic trong review; chờ xác nhận khối lượng |
 | I5 | Thiết kế ba nhóm bonus ở M1 | Đã chốt. Ở M2 cả ba là requirement gốc (K29) | Chờ PP trả lời có thiết kế phần của PP ở M1 không |
+| I6 | CP cung cấp favorite và thống kê rating từ Simplex (B16) | Đã chốt | Chờ PP xác nhận |
+| R-01 đến R-12 | Chấp nhận cả 12 mục review của PP (K18) | Đã chốt; R-10 xác nhận ở kickoff | Chờ PP ghi nhận ở buổi gặp |
 
 ## 3. I1: PayPal sandbox
 
@@ -112,6 +116,33 @@ status: proposed
 | Security | Mỗi team một REST app trên tài khoản platform, nên lộ key của một team không cho phép làm thay team kia. `payee` do PP cung cấp nên CP phải tin dữ liệu của PP |
 | Scalability | Không đổi so với thiết kế hiện tại |
 | Extensibility | Thêm phương thức thanh toán khác nghĩa là thêm một client trong thư viện thanh toán dùng chung của order-service và premium-service |
+
+## 9. I6: CP cung cấp favorite và thống kê rating từ Simplex
+
+**Lập trường.** Theo INT-S01, CP cung cấp các API favorite và thống kê rating ngay từ mức Simplex. Contract đã có các API này, nên PP chỉ cần xác nhận.
+
+**Lý do.** PP cần favorite và thống kê rating từ Simplex (PP-EVENT-S02, PP-RATING-S01), nhưng trong CP SRS hai phần này nằm ở Medium (CP-EVENT-M01, CP-RATING-M03). INT-S01 yêu cầu cung cấp API backend mà team kia cần. CP nhắm tới Ultimo nên đã bao gồm hai phần này (B16 trong [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|note rà soát]]).
+
+## 10. Câu trả lời cho R-01 đến R-12
+
+Câu trả lời của CP cho 12 mục review của PP, chép từ mục 2 của [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda|note các điểm chốt với PP]]. CP chấp nhận cả 12 mục (K18), và owner của từng service viết thay đổi vào PR 1.0.0.
+
+Nguồn: `04-pp-review-of-cp-draft.md` trong repo contract, bản 0.2.0.
+
+| Mục | PP đề nghị | Câu trả lời của CP |
+|---|---|---|
+| R-01 | CP gửi `payment.payoutReceiver` trong PP-API-07 để PP biết gửi khoản payout trả lại vào đâu khi huỷ | Chấp nhận, kiểu `PAYPAL_EMAIL`. CP lấy email PayPal của khách từ thông tin người trả tiền mà PayPal trả về sau khi khách duyệt thanh toán |
+| R-02 | CP gửi `payment.capturedAt`. PP nhận booking nếu tiền được capture trước `expiresAt` của quote | Chấp nhận |
+| R-03 | Chốt gateway trong tuần, dùng chung một tài khoản sandbox của platform cho escrow | Chấp nhận, chọn PayPal, mỗi team một REST app |
+| R-04 | `cityCode` theo mẫu `^[A-Z]{2}-[A-Z]{3}$` | Chấp nhận mẫu. Danh sách giá trị chờ hai team chọn hai nước (K27) |
+| R-05 | Trang provider dùng PP-API-03 `GET /providers/{providerId}` | Chấp nhận |
+| R-06 | Gửi lại yêu cầu huỷ thì trả lại Booking đã lưu (200) thay vì lỗi 409 `ALREADY_CANCELLED` | Chấp nhận |
+| R-07 | Thêm trường tùy chọn `inventory.releasedQuantity` vào CP-API-04 | Chấp nhận |
+| R-08 | Thêm `event.summary` và `reviewCount` vào `EventSuggestion`, thêm `GET /event-suggestions/{favoriteId}` để lấy lại tin bị lỡ | Chấp nhận |
+| R-09 | Topic dead-letter `rs.event.favorite.dlt`, do PP tạo và đọc | Chấp nhận |
+| R-10 | CP ghi rõ shard key của rating trong `cp-provided/01-ratings-reviews.md` | `providerId`, xác nhận ở kickoff |
+| R-11 | Thêm 10 mã lỗi mới | Chấp nhận |
+| R-12 | Ngưỡng rate limit PP áp cho CP: search 50 request mỗi giây, booking 10, gợi ý event 5, cửa sổ trượt 1 giây | Chấp nhận. CP thêm ngưỡng của mình cho request PP gọi vào CP trong cùng PR (B6) |
 
 ## 🔗 Liên kết kiến thức
 - [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda|Các điểm cần chốt với lead PP]]

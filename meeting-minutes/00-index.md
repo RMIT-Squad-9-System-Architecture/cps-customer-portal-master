@@ -5,7 +5,7 @@ aliases: [Meeting Minutes]
 # Meeting Minutes — Mục lục
 
 > [!abstract] Phạm vi
-> Biên bản các cuộc họp dự án, lưu dưới dạng Markdown raw và giữ nguyên nội dung ghi nhận.
+> Folder này không còn dùng để lưu biên bản. Theo câu trả lời của thầy ngày 23/11, biên bản stand-up nằm trong issue ở cột Documentation, còn review và retrospective nằm ở cột Retrospective Meeting của [Customer-Portal-Board](https://github.com/orgs/8Knights-Squad-System-Architecture/projects/4) (K40).
 
 **Điều hướng:** ⬆ [[00-index|🏠 Project Index]]
 

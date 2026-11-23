@@ -61,9 +61,9 @@ Nguồn: `04-pp-review-of-cp-draft.md` trong repo contract, bản 0.2.0.
 
 ## 3. Sau buổi gặp
 
-- [ ] Ghi biên bản vào `meeting-minutes/` và upload lên board trong 24 giờ (TW-S04).
+- [ ] Dán toàn văn biên bản vào issue #43 trên board trong 24 giờ; không lưu bản trong vault (TW-S04, K40).
 - [ ] Ghi vào cột blocks của stand-up những việc CP đang chờ PP.
-- [ ] Cập nhật K12 đến K18, K27, K28 và K34 trong [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|kế hoạch tuần]] nếu PP trả lời khác lập trường của CP.
+- [ ] Cập nhật K12 đến K18, K27 và K36 đến K42 trong [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|kế hoạch tuần]] nếu PP trả lời khác lập trường của CP.
 - [ ] Đổi trạng thái của [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions|rationale tích hợp và thanh toán]] từ `proposed` sang `accepted` với những điểm đã chốt.
 - [ ] Mở PR 1.0.0 theo K18.
 

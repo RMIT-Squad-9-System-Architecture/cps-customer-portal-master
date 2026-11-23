@@ -32,18 +32,21 @@ aliases: [M1 Week 5 Plan, Kế hoạch tuần 23-27/11]
 | Biên bản họp, Project Charter | Chưa có |
 | Project Board | Board `Customer-Portal-Board` (project số 4 của org) đủ 8 cột theo Common mục 4.1, có trường Deadline, Estimate (h), Peer reviewer, Sprint và 63 task (issue #2 đến #64 của repo vault CP) theo [[sandbox/planning/plan-milestone-1/05-m1-task-split\|note chia việc]] |
 
+> [!info] Cập nhật tối 2026-11-23
+> Thầy đã trả lời các câu về PMS, nơi để biên bản, ký hiệu data model và số máy trên Project Discussion. Board có thêm cột Retrospective Meeting, một Sprint 1 từ 23/11 đến 4/12 và task T64 đến T67 (67 item). PR #65 đã merge ngày 22/11. Kickoff hẹn thứ Tư 25/11 vì 24/11 là ngày nghỉ lễ. Các quyết định nằm ở K36 đến K43.
+
 ## 2. Việc ngày 23/11
 
 | # | Việc | Người làm | Ghi chú |
 |---|---|---|---|
 | 1 | Push các note của vault CP lên GitHub trước buổi họp để team đọc trước | Lead | Xong ngày 22/11: PR #1 đã merge |
-| 2 | Gửi email M1 cho thầy theo [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1\|note câu hỏi M1]] | Lead | Xong ngày 22/11. Phần lớn câu hỏi đã có đáp án (K24 đến K29). Còn chờ phần PMS, có trả lời thì chia sẻ với lead PP |
+| 2 | Gửi email M1 cho thầy theo [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1\|note câu hỏi M1]] | Lead | Xong ngày 22/11. Phần lớn câu hỏi đã có đáp án (K24 đến K29). Phần PMS có trả lời ngày 23/11 trên Project Discussion (K36); chia sẻ với lead PP ở dòng 18 của agenda |
 | 3 | Thêm vào board CP các trường deadline, cost/effort estimate (TW-S03) và reviewer (TW-M02), thêm task "API contract" vào cột Documentation, tạo sẵn task cho buổi kickoff | Lead | Xong ngày 22/11, chờ Quan review (T20). Task "API contract" là T53 |
 | 4 | Book slot Progress Meeting (T54). Xem Canvas: bản requirement sửa đổi, lịch interview | Lead | Bản sửa đổi liên quan tới B18 và thông báo bonus |
-| 5 | Họp kickoff team CP, tính là stand-up thứ nhất của tuần | Team CP, lead dẫn | Chưa hẹn. Phải diễn ra trước việc 7. Chương trình ở dưới |
+| 5 | Họp kickoff team CP, tính là stand-up thứ nhất của tuần | Team CP, lead dẫn | Hẹn thứ Tư 25/11, vì 24/11 là ngày nghỉ lễ (K43). Phải diễn ra trước việc 7. Chương trình ở dưới |
 | 6 | Thử PayPal sandbox: `payee`, email người trả tiền, authorize rồi capture vào tài khoản platform, Payouts và refund bằng app thứ hai trên cùng tài khoản | Lead | Làm trước việc 7, thay cho owner order-service (K23). Ghi kết quả vào [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|rationale tích hợp và thanh toán]] |
 | 7 | Gặp lead PP theo [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda\|note các điểm chốt với PP]] | Lead CP và lead PP | Đã đặt lịch. Phải sau việc 5 và việc 6, vì R-10 cần shard key của review, PR 1.0.0 cần tên owner và gateway cần kết quả thử |
-| 8 | Upload biên bản kickoff và biên bản họp với PP lên board trong 24 giờ, lưu bản Markdown vào `meeting-minutes/` | Thư ký buổi họp | TW-S04 |
+| 8 | Dán toàn văn biên bản kickoff và biên bản họp với PP vào issue trên board trong 24 giờ; không lưu bản trong vault | Thư ký buổi họp | TW-S04, K40 |
 
 Chương trình kickoff:
 1. Mỗi người nói việc đã làm (did), việc đang làm (do) và việc bị chặn (blocks).
@@ -54,7 +57,7 @@ Chương trình kickoff:
 6. Mỗi owner xác nhận các điểm tự chốt trong [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|note rà soát]] thuộc mảng của mình (K21).
 7. Xác nhận Quan viết Project Charter của Team 18 (T14, hạn nội bộ 27/11, nộp cùng M1) và Contribution Declaration (T31).
 8. Giao owner viết thay đổi contract cho phần mình sở hữu vào PR 1.0.0 (K18).
-9. Báo các thay đổi tối 22/11: T05 thành data model của squad (K24), bộ [[c4-rules/00-index|C4 rules]] phải đọc trước khi vẽ, sprint hai tuần (K34).
+9. Báo các thay đổi tối 22/11 và 23/11: T05 thành data model gộp của squad (K24, K39), bộ [[c4-rules/00-index|C4 rules]] phải đọc trước khi vẽ, một sprint hai tuần (K42), CP nối PMS qua Search Service và Order Service với task mới T64 đến T67 (K36 đến K38), biên bản chỉ nằm trên board (K40), design pattern khi interview (K41).
 10. Chia việc chuẩn bị Progress Meeting: bản nháp data model và BE container diagram, danh sách việc bị chặn, phỏng vấn thử (T54).
 
 ## 3. Việc còn lại trong tuần
@@ -64,7 +67,9 @@ Chương trình kickoff:
 | Stand-up thứ hai của tuần | Khoảng thứ Năm 26/11 | Upload lên board trong 24 giờ |
 | PR contract 1.0.0, một người PP review | Khoảng 25/11 | Mỗi góp ý của reviewer phải ghi cách xử lý (TW-M02) |
 | Project Charter của Team 18 | 27/11 | Hạn nội bộ. Charter nộp cùng M1 (K26) |
-| Progress Meeting với thầy | Theo slot squad book | T54. Mang theo phần PMS trong email M1 nếu chưa được trả lời |
+| Progress Meeting với thầy | Theo slot squad book | T54. Mang bản nháp kế hoạch PMS (T64) để thầy góp ý |
+| Kế hoạch PMS với squad đối tác | 26/11 | T64 |
+| Contract PMS, phần tìm phòng và phần booking | 28/11 | T65, T66 |
 | Đối chiếu bản requirement sửa đổi | Khi thầy đăng | Nhất là B18 và ba nhóm bonus |
 
 ## 4. Ba yêu cầu teamwork cần làm ngay
@@ -82,14 +87,14 @@ Chương trình kickoff:
 | B12 cấu trúc bài nộp M1 | Đề M1 sửa 19/11: một zip hai folder, có data model của squad. Kiểm group nộp bài trên Canvas | K24, K25 |
 | Project Charter nộp riêng hay trong zip (B19) | Đã trả lời 13/11: nộp cùng M1 | K26 |
 | A9 sub-region của Squad 9 | Đã trả lời 19/11: squad tự chọn hai nước | K27 |
-| B14 PMS | Đã rõ một phần. Còn chờ thầy về mức bắt buộc và BE-U09 | K28 |
+| B14 PMS | Đã trả lời 23/11: mọi team nối PMS; CP nối qua Search Service và Order Service | K36, K37 |
 | Bonus có được tính khi chỉ thiết kế ở M1 (B20) | Không hỏi lại. Bonus chỉ áp dụng ở M1 | K29 |
 | A8 nộp zip ở đâu | Tự quyết: nộp cả Canvas lẫn GitHub | K05 |
 | B1 chọn service cho component diagram backend | Tự quyết: order-service và premium-service | K06 |
 | B17 hạn contract M2 | Đã trả lời trong bài giảng 27/10. Hạn nội bộ 31/12/2026 | K30 |
 | B18 event qua Kafka sau thông báo bonus | Tự quyết: vẫn thiết kế CP-EVENT-U01 và U02 | K08 |
-| A6 Kafka chung máy hay máy riêng | Hỏi thầy, email M2 | K09 |
-| B7 số máy deploy | Hỏi thầy, email M2 | K10 |
+| A6 Kafka chung máy hay máy riêng | Đã trả lời 23/11: chung một máy là đủ, cần đủ ổ cứng cho Kafka | K09, [[sandbox/planning/plan-milestone-2/01-lecturer-questions-m2\|câu hỏi M2]] |
+| B7 số máy deploy | Đã trả lời 23/11: năm máy cho mức HD, hai máy được với điểm thấp hơn | K10, [[sandbox/planning/plan-milestone-2/01-lecturer-questions-m2\|câu hỏi M2]] |
 | A5 và ba nhóm bonus | Thiết kế cả ba ở M1, hỏi PP phần của PP. Ở M2 là requirement gốc | K12, K13, K14, K29 |
 | B15 tài khoản nhận tiền của provider | Chốt với PP: PP trả `payee` trong Quote | K16 |
 | B16 level lệch giữa hai SRS | Chốt với PP: CP cung cấp từ Simplex | Note các điểm chốt với PP |
@@ -155,15 +160,16 @@ Các dòng cũ được giữ nguyên để lưu vết. Dòng K24 trở đi thay
 |---|---|---|---|
 | 1 | Push các note của vault CP | Không | Xong 22/11 (PR #1 đã merge) |
 | 2 | Gửi email M1 | Không | Xong 22/11 |
-| 3 | Kickoff team CP | Việc 1, để team đọc được đề xuất | Chưa hẹn; trước việc 4 |
+| 3 | Kickoff team CP | Việc 1, để team đọc được đề xuất | Thứ Tư 25/11 (K43); trước việc 4 |
 | 4 | Gặp lead PP | Việc 3, để có owner và shard key của review; việc 5, để có kết quả thử gateway | Đã đặt lịch |
 | 5 | Thử PayPal sandbox (lead, K23) | Không | Trước việc 4 |
 | 6 | PR contract 1.0.0 | Việc 3, việc 4 và việc 5 | Khoảng 25/11 |
 | 7 | Project Charter Team 18 | Việc 3, để có người viết | 27/11 |
-| 8 | Data model và diagram | Việc 3 và việc 6, để diagram khớp contract. Model của PP cho T05. Câu trả lời PMS nếu đã có | Khoảng 30/11, riêng T05 ngày 1/12 |
+| 8 | Data model và diagram | Việc 3 và việc 6, để diagram khớp contract. Model của PP cho T05. Contract PMS (T65, T66) cho tên topic `pms.*` | Khoảng 30/11, riêng T05 ngày 1/12 |
 | 9 | Report, luồng tính năng (M1-P02) và justification sáu thuộc tính chất lượng (M1-P03) | Việc 8 | Khoảng 2/12 |
 | 10 | Đóng gói zip, nộp Canvas và GitHub | Việc 7, việc 9, và kiểm group nộp bài (K25) | 4/12 trước 12:00 (T32) |
-| 11 | Gửi email M2 | Việc 10 | Ngay sau 4/12 |
+| 11 | Email M2 | Không cần: hai câu đã có trả lời ngày 23/11 | Xong |
+| 12 | Kế hoạch PMS (T64) và contract PMS (T65, T66) | Việc 3 và buổi họp với squad đối tác | 26/11 và 28/11 |
 
 ## 🔗 Liên kết kiến thức
 - [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1|Câu hỏi cho thầy về M1]]

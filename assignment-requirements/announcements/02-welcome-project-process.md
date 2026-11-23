@@ -29,7 +29,7 @@ Nguồn: [Welcome to System Architecture and Design Course](https://rmit.instruc
 
 ## 2. Ảnh hưởng tới Customer Portal
 
-- Sprint dài hai tuần (K34). CP đề xuất với PP một sprint chung từ 23/11 đến 4/12. Board chỉ đổi sau khi lead báo nhóm chung.
+- Sprint dài hai tuần. Ngày 23/11 board CP đã gộp thành một sprint từ 23/11 đến 4/12 (K34, K42); CP đề xuất PP dùng cùng sprint.
 - Mỗi tuần có hai stand-up kèm biên bản (T41, T43, T45, T46).
 - Người trễ việc được giao một việc nhỏ làm trong hai ngày làm việc. Vẫn trễ thì báo lecturer qua email.
 

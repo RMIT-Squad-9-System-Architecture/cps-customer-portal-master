@@ -42,8 +42,8 @@ Vì câu này, các điểm ở nhóm C không cần hỏi lecturer. Team tự q
 | Bên xử lý | Điểm | Ghi chú |
 |---|---|---|
 | Đã có câu trả lời trên Canvas hoặc trong bài giảng | A9, B12, B17, B19, B20, C7 | K24 đến K27, K29, K30, K33 |
-| Chờ thầy trả lời email M1 gửi ngày 22/11 | Phần còn lại của B14 | K28, [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1\|câu hỏi M1]] |
-| Hỏi thầy, email M2 gửi ngay sau khi nộp M1 | A6, B7 | Danh sách và bản nháp email ở [[sandbox/planning/plan-milestone-2/01-lecturer-questions-m2\|câu hỏi M2]] |
+| Đã trả lời trên Project Discussion ngày 23/11 | B14 | K36, K37, [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1\|câu hỏi M1]] |
+| Đã trả lời trên Project Discussion ngày 23/11, không cần email M2 | A6, B7 | Mục 4 của [[sandbox/planning/plan-milestone-2/01-lecturer-questions-m2\|câu hỏi M2]] |
 | Chốt với PP | A5, B15, B16, B18, B21 | Lập trường của CP ở [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda\|các điểm cần chốt với PP]] |
 | CP tự chốt, ghi vào thiết kế và report | A1 đến A4, A7, A8, A10, A12, B1, B3 đến B6, B8 đến B11, B13, B18, B22, C1 đến C6 | Lead đã duyệt ngày 2026-11-22. Owner của từng service xác nhận các điểm thuộc mảng của mình; B8 bàn ở kickoff |
 | Không cần xử lý | A11, B2 | CP đã chọn Spring Boot, và đã chọn Ultimo cho cả backend lẫn frontend |
@@ -121,7 +121,8 @@ B18 nằm ở cả hai dòng: CP tự chốt phần của CP, và hỏi PP có l
 
 - **Chỗ chưa rõ:** DEP-U04 đặt Kafka chung máy với Gateway và Discovery, còn rubric ghi Kafka ở máy riêng.
 - **Xử lý tạm:** chưa ảnh hưởng M1.
-- **Bên xử lý:** hỏi thầy trong email M2 (K09).
+- **Trả lời (Project Discussion, 23/11, 16:51):** "If you host on a PC, that is surely enough. The Kafka, API Gateway and Service Discovery have very low computing operations, but you may need to give decent storage space for Kafka."
+- **Bên xử lý:** đã có câu trả lời, không cần email M2 (K09).
 
 ### A7. Hạn báo sai contribution declaration
 
@@ -250,7 +251,8 @@ B18 nằm ở cả hai dòng: CP tự chốt phần của CP, và hỏi PP có l
 
 - **Chỗ chưa rõ:** chọn microservices thì có bắt buộc deploy theo level Ultimo không.
 - **Xử lý tạm:** chốt level deploy ở M2; M1 chỉ yêu cầu container diagram và component diagram.
-- **Bên xử lý:** hỏi thầy trong email M2 (K10).
+- **Trả lời (Project Discussion, 23/11, 16:51):** "You can deploy in two machines and accept and lower Deployment mark. The 5 machines setting is for HD Deployment requirements."
+- **Bên xử lý:** đã có câu trả lời, không cần email M2; chốt số máy ở M2 (K10).
 
 ### B8. Shard key của account
 
@@ -328,9 +330,9 @@ B18 nằm ở cả hai dòng: CP tự chốt phần của CP, và hỏi PP có l
 > **PP-PMS-S02** (PP SRS trang 13): Permit the agreed cross-platform customer/room operations only while the premium membership is active.
 
 - **Đã rõ:** thông báo 26/10 ghi "This semester also includes an "Ultra HD" requirement involving collaboration across Squads." PP SRS mục 3 ghi "implementation ownership agreed by the two integrating squads.", nên ai xây và host là do hai squad thoả thuận, với máy dùng chung theo DEP-U05. "Premium membership" ở PP-PMS-S02 được hiểu là gói PMS của provider, vì PP SRS mục 2.9 tách gói này khỏi Premium của khách. Lead cho biết đã có squad đối tác, nhưng vault chưa ghi số squad.
-- **Chỗ còn chưa rõ:** PMS bắt buộc tới mức nào, và BE-U09 có bắt CP tự nối PMS không. PP-API-13 ghi CP không nối, nhưng đó mới là đề xuất của PP.
-- **Xử lý tạm:** CP không nối trực tiếp với PMS; ghi BE-U09 là điểm mở trong thiết kế.
-- **Bên xử lý:** chờ thầy trả lời email M1 cho phần còn chưa rõ (K28).
+- **Trả lời (Project Discussion, 23/11, 16:51):** "The PMS would require every team in the participating Squads to contribute and connect to this PMS." Thầy không trả lời PMS lưu gì: "draft a plan first, then we can discuss your solution".
+- **Quyết định ngày 2026-11-23:** CP nối PMS qua Search Service và Order Service (K36). Lập trường của CP cho kế hoạch PMS: PMS giữ bản sao các phòng được chia sẻ (K37).
+- **Bên xử lý:** squad đối tác và PP, qua kế hoạch PMS (T64) và contract PMS (T65, T66).
 
 ### B15. Tài khoản nhận tiền của provider ở Medium
 
@@ -483,7 +485,7 @@ Các điểm dưới đây thuộc phạm vi của câu "teams document … in t
 > **TW-U02** (Common trang 8): Invalid tasks must be strictly less than 10% of all tasks moved to Done during the milestone.
 
 - **Trả lời (Canvas 13/11):** mỗi team một board: "every team has their own GitHub Project."
-- **Quyết định ngày 2026-11-22:** board riêng cho CP (K19, K33). Board `Customer-Portal-Board` đã có đủ 8 cột, các trường Deadline, Estimate (h), Peer reviewer, Sprint và 63 task.
+- **Quyết định ngày 2026-11-22:** board riêng cho CP (K19, K33). Board `Customer-Portal-Board` đã có đủ 8 cột, các trường Deadline, Estimate (h), Peer reviewer, Sprint và 63 task. Ngày 2026-11-23 thêm cột Retrospective Meeting, gộp thành một sprint và thêm T64 đến T67 (K40, K42).
 
 ## 6. Không phải lỗi của đề
 

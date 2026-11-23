@@ -229,7 +229,7 @@ Mô tả đầy đủ của từng điểm nằm ở [[sandbox/planning/plan-mil
 |---|---|---|
 | E1 | Level tích hợp: CP đã chốt Kafka cho mọi tương tác, trừ hai API chỉ chạy REST (K17), chờ PP xác nhận | Quyết định service nào chạy Kafka consumer cho partner |
 | E2 | Escrow là bonus ở M1 và requirement gốc ở M2 (A5, K29) | order-service thiết kế escrow ở M1 (K12). Phần release và refund chờ PP xác nhận |
-| E3 | PMS và BE-U09 (B14) | Nếu lecturer yêu cầu CP tự nối PMS thì cần thêm một adapter, có thể đặt trong search-service |
+| E3 | PMS và BE-U09 (B14) | Đã trả lời ngày 23/11: CP phải nối PMS. Không thêm service mới: search-service gửi yêu cầu tìm phòng của squad đối tác tới PMS, order-service đặt phòng qua PMS bằng cùng saga và các component `partner/` (K36) |
 | E4 | Tài khoản nhận tiền của provider (B15) | Ảnh hưởng tới thư viện client của payment gateway mà Order và Premium dùng chung |
 
 ## 9. Bảng chốt cho buổi họp

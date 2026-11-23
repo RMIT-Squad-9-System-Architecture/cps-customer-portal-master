@@ -134,7 +134,7 @@ Biên bản họp là record nên nằm ở cột Documentation (Common mục 4.
 | T41 | Biên bản kickoff, tính là stand-up thứ nhất của tuần | Dat | 1 |
 | T42 | Biên bản buổi gặp lead PP | Lam | 0,5 |
 | T43 | Biên bản stand-up khoảng 26/11 | Bach Nguyen | 0,5 |
-| T44 | Biên bản Sprint 1 review và retrospective, khoảng 29/11 (TW-S05) | Lam | 1,5 |
+| T44 | Biên bản review và retrospective giữa sprint, khoảng 29/11, cột Retrospective Meeting (TW-S05, K42) | Lam | 1,5 |
 | T45 | Biên bản stand-up khoảng 30/11 | Quan | 0,5 |
 | T46 | Biên bản stand-up khoảng 3/12. Diễn tập interview tách thành T55; phần review và retrospective tách thành T67 | Ngoc | 0,5 |
 | T67 | Biên bản review và retrospective cuối sprint, cột Retrospective Meeting, issue #69 (K40) | Ngoc | 1 |
@@ -196,7 +196,7 @@ Khi tạo task trên board, chép checklist của loại việc vào phần mô 
 **DOC, biên bản họp**
 - [ ] Ghi did, do và blocks của từng người (TW-S04)
 - [ ] Việc đang chờ PP hoặc thầy ghi ở blocks
-- [ ] Upload lên board trong 24 giờ sau buổi họp, lưu bản Markdown vào `meeting-minutes/`
+- [ ] Toàn văn nằm trong issue trên board trong 24 giờ sau buổi họp; không lưu bản trong vault (K40)
 - [ ] Kiểm tra: biên bản có đủ người dự, quyết định và action item
 - [ ] Reviewer đã kiểm tra và comment trên issue (TW-M02)
 
@@ -211,7 +211,7 @@ Khi tạo task trên board, chép checklist của loại việc vào phần mô 
 |---|---|
 | T05 Data model của squad | Có entity của cả CP và PP, ghi bên sở hữu. Mọi đường nối là tham chiếu ID theo contract. Đánh dấu dữ liệu sao chép. Kiểm tra bằng ba luồng booking, review và favorite event. Hai folder nộp bài dùng cùng một bản |
 | T14 Project Charter | Nộp cùng M1 (Canvas 13/11). Đủ các mục của template trên Canvas, milestone theo sprint hai tuần, có chữ ký của năm người. Thành viên theo thứ tự roster. Cả team đồng ý ở stand-up khoảng 26/11. Bản cuối lưu trong `group-contract/` |
-| T20 Board | Có trường Deadline (Date), Estimate (Number, đơn vị giờ), Peer reviewer (Single select gồm năm người và PP reviewer) và Sprint (Iteration, đang chờ gộp thành 23/11 đến 4/12 theo K34). Có task "API contract" ở cột Documentation. Mọi việc trong note này và việc của lead trong kế hoạch tuần đều có task với assignee, deadline, estimate, reviewer và DoD |
+| T20 Board | Có trường Deadline (Date), Estimate (Number, đơn vị giờ), Peer reviewer (Single select gồm năm người và PP reviewer) và Sprint (Iteration, đã gộp thành một Sprint 1 từ 23/11 đến 4/12, K42). Có cột Retrospective Meeting ngay sau Documentation (K40). Có task "API contract" ở cột Documentation. Mọi việc trong note này và việc của lead trong kế hoạch tuần đều có task với assignee, deadline, estimate, reviewer và DoD |
 | T21 Quyền GitHub | Mọi thành viên có quyền write trên vault CP và repo contract. Thành viên hai team khớp roster. Mỗi người push thử được một branch |
 | T22 Quy ước C4 và khung justification | Quy ước vẽ C4 của thầy nằm trong `c4-rules/`. Khung năm phần kèm một đoạn mẫu nằm trong note 04 của `c4-rules/`. Team được nhắc đọc ở stand-up trước khi vẽ |
 | T30 Ghép report | Report có data model của CP, hai container diagram, bốn component diagram, luồng tính năng và sáu thuộc tính chất lượng (M1-D01, M1-P02, M1-P03). Kiểm tra: tên service, topic, entity và API khớp giữa report, diagram, data model và contract. Mọi mã requirement của CP trỏ được tới diagram hoặc data model, hoặc được ghi là điểm mở. Thuật ngữ thống nhất (M1-P04) |
@@ -230,15 +230,15 @@ Khi tạo task trên board, chép checklist của loại việc vào phần mô 
 |---|---|
 | T17 | Chỉ ra hai UI element và hai business component dùng headless (FE-U01) |
 | T24 | README của contract không còn chờ thầy giao sub-region |
-| T26, T27 | Kafka thể hiện bằng topic, không thành hộp. PMS (BE-U09) ghi là điểm mở |
+| T26, T27 | Kafka thể hiện bằng topic, không thành hộp. PMS vẽ là hệ thống ngoài, nối với Search Service và Order Service (BE-U09, K36) |
 | T46 | Review kết quả đã làm, và retrospective ghi điều hiệu quả, rào cản, rủi ro, cải thiện (TW-S05) |
 
 ## 6. Quy tắc trên board
 
-Board [Customer-Portal-Board](https://github.com/orgs/8Knights-Squad-System-Architecture/projects/4) có đủ 8 cột theo Common mục 4.1. Ngày 22/11 lead đã chuẩn bị board cho M1 (T20, đang chờ Quan review):
-- Thêm bốn trường: Deadline, Estimate (h), Peer reviewer và Sprint. Sprint là trường iteration gồm Sprint 1 (23–29/11) và Sprint 2 (30/11–4/12). Trường reviewer phải đặt tên Peer reviewer vì GitHub giữ tên Reviewer cho trường Reviewers có sẵn, và trường có sẵn đó chỉ hiện reviewer của pull request.
+Board [Customer-Portal-Board](https://github.com/orgs/8Knights-Squad-System-Architecture/projects/4) có đủ 8 cột theo Common mục 4.1, cộng cột Retrospective Meeting từ ngày 23/11 (K40). Ngày 22/11 lead đã chuẩn bị board cho M1 (T20, đang chờ Quan review):
+- Thêm bốn trường: Deadline, Estimate (h), Peer reviewer và Sprint. Sprint là trường iteration; lúc tạo gồm Sprint 1 (23–29/11) và Sprint 2 (30/11–4/12), từ ngày 23/11 gộp thành một Sprint 1 từ 23/11 đến 4/12 (K42). Trường reviewer phải đặt tên Peer reviewer vì GitHub giữ tên Reviewer cho trường Reviewers có sẵn, và trường có sẵn đó chỉ hiện reviewer của pull request.
 - Tạo 53 task là issue #2 đến #54 (tối cùng ngày thêm #55 đến #64, xem mục 9) của repo `cps-customer-portal-master`, giao cho owner, gắn milestone "Milestone 1" (riêng bảy feature T57 đến T63 chưa giao, không gắn milestone, mang nhãn `enhancement`) và một trong tám nhãn: `data-model`, `architecture`, `ux-ui`, `report` (bốn mảng đóng góp của TW-S07), `api-contract`, `teamwork`, `minutes`, `optional`.
-- Lúc tạo, task của Sprint 1 nằm ở Sprint Backlog. Task của Sprint 2 nằm ở Product Backlog và chuyển sang Sprint Backlog ở buổi Sprint 1 review. Biên bản và T53 nằm ở Documentation.
+- Lúc tạo, task của tuần đầu nằm ở Sprint Backlog. Task của tuần cuối nằm ở Product Backlog và chuyển sang Sprint Backlog ở buổi review giữa sprint (T44). Biên bản stand-up và T53 nằm ở Documentation; review và retrospective (T44, T67) nằm ở Retrospective Meeting.
 - Nội dung task viết bằng tiếng Anh vì thầy đọc board khi chấm. Mỗi issue có bảng owner, reviewer, hạn, giờ, sprint và checklist DoD lấy từ mục 5.
 
 - Từ Sprint Backlog trở đi, task phải có assignee, deadline, estimate và DoD dạng checklist (TW-S03, Common mục 4.1).
@@ -261,7 +261,7 @@ Khi một việc còn chờ, owner ghi vào cột blocks của stand-up (TW-S04)
 | T33, T34 | Shard key của review (R-10) | Chốt ở kickoff |
 | T37, T38 | Business component cho FE component diagram (việc 11 của handoff) | Chốt ở kickoff |
 | T05 | Data model của PP | Xin lead PP, chưa có thì ghi blocks |
-| T26, T27 | PMS và BE-U09: thầy trả lời và squad đối tác thống nhất (K28) | Ghi là điểm mở, chưa vẽ |
+| T26, T27, T02, T04 | Contract PMS: squad đối tác review tên topic và field (T65, T66) | Vẽ theo tên tạm `pms.*`, sửa khi contract được merge (K36) |
 | T32 | Biết group nộp bài trên Canvas là team hay squad | Làm một zip hai folder theo đề M1 |
 
 ## 8. Quyền GitHub
@@ -270,7 +270,7 @@ Kiểm tra bằng `gh` ngày 22/11:
 - Kiểm lại lúc 18:54: cả tám sinh viên đều là owner của org, nên không ai bị chặn commit dù quyền cấp team còn thiếu.
 - Thành viên hai team chưa khớp roster: lbibi1805-dot nằm trong Team 18, còn ngocbduong và ddl0620 nằm trong Team 17.
 
-T21 chỉ còn sửa thành viên hai team và cho mỗi người push thử một branch, hạn 24/11.
+T21 chỉ còn sửa thành viên hai team và cho mỗi người push thử một branch, hạn 25/11 (dời vì 24/11 là ngày nghỉ lễ, K43).
 
 ## 9. Điều chỉnh tối 22/11
 

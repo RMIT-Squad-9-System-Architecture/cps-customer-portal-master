@@ -32,7 +32,7 @@ Chỉ cập nhật trạng thái khi có bằng chứng trong tài liệu hoặc
 | `group-contract/` | Lưu nội quy, cam kết và quy trình phối hợp của dự án. |
 | `group-contract/pool/` | Theo dõi điểm/đóng góp từng thành viên cùng tiêu chí và bằng chứng; không tự chấm hoặc ghi điểm nếu chưa có căn cứ/xác nhận. |
 | `knowledge/` | Lưu kiến thức vận dụng cần tham khảo, đánh giá và cân nhắc trong dự án. |
-| `meeting-minutes/` | Lưu biên bản họp dạng Markdown raw. Giữ nguyên nội dung ghi nhận; chỉ bổ sung cấu trúc metadata/điều hướng cần thiết theo Obsidian Skills. |
+| `meeting-minutes/` | Không dùng để lưu biên bản. Thầy trả lời ngày 23/11: "the meeting minutes and retrospective meetings must be included in the corresponding column of your GitHub Project, NOT inside your GitHub repository (the code base) or any other platform". Biên bản stand-up nằm trong issue ở cột Documentation, review và retrospective ở cột Retrospective Meeting của Customer-Portal-Board (K40). Folder giữ lại để không gãy liên kết. |
 | `obsidian-skills/` | Chuẩn tài liệu bắt buộc. Mọi tài liệu viết hoặc chỉnh sửa trong dự án phải strictly follow các quy định tại đây. |
 | `sandbox/` | Lưu planning theo dự án/task và handoffs. Handoff có thể ngắn gọn, nhưng phải liên kết tới tài liệu liên quan; khi tạo rationale mới, thêm liên kết tới rationale trong handoff thích hợp. |
 | `technical-documents/` | Lưu tài liệu kỹ thuật, kiến trúc, SRS/technical updates và các thay đổi kỹ thuật. Mọi thay đổi code/thiết kế kỹ thuật phải cập nhật tài liệu liên quan tại đây. |
@@ -49,7 +49,7 @@ Mọi thư mục dùng để chứa tài liệu Markdown phải có `00-index.md
 - `00-index.md` là mục lục, không phải note nội dung: có frontmatter `tags: [moc, ...]`, H1, abstract, link lên index cha và bảng danh sách các note/thư mục con.
 - Dùng wikilink đường dẫn đầy đủ theo quy ước vault; cập nhật index của thư mục và index cha khi thêm, đổi tên hoặc xóa tài liệu.
 - Mermaid phải tương thích với Obsidian và đảm bảo tương phản chữ/nền theo guidelines. Chart phải khai báo đúng cú pháp plugin; radar dùng thang 1–5 và `beginAtZero: true`.
-- Biên bản họp giữ nội dung raw; không diễn giải lại quyết định hay phát biểu. Có thể thêm frontmatter, tiêu đề, abstract và điều hướng để đáp ứng chuẩn.
+- Biên bản họp giữ nội dung raw; không diễn giải lại quyết định hay phát biểu. Biên bản nằm trong mô tả issue trên board, nên không có frontmatter: loại họp, kênh họp và sprint ghi trong bảng thông tin buổi họp (K40).
 
 ## 3a. Quy tắc bắt buộc khi vẽ C4
 

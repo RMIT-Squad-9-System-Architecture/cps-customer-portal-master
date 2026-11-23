@@ -74,6 +74,9 @@ Chương trình kickoff:
 
 ## 4. Ba yêu cầu teamwork cần làm ngay
 
+> [!info] Bản chính thức
+> Từ ngày 2026-11-24, quy tắc stand-up dưới đây nằm ở mục 3 của [[group-contract/01-board-rules-and-definition-of-done|Quy tắc board và Definition of Done]].
+
 **Stand-up (TW-S04).** Mỗi tuần ít nhất hai buổi. Biên bản ghi did, do, blocks của từng người và được upload lên Project Board trong 24 giờ sau buổi họp. Nếu squad gặp vấn đề tích hợp trong buổi retrospective với thầy, thầy sẽ đọc các biên bản ghi blocks, và team thiếu biên bản hoặc gây trễ bị trừ điểm teamwork. Vì vậy, việc nào CP đang chờ PP (gateway, review contract, các phần bonus) phải được ghi vào cột blocks.
 
 **Project Charter (TW-E04, M1-D02).** Nộp cùng M1, trong folder của team. [[assignment-requirements/announcements/04-project-clarification|Thông báo ngày 13/11]] đã thay chữ "before Milestone 1" của đề (K26). Thiếu Charter thì bị trừ 2 điểm (P4).

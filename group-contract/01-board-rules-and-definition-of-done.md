@@ -76,6 +76,7 @@ Cách dựng board:
 - Nội dung task viết bằng tiếng Anh vì thầy đọc board khi chấm. Mỗi issue có bảng owner, reviewer, hạn, giờ, sprint và checklist DoD lấy từ mục 1.
 
 Quy tắc khi làm việc trên board:
+- Issue chỉ dẫn tới nguồn chính thức: đề, Canvas và các folder chính thức của vault. Không dẫn tới `sandbox/`, vì sandbox chỉ là planning đang làm dở. Nội dung nào task cần mà chỉ có trong sandbox thì chép sang folder chính thức trước rồi mới dẫn tới.
 - Từ Sprint Backlog trở đi, task phải có assignee, deadline, estimate và DoD dạng checklist (TW-S03, Common mục 4.1).
 - Task đi lần lượt qua Sprint Backlog, In-Progress, Review, Staging và Done. M1 không cần cột Deployment. Task bỏ qua một cột, hoặc vào Done khi DoD chưa tick hết, là task không hợp lệ, và số task không hợp lệ phải dưới 10% số task vào Done (TW-U02).
 - Với việc thiết kế, team coi Staging là bước đã merge vào `main` và đã đối chiếu với phần liên quan của người khác.

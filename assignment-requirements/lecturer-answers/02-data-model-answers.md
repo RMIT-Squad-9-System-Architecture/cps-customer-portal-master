@@ -36,7 +36,7 @@ Nguồn: [Project Discussion](https://rmit.instructure.com/courses/181252/discus
 
 ## 2. Ảnh hưởng tới Customer Portal
 
-- Crow's foot hay ký hiệu khác đều được, nhưng phải dùng nhất quán trên toàn data model. Hai team có cùng một data model nên phải thống nhất ký hiệu với nhau; CP chọn crow's foot và thống nhất với PP (K39).
+- Crow's foot hay ký hiệu khác đều được, nhưng phải dùng nhất quán trên toàn data model. Hai team có cùng một data model nên phải thống nhất ký hiệu với nhau. CP chọn crow's foot, giống cách PP mô tả trong câu hỏi của mình, nhưng hai team chưa ghi lại việc thống nhất (K39).
 - Phải thiết kế theo database per service. Chia data model theo boundary của từng service giúp thầy bàn về kiến trúc, nên T36 và T05 vẽ mỗi service một boundary (K39).
 - Tham chiếu giữa các service vẽ bằng foreign key hay đường nét đứt "reference by ID" đều được, miễn nhất quán; CP vẽ nét đứt (K39).
 - Data model của squad: thầy muốn bản gộp CP và PP (K24, K39, T05). Nếu bản gộp quá lớn thì để ảnh trong folder nộp bài và đặt hyperlink trong tài liệu (T05, T32).

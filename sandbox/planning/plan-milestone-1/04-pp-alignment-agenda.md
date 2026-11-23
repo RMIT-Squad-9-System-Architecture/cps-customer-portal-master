@@ -30,14 +30,15 @@ Buổi gặp đã đặt lịch. Kickoff CP phải diễn ra trước, vì R-10 
 | 8 | Favorite và thống kê rating từ Simplex (B16) | CP cung cấp các API này ngay từ Simplex theo INT-S01, contract đã có | Chỉ cần xác nhận | B16 |
 | 9 | R-01 đến R-12 | Chấp nhận cả 12 mục theo mục 2 | Ghi nhận câu trả lời | K18 |
 | 10 | PR contract 1.0.0 | Owner của từng service bên CP viết phần mình. Bản 1.0.0 gồm 12 mục của mục 2, trường `payee`, ngưỡng rate limit phía CP và ví dụ email không có dấu chấm ở local-part (A2) | Cử một người PP review PR. PP sửa ví dụ email `linh.nguyen@...` trong `pp-provided/02-booking-payment.md`. Mỗi góp ý ghi cách xử lý (TW-M02) | TW-M02, A2 |
-| 11 | Câu hỏi gửi thầy | CP đã gửi email M1 ngày 22/11, và phần lớn đã có đáp án trên Canvas hoặc trong đề | Không gửi lại các câu đó. CP chia sẻ câu trả lời về PMS khi có | [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1\|Câu hỏi M1]], K31 |
+| 11 | Câu hỏi gửi thầy | CP đã gửi email M1 ngày 22/11, và phần lớn đã có đáp án trên Canvas hoặc trong đề | Không gửi lại các câu đó. Câu trả lời về PMS có ngày 23/11 (dòng 18, K36) | [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1\|Câu hỏi M1]], K31 |
 | 12 | Tên team | Team 17 là Provider Portal, Team 18 là Customer Portal, như README của contract | Xác nhận | K22 |
 | 13 | Progress Meeting | Squad book đúng một slot ở tuần 5 | Ai book và giờ nào. Việc hai team đang chờ nhau có trong biên bản của cả hai bên | T54, TW-S04 |
-| 14 | Sprint hai tuần | Một sprint chung từ 23/11 đến 4/12 | Đồng ý đổi từ sprint một tuần | K34 |
+| 14 | Sprint hai tuần | Một sprint chung từ 23/11 đến 4/12; board CP đã gộp ngày 23/11 | Đồng ý đổi từ sprint một tuần | K34, K42 |
 | 15 | Hai nước | Hai team cùng chọn, khác sub-region của squad đối tác PMS | Kết quả PP tìm nước, rồi cùng chốt `cityCode` | K27, R-04 |
 | 16 | Mức 80% cho team 3 người | Việc bỏ phần nào là của PP | PP làm 100% Ultimo hay dùng mức 80%. Nếu bỏ thì gửi mã requirement trước khi merge contract ngày 27/11 | Thông báo 13/11, PP5 |
-| 17 | Data model của squad | CP ghép một bản cho cả hai folder, không vẽ C1 của squad | Gửi bản nháp data model của PP và cử người review T05, hạn 1/12 | K24, T05 |
-| 18 | PMS và PP-API-13 | Giữ "CP never connects to the PMS" ở mức đề xuất tới khi thầy trả lời BE-U09 | Không ghi là đã chốt trong contract 1.0.0 | K28, B14 |
+| 17 | Data model của squad | CP ghép một bản gộp đầy đủ cho cả hai folder, không vẽ C1 của squad. Ký hiệu chung: crow's foot, mỗi service một boundary, tham chiếu bằng ID vẽ nét đứt, vẽ bằng draw.io (thầy trả lời PP ngày 23/11, 17:19) | Đồng ý ký hiệu; gửi bản nháp data model của PP và cử người review T05, hạn 1/12 | K24, K39, T05 |
+| 18 | PMS và PP-API-13 | Thầy trả lời ngày 23/11: mọi team đều nối PMS. CP nối qua Search Service và Order Service; PP đăng các phòng được chia sẻ lên PMS. Câu "CP never connects to the PMS" của PP-API-13 phải sửa | PP sửa PP-API-13 khi contract PMS được merge; cùng viết kế hoạch PMS với squad đối tác (T64) | K36, K28 cũ |
+| 19 | PMS lưu gì | CP đề xuất PMS giữ bản sao các phòng được chia sẻ, kèm rating; booking được chuyển tới PP sở hữu phòng | PP cho ý kiến trước buổi họp với squad đối tác | K37 |
 
 ## 2. Câu trả lời cho R-01 đến R-12
 

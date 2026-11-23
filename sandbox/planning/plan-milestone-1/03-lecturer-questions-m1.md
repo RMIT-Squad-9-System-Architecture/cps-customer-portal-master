@@ -74,14 +74,14 @@ Team 18 (Customer Portal), Squad 9
 
 ## 3. Đáp án đã có
 
-Đối chiếu tối 2026-11-22. Không gửi lại câu nào trong bảng.
+Đối chiếu tối 2026-11-22; câu 4 cập nhật tối 2026-11-23 theo trả lời trên Project Discussion. Không gửi lại câu nào trong bảng.
 
 | # | Kết luận | Nguồn | Quyết định |
 |---|---|---|---|
 | 1 | Đã trả lời: nộp cùng M1, mỗi team một bản | [[assignment-requirements/announcements/04-project-clarification\|13/11]]: "The Project Charter is submitted on Milestone 1, NOT before Milestone 1, as we started the project late." | K26 |
 | 2 | Trả lời phần lớn: một zip hai folder, có data model của squad, không còn System Design của squad. Còn tự kiểm group nộp bài | [[assignment-requirements/milestone-1/01-milestone-1-overview\|Đề M1 sửa 19/11]]: "One representative of the Squad submits a zip file containing two folders." và "Each Team submits the Squad's Data Model in the team's submission on Canvas" | K24, K25 |
 | 3 | Đã trả lời: squad tự chọn hai nước | [[assignment-requirements/announcements/08-group-formation\|19/11]]: "Furthermore, since the squad number is set, I will not appoint a country to your squad to avoid further confusion. You are free to choose two countries at the interest of your squad to implement your system in Milestone 2 ;)" | K27 |
-| 4 | Trả lời một phần: PMS là Ultra HD giữa các squad, ai xây và host do hai squad thoả thuận. Còn chờ mức bắt buộc và BE-U09 | [[assignment-requirements/announcements/03-group-assignment-release\|26/10]]: "This semester also includes an "Ultra HD" requirement involving collaboration across Squads." PP SRS mục 3: "implementation ownership agreed by the two integrating squads." | K28 |
+| 4 | Đã trả lời ngày 23/11: mọi team của hai squad phải đóng góp và nối PMS; bằng chứng M1 là contract PMS riêng, mỗi squad giữ một bản; mock của squad đối tác được tính điểm. Câu "PMS giữ bản sao hay chỉ chuyển request" thầy không trả lời, squad tự viết kế hoạch | Project Discussion, thread 3, 23/11 lúc 16:51: "The PMS would require every team in the participating Squads to contribute and connect to this PMS." và "This will be another API contract that you develop with the other squad. Each of you keep a copy of your PMS contract in your repository." | K36, K37 |
 | 5 | Không cần hỏi lại: bonus chỉ ở M1, M2 phải code. Bonus M1 tính trên thiết kế là suy luận của team | [[assignment-requirements/announcements/04-project-clarification\|13/11]]: "Note that the bonus features applied only to Milestone 1, Milestone 2 still have the original requirements." | K29 |
 
 ## 4. Sau khi thầy trả lời
@@ -91,9 +91,9 @@ Team 18 (Customer Portal), Squad 9
 - [x] Cập nhật các điểm tương ứng trong note rà soát.
 - [ ] Câu 2: kiểm group nộp bài trên Canvas là team hay squad.
 - [ ] Câu 3: chốt hai nước và danh sách thành phố với PP cho `cityCode` (R-04).
-- [ ] Câu 4: cập nhật K28 và container diagram backend nếu PMS phải có mặt.
+- [x] Câu 4: K36 thay K28; container diagram backend vẽ PMS nối với Search Service và Order Service (23/11).
 - [ ] Báo PP các đáp án ảnh hưởng cả squad.
-- [ ] Phần PMS chưa được trả lời thì mang tới Progress Meeting.
+- [ ] Phần PMS thầy để squad tự quyết (PMS lưu gì, ai xây phần nào): mang kế hoạch PMS (T64) tới Progress Meeting.
 
 ## 🔗 Liên kết kiến thức
 - [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|Kế hoạch tuần 23–27/11]]

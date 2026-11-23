@@ -5,7 +5,7 @@ aliases: [Lecturer Questions M2, Câu hỏi cho thầy về M2]
 # ✉️ Câu hỏi cho thầy về Milestone 2 — Danh sách và bản nháp email
 
 > [!abstract] Tóm tắt
-> Hai câu hỏi về cách deploy ở M2, còn lại từ ba câu lead CP chọn ngày 2026-11-22. Câu hạn contract (B17) đã bỏ, vì bài giảng 27/10 ở phút 14 đã trả lời: "And this is on Friday of week 4 and Friday of week 10." Thứ Sáu tuần 10 là 1/1/2027, và CP giữ hạn nội bộ 18:00 ngày 31/12/2026 (K30). Hai câu còn lại không ảnh hưởng bài M1, nên email gửi ngay sau khi nộp M1 và sau khi đối chiếu lại Canvas.
+> Hai câu hỏi về cách deploy ở M2, còn lại từ ba câu lead CP chọn ngày 2026-11-22. Câu hạn contract (B17) đã bỏ, vì bài giảng 27/10 ở phút 14 đã trả lời: "And this is on Friday of week 4 and Friday of week 10." Thứ Sáu tuần 10 là 1/1/2027, và CP giữ hạn nội bộ 18:00 ngày 31/12/2026 (K30). Hai câu còn lại không ảnh hưởng bài M1, nên email gửi ngay sau khi nộp M1 và sau khi đối chiếu lại Canvas. Ngày 2026-11-23 thầy đã trả lời cả hai trên Project Discussion (mục 4), nên không cần gửi email.
 
 **Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-2/00-index|Milestone 2 Planning]] · [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1|Câu hỏi cho thầy về M1]]
 
@@ -13,6 +13,7 @@ aliases: [Lecturer Questions M2, Câu hỏi cho thầy về M2]
 1. Danh sách câu hỏi
 2. Bản nháp email
 3. Trước khi gửi và sau khi thầy trả lời
+4. Đáp án đã có
 
 ## 1. Danh sách câu hỏi
 
@@ -54,9 +55,20 @@ Team 18 (Customer Portal), Squad 9
 
 - [ ] Trước khi gửi: xem bản requirement sửa đổi và các thông báo trên Canvas đã trả lời câu nào chưa, bỏ câu đã có câu trả lời.
 - [ ] Trước khi gửi: hỏi lead PP có muốn được CC không, vì A6 liên quan tới máy dùng chung.
-- [ ] Ghi nguyên văn câu trả lời vào một mục mới của note này, kèm ngày nhận.
+- [x] Ghi nguyên văn câu trả lời vào một mục mới của note này, kèm ngày nhận (mục 4).
 - [ ] Cập nhật K09, K10 trong [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|kế hoạch tuần]] và điểm A6, B7 trong [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|note rà soát]].
 - [ ] Ghi biến và máy deploy vào `technical-documents/devops/` theo câu trả lời câu 1 và câu 2.
+
+## 4. Đáp án đã có
+
+Hai câu được đăng trên Project Discussion ngày 2026-11-23 (thread 3, cùng bài với câu hỏi của team PP) và thầy trả lời lúc 16:51. Không gửi email cho hai câu này.
+
+| # | Kết luận | Nguồn | Quyết định |
+|---|---|---|---|
+| 1 | Đã trả lời: Kafka, API Gateway và Service Discovery chung một máy là đủ; cần cho Kafka đủ ổ cứng | "If you host on a PC, that is surely enough. The Kafka, API Gateway and Service Discovery have very low computing operations, but you may need to give decent storage space for Kafka." | K09 |
+| 2 | Đã trả lời: năm máy là yêu cầu của mức HD; hai máy vẫn được, điểm Deployment thấp hơn | "You can deploy in two machines and accept and lower Deployment mark. The 5 machines setting is for HD Deployment requirements." | K10 |
+
+Cùng câu trả lời, thầy cho biết năm nay chưa có tiền thuê máy: có thể chạy trên laptop với ngrok (có thể không chạy trong mạng RMIT), build Docker image để thành viên khác pull về chạy, hoặc dùng tài khoản free tier của cloud.
 
 ## 🔗 Liên kết kiến thức
 - [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1|Câu hỏi cho thầy về M1]]

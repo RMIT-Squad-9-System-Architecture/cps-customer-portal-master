@@ -27,7 +27,7 @@ status: proposed
 | Nguồn yêu cầu | PP-MONEY-M01, PP-MONEY-M02, CP-MONEY-M01, CP-MONEY-U04, CP-SUB-S01, INT-U01 đến INT-U03, thông báo bonus của thầy |
 | Contract | Bản 0.2.0, commit `58d6f94`. Mục R-01 đến R-03 trong `04-pp-review-of-cp-draft.md` |
 | Điểm chưa rõ liên quan | A5, B15, B16, B18, B21 và B22 trong [[sandbox/planning/plan-milestone-1/01-m1-requirements-review\|note rà soát]] |
-| Quyết định trong kế hoạch tuần | K12 đến K17 và K29 trong [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan\|kế hoạch tuần 23–27/11]] |
+| Quyết định trong kế hoạch tuần | K12 đến K17 và K29 trong [[design-rationales/01-decisions-log\|Decisions Log]] |
 
 ## 2. Trạng thái phê duyệt
 
@@ -115,7 +115,7 @@ status: proposed
 
 ## 🔗 Liên kết kiến thức
 - [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda|Các điểm cần chốt với lead PP]]
-- [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|Kế hoạch tuần 23–27/11]]
+- [[design-rationales/01-decisions-log|Decisions Log]]
 - [[design-rationales/architecture-design-rationales/02-cp-bounded-context-proposal|Đề xuất bounded context CP]]
 - [[design-rationales/architecture-design-rationales/03-be-component-diagram-selection|Rationale chọn component diagram backend]]
 - [[assignment-requirements/announcements/01-bonus-features-announcement|Thông báo chuyển ba nhóm requirement thành bonus]]

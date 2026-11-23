@@ -25,8 +25,8 @@ Nguồn: [Group Assignment is Released](https://rmit.instructure.com/courses/181
 
 ## 2. Ảnh hưởng tới Customer Portal
 
-- PMS là việc giữa các squad ở mức Ultra HD. Ngày 23/11 thầy trả lời thêm trên Project Discussion: cả bốn team của hai squad đều đóng góp và nối PMS (K36).
+- PMS là việc giữa các squad ở mức Ultra HD. Ngày 23/11 thầy trả lời thêm trên Project Discussion ([[assignment-requirements/lecturer-answers/01-squad-9-clarification-answers|nguyên văn]]): cả bốn team của hai squad đều đóng góp và nối PMS (K36).
 - Câu hỏi chung về đề thì xem và hỏi ở Project Discussion, sau khi đã đối chiếu các thông báo (K31).
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|Kế hoạch tuần và Decisions Log]]
+- [[design-rationales/01-decisions-log|Decisions Log]]

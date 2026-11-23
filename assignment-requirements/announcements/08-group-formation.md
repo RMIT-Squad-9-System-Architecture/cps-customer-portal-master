@@ -29,4 +29,4 @@ Nguồn: [Group Formation Published](https://rmit.instructure.com/courses/181252
 - Hai SRS ghi squad đối tác PMS phục vụ một sub-region khác, nên so với vùng của họ trước khi chốt.
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|Kế hoạch tuần và Decisions Log]]
+- [[design-rationales/01-decisions-log|Decisions Log]]

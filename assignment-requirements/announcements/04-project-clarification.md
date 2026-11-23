@@ -42,6 +42,6 @@ Nguồn: [Project Clarification](https://rmit.instructure.com/courses/181252/dis
 - CP có 5 người nên làm 100%. PP có 3 người, được làm 80% functional requirement, nên cần hỏi phần PP bỏ có chạm API mà CP dùng không (điểm 16 của agenda).
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|Kế hoạch tuần và Decisions Log]]
+- [[design-rationales/01-decisions-log|Decisions Log]]
 - [[assignment-requirements/announcements/01-bonus-features-announcement|Thông báo bonus]]
 - [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda|Các điểm cần chốt với lead PP]]

@@ -31,5 +31,5 @@ Nguồn: [Milestone 1 - Progress Meeting - Hanoi Campus](https://rmit.instructur
 - Link sheet không chép vào vault vì repo sẽ public trước hạn nộp.
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|Kế hoạch tuần và Decisions Log]]
+- [[design-rationales/01-decisions-log|Decisions Log]]
 - [[assignment-requirements/announcements/05-m1-progress-meeting-sgs|Progress Meeting của Milestone 1]]

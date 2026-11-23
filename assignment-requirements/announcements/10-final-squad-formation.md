@@ -41,5 +41,5 @@ Phần trả lời của lecturer lúc 15:24 cùng ngày:
 - Design pattern: thêm vào buổi tập interview (T55), câu hỏi interview của các diagram và mỗi đoạn report (K41).
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|Kế hoạch tuần và Decisions Log]]
+- [[design-rationales/01-decisions-log|Decisions Log]]
 - [[assignment-requirements/announcements/07-week-4-solid|SOLID khi interview]]

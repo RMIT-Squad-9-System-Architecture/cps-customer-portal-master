@@ -11,9 +11,10 @@ aliases: [Group Contract, Project Rules]
 
 ## 📚 Danh sách
 
-| # | Thư mục | Nội dung |
+| # | Thư mục / tài liệu | Nội dung |
 |---|---|---|
 | 01 | [[group-contract/pool/00-index\|Pool]] | Theo dõi điểm/đóng góp thành viên dựa trên bằng chứng |
+| 02 | [[group-contract/01-board-rules-and-definition-of-done\|Quy tắc board và Definition of Done]] | Quy tắc dùng Customer-Portal-Board và checklist DoD theo loại việc |
 
 ## 🔗 Liên kết kiến thức
 - [[meeting-minutes/00-index|Meeting Minutes]]

@@ -26,4 +26,4 @@ Nguồn: [GitHub Username of the Course Coordinator](https://rmit.instructure.co
 - Đã kiểm tra ngày 22/11: TriHuynh00 là member của org và đọc được các repo của squad.
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|Kế hoạch tuần và Decisions Log]]
+- [[design-rationales/01-decisions-log|Decisions Log]]

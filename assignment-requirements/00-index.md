@@ -19,6 +19,7 @@ aliases: [Assignment Requirements, Assessment Requirements]
 | 04 | [[assignment-requirements/milestone-1/00-index\|Milestone 1]] | Yêu cầu, deliverables và rubric Milestone 1 |
 | 05 | [[assignment-requirements/milestone-2/00-index\|Milestone 2]] | Yêu cầu và deliverables Milestone 2 |
 | 06 | [[assignment-requirements/announcements/00-index\|Announcements]] | Thông báo chính thức của lecturer làm thay đổi requirement |
+| 07 | [[assignment-requirements/lecturer-answers/00-index\|Lecturer Answers]] | Câu trả lời của lecturer cho câu hỏi về project, chép nguyên văn |
 
 ## 🔗 Liên kết kiến thức
 - [[AGENTS|Project Rules and State]]

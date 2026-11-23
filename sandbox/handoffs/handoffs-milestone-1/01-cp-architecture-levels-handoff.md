@@ -31,6 +31,7 @@ Lý do, lựa chọn thay thế và trade-offs nằm ở [[design-rationales/arc
 | [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|Lập trường tích hợp và thanh toán]] | Phía CP đã chốt; chờ PP đồng ý |
 | [[sandbox/planning/plan-milestone-1/01-m1-requirements-review\|Rà soát requirements M1]] | 41 điểm; mục 2 của note gom các điểm theo bên xử lý |
 | [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan\|Kế hoạch tuần 23–27/11]] | Việc ngày 23/11, chương trình kickoff, Decisions Log |
+| [[design-rationales/01-decisions-log\|Decisions Log]] | Bản chính thức từ 24/11, chỉ giữ các quyết định đang có hiệu lực |
 | [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1\|Câu hỏi cho thầy về M1]] | Đã gửi email ngày 22/11. Mọi câu đã có đáp án; phần PMS có trả lời ngày 23/11 (K36) |
 | [[sandbox/planning/plan-milestone-2/01-lecturer-questions-m2\|Câu hỏi cho thầy về M2]] | Hai câu về deploy đã có trả lời ngày 23/11, không cần gửi email |
 | [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda\|Các điểm cần chốt với lead PP]] | Đã đặt lịch gặp; kickoff CP và việc thử PayPal phải xong trước |

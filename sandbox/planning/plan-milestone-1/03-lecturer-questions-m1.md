@@ -74,6 +74,9 @@ Team 18 (Customer Portal), Squad 9
 
 ## 3. Đáp án đã có
 
+> [!info] Nguyên văn
+> Nguyên văn câu trả lời của thầy trên Project Discussion ngày 23/11 nằm ở [[assignment-requirements/lecturer-answers/01-squad-9-clarification-answers|Lecturer Answers]].
+
 Đối chiếu tối 2026-11-22; câu 4 cập nhật tối 2026-11-23 theo trả lời trên Project Discussion. Không gửi lại câu nào trong bảng.
 
 | # | Kết luận | Nguồn | Quyết định |

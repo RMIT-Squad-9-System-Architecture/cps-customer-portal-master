@@ -34,4 +34,4 @@ Nguồn: [Welcome to System Architecture and Design Course](https://rmit.instruc
 - Người trễ việc được giao một việc nhỏ làm trong hai ngày làm việc. Vẫn trễ thì báo lecturer qua email.
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|Kế hoạch tuần và Decisions Log]]
+- [[design-rationales/01-decisions-log|Decisions Log]]

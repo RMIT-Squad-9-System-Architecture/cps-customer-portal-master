@@ -106,6 +106,9 @@ Chương trình kickoff:
 
 ## 6. Decisions Log
 
+> [!info] Bản chính thức
+> Từ ngày 2026-11-24, bản chính thức nằm ở [[design-rationales/01-decisions-log|Decisions Log]] và chỉ giữ các quyết định đang có hiệu lực. Bảng dưới đây giữ để lưu vết; quyết định mới ghi vào bản chính thức.
+
 Các dòng cũ được giữ nguyên để lưu vết. Dòng K24 trở đi thay hoặc cập nhật dòng cũ được nêu ở cột Topic, và khi hai dòng khác nhau thì dòng mới thắng.
 
 | ID | Topic | Decision | Rationale | Source | Date |

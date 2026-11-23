@@ -44,7 +44,7 @@ Câu ARCH-D02 có hai chỗ đọc được hai cách:
 | Người chốt | Lam Dao Duc (ddl0620), lead kỹ thuật CP |
 | Ngày | 2026-11-22 |
 | Trạng thái | Đã chốt, phụ thuộc cách chia service. Team xác nhận cùng R1 đến R7 ở kickoff |
-| Có hỏi thầy không | Không, vì cặp này đúng với mọi cách đọc (K06 trong [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan\|kế hoạch tuần]]) |
+| Có hỏi thầy không | Không, vì cặp này đúng với mọi cách đọc (K06 trong [[design-rationales/01-decisions-log\|Decisions Log]]) |
 
 ## 3. Bằng chứng cho từng service
 
@@ -134,6 +134,6 @@ Quyết định này không đổi thiết kế hệ thống, chỉ chọn phầ
 
 ## 🔗 Liên kết kiến thức
 - [[design-rationales/architecture-design-rationales/02-cp-bounded-context-proposal|Đề xuất bounded context CP]]
-- [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|Kế hoạch tuần 23–27/11]]
+- [[design-rationales/01-decisions-log|Decisions Log]]
 - [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|Rà soát requirements M1]]
 - [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions|Rationale: lập trường tích hợp và thanh toán của CP]]

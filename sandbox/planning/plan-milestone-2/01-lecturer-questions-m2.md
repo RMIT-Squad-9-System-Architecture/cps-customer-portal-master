@@ -61,6 +61,9 @@ Team 18 (Customer Portal), Squad 9
 
 ## 4. Đáp án đã có
 
+> [!info] Nguyên văn
+> Nguyên văn câu trả lời của thầy trên Project Discussion ngày 23/11 nằm ở [[assignment-requirements/lecturer-answers/01-squad-9-clarification-answers|Lecturer Answers]].
+
 Hai câu được đăng trên Project Discussion ngày 2026-11-23 (thread 3, cùng bài với câu hỏi của team PP) và thầy trả lời lúc 16:51. Không gửi email cho hai câu này.
 
 | # | Kết luận | Nguồn | Quyết định |

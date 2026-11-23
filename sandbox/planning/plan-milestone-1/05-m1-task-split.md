@@ -153,6 +153,9 @@ Biên bản họp là record nên nằm ở cột Documentation (Common mục 4.
 
 ## 5. Definition of Done
 
+> [!info] Bản chính thức
+> Từ ngày 2026-11-24, DoD theo loại việc nằm ở [[group-contract/01-board-rules-and-definition-of-done|Quy tắc board và Definition of Done]]. DoD riêng của từng task vẫn ở mục này và trong issue trên board.
+
 Khi tạo task trên board, chép checklist của loại việc vào phần mô tả của issue (TW-U01). Mọi loại trừ DOC kết thúc bằng hai mục chung:
 - [ ] Reviewer đã góp ý, owner ghi cách xử lý từng góp ý trong PR hoặc comment của issue (TW-M02)
 - [ ] Đã merge vào `main` và đối chiếu với phần liên quan của người khác (cột Staging)
@@ -234,6 +237,9 @@ Khi tạo task trên board, chép checklist của loại việc vào phần mô 
 | T46 | Review kết quả đã làm, và retrospective ghi điều hiệu quả, rào cản, rủi ro, cải thiện (TW-S05) |
 
 ## 6. Quy tắc trên board
+
+> [!info] Bản chính thức
+> Từ ngày 2026-11-24, quy tắc trên board nằm ở [[group-contract/01-board-rules-and-definition-of-done|Quy tắc board và Definition of Done]]. Mục này giữ để lưu vết.
 
 Board [Customer-Portal-Board](https://github.com/orgs/8Knights-Squad-System-Architecture/projects/4) có đủ 8 cột theo Common mục 4.1, cộng cột Retrospective Meeting từ ngày 23/11 (K40). Ngày 22/11 lead đã chuẩn bị board cho M1 (T20, đang chờ Quan review):
 - Thêm bốn trường: Deadline, Estimate (h), Peer reviewer và Sprint. Sprint là trường iteration; lúc tạo gồm Sprint 1 (23–29/11) và Sprint 2 (30/11–4/12), từ ngày 23/11 gộp thành một Sprint 1 từ 23/11 đến 4/12 (K42). Trường reviewer phải đặt tên Peer reviewer vì GitHub giữ tên Reviewer cho trường Reviewers có sẵn, và trường có sẵn đó chỉ hiện reviewer của pull request.

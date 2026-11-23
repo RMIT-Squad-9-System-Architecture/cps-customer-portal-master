@@ -30,4 +30,4 @@ Nguồn: [Recording and Simulation for Week 4](https://rmit.instructure.com/cour
 - Buổi diễn tập interview có phần SOLID cho từng người (T55).
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-1/02-m1-week-5-plan|Kế hoạch tuần và Decisions Log]]
+- [[design-rationales/01-decisions-log|Decisions Log]]

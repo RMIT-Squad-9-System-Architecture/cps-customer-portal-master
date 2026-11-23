@@ -25,7 +25,7 @@ Nguồn: [Group Assignment is Released](https://rmit.instructure.com/courses/181
 
 ## 2. Ảnh hưởng tới Customer Portal
 
-- PMS là việc giữa các squad ở mức Ultra HD. Phần còn chờ lecturer trả lời ghi ở K28.
+- PMS là việc giữa các squad ở mức Ultra HD. Ngày 23/11 thầy trả lời thêm trên Project Discussion: cả bốn team của hai squad đều đóng góp và nối PMS (K36).
 - Câu hỏi chung về đề thì xem và hỏi ở Project Discussion, sau khi đã đối chiếu các thông báo (K31).
 
 ## 🔗 Liên kết kiến thức

@@ -149,7 +149,7 @@ Khi tài liệu khóa học xung đột với bộ rule này, làm theo bộ rul
 | Tên topic với PP | `kafka_data_<gửi>_to_<nhận>` | Tên trong API contract | ARCH-D06 và M1-P04 yêu cầu nhất quán |
 | Nhãn giao thức HTTP | `[HTTPS, JSON]` | Thêm chữ REST | ARCH-D05 |
 | Frontend headless | Layered thêm Headless Components | Modularized thêm Headless Components | FE-U01 dựa trên FE-M01 và FE-M02 |
-| Phạm vi component diagram backend | Vẽ các module lân cận | Chỉ vẽ đường tới PP, PayPal, event giữa hai service được chọn, cùng gateway và nơi lưu dữ liệu service dùng | ARCH-D02 và [[design-rationales/architecture-design-rationales/03-be-component-diagram-selection\|rationale chọn component diagram]] |
+| Phạm vi component diagram backend | Vẽ các module lân cận | Chỉ vẽ đường tới PP, PMS (nếu service nối PMS, K36), PayPal, event giữa hai service được chọn, cùng gateway và nơi lưu dữ liệu service dùng | ARCH-D02 và [[design-rationales/architecture-design-rationales/03-be-component-diagram-selection\|rationale chọn component diagram]] |
 | Tên hộp in đậm | In đậm | Cỡ chữ lớn hơn | Excalidraw không có chữ đậm |
 
 **Chỗ thầy chưa nói rõ, bản convention đã chọn một cách:**

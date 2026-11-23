@@ -48,6 +48,7 @@ Vẽ đúng các diagram đề gọi tên, đúng số lượng, còn cách vẽ
 | Database | `<Name> Database [Container: PostgreSQL Database]` | Dưới cùng, trong Customer Portal, ngoài Backend |
 | Redis | `<Vai trò> [Container: Redis]`, mỗi instance một vai trò một hộp | Cạnh database |
 | PP | `Provider Portal [Partner system]` | Ngoài Customer Portal |
+| PMS | `Property Management System (PMS) [Software System]`, dùng chung giữa hai squad | Ngoài Customer Portal, góc trên bên phải, phía trên PP |
 | PayPal, email, SSO | `<Tên dịch vụ> [Software System]` | Ngoài Customer Portal, gom theo loại |
 
 | Từ | Đến | Nhãn |
@@ -65,9 +66,10 @@ Vẽ đúng các diagram đề gọi tên, đúng số lượng, còn cách vẽ
 | Service hoặc API Gateway | Redis khác mà nó dùng | Read/Write `<dữ liệu>` |
 | Service | PP, và chiều ngược lại | Mục đích `[Kafka, <topic>]`, không qua gateway |
 | Service | PP, với PP-API-01 và PP-API-09 | Mục đích `[REST over HTTPS, JSON]`, hai API này chỉ chạy REST |
+| Search Service, Order Service | PMS, và chiều ngược lại | Mục đích `[Kafka, <topic pms.*>]` theo contract PMS, không qua gateway (BE-U09) |
 | Service | Hệ thống ngoài | Mục đích và giao thức thật, ví dụ `[OAuth2]` |
 
-PMS chưa vẽ cho tới khi thầy trả lời về BE-U09.
+PMS vẽ là hệ thống ngoài dùng chung giữa hai squad. Thầy trả lời ngày 23/11 rằng mọi team phải nối với PMS, nên Search Service và Order Service có đường tới PMS (K36). Tên topic `pms.*` theo contract PMS (T65, T66); trước khi contract được merge, ghi trong note cạnh diagram rằng tên là tạm.
 
 ### 2.2 Component: backend
 

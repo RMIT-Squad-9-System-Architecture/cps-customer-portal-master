@@ -5,7 +5,7 @@ aliases: [Announcements, Thông báo của lecturer]
 # Announcements — Mục lục
 
 > [!abstract] Phạm vi
-> Các thông báo chính thức của lecturer liên quan tới project, lưu nguyên văn hoặc trích nguyên văn, kèm ảnh hưởng tới Customer Portal. Đã đối chiếu đủ 18 thông báo trên Canvas tối 2026-11-22.
+> Các thông báo chính thức của lecturer liên quan tới project, lưu nguyên văn hoặc trích nguyên văn, kèm ảnh hưởng tới Customer Portal. Đã đối chiếu đủ 19 thông báo trên Canvas tối 2026-11-23.
 
 **Điều hướng:** ⬆ [[assignment-requirements/00-index|Assignment Requirements]]
 
@@ -22,6 +22,7 @@ aliases: [Announcements, Thông báo của lecturer]
 | 07 | [[assignment-requirements/announcements/07-week-4-solid\|SOLID khi interview]] | 19/11 | Interview có hỏi cách áp dụng SOLID |
 | 08 | [[assignment-requirements/announcements/08-group-formation\|Danh sách squad và chọn nước]] | 19/11 | Lecturer không giao vùng, squad tự chọn hai nước |
 | 09 | [[assignment-requirements/announcements/09-coordinator-github-username\|Tài khoản GitHub của lecturer]] | 20/11 | Mời TriHuynh00 |
+| 10 | [[assignment-requirements/announcements/10-final-squad-formation\|Danh sách squad cuối cùng, ngày nghỉ 24/11]] | 23/11 | Mời lecturer và đồng đội vào repo trong ngày; 24/11 nghỉ lễ; design pattern sẽ bị hỏi |
 
 ## 🔗 Liên kết kiến thức
 - [[sandbox/planning/plan-milestone-1/01-m1-requirements-review|Rà soát requirements M1]]

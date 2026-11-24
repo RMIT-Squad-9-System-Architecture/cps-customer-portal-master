@@ -53,7 +53,7 @@ One box, not two (multi-instance rule MI-1 to MI-3 in `c4-rules/03`). The Securi
 |---|---|
 | Runtime | Spring Boot (Java 21), Spring Kafka, Spring Data JPA, Flyway per database |
 | Databases (one connection string each, BE-U03) | `Review Routing Database [Container: PostgreSQL Database]`: shard directory, customer index, preset options. `Review Shard 1 Database`, `Review Shard 2 Database`, `Review Shard 3 Database` `[Container: PostgreSQL Database]`: reviews, archive, outbox; shard key `providerId`. One cylinder per shard (O4, MI-7) |
-| Cache | `Cache [Container: Redis]`: `review:shard:{providerId}` and `review:stats:{providerId}:{scope}` (cache-aside, 5-minute expiry, deleted on change); `review:answered:{correlationId}` (answers already sent to PP, 1-hour expiry, contract 8.3) |
+| Cache | `Cache [Container: Redis]`: `review:shard:{providerId}` (no expiry, rewritten when a provider moves shard); `review:stats:{providerId}:{scope}` and `review:summary:{providerId}` (cache-aside, 5-minute expiry, deleted on change); `review:answered:{correlationId}` (answers already sent to PP, 1-hour expiry, contract 8.3). Same keys as section 6 of the data model (T34) |
 | Token revocation | `Token Revocation [Container: Redis]`, the dedicated instance owned by identity-service (CP-LOGIN-M04); review-service only reads it |
 
 Box names for the two Redis instances are assumptions until T26 (Lam) names them; keep them identical across diagrams.

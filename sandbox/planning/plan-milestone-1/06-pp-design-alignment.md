@@ -46,6 +46,8 @@ aliases: [PP Design Alignment, Đối chiếu thiết kế CP và PP]
 ## 3. Câu trả lời của CP cho các điểm PP đang chờ
 
 > Ngày 24/11, C1, C3 và C9 đã thành quyết định chính thức: K45, K46 và K47 trong [[design-rationales/01-decisions-log|Decisions Log]], với phần quy ước ở [[technical-documents/sdd/04-data-model-conventions|quy ước data model]] trên `main` (PR #79). Data model review-service (T34) đã vẽ lại theo quy ước và merge (PR #74).
+>
+> Tối 24/11, PP trả lời note này và nhận mọi điểm trong đó. C4, P1, C5, C7 và luật tên topic ở X11 thành K48 đến K52 (PR #81). Các thay đổi contract X1 đến X11 đưa vào PR #3 của contract.
 
 | # | Điểm PP đang chờ | Nguồn bên PP | Câu trả lời của CP |
 |---|---|---|---|

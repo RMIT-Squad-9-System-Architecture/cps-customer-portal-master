@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2265 2251" width="2265" height="2251">
+<rect x="0" y="0" width="2265" height="2251" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="32" fill="#1a1a1a" xml:space="preserve"><tspan x="20" y="51.36">[Data Model - Crow's Foot ERD] Customer Portal - Review Service</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#424949" xml:space="preserve"><tspan x="20" y="85.68">Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-24 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).</tspan></text>
+<rect x="20" y="140" width="1500" height="600" rx="0" fill="#FDFEFE" stroke="#1a1a1a" stroke-width="2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#1a1a1a" xml:space="preserve"><tspan x="50" y="183.52">How to read this diagram</tspan></text>
+<rect x="220" y="214" width="14" height="32" rx="0" fill="#7E5109" stroke="#1a1a1a" stroke-width="1"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1a1a1a" xml:space="preserve"><tspan x="250" y="235.68">exactly one</tspan></text>
+<polyline points="60,230 220,230" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="211,238 211,222" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="205,238 205,222" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="220" y="260" width="14" height="32" rx="0" fill="#7E5109" stroke="#1a1a1a" stroke-width="1"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1a1a1a" xml:space="preserve"><tspan x="250" y="281.68">zero or one</tspan></text>
+<polyline points="60,276 220,276" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="211,284 211,268" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<ellipse cx="197.5" cy="276" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<rect x="220" y="306" width="14" height="32" rx="0" fill="#7E5109" stroke="#1a1a1a" stroke-width="1"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1a1a1a" xml:space="preserve"><tspan x="250" y="327.68">one or many</tspan></text>
+<polyline points="60,322 220,322" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="220,331 203,322 220,313" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="197,330 197,314" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="220" y="352" width="14" height="32" rx="0" fill="#7E5109" stroke="#1a1a1a" stroke-width="1"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1a1a1a" xml:space="preserve"><tspan x="250" y="373.68">zero or many</tspan></text>
+<polyline points="60,368 220,368" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="220,377 203,368 220,359" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="192.5" cy="368" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="60,430 220,430" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1a1a1a" xml:space="preserve"><tspan x="250" y="435.68">FK inside one database (enforced)</tspan></text>
+<polyline points="60,470 220,470" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1a1a1a" xml:space="preserve"><tspan x="250" y="463.68">reference by ID, no DB constraint: other service,</tspan><tspan x="250" y="483.68">other database of the same service, or object storage</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#424949" xml:space="preserve"><tspan x="60" y="539.7">The symbol next to a table says how many rows of THAT table</tspan><tspan x="60" y="558.45">relate to one row at the other end of the line.</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#424949" xml:space="preserve"><tspan x="60" y="604.7">Grey dashed table = reference-only copy of another</tspan><tspan x="60" y="623.45">service's key (stub). The real table lives in that service.</tspan><tspan x="60" y="642.2">Stubs sit OUTSIDE this service's boundary. Each referenced</tspan><tspan x="60" y="660.95">service gets ONE dashed box, named after it, holding all its stubs.</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#1a1a1a" xml:space="preserve"><tspan x="720" y="228.72">Key column:</tspan><tspan x="720" y="246.22">PK  primary key            FK  foreign key, same database</tspan><tspan x="720" y="263.72">UK  unique                 SK  shard key column</tspan><tspan x="720" y="281.22">RF  reference by ID (dashed line), never a DB foreign key</tspan><tspan x="720" y="298.72">Several PK rows form one composite key; several UK rows</tspan><tspan x="720" y="316.22">form one composite unique constraint.</tspan><tspan x="720" y="333.72"></tspan><tspan x="720" y="351.22">Type column:</tspan><tspan x="720" y="368.72">ENUM(A, B, C)   enumerated type, every allowed value listed</tspan><tspan x="720" y="386.22">X NULL          nullable; every other column is NOT NULL</tspan><tspan x="720" y="403.72">TEXT            free text with no length limit</tspan><tspan x="720" y="421.22">TIMESTAMPTZ     stored in UTC</tspan><tspan x="720" y="438.72"></tspan><tspan x="720" y="456.22">Header tag (second line of each table):</tspan><tspan x="720" y="473.72">global (not sharded)  table in the review_routing database</tspan><tspan x="720" y="491.22">shard: 1 | 2 | 3      one copy of the table in each review shard</tspan><tspan x="720" y="508.72"></tspan><tspan x="720" y="526.22">Patterns: archived_* = archive table; *_directory = which</tspan><tspan x="720" y="543.72">shard holds a row; Redis box = cache keys, values and expiry.</tspan></text>
+<rect x="420" y="820" width="1825" height="1282.5" rx="0" fill="#FCF8F2" stroke="#7E5109" stroke-width="2.5" stroke-dasharray="10 7"/>
+<rect x="20" y="1144.5" width="260" height="158" rx="0" fill="#FBFCFC" stroke="#283593" stroke-width="2" stroke-dasharray="10 7"/>
+<rect x="20" y="1352.5" width="260" height="555" rx="0" fill="#FBFCFC" stroke="#5D6D7E" stroke-width="2" stroke-dasharray="10 7"/>
+<rect x="500" y="1010" width="291" height="114.5" rx="0" fill="#ffffff" stroke="#7E5109" stroke-width="2"/>
+<rect x="500" y="1010" width="291" height="46" rx="0" fill="#7E5109" stroke="#7E5109" stroke-width="2"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="16" fill="#ffffff" xml:space="preserve"><tspan x="512" y="1030.68">provider_directory</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="12" fill="#ffffff" xml:space="preserve"><tspan x="512" y="1047.76">global (not sharded)</tspan></text>
+<rect x="502" y="1080" width="287" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#922B21" xml:space="preserve"><tspan x="512" y="1077.72">PK,RF</tspan><tspan x="512" y="1095.22">FK</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#1a1a1a" xml:space="preserve"><tspan x="568.02" y="1077.72">provider_id</tspan><tspan x="568.02" y="1095.22">shard_id</tspan><tspan x="568.02" y="1112.72">assigned_at</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="681.264" y="1077.72">UUID</tspan><tspan x="681.264" y="1095.22">SMALLINT</tspan><tspan x="681.264" y="1112.72">TIMESTAMPTZ</tspan></text>
+<rect x="500" y="1200.5" width="233" height="114.5" rx="0" fill="#ffffff" stroke="#7E5109" stroke-width="2"/>
+<rect x="500" y="1200.5" width="233" height="46" rx="0" fill="#7E5109" stroke="#7E5109" stroke-width="2"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="16" fill="#ffffff" xml:space="preserve"><tspan x="512" y="1221.18">customer_review</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="12" fill="#ffffff" xml:space="preserve"><tspan x="512" y="1238.26">global (not sharded)</tspan></text>
+<rect x="502" y="1270.5" width="229" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#922B21" xml:space="preserve"><tspan x="512" y="1268.22">PK,RF</tspan><tspan x="512" y="1285.72">PK,FK</tspan><tspan x="512" y="1303.22">RF,UK</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#1a1a1a" xml:space="preserve"><tspan x="568.02" y="1268.22">customer_id</tspan><tspan x="568.02" y="1285.72">provider_id</tspan><tspan x="568.02" y="1303.22">review_id</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="681.264" y="1268.22">UUID</tspan><tspan x="681.264" y="1285.72">UUID</tspan><tspan x="681.264" y="1303.22">UUID</tspan></text>
+<rect x="1040" y="1027.5" width="307" height="97" rx="0" fill="#ffffff" stroke="#7E5109" stroke-width="2"/>
+<rect x="1040" y="1027.5" width="307" height="46" rx="0" fill="#7E5109" stroke="#7E5109" stroke-width="2"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="16" fill="#ffffff" xml:space="preserve"><tspan x="1052" y="1048.18">shard_load</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="12" fill="#ffffff" xml:space="preserve"><tspan x="1052" y="1065.26">global (not sharded)</tspan></text>
+<rect x="1042" y="1097.5" width="303" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#922B21" xml:space="preserve"><tspan x="1052" y="1095.22">PK</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#1a1a1a" xml:space="preserve"><tspan x="1083.408" y="1095.22">shard_id</tspan><tspan x="1083.408" y="1112.72">active_review_count</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="1262.2839999999999" y="1095.22">SMALLINT</tspan><tspan x="1262.2839999999999" y="1112.72">INT</tspan></text>
+<rect x="1485" y="1010" width="463" height="149.5" rx="0" fill="#ffffff" stroke="#7E5109" stroke-width="2"/>
+<rect x="1485" y="1010" width="463" height="46" rx="0" fill="#7E5109" stroke="#7E5109" stroke-width="2"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="16" fill="#ffffff" xml:space="preserve"><tspan x="1497" y="1030.68">preset_option</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="12" fill="#ffffff" xml:space="preserve"><tspan x="1497" y="1047.76">global (not sharded)</tspan></text>
+<rect x="1487" y="1080" width="459" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<rect x="1487" y="1115" width="459" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#922B21" xml:space="preserve"><tspan x="1497" y="1077.72">PK</tspan><tspan x="1497" y="1095.22">UK</tspan><tspan x="1497" y="1112.72">UK</tspan><tspan x="1497" y="1130.22"></tspan><tspan x="1497" y="1147.72">UK</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#1a1a1a" xml:space="preserve"><tspan x="1528.408" y="1077.72">option_id</tspan><tspan x="1528.408" y="1095.22">subcategory</tspan><tspan x="1528.408" y="1112.72">star_group</tspan><tspan x="1528.408" y="1130.22">label</tspan><tspan x="1528.408" y="1147.72">sort_order</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="1641.6519999999998" y="1077.72">VARCHAR(20)</tspan><tspan x="1641.6519999999998" y="1095.22">ENUM(SERVICE, FRIENDLINESS, ROOM)</tspan><tspan x="1641.6519999999998" y="1112.72">ENUM(STARS_1_2, STARS_3, STARS_4_5)</tspan><tspan x="1641.6519999999998" y="1130.22">VARCHAR(120)</tspan><tspan x="1641.6519999999998" y="1147.72">SMALLINT</tspan></text>
+<rect x="500" y="1391" width="389" height="272" rx="0" fill="#ffffff" stroke="#7E5109" stroke-width="2"/>
+<rect x="500" y="1391" width="389" height="46" rx="0" fill="#7E5109" stroke="#7E5109" stroke-width="2"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="16" fill="#ffffff" xml:space="preserve"><tspan x="512" y="1411.68">review</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="12" fill="#ffffff" xml:space="preserve"><tspan x="512" y="1428.76">shard: 1 | 2 | 3</tspan></text>
+<rect x="502" y="1461" width="385" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<rect x="502" y="1496" width="385" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<rect x="502" y="1531" width="385" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<rect x="502" y="1566" width="385" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<rect x="502" y="1601" width="385" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<rect x="502" y="1636" width="385" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#922B21" xml:space="preserve"><tspan x="512" y="1458.72">PK</tspan><tspan x="512" y="1476.22">SK,RF,UK</tspan><tspan x="512" y="1493.72">RF,UK</tspan><tspan x="512" y="1511.22">RF</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#1a1a1a" xml:space="preserve"><tspan x="592.632" y="1458.72">review_id</tspan><tspan x="592.632" y="1476.22">provider_id</tspan><tspan x="592.632" y="1493.72">customer_id</tspan><tspan x="592.632" y="1511.22">booking_id</tspan><tspan x="592.632" y="1528.72">reviewer_name</tspan><tspan x="592.632" y="1546.22">overall_score</tspan><tspan x="592.632" y="1563.72">service_score</tspan><tspan x="592.632" y="1581.22">friendliness_score</tspan><tspan x="592.632" y="1598.72">room_score</tspan><tspan x="592.632" y="1616.22">comment</tspan><tspan x="592.632" y="1633.72">created_at</tspan><tspan x="592.632" y="1651.22">updated_at</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="763.304" y="1458.72">UUID</tspan><tspan x="763.304" y="1476.22">UUID</tspan><tspan x="763.304" y="1493.72">UUID</tspan><tspan x="763.304" y="1511.22">UUID</tspan><tspan x="763.304" y="1528.72">VARCHAR(100)</tspan><tspan x="763.304" y="1546.22">SMALLINT</tspan><tspan x="763.304" y="1563.72">SMALLINT NULL</tspan><tspan x="763.304" y="1581.22">SMALLINT NULL</tspan><tspan x="763.304" y="1598.72">SMALLINT NULL</tspan><tspan x="763.304" y="1616.22">TEXT NULL</tspan><tspan x="763.304" y="1633.72">TIMESTAMPTZ</tspan><tspan x="763.304" y="1651.22">TIMESTAMPTZ</tspan></text>
+<rect x="1040" y="1391" width="274" height="97" rx="0" fill="#ffffff" stroke="#7E5109" stroke-width="2"/>
+<rect x="1040" y="1391" width="274" height="46" rx="0" fill="#7E5109" stroke="#7E5109" stroke-width="2"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="16" fill="#ffffff" xml:space="preserve"><tspan x="1052" y="1411.68">review_selected_option</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="12" fill="#ffffff" xml:space="preserve"><tspan x="1052" y="1428.76">shard: 1 | 2 | 3</tspan></text>
+<rect x="1042" y="1461" width="270" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#922B21" xml:space="preserve"><tspan x="1052" y="1458.72">PK,FK</tspan><tspan x="1052" y="1476.22">PK,RF</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#1a1a1a" xml:space="preserve"><tspan x="1108.02" y="1458.72">review_id</tspan><tspan x="1108.02" y="1476.22">option_id</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="1204.856" y="1458.72">UUID</tspan><tspan x="1204.856" y="1476.22">VARCHAR(20)</tspan></text>
+<rect x="500" y="1753" width="364" height="289.5" rx="0" fill="#ffffff" stroke="#7E5109" stroke-width="2"/>
+<rect x="500" y="1753" width="364" height="46" rx="0" fill="#7E5109" stroke="#7E5109" stroke-width="2"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="16" fill="#ffffff" xml:space="preserve"><tspan x="512" y="1773.68">archived_review</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="12" fill="#ffffff" xml:space="preserve"><tspan x="512" y="1790.76">shard: 1 | 2 | 3 (archive table, CP-RATING-S04)</tspan></text>
+<rect x="502" y="1823" width="360" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<rect x="502" y="1858" width="360" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<rect x="502" y="1893" width="360" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<rect x="502" y="1928" width="360" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<rect x="502" y="1963" width="360" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<rect x="502" y="1998" width="360" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#922B21" xml:space="preserve"><tspan x="512" y="1820.72">PK</tspan><tspan x="512" y="1838.22">SK,RF</tspan><tspan x="512" y="1855.72">RF</tspan><tspan x="512" y="1873.22">RF</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#1a1a1a" xml:space="preserve"><tspan x="568.02" y="1820.72">review_id</tspan><tspan x="568.02" y="1838.22">provider_id</tspan><tspan x="568.02" y="1855.72">customer_id</tspan><tspan x="568.02" y="1873.22">booking_id</tspan><tspan x="568.02" y="1890.72">reviewer_name</tspan><tspan x="568.02" y="1908.22">overall_score</tspan><tspan x="568.02" y="1925.72">service_score</tspan><tspan x="568.02" y="1943.22">friendliness_score</tspan><tspan x="568.02" y="1960.72">room_score</tspan><tspan x="568.02" y="1978.22">comment</tspan><tspan x="568.02" y="1995.72">created_at</tspan><tspan x="568.02" y="2013.22">updated_at</tspan><tspan x="568.02" y="2030.72">archived_at</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="738.692" y="1820.72">UUID</tspan><tspan x="738.692" y="1838.22">UUID</tspan><tspan x="738.692" y="1855.72">UUID</tspan><tspan x="738.692" y="1873.22">UUID</tspan><tspan x="738.692" y="1890.72">VARCHAR(100)</tspan><tspan x="738.692" y="1908.22">SMALLINT</tspan><tspan x="738.692" y="1925.72">SMALLINT NULL</tspan><tspan x="738.692" y="1943.22">SMALLINT NULL</tspan><tspan x="738.692" y="1960.72">SMALLINT NULL</tspan><tspan x="738.692" y="1978.22">TEXT NULL</tspan><tspan x="738.692" y="1995.72">TIMESTAMPTZ</tspan><tspan x="738.692" y="2013.22">TIMESTAMPTZ</tspan><tspan x="738.692" y="2030.72">TIMESTAMPTZ</tspan></text>
+<rect x="1040" y="1753" width="317" height="97" rx="0" fill="#ffffff" stroke="#7E5109" stroke-width="2"/>
+<rect x="1040" y="1753" width="317" height="46" rx="0" fill="#7E5109" stroke="#7E5109" stroke-width="2"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="16" fill="#ffffff" xml:space="preserve"><tspan x="1052" y="1773.68">archived_review_selected_option</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="12" fill="#ffffff" xml:space="preserve"><tspan x="1052" y="1790.76">shard: 1 | 2 | 3 (archive table)</tspan></text>
+<rect x="1042" y="1823" width="313" height="20" rx="0" fill="#f2f4f4" stroke="none" stroke-width="1"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#922B21" xml:space="preserve"><tspan x="1052" y="1820.72">PK,FK</tspan><tspan x="1052" y="1838.22">PK,RF</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#1a1a1a" xml:space="preserve"><tspan x="1108.02" y="1820.72">review_id</tspan><tspan x="1108.02" y="1838.22">option_id</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="1204.856" y="1820.72">UUID</tspan><tspan x="1204.856" y="1838.22">VARCHAR(20)</tspan></text>
+<rect x="42" y="1200.5" width="216" height="80" rx="0" fill="#FBFCFC" stroke="#7F8C8D" stroke-width="1.5" stroke-dasharray="10 7"/>
+<rect x="42" y="1200.5" width="216" height="46" rx="0" fill="#D5D8DC" stroke="#7F8C8D" stroke-width="1.5" stroke-dasharray="10 7"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="16" fill="#1a1a1a" xml:space="preserve"><tspan x="54" y="1221.18">customer</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="12" fill="#1a1a1a" xml:space="preserve"><tspan x="54" y="1238.26">ref only - Identity Service</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#922B21" xml:space="preserve"><tspan x="54" y="1268.22">PK</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#1a1a1a" xml:space="preserve"><tspan x="85.408" y="1268.22">customer_id</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="198.652" y="1268.22">UUID</tspan></text>
+<rect x="42" y="1408.5" width="216" height="80" rx="0" fill="#FBFCFC" stroke="#7F8C8D" stroke-width="1.5" stroke-dasharray="10 7"/>
+<rect x="42" y="1408.5" width="216" height="46" rx="0" fill="#D5D8DC" stroke="#7F8C8D" stroke-width="1.5" stroke-dasharray="10 7"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="16" fill="#1a1a1a" xml:space="preserve"><tspan x="54" y="1429.18">provider_account</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="12" fill="#1a1a1a" xml:space="preserve"><tspan x="54" y="1446.26">ref only - Provider Portal</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#922B21" xml:space="preserve"><tspan x="54" y="1476.22">PK</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#1a1a1a" xml:space="preserve"><tspan x="85.408" y="1476.22">provider_id</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="198.652" y="1476.22">UUID</tspan></text>
+<rect x="42" y="1805.5" width="216" height="80" rx="0" fill="#FBFCFC" stroke="#7F8C8D" stroke-width="1.5" stroke-dasharray="10 7"/>
+<rect x="42" y="1805.5" width="216" height="46" rx="0" fill="#D5D8DC" stroke="#7F8C8D" stroke-width="1.5" stroke-dasharray="10 7"/>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="16" fill="#1a1a1a" xml:space="preserve"><tspan x="54" y="1826.18">reservation</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="12" fill="#1a1a1a" xml:space="preserve"><tspan x="54" y="1843.26">ref only - Provider Portal</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#922B21" xml:space="preserve"><tspan x="54" y="1873.22">PK</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#1a1a1a" xml:space="preserve"><tspan x="85.408" y="1873.22">booking_id</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="190.44799999999998" y="1873.22">UUID</tspan></text>
+<rect x="1485" y="1239.5" width="700" height="150" rx="32" fill="#ffffff" stroke="#7E5109" stroke-width="2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#7E5109" xml:space="preserve"><tspan x="1505" y="1269.18">Rating cache [Redis] - keys, values and expiry</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="1505" y="1297.22">review:shard:{providerId}          shardId            none; rewritten on move</tspan><tspan x="1505" y="1314.72">review:stats:{providerId}:{scope}  RatingStatistics   5 min; deleted on change</tspan><tspan x="1505" y="1332.22">review:summary:{providerId}        RatingSummary      5 min; deleted on change</tspan><tspan x="1505" y="1349.72">review:answered:{correlationId}    answer sent to PP  1 h; kept on change</tspan></text>
+<polyline points="1040,1090.25 791,1090.25" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="1031,1082.25 1031,1098.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="1025,1082.25 1025,1098.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="791,1081.25 808,1090.25 791,1099.25" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="818.5" cy="1090.25" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="630,1124.5 630,1200.5" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="622,1133.5 638,1133.5" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="622,1139.5 638,1139.5" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="621,1200.5 630,1183.5 639,1200.5" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="630" cy="1173" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="570,1391 570,1315" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<polyline points="578,1382 562,1382" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="578,1376 562,1376" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="562,1324 578,1324" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<ellipse cx="570" cy="1337.5" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="889,1453.75 1040,1453.75" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="898,1461.75 898,1445.75" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="904,1461.75 904,1445.75" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="1040,1462.75 1023,1453.75 1040,1444.75" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="1012.5" cy="1453.75" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="864,1815.75 1040,1815.75" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="873,1823.75 873,1807.75" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="879,1823.75 879,1807.75" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="1040,1824.75 1023,1815.75 1040,1806.75" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="1012.5" cy="1815.75" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="1485,1072.75 1420,1072.75 1420,1471.25 1314,1471.25" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<polyline points="1476,1064.75 1476,1080.75" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="1470,1064.75 1470,1080.75" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="1314,1462.25 1331,1471.25 1314,1480.25" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="1341.5" cy="1471.25" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="1485,1072.75 1420,1072.75 1420,1833.25 1357,1833.25" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<polyline points="1476,1064.75 1476,1080.75" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="1470,1064.75 1470,1080.75" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="1357,1824.25 1374,1833.25 1357,1842.25" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="1384.5" cy="1833.25" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="258,1471.25 500,1471.25" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<polyline points="267,1479.25 267,1463.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="273,1479.25 273,1463.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="500,1480.25 483,1471.25 500,1462.25" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="472.5" cy="1471.25" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="258,1471.25 370,1471.25 370,1072.75 500,1072.75" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<polyline points="267,1479.25 267,1463.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="273,1479.25 273,1463.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="491,1064.75 491,1080.75" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<ellipse cx="477.5" cy="1072.75" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="258,1471.25 370,1471.25 370,1833.25 500,1833.25" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<polyline points="267,1479.25 267,1463.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="273,1479.25 273,1463.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="500,1842.25 483,1833.25 500,1824.25" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="472.5" cy="1833.25" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="258,1263.25 500,1263.25" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<polyline points="267,1271.25 267,1255.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="273,1271.25 273,1255.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="500,1272.25 483,1263.25 500,1254.25" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="472.5" cy="1263.25" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="258,1263.25 340,1263.25 340,1488.75 500,1488.75" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<polyline points="267,1271.25 267,1255.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="273,1271.25 273,1255.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="500,1497.75 483,1488.75 500,1479.75" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="472.5" cy="1488.75" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="258,1263.25 340,1263.25 340,1850.75 500,1850.75" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<polyline points="267,1271.25 267,1255.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="273,1271.25 273,1255.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="500,1859.75 483,1850.75 500,1841.75" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="472.5" cy="1850.75" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="258,1868.25 500,1868.25" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<polyline points="267,1876.25 267,1860.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="273,1876.25 273,1860.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="500,1877.25 483,1868.25 500,1859.25" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="472.5" cy="1868.25" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<polyline points="258,1868.25 310,1868.25 310,1506.25 500,1506.25" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<polyline points="267,1876.25 267,1860.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="273,1876.25 273,1860.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="491,1498.25 491,1514.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+<ellipse cx="477.5" cy="1506.25" rx="5.5" ry="5.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#283593" xml:space="preserve"><tspan x="42" y="1168.18">Identity Service</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#5D6D7E" xml:space="preserve"><tspan x="42" y="1376.18">Provider Portal</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#7E5109" xml:space="preserve"><tspan x="450" y="869.44">Review Service</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#424949" xml:space="preserve"><tspan x="450" y="895.72">PostgreSQL: database review_routing (global, not sharded) and databases review_shard_1 to review_shard_3 (shard key provider_id). Two service instances share them.</tspan><tspan x="450" y="913.22">Common tables: outbox_message in every shard (events review.created and review.archived for order-service). No processed_message: the service only</tspan><tspan x="450" y="930.72">consumes request and response topics, handled by correlationId as contract section 8.3 requires; the answer already sent is kept in Redis (review:answered).</tspan></text>
+</svg>

@@ -36,10 +36,10 @@ Nguồn: [Project Discussion](https://rmit.instructure.com/courses/181252/discus
 
 ## 2. Ảnh hưởng tới Customer Portal
 
-- Crow's foot hay ký hiệu khác đều được, nhưng phải dùng nhất quán trên toàn data model. Hai team có cùng một data model nên phải thống nhất ký hiệu với nhau. CP chọn crow's foot, giống cách PP mô tả trong câu hỏi của mình, nhưng hai team chưa ghi lại việc thống nhất (K39).
-- Phải thiết kế theo database per service. Chia data model theo boundary của từng service giúp thầy bàn về kiến trúc, nên T36 và T05 vẽ mỗi service một boundary (K39).
-- Tham chiếu giữa các service vẽ bằng foreign key hay đường nét đứt "reference by ID" đều được, miễn nhất quán; CP vẽ nét đứt (K39).
-- Data model của squad: thầy muốn bản gộp CP và PP (K24, K39, T05). Nếu bản gộp quá lớn thì để ảnh trong folder nộp bài và đặt hyperlink trong tài liệu (T05, T32).
+- Crow's foot hay ký hiệu khác đều được, nhưng phải dùng nhất quán trên toàn data model. Hai team có cùng một data model nên phải thống nhất ký hiệu với nhau. Ngày 24/11, CP nhận toàn bộ bộ quy ước ERD HO-M1-03 mà PP đề xuất, trong đó có crow's foot (K45). Phần CP dùng nằm ở [[technical-documents/sdd/03-data-model-conventions|quy ước data model]].
+- Phải thiết kế theo database per service. Chia data model theo boundary của từng service giúp thầy bàn về kiến trúc, nên mọi data model của CP vẽ mỗi service một boundary (K45).
+- Tham chiếu giữa các service vẽ bằng foreign key hay đường nét đứt "reference by ID" đều được, miễn nhất quán; CP vẽ nét đứt (K45).
+- Data model của squad: thầy muốn bản gộp CP và PP (K24, K46, T05). Nếu bản gộp quá lớn thì để ảnh trong folder nộp bài và đặt hyperlink trong tài liệu (T05, T32).
 
 ## 🔗 Liên kết kiến thức
 - [[design-rationales/01-decisions-log|Decisions Log]]

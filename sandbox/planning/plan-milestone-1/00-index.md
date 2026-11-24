@@ -18,6 +18,7 @@ aliases: [Milestone 1 Planning]
 | 03 | [[sandbox/planning/plan-milestone-1/03-lecturer-questions-m1\|Câu hỏi cho thầy về M1]] | Năm câu hỏi, email đã gửi ngày 22/11 và các đáp án đã có |
 | 04 | [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda\|Các điểm cần chốt với lead PP]] | Lập trường của CP cho buổi gặp lead PP và câu trả lời cho R-01 đến R-12 |
 | 05 | [[sandbox/planning/plan-milestone-1/05-m1-task-split\|Chia việc M1]] | Đề xuất người nhận từng mảng, danh sách task kèm reviewer, hạn, giờ và Definition of Done, cùng quy tắc trên board |
+| 06 | [[sandbox/planning/plan-milestone-1/06-pp-design-alignment\|Đối chiếu thiết kế CP và PP]] | Chỗ đã khớp với walkthrough D01 đến D04 của PP, câu trả lời của CP cho các điểm PP đang chờ, đề nghị PP sửa và bản nháp thay đổi contract |
 
 ## 🔗 Liên kết kiến thức
 - [[assignment-requirements/milestone-1/01-milestone-1-overview|Milestone 1 Overview and Rubric]]

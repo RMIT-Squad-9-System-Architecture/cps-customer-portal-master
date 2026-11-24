@@ -44,7 +44,7 @@ Khi tạo task trên board, chép checklist của loại việc vào phần mô 
 **QA, thuộc tính chất lượng**
 - [ ] Hai ưu điểm và hai hạn chế, mỗi ý dùng ví dụ cụ thể từ thiết kế CP (M1-P03)
 - [ ] Mỗi đoạn theo khung năm phần của thầy: quality, claim, evidence, explanation, context. Đoạn ưu điểm không nhắc tới hạn chế
-- [ ] Kiểm tra: mỗi evidence chỉ ra được trên diagram hoặc data model sẽ nộp
+- [ ] Kiểm tra: mỗi evidence chỉ ra được trên diagram hoặc data model sẽ nộp, trong API contract, hoặc trong đề
 
 **API, phần contract**
 - [ ] Request và response JSON có kiểu của từng field (TW-M01) và ví dụ JSON (TW-U04)

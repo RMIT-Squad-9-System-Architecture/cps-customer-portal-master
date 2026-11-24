@@ -1,0 +1,36 @@
+flowchart TB
+    FE["Frontend<br/>[Software System]"]
+    PP["Provider Portal<br/>[Partner system]"]
+    PMS["Property Management System (PMS)<br/>[Software System]<br/>Shared with the partner squad"]
+
+    subgraph BE["Backend [Software System]"]
+        GW["API Gateway<br/>[Container: Spring Cloud Gateway]<br/>Routing, rate limits, first token check"]
+        SD["Service Discovery<br/>[Container: Eureka]<br/>Where each instance runs; credentials required"]
+        RS["Review Service<br/>[Container: Spring Boot]<br/>Stores reviews and calculates rating statistics.<br/>Runs 2 instances registered with Service Discovery."]
+        OS["Order Service<br/>[Container: Spring Boot]<br/>Orders and booking groups"]
+    end
+
+    RDB[("Review Routing Database<br/>[Container: PostgreSQL Database]<br/>Shard directory, customer index, preset options")]
+    S1[("Review Shard 1 Database<br/>[Container: PostgreSQL Database]<br/>Reviews; shard key providerId")]
+    S2[("Review Shard 2 Database<br/>[Container: PostgreSQL Database]<br/>Reviews; shard key providerId")]
+    S3[("Review Shard 3 Database<br/>[Container: PostgreSQL Database]<br/>Reviews; shard key providerId")]
+    CA["Cache<br/>[Container: Redis]<br/>Shard lookups, rating statistics"]
+    TR["Token Revocation<br/>[Container: Redis]<br/>Revoked JWEs"]
+
+    FE -- "Make API Calls<br/>[REST over HTTPS, JSON]" --> GW
+    GW -- "Looks up healthy instances<br/>[REST, JSON]" --> SD
+    GW -- "Routes /api/review/** and partner rating calls<br/>[REST, JSON]" --> RS
+    RS -- "Registers and sends heartbeats<br/>[REST, JSON]" --> SD
+    RS -- "Reads/writes shard directory, index, options" --> RDB
+    RS -- "Reads/writes reviews, archive, outbox" --> S1
+    RS -- "Reads/writes reviews, archive, outbox" --> S2
+    RS -- "Reads/writes reviews, archive, outbox" --> S3
+    RS -- "Reads/writes shard lookups, statistics" --> CA
+    RS -- "Checks token revocation" --> TR
+    PP -- "Requests rating statistics, summaries, reviews<br/>[Kafka over SASL, rs.rating.*.request]" --> RS
+    RS -- "Returns rating statistics, summaries, reviews<br/>[Kafka over SASL, rs.rating.*.response]" --> PP
+    RS -- "Asks for review eligibility<br/>[Kafka over SASL, rs.booking.eligibility.request]" --> PP
+    PP -- "Returns review eligibility<br/>[Kafka over SASL, rs.booking.eligibility.response]" --> RS
+    PMS -- "Requests rating summaries of shared providers (proposed)<br/>[Kafka, pms.rating.summaries.request]" --> RS
+    RS -- "Returns rating summaries (proposed)<br/>[Kafka, pms.rating.summaries.response]" --> PMS
+    RS -- "Reports reviewed and archived reviews<br/>[Kafka over SASL, review.created, review.archived]" --> OS

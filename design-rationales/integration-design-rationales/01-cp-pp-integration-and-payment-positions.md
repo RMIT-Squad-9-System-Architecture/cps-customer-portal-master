@@ -6,7 +6,7 @@ status: proposed
 # 💳 Lập trường của CP về tích hợp với PP và thanh toán — Design Rationale
 
 > [!abstract] Tóm tắt
-> Ngày 2026-11-22, lead kỹ thuật CP chốt lập trường của CP cho năm điểm cần thống nhất với PP: chọn PayPal sandbox, PP trả `payee` của provider trong Quote, escrow giữ tiền ở tài khoản platform dùng chung, Kafka cho mọi tương tác với PP, và thiết kế cả ba nhóm bonus ở M1. Trạng thái `proposed`: phía CP đã chốt, chờ PP đồng ý ở buổi gặp hai lead. Từ ngày 2026-11-24, note cũng giữ lập trường B16 (I6) và câu trả lời của CP cho 12 mục review R-01 đến R-12 của PP, chép từ note các điểm chốt với PP.
+> Ngày 2026-11-22, lead kỹ thuật CP chốt lập trường của CP cho năm điểm cần thống nhất với PP: chọn PayPal sandbox, PP trả `payee` của provider trong Quote, escrow giữ tiền ở tài khoản platform dùng chung, Kafka cho mọi tương tác với PP, và thiết kế cả ba nhóm bonus ở M1. Trạng thái `proposed`: phía CP đã chốt, chờ PP đồng ý ở buổi gặp hai lead. Từ ngày 2026-11-24, note cũng giữ lập trường B16 (I6) và câu trả lời của CP cho 12 mục review R-01 đến R-12 của PP, chép từ note các điểm chốt với PP. Cũng ngày 24/11, K47 thay I2: Squad 9 chỉ dùng escrow ở Ultimo, nên không thêm `payee` vào Quote.
 
 **Điều hướng:** [[design-rationales/00-index|Design Rationales]] · [[design-rationales/integration-design-rationales/00-index|Integration Rationale Index]] · [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda|Các điểm cần chốt với PP]]
 
@@ -36,7 +36,7 @@ status: proposed
 | # | Lập trường | Phía CP | Phía PP |
 |---|---|---|---|
 | I1 | PayPal sandbox | Đã chốt; lead thử trên sandbox trước buổi gặp PP (K23) | Chờ buổi gặp |
-| I2 | PP trả `payee` trong Quote | Đã chốt | Chờ buổi gặp |
+| I2 | PP trả `payee` trong Quote | Thay bằng K47 ngày 24/11: chỉ dùng escrow ở Ultimo. Dùng lại I2 nếu thầy yêu cầu cả luồng Medium (thread 5) | Không cần nữa; data model D04 của PP cũng chỉ có escrow |
 | I3 | Escrow giữ tiền ở tài khoản platform dùng chung | Đề xuất, owner order-service chốt chi tiết | Chờ buổi gặp |
 | I4 | Kafka cho mọi tương tác, trừ PP-API-01 và PP-API-09 | Đã chốt | PP đã đồng ý danh sách topic trong review; chờ xác nhận khối lượng |
 | I5 | Thiết kế ba nhóm bonus ở M1 | Đã chốt. Ở M2 cả ba là requirement gốc (K29) | Chờ PP trả lời có thiết kế phần của PP ở M1 không |
@@ -68,6 +68,9 @@ status: proposed
 
 ## 4. I2: PP trả payee trong Quote
 
+> [!note] Thay bằng K47 ngày 2026-11-24
+> Squad 9 chỉ dùng escrow cho booking có trả tiền ở Ultimo. Tiền đi từ khách vào tài khoản platform, rồi PP chuyển cho provider bằng Payouts, nên CP không cần `payee` của provider. Mục này giữ lại để dùng nếu thầy trả lời thread 5 của Project Discussion rằng phải làm cả luồng Medium.
+
 **Lập trường.** PP-API-06 trả thêm `payee`, là email PayPal sandbox hoặc merchant ID của provider. order-service đưa giá trị này vào giao dịch PayPal.
 
 **Lý do.** Đề không nói CP lấy tài khoản nhận tiền của provider từ đâu (B15). Theo phần "Responsibility boundaries" của contract, PP giữ dữ liệu của provider, nên PP là bên cung cấp `payee`. Bước release của escrow dùng lại được cùng giá trị này.
@@ -82,7 +85,7 @@ status: proposed
 
 **Lý do.** Một booking có thể đặt trước nhiều tháng, nên không thể chỉ giữ tiền bằng authorize (authorize có thời hạn). Tiền đã capture vào tài khoản platform thì nằm ở bên thứ ba cho tới khi đủ điều kiện, đúng định nghĩa escrow của CP-MONEY-U04.
 
-**Còn mở.** Bước payout ra tài khoản ngân hàng (bước 4 của CP-MONEY-U04) chỉ giả lập được trên sandbox. Thời điểm capture và điều kiện release do owner order-service chốt cùng PP.
+**Còn mở.** Bước payout ra tài khoản ngân hàng (bước 4 của CP-MONEY-U04) chỉ giả lập được trên sandbox. Thời điểm capture do owner order-service chốt cùng PP. Điều kiện release đã chốt ngày 24/11 (K48): PP release vào ngày check-in, không phải lúc lễ tân duyệt.
 
 ## 6. I4: Kafka cho mọi tương tác với PP
 
@@ -131,10 +134,10 @@ Nguồn: `04-pp-review-of-cp-draft.md` trong repo contract, bản 0.2.0.
 
 | Mục | PP đề nghị | Câu trả lời của CP |
 |---|---|---|
-| R-01 | CP gửi `payment.payoutReceiver` trong PP-API-07 để PP biết gửi khoản payout trả lại vào đâu khi huỷ | Chấp nhận, kiểu `PAYPAL_EMAIL`. CP lấy email PayPal của khách từ thông tin người trả tiền mà PayPal trả về sau khi khách duyệt thanh toán |
+| R-01 | CP gửi `payment.payoutReceiver` trong PP-API-07 để PP biết gửi khoản payout trả lại vào đâu khi huỷ | Chấp nhận, kiểu `PAYPAL_EMAIL`. CP lấy email PayPal của khách từ thông tin người trả tiền mà PayPal trả về sau khi khách duyệt thanh toán. Từ ngày 24/11 (K47), trường này chỉ dùng cho Medium: contract giữ trường và thêm một câu ghi Squad 9 không dùng nó ở Ultimo |
 | R-02 | CP gửi `payment.capturedAt`. PP nhận booking nếu tiền được capture trước `expiresAt` của quote | Chấp nhận |
 | R-03 | Chốt gateway trong tuần, dùng chung một tài khoản sandbox của platform cho escrow | Chấp nhận, chọn PayPal, mỗi team một REST app |
-| R-04 | `cityCode` theo mẫu `^[A-Z]{2}-[A-Z]{3}$` | Chấp nhận mẫu. Hai nước là Việt Nam và Thái Lan (K44); danh sách giá trị còn chờ hai team chốt |
+| R-04 | `cityCode` theo mẫu `^[A-Z]{2}-[A-Z]{3}$` | Chấp nhận mẫu. Hai nước là Việt Nam và Thái Lan (K44); 12 giá trị chốt ngày 24/11 (K50) |
 | R-05 | Trang provider dùng PP-API-03 `GET /providers/{providerId}` | Chấp nhận |
 | R-06 | Gửi lại yêu cầu huỷ thì trả lại Booking đã lưu (200) thay vì lỗi 409 `ALREADY_CANCELLED` | Chấp nhận |
 | R-07 | Thêm trường tùy chọn `inventory.releasedQuantity` vào CP-API-04 | Chấp nhận |

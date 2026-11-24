@@ -134,7 +134,7 @@ Nguồn: `04-pp-review-of-cp-draft.md` trong repo contract, bản 0.2.0.
 | R-01 | CP gửi `payment.payoutReceiver` trong PP-API-07 để PP biết gửi khoản payout trả lại vào đâu khi huỷ | Chấp nhận, kiểu `PAYPAL_EMAIL`. CP lấy email PayPal của khách từ thông tin người trả tiền mà PayPal trả về sau khi khách duyệt thanh toán |
 | R-02 | CP gửi `payment.capturedAt`. PP nhận booking nếu tiền được capture trước `expiresAt` của quote | Chấp nhận |
 | R-03 | Chốt gateway trong tuần, dùng chung một tài khoản sandbox của platform cho escrow | Chấp nhận, chọn PayPal, mỗi team một REST app |
-| R-04 | `cityCode` theo mẫu `^[A-Z]{2}-[A-Z]{3}$` | Chấp nhận mẫu. Danh sách giá trị chờ hai team chọn hai nước (K27) |
+| R-04 | `cityCode` theo mẫu `^[A-Z]{2}-[A-Z]{3}$` | Chấp nhận mẫu. Hai nước là Việt Nam và Thái Lan (K44); danh sách giá trị còn chờ hai team chốt |
 | R-05 | Trang provider dùng PP-API-03 `GET /providers/{providerId}` | Chấp nhận |
 | R-06 | Gửi lại yêu cầu huỷ thì trả lại Booking đã lưu (200) thay vì lỗi 409 `ALREADY_CANCELLED` | Chấp nhận |
 | R-07 | Thêm trường tùy chọn `inventory.releasedQuantity` vào CP-API-04 | Chấp nhận |

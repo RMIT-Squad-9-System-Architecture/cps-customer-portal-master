@@ -25,8 +25,8 @@ Nguồn: [Group Formation Published](https://rmit.instructure.com/courses/181252
 
 ## 2. Ảnh hưởng tới Customer Portal
 
-- CP và PP cùng chọn hai nước rồi mới chốt danh sách `cityCode` (K27).
-- Hai SRS ghi squad đối tác PMS phục vụ một sub-region khác, nên so với vùng của họ trước khi chốt.
+- Squad 9 chọn Việt Nam và Thái Lan, thuộc sub-region Đông Nam Á của region APAC (K44). Danh sách `cityCode` của hai nước còn chờ CP và PP chốt.
+- Hai SRS ghi squad đối tác PMS phục vụ một sub-region khác. Squad đối tác chọn Hàn Quốc và Nhật Bản, thuộc sub-region Đông Á, nên hai squad đúng yêu cầu này (K44).
 
 ## 🔗 Liên kết kiến thức
 - [[design-rationales/01-decisions-log|Decisions Log]]

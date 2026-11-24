@@ -171,7 +171,7 @@ Khi tài liệu khóa học xung đột với bộ rule này, làm theo bộ rul
 |---|---|---|
 | O1 | C1 của squad | Bỏ, chỉ vẽ sáu diagram bắt buộc |
 | O2 | Nơi kiểm tra token | Gateway và Security Filter của từng service đều kiểm tra |
-| O3 | Tên topic nội bộ của CP | Tên event, ví dụ `membership.changed`. Mẫu tên của lab dành cho request và reply |
+| O3 | Tên topic nội bộ của CP | Tên event có tiền tố `cp.`, ví dụ `cp.membership.changed` (K52). Mẫu tên của lab dành cho request và reply |
 | O4 | Cách vẽ shard | Mỗi shard một hình trụ |
 
 ## 🔗 Liên kết kiến thức

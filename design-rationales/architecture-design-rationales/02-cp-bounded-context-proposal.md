@@ -55,9 +55,9 @@ Khối Order chính là phần "booking" phía CP. Tài liệu này đề xuất
 |---|---|---|---|---|---|
 | N1 | Mọi service và gateway | accountId, role | Identity | Mọi request | Claim trong JWE. Gateway kiểm tra token trước, rồi từng service kiểm tra lại và đọc claim |
 | N2 | Order | Họ tên, email, phone, nước của khách (PP-API-07 bắt buộc có) | Identity | Lúc tạo booking | Frontend điền sẵn từ profile, khách xác nhận trong form đặt phòng, Order lưu snapshot vào order. Order không phải gọi Identity |
-| N3 | Order | tier, validUntil | Premium | Lúc xin quote và tạo booking | Bản sao trong Order, cập nhật qua event `membership.changed` |
-| N4 | Order | Khách đã review provider này chưa | Review | Lúc hiển thị ba nhóm booking (ID CP-BOOK-S02 thứ hai) | Bản sao trong Order, cập nhật qua event `review.created` và `review.archived` |
-| N5 | Event, nếu tách khỏi Premium | validUntil | Premium | Lúc xem event, favorite và hiển thị thông báo | Bản sao qua `membership.changed`. Nếu gộp với Premium thì đọc trực tiếp trong database |
+| N3 | Order | tier, validUntil | Premium | Lúc xin quote và tạo booking | Bản sao trong Order, cập nhật qua event `cp.membership.changed` |
+| N4 | Order | Khách đã review provider này chưa | Review | Lúc hiển thị ba nhóm booking (ID CP-BOOK-S02 thứ hai) | Bản sao trong Order, cập nhật qua event `cp.review.created` và `cp.review.archived` |
+| N5 | Event, nếu tách khỏi Premium | validUntil | Premium | Lúc xem event, favorite và hiển thị thông báo | Bản sao qua `cp.membership.changed`. Nếu gộp với Premium thì đọc trực tiếp trong database |
 | N6 | Review | Tên hiển thị của khách, dùng cho trường `reviewerName` của CP-API-03 | Identity | Lúc tạo review | Tên hiển thị là một trường tùy chọn mới trong profile, được đưa vào claim của JWE (JWE đã mã hoá nên an toàn). Review lưu snapshot lúc tạo. Nếu khách chưa đặt tên thì hiện "Anonymous". Contract 0.2.0 đang mô tả `reviewerName` là "First name and the initial of the last name", nên nếu chốt cách này thì phải sửa mô tả trong `cp-provided/01-ratings-reviews.md` |
 | N7 | Notification | Email người nhận và nội dung | Service phát sự kiện | Lúc gửi | Event mang sẵn email và nội dung, nên Notification không phải gọi ai |
 | N8 | Event | Danh sách thành phố để admin chọn khi tạo event | PP, qua Search | Lúc tạo event | Frontend lấy từ Search. Premium kiểm tra lại `cityCode` bằng cache PP-API-01 của chính mình |
@@ -84,7 +84,7 @@ Bằng chứng: CP trả tiền ở hai chỗ, là mua Premium (CP-SUB-S01, có 
 | Phương án | Ưu | Nhược |
 |---|---|---|
 | **R2-A. Thanh toán nằm trong service trả tiền** (đề xuất). Order tự thanh toán booking, Premium tự thanh toán gói. Hai service dùng chung một thư viện client cho payment gateway (thư viện là code, không phải service) | Order và payment của nó được ghi trong cùng một transaction, nên saga chỉ đi ra ngoài khi gọi PP (T1, T2). Cả Order và Premium đều gọi payment gateway và PP, nên có sẵn hai service thỏa ARCH-D02 theo cách đọc chặt (T5) | Hai service cùng giữ credential của payment gateway. Phần xử lý capture và refund nằm ở hai nơi, dù đã dùng chung thư viện |
-| R2-B. Một payment-service riêng | Chỉ một chỗ giữ credential và log giao dịch. Dễ đổi gateway. Phần nhạy cảm về bảo mật được tách riêng | Checkout thành saga ba bên: Payment báo `payment.captured`, Order gửi booking sang PP, PP từ chối thì Order báo lại để Payment hoàn tiền. Khách sẽ thấy thêm nhiều trạng thái trung gian. Order và Premium không còn gọi external system nào, nên khó chọn component diagram theo ARCH-D02 |
+| R2-B. Một payment-service riêng | Chỉ một chỗ giữ credential và log giao dịch. Dễ đổi gateway. Phần nhạy cảm về bảo mật được tách riêng | Checkout thành saga ba bên: Payment báo `cp.payment.captured`, Order gửi booking sang PP, PP từ chối thì Order báo lại để Payment hoàn tiền. Khách sẽ thấy thêm nhiều trạng thái trung gian. Order và Premium không còn gọi external system nào, nên khó chọn component diagram theo ARCH-D02 |
 
 ### R3. Search: service riêng hay nằm trong Order
 
@@ -103,7 +103,7 @@ Bằng chứng: có email kích hoạt (CP-REG-S03), email xác nhận booking (
 
 | Phương án | Ưu | Nhược |
 |---|---|---|
-| **R4-A. notification-service riêng** (đề xuất) | Frontend chỉ mở một kết nối WebSocket. Credential của email provider nằm một chỗ. Các service khác chỉ phát event mà không cần biết cách gửi, nên coupling thấp. Có chỗ giữ thông báo cho khách đang offline | Quy tắc "chỉ hiện khi Premium còn hạn" (CP-EVENT-U02) phải được giữ đúng. Premium tự lọc trước khi phát `notification.requested`, và message mang theo validUntil để Notification bỏ thông báo nếu tới lúc hiển thị mà Premium đã hết hạn |
+| **R4-A. notification-service riêng** (đề xuất) | Frontend chỉ mở một kết nối WebSocket. Credential của email provider nằm một chỗ. Các service khác chỉ phát event mà không cần biết cách gửi, nên coupling thấp. Có chỗ giữ thông báo cho khách đang offline | Quy tắc "chỉ hiện khi Premium còn hạn" (CP-EVENT-U02) phải được giữ đúng. Premium tự lọc trước khi phát `cp.notification.requested`, và message mang theo validUntil để Notification bỏ thông báo nếu tới lúc hiển thị mà Premium đã hết hạn |
 | R4-B. Mỗi service tự gửi email và tự đẩy WebSocket | Ít service hơn, và service sở hữu quy tắc tự áp dụng quy tắc của mình | Frontend phải mở nhiều WebSocket, hoặc gateway phải gom lại. Credential email bị lặp ở nhiều service |
 
 ### R5. Cách các service lấy dữ liệu của nhau
@@ -173,10 +173,10 @@ flowchart LR
   PR -- "mua Premium" --> PAY
   ID -- "login SSO" --> SSO
   NT -- "gửi email" --> MAIL
-  PR -- "membership.changed" --> OR
-  RV -- "review.created, review.archived" --> OR
-  OR -- "order.confirmed, order.cancelled" --> NT
-  PR -- "notification.requested" --> NT
+  PR -- "cp.membership.changed" --> OR
+  RV -- "cp.review.created, cp.review.archived" --> OR
+  OR -- "cp.order.confirmed, cp.order.cancelled" --> NT
+  PR -- "cp.notification.requested" --> NT
   ID -- "yêu cầu gửi email kích hoạt" --> NT
 ```
 
@@ -190,7 +190,7 @@ Mọi mũi tên giữa các service của CP là event đi qua Kafka. Mũi tên 
 3. Khách nhập thông tin người ở (đã được điền sẵn từ profile) và thanh toán. Order tạo giao dịch trên payment gateway, khách duyệt thanh toán, rồi Order capture tiền (Medium). Với escrow (CP-MONEY-U04, thiết kế ở M1 theo K12 và là requirement gốc ở M2), Order authorize rồi capture vào tài khoản giữ tiền.
 4. Order ghi order, payment và message outbox trong một transaction, rồi gửi BookingRequest sang PP với idempotency key là `orderId`. Theo contract 0.2.0, request mang thêm `payment.capturedAt` (R-02) và, ở Medium, `payment.payoutReceiver` là nơi PP gửi khoản payout trả về khách khi huỷ (R-01), nên Order phải lưu cả hai cùng payment.
 5. Nếu PP từ chối (`NOT_ENOUGH_ROOMS`, hoặc `QUOTE_EXPIRED` khi tiền được capture sau `expiresAt`), Order tự hoàn khoản tiền vừa thu và đánh dấu order thất bại.
-6. Khi outcome của PP tới, Order cập nhật order rồi phát `order.confirmed` hoặc `order.cancelled`. Notification gửi email xác nhận, hoặc đẩy thông báo huỷ real-time.
+6. Khi outcome của PP tới, Order cập nhật order rồi phát `cp.order.confirmed` hoặc `cp.order.cancelled`. Notification gửi email xác nhận, hoặc đẩy thông báo huỷ real-time.
 
 Identity không nằm trên đường này. Khách được xác thực bằng token, còn thông tin liên lạc đi theo form đặt phòng.
 
@@ -198,17 +198,17 @@ Identity không nằm trên đường này. Khách được xác thực bằng t
 1. Khách Premium favorite một event. premium-service kiểm tra validUntil ngay trong database của mình.
 2. Premium gửi EventFavorite sang PP (REST ở Medium, Kafka ở Ultimo).
 3. PP trả EventSuggestion, hoặc ngay lập tức, hoặc vào mốc 60 ngày trước event (WebSocket ở Medium, Kafka ở Ultimo). Mốc 60 ngày là CP-EVENT-U03, bonus ở M1 và requirement gốc ở M2; cách tính 60 ngày nằm ở điểm B10 trong note rà soát.
-4. Premium kiểm tra favorite vẫn còn và Premium vẫn còn hạn, lưu gợi ý, rồi phát `notification.requested`.
+4. Premium kiểm tra favorite vẫn còn và Premium vẫn còn hạn, lưu gợi ý, rồi phát `cp.notification.requested`.
 5. Notification đẩy thông báo qua WebSocket. Nếu khách đang offline, thông báo nằm trong hộp thư cho tới khi khách kết nối lại, và bị bỏ đi nếu lúc đó Premium đã hết hạn.
 
 **Review và thống kê**
 1. Khách gửi review. review-service hỏi PP xem khách có đủ điều kiện không (PP-API-10).
-2. Review lưu vào shard của provider đó (nếu chốt shard key là `providerId`), rồi phát `review.created` để Order biết booking nào đã được review.
+2. Review lưu vào shard của provider đó (nếu chốt shard key là `providerId`), rồi phát `cp.review.created` để Order biết booking nào đã được review.
 3. Khi PP hỏi thống kê qua Kafka, một trong ít nhất hai instance của Review trả lời, và chỉ đọc shard của provider được hỏi.
 
 **Mua Premium**
-1. premium-service tạo giao dịch trên payment gateway. Khách duyệt, rồi Premium capture tiền và kích hoạt gói trong cùng một transaction, sau đó phát `membership.changed`.
-2. Một job chạy hằng ngày kết thúc các gói đã hết hạn, phát `membership.changed` cho Order và `notification.requested` để Notification gửi email.
+1. premium-service tạo giao dịch trên payment gateway. Khách duyệt, rồi Premium capture tiền và kích hoạt gói trong cùng một transaction, sau đó phát `cp.membership.changed`.
+2. Một job chạy hằng ngày kết thúc các gói đã hết hạn, phát `cp.membership.changed` cho Order và `cp.notification.requested` để Notification gửi email.
 
 ## 7. Hệ quả cho các phần việc khác
 

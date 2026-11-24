@@ -1,0 +1,31 @@
+flowchart TB
+    subgraph A["① Customer creates a review (routing part)"]
+        direction LR
+        A1["Redis<br/>review:shard:providerId"] --> A2{"cached?"}
+        A2 -- "no" --> A3[("provider_shard")]
+        A3 --> A4{"row?"}
+        A4 -- "no" --> A5[("shard_load<br/>pick lowest count")]
+        A5 --> A6["INSERT provider_shard<br/>(PK blocks a 2nd shard)"]
+        A6 --> A7["write Redis"]
+        A7 --> A8["save review<br/>in that shard"]
+        A8 --> A9["INSERT customer_review<br/>shard_load +1"]
+        A2 -- "yes" --> A8
+        A4 -- "yes" --> A7
+    end
+
+    subgraph B["② PP asks for statistics or reviews"]
+        direction LR
+        B1["Redis<br/>review:shard:providerId"] --> B2{"cached?"}
+        B2 -- "yes" --> B5["query ONE shard"]
+        B2 -- "no" --> B3[("provider_shard")]
+        B3 --> B4["refill Redis"]
+        B4 --> B5
+    end
+
+    subgraph C["③ Customer opens 'my reviews'"]
+        direction LR
+        C1[("customer_review<br/>customer's rows")] --> C2["group providerIds<br/>by shard"]
+        C2 --> C3["query only<br/>those shards"]
+    end
+
+    A ~~~ B ~~~ C

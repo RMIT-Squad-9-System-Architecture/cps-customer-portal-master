@@ -1,0 +1,36 @@
+erDiagram
+    SHARD_LOAD {
+        smallint shard_id PK
+        int active_review_count
+    }
+    PROVIDER_SHARD {
+        uuid provider_id PK "PP_provider"
+        smallint shard_id FK "1..3"
+        timestamptz assigned_at
+    }
+    CUSTOMER_REVIEW {
+        uuid customer_id PK "Identity_account"
+        uuid provider_id PK, FK "PP_provider"
+        uuid review_id "shard_DB"
+    }
+    PRESET_OPTION {
+        varchar option_id PK "SERVICE_4_5_A"
+        varchar subcategory "RatingSubcategory"
+        varchar star_group "StarGroup"
+        varchar label
+        smallint sort_order
+    }
+    REVIEW {
+        uuid review_id PK "shard_DB"
+        uuid provider_id "shard_key"
+    }
+    REVIEW_SELECTED_OPTION {
+        uuid review_id PK, FK "shard_DB"
+        varchar option_id PK "shard_DB"
+    }
+    SHARD_LOAD ||--o{ PROVIDER_SHARD : "hosts"
+    PROVIDER_SHARD ||..o{ REVIEW : "locates"
+    PROVIDER_SHARD ||--o{ CUSTOMER_REVIEW : "routes"
+    REVIEW ||..o| CUSTOMER_REVIEW : "by_ID"
+    REVIEW ||--o{ REVIEW_SELECTED_OPTION : "selects"
+    PRESET_OPTION ||..o{ REVIEW_SELECTED_OPTION : "by_ID"

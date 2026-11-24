@@ -11,10 +11,9 @@ aliases: [Software Design Description]
 
 ## 📚 Danh sách
 
-Chưa có SDD nào được ghi nhận.
-
 | # | Tài liệu | Nội dung |
 |---|---|---|
+| 01 | [[technical-documents/sdd/01-review-service-data-model\|Review Service Data Model]] | T34: shard, archive, preset option, Kafka events |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

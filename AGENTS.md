@@ -63,7 +63,7 @@ Mọi thư mục dùng để chứa tài liệu Markdown phải có `00-index.md
 
 ## 3b. Quy tắc bắt buộc khi vẽ data model
 
-**Mọi data model (ERD) vẽ bằng Excalidraw** và strictly follow `technical-documents/sdd/03-data-model-conventions.md`, bộ quy ước chung của squad mà CP nhận từ PP (K45, K46). Mermaid chỉ dùng để nháp.
+**Mọi data model (ERD) vẽ bằng Excalidraw** và strictly follow `technical-documents/sdd/04-data-model-conventions.md`, bộ quy ước chung của squad mà CP nhận từ PP (K45, K46). Mermaid chỉ dùng để nháp.
 
 1. Mỗi service một file `technical-documents/sdd/images/<service>-erd.excalidraw.md`, kèm ảnh SVG xuất từ file đó và một note trong `technical-documents/sdd/` giải thích data model.
 2. Ký hiệu crow's foot, cột khoá `PK`, `FK`, `UK`, `SK`, `RF`, enum ghi `ENUM(...)` đủ giá trị theo `01-shared-types.md` của contract, bảng của service khác vẽ thành stub xám ngoài boundary.

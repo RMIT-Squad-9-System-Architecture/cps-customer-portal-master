@@ -5,7 +5,7 @@ aliases: [PP Design Alignment, Đối chiếu thiết kế CP và PP]
 # 🔗 Đối chiếu thiết kế CP với walkthrough D01 đến D04 của PP
 
 > [!abstract] Tóm tắt
-> Ngày 2026-11-24, team CP đọc walkthrough thiết kế của PP (D01 đến D03 trên `main`, D04 trên nhánh `feature/bach/design-d04`) và đối chiếu với thiết kế của CP và contract 1.0.0. Note này viết để team PP đọc. Mục 2 là những chỗ đã khớp. Mục 3 là câu trả lời của CP cho các điểm PP đang chờ: task S1-14, quyết định D2 và D4 của D04, và phần "Gửi team CP" của HO-M1-03. Mục 4 là các điểm CP đề nghị PP sửa. Mục 5 là bản nháp các thay đổi contract để hai thiết kế khớp nhau, gồm cả phần PP gọi là draft 0.2.1. Thiết kế của hai team còn WIP, nên bản nháp nằm trong sandbox này, chưa đưa vào PR #3 của contract và chưa ghi vào Decisions Log. Note này cập nhật các điểm 2, 3, 10, 15, 17 và 18 của note các điểm cần chốt với PP.
+> Ngày 2026-11-24, team CP đọc walkthrough thiết kế của PP (D01 đến D03 trên `main`, D04 trên nhánh `feature/bach/design-d04`) và đối chiếu với thiết kế của CP và contract 1.0.0. Note này viết để team PP đọc. Mục 2 là những chỗ đã khớp. Mục 3 là câu trả lời của CP cho các điểm PP đang chờ: task S1-14, quyết định D2 và D4 của D04, và phần "Gửi team CP" của HO-M1-03. Mục 4 là các điểm CP đề nghị PP sửa. Mục 5 là bản nháp các thay đổi contract để hai thiết kế khớp nhau, gồm cả phần PP gọi là draft 0.2.1. Thiết kế của hai team còn WIP, nên bản nháp nằm trong sandbox này, chưa đưa vào PR #3 của contract và chưa ghi vào Decisions Log. Note này cập nhật các điểm 2, 3, 10, 15, 17 và 18 của note các điểm cần chốt với PP. Tối 24/11, PP trả lời và nhận mọi điểm, nên phần lớn note này đã có bản chính thức: đầu các mục 3 đến 8 có một dòng ghi nội dung của mục đã chuyển đi đâu.
 
 **Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-1/00-index|Milestone 1 Planning]]
 
@@ -24,7 +24,7 @@ aliases: [PP Design Alignment, Đối chiếu thiết kế CP và PP]
 | Phía | Nguồn | Phiên bản |
 |---|---|---|
 | PP | Walkthrough D01 đến D03, rationale D02 và D03, geography rationale | `main` sau PR #73 (03:56 ngày 24/11) |
-| PP | D04 data model, HO-M1-03 (quy ước ERD và state machine SM-01 đến SM-18), rationale data model | Nhánh `feature/bach/design-d04`, commit `ddfa7ac` (10:26 ngày 24/11), chưa có PR |
+| PP | D04 data model, HO-M1-03 (quy ước ERD và state machine SM-01 đến SM-18), rationale data model | Nhánh `feature/bach/design-d04`, commit `ddfa7ac` (10:26 ngày 24/11), lúc đối chiếu chưa có PR. PP merge vào `main` lúc 22:17 cùng ngày (PR #74 của PP) |
 | CP | Decisions Log K05 đến K44, đề xuất bounded context, rationale tích hợp và thanh toán, bản nháp data model của review-service (T34) | `main` của CP vault và nhánh `feature/ngoc-t34-review-data-model` |
 | Contract | Toàn bộ repo `squad-9-room-scanner-api-contract` | Nhánh `feature/contract-1.0.0` (PR #3), commit `bf2dc0e` |
 | Canvas | Announcements và Project Discussion | Đồng bộ ngày 24/11. Thread 5 của PP chưa có thầy trả lời |
@@ -64,6 +64,8 @@ aliases: [PP Design Alignment, Đối chiếu thiết kế CP và PP]
 
 ## 4. CP đề nghị PP sửa
 
+> Tối 24/11, PP nhận cả bốn đề nghị (mục 3 của [note trả lời của PP](https://github.com/8Knights-Squad-System-Architecture/pps-provider-portal-master/blob/main/sandbox/planning/plan-milestone-1/plan-m1-02-system-design-walkthrough/03-pending-questions/06-cp-alignment-2026-11-24.md)). P1 thành K49 của CP. Với P2, PP sửa SM-08 T2, SM-09 T2 và luồng đặt phòng ở D03. Với P3, PP chốt ở PQ-37: escrow còn `HELD` hoặc `FAILED` thì lễ tân huỷ được và khách được refund, còn khi đã `RELEASE_PENDING` hoặc `RELEASED` thì frontend của PP khoá nút huỷ. Với P4, PP ghi sẽ giữ draft 0.2.1 trong working tree, nhưng lúc 22:00 cùng ngày lead PP push 0.2.1 thẳng lên `main` của contract (commit `bd70298`). CP nhận lần này và đề nghị từ nay mọi thay đổi contract đi qua PR #3 (comment trên PR #3).
+
 | # | Đề nghị | Chỗ sửa bên PP | Lý do |
 |---|---|---|---|
 | P1 | Trả URL công khai, không hết hạn cho ảnh phòng và logo, thay cho URL có chữ ký hết hạn sau 1 giờ. PP vẫn chỉ lưu object key như D04, nhưng URL gửi cho CP lấy từ một domain công khai của bucket | D03 R9 và dòng `object_storage` ở mục 3 của D03, dòng "Chỉ lưu object key" ở mục 5 của D04 | CP cache trang kết quả search trong Redis, giữ gợi ý event (có `logoUrl`) trong hộp thư cho khách đang offline, và giữ snapshot phòng trong order. URL hết hạn sau 1 giờ sẽ thành ảnh hỏng ở cả ba chỗ. Ảnh phòng và logo là nội dung công khai, nên ký URL không bảo vệ thêm được gì |
@@ -72,6 +74,8 @@ aliases: [PP Design Alignment, Đối chiếu thiết kế CP và PP]
 | P4 | Chưa commit draft 0.2.1 vào contract | Working tree repo contract của PP | PR #3 (1.0.0) của CP cũng sửa `README.md` và `01-shared-types.md`, nên hai bản tách rời sẽ xung đột. Mục 5 đã gồm phần 0.2.1 theo cách CP hiểu; PP đối chiếu với working tree của mình và báo chỗ khác. Khi thiết kế hai bên ổn định, mọi thay đổi ở mục 5 vào cùng PR #3, theo K18 |
 
 ## 5. Bản nháp thay đổi contract
+
+> Tối 24/11, PP nhận X1 đến X11 (mục 4 của note trả lời của PP), và mọi thay đổi đã nằm trong PR #3 của contract. Draft 0.2.1 của PP được merge vào nhánh `feature/contract-1.0.0` ở commit `eb02e6d`. X1 đến X4 ở commit `4aac0f8`, X6 ở `af591e9`, X7 và X8 ở `cea6d31`, X9 ở `bc73e84`, X11 ở `538583a`, X5 ở `b605e3b`. X10 đã có sẵn trong 0.2.1. Ở X9, PP chỉ ra rằng 0.2.1 đã bỏ `origin` và `includePartnerPlatforms`, chỉ còn kiểu `Origin`, nên CP chuyển kiểu này sang PMS contract theo đề nghị của PP. Bảng dưới đây giữ nguyên bản nháp CP đã gửi PP.
 
 Đây là bản nháp, chưa sửa file nào trong repo contract. Dòng nào ghi "PP 0.2.1" là phần CP hiểu từ rationale API contract của PP (D12, D13), vì bản 0.2.1 của PP chưa commit. Chữ đề xuất viết bằng tiếng Anh như contract.
 
@@ -91,12 +95,16 @@ aliases: [PP Design Alignment, Đối chiếu thiết kế CP và PP]
 
 ## 6. Việc phía CP
 
+> Cả bốn việc đã xong ngày 24/11. Việc 1: K45 và K46 thay K39 (PR #79), và Definition of Done của T05, T36 đã đổi. Việc 2: data model của review-service vẽ lại theo quy ước và đã merge (PR #74). Việc 3: các topic nội bộ trong đề xuất bounded context đổi sang dạng `cp.<domain>.<event>` (PR #81). Việc 4: các lựa chọn của note này thành K45 đến K52 (PR #79 và PR #81), K47 thay K16, và A4 trong Decisions Log cùng R-01 trong rationale tích hợp đã được ghi chú lại.
+
 1. Sửa K39 và Definition of Done của T05, T36 theo C1 và C3: vẽ bằng Excalidraw theo quy ước HO-M1-03, Mermaid chỉ dùng để nháp.
 2. Đổi bản nháp data model của review-service (T34) theo HO-M1-03: `outbox_message` và `processed_message`, `archived_review`, cột khoá, `ENUM(...)` và tên stub của PP.
 3. Đổi các topic nội bộ trong đề xuất bounded context sang dạng `cp.<domain>.<event>`.
 4. Khi thiết kế hai bên ổn định, ghi các lựa chọn của note này vào Decisions Log. Theo C9, K16, R-01 và A4 không còn dùng ở Ultimo.
 
 ## 7. Điểm còn mở
+
+> Tình trạng lúc 23:21 ngày 24/11, khi đồng bộ Canvas. O1 và O2 vẫn mở: thread 5 chưa có thầy trả lời. Với O3, PP đã chốt chiều của mình ở PQ-13: khi khách của squad đối tác đặt phòng của PP, squad đối tác tự thu tiền và booking mang `payment_mode` là `PARTNER_COLLECTED`. Giá trị này chưa có trong `PaymentMode` của contract, và CP đề nghị đưa nó vào PMS contract. Chiều ngược lại, khách CP đặt phòng của Squad 10, là PQ-41 bên PP và thuộc T64 của CP (hạn 26/11). O4 đã đóng bằng PQ-37 của PP, xem mục 4.
 
 | # | Điểm | Ai chốt | Ghi chú |
 |---|---|---|---|
@@ -106,6 +114,8 @@ aliases: [PP Design Alignment, Đối chiếu thiết kế CP và PP]
 | O4 | Lễ tân huỷ sau khi tiền đã release | PP | Xem P3 |
 
 ## 8. Ghi chú nhỏ về vault PP
+
+> PP đã xử lý cả bốn ghi chú (mục 6 của note trả lời của PP). D04 được merge vào `main` của PP lúc 22:17 ngày 24/11 (PR #74 của PP). D16 đổi thành "Squad Data Model". D03 và ma trận D01 đổi sang `providerCategory`. Với tên repo contract, PP giữ tên cũ trong các note cũ cho tới khi đổi đồng loạt.
 
 - D04 vẫn nằm trên nhánh `feature/bach/design-d04`, chưa có PR, nên chưa có trên `main`.
 - D16 của PP còn ghi "squad system design". Trang M1 sửa ngày 19/11 chỉ yêu cầu "the Squad's Data Model", và CP đã bỏ C1 của squad (K32), nên CP không làm squad system design chung.
@@ -119,6 +129,7 @@ aliases: [PP Design Alignment, Đối chiếu thiết kế CP và PP]
 - [[design-rationales/architecture-design-rationales/02-cp-bounded-context-proposal|Đề xuất bounded context CP]]
 - [[assignment-requirements/lecturer-answers/02-data-model-answers|Trả lời của thầy về data model]]
 - [Walkthrough thiết kế của PP trên main](https://github.com/8Knights-Squad-System-Architecture/pps-provider-portal-master/tree/main/sandbox/planning/plan-milestone-1/plan-m1-02-system-design-walkthrough)
-- [HO-M1-03 trên nhánh feature/bach/design-d04](https://github.com/8Knights-Squad-System-Architecture/pps-provider-portal-master/tree/feature/bach/design-d04/sandbox/handoffs/handoffs-milestone-1/ho-m1-03-d04-data-model-erd-conventions)
+- [HO-M1-03 trên main của PP](https://github.com/8Knights-Squad-System-Architecture/pps-provider-portal-master/tree/main/sandbox/handoffs/handoffs-milestone-1/ho-m1-03-d04-data-model-erd-conventions)
+- [Note trả lời của PP ngày 24/11](https://github.com/8Knights-Squad-System-Architecture/pps-provider-portal-master/blob/main/sandbox/planning/plan-milestone-1/plan-m1-02-system-design-walkthrough/03-pending-questions/06-cp-alignment-2026-11-24.md)
 - [Contract trên nhánh feature/contract-1.0.0](https://github.com/8Knights-Squad-System-Architecture/squad-9-room-scanner-api-contract/tree/feature/contract-1.0.0)
 - [Project Discussion trên Canvas](https://rmit.instructure.com/courses/181252/discussion_topics/3258114)

@@ -122,7 +122,8 @@ Request and response rules (contract 8.3): every message uses the envelope; revi
 | With | Purpose | Simplex, Medium | Ultimo |
 |---|---|---|---|
 | Provider Portal | PP asks for rating statistics, summaries and reviews | `[REST over HTTPS, JSON]` through CP's API Gateway, `X-Api-Key` | `[Kafka, rs.rating.*.request]` in, `[Kafka, rs.rating.*.response]` out |
-| Provider Portal, PMS (security) | Partner and PMS clients connect to Kafka with their own SASL users; topic ACLs let each read and write only its own topics (proposed, R7; not yet in the API contract) | `X-Api-Key` checked by the gateway (INT-M03) | SASL + ACL |
+| Provider Portal (security) | Each subsystem connects to Kafka with its own SASL/SCRAM user; topic ACLs let it write only the topics it produces and read only the topics it consumes (API contract, conventions section 3) | `X-Api-Key` checked by the gateway (INT-M03) | SASL/SCRAM + topic ACLs |
+| Provider Portal (rate limits) | CP limits PP's calls to the rating APIs (BE-U04; API contract, `03-quality-attributes.md` section 4) | Gateway, per partner key: CP-API-02 25 requests per second, CP-API-01 and CP-API-03 10 requests per second (sliding window); above that `429 RATE_LIMITED` with `Retry-After` | Kafka client quota on PP's SASL user: `producer_byte_rate` 5 MiB per second; the broker delays PP's messages instead of rejecting them |
 | Provider Portal | review-service asks whether a customer may review a provider | `[REST over HTTPS, JSON]` to `{PP_GATEWAY_URL}/api/v1/partner/customers/{customerId}/review-eligibility` | `[Kafka, rs.booking.eligibility.request]` out, `[Kafka, rs.booking.eligibility.response]` in |
 | PMS (proposed) | PMS asks for rating summaries of shared providers, so ratings and reviews of shared rooms are available on the partner platform (CP SRS section 1, K36) | | `[Kafka, pms.rating.summaries.request]` in, `[Kafka, pms.rating.summaries.response]` out; names fixed by the PMS contract |
 | External systems (PayPal, email, SSO) | None: review-service calls no external system | | |
@@ -143,11 +144,11 @@ Ready for T27, following `c4-rules/02` section 2.1.
 | Review Service | Review Shard 1/2/3 Database | Reads/writes reviews, archive and outbox |
 | Review Service | Cache | Reads/writes shard lookups and rating statistics |
 | Review Service | Token Revocation | Checks token revocation (via the Microservices group) |
-| Provider Portal | Review Service | Requests rating statistics, summaries and reviews `[Kafka, rs.rating.statistics.request, rs.rating.summaries.request, rs.rating.reviews.request]` |
-| Review Service | Provider Portal | Returns rating statistics, summaries and reviews `[Kafka, rs.rating.statistics.response, rs.rating.summaries.response, rs.rating.reviews.response]` |
-| Review Service | Provider Portal | Asks for review eligibility `[Kafka, rs.booking.eligibility.request]` |
-| Provider Portal | Review Service | Returns review eligibility `[Kafka, rs.booking.eligibility.response]` |
-| Review Service | Order Service | Reports reviewed and archived reviews `[Kafka, review.created, review.archived]` |
+| Provider Portal | Review Service | Requests rating statistics, summaries and reviews `[Kafka over SASL, rs.rating.statistics.request, rs.rating.summaries.request, rs.rating.reviews.request]` |
+| Review Service | Provider Portal | Returns rating statistics, summaries and reviews `[Kafka over SASL, rs.rating.statistics.response, rs.rating.summaries.response, rs.rating.reviews.response]` |
+| Review Service | Provider Portal | Asks for review eligibility `[Kafka over SASL, rs.booking.eligibility.request]` |
+| Provider Portal | Review Service | Returns review eligibility `[Kafka over SASL, rs.booking.eligibility.response]` |
+| Review Service | Order Service | Reports reviewed and archived reviews `[Kafka over SASL, review.created, review.archived]` |
 | PMS | Review Service | Requests rating summaries of shared providers (proposed) `[Kafka, pms.rating.summaries.request]` |
 | Review Service | PMS | Returns rating summaries (proposed) `[Kafka, pms.rating.summaries.response]` |
 
@@ -161,7 +162,7 @@ Ready for T27, following `c4-rules/02` section 2.1.
 | 4 | Eligibility over Kafka in a user request | Creating a review would wait for PP (up to 10 seconds, then resends) | **Agreed:** the frontend calls `GET /api/review/eligibility` before opening the form, so the customer never waits on submit; `POST` still re-checks eligibility |
 | 5 | PMS | The lecturer requires every team to connect; K36 connects review-service only if the PMS contract shares reviews | **Proposed** on the diagram: PMS asks review-service for rating summaries over Kafka, like CP-API-02. Confirm topic names in the PMS contract with Squad 10 (Teams 19 and 20, K44; T64 to T66) |
 | 6 | Redis box names | Must match T26 and T27 | Confirm with Lam |
-| 7 | Partner authentication on Kafka | INT-M03 only covers REST (`X-Api-Key`); Ultimo traffic bypasses the gateway | **Proposed, to be reviewed with the team:** one SASL user per partner (PP, PMS) and topic ACLs. If the team agrees, it goes into the API contract conventions and the Kafka arrows show `SASL` in their technology. Until then, the diagram does not show it |
+| 7 | Partner authentication on Kafka | INT-M03 only covers REST (`X-Api-Key`); Ultimo traffic bypasses the gateway | **Resolved:** the API contract already requires it (conventions section 3): each subsystem has its own SASL/SCRAM user and topic ACLs. The Kafka arrows to PP and order-service show `[Kafka over SASL, …]`; the PMS arrows wait for the PMS contract |
 
 ## 11. Consistency check
 
@@ -177,6 +178,7 @@ Checked against the bounded-context proposal (`design-rationales/architecture-de
 | CC-06 | Token checked by gateway and again by the service | O2, K32 | Same |
 | CC-07 | Shard key `providerId`, one cylinder per shard | Contract "Shard routing (R-10)", O4 | Same |
 | CC-08 | No connection to PayPal, email or SSO; PMS connection marked proposed | K36, bounded-context split A | Same |
+| CC-09 | Kafka authentication and partner rate limits match the contract | Contract conventions section 3, `03-quality-attributes.md` section 4 | Same |
 
 ## 🔗 Related notes
 - [[technical-documents/sdd/01-review-service-data-model|Review service data model (T34)]]

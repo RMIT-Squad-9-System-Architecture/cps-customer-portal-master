@@ -14,6 +14,7 @@ aliases: [Software Design Description]
 | # | Tài liệu | Nội dung |
 |---|---|---|
 | 01 | [[technical-documents/sdd/01-review-service-data-model\|Review Service Data Model]] | T34: shard, archive, preset option, Kafka events |
+| 02 | [[technical-documents/sdd/02-review-service-container\|Review Service Container]] | T35: container description of review-service, input for the backend container diagram (T27) |
 | 04 | [[technical-documents/sdd/04-data-model-conventions\|Data Model Conventions]] | Quy ước vẽ data model chung của squad (HO-M1-03 của PP, K45 và K46): ký hiệu, cột khoá, kiểu, đặt tên, stub, bố cục Excalidraw |
 
 ## 🔗 Liên kết kiến thức

@@ -25,7 +25,7 @@ Nguồn: [Group Formation Published](https://rmit.instructure.com/courses/181252
 
 ## 2. Ảnh hưởng tới Customer Portal
 
-- Squad 9 chọn Việt Nam và Thái Lan, thuộc sub-region Đông Nam Á của region APAC (K44). Danh sách `cityCode` của hai nước còn chờ CP và PP chốt.
+- Squad 9 chọn Việt Nam và Thái Lan, thuộc sub-region Đông Nam Á của region APAC (K44). Danh sách `cityCode` của hai nước là 12 mã cấp tỉnh, chốt ngày 24/11 (K50).
 - Hai SRS ghi squad đối tác PMS phục vụ một sub-region khác. Squad đối tác là Squad 10 (Team 19 và Team 20), chọn Hàn Quốc và Nhật Bản, thuộc sub-region Đông Á, nên hai squad đúng yêu cầu này (K44).
 
 ## 🔗 Liên kết kiến thức

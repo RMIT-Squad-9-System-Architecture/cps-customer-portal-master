@@ -112,7 +112,7 @@ Nguồn: [Project Discussion](https://rmit.instructure.com/courses/181252/discus
 
 ## 2. Ảnh hưởng tới Customer Portal
 
-- Hai nước là nơi có phòng, không phải nước cư trú của khách hay mã nước của số điện thoại. App đặt được phòng ở hai nước là đạt yêu cầu. Theo nghĩa này, squad chọn Việt Nam và Thái Lan (K44); danh sách `cityCode` còn chờ CP và PP chốt.
+- Hai nước là nơi có phòng, không phải nước cư trú của khách hay mã nước của số điện thoại. App đặt được phòng ở hai nước là đạt yêu cầu. Theo nghĩa này, squad chọn Việt Nam và Thái Lan (K44); danh sách `cityCode` chốt ở K50.
 - Sub-region chỉ giới hạn mỗi squad trong một vùng để việc hosting và phát triển đơn giản hơn.
 - Hai squad cùng xây PMS và cả bốn team phải đóng góp. CP lấy phòng của squad kia từ PMS, còn PP đăng phòng của mình lên PMS. Team nào làm tính năng thì team đó được điểm, và portal nào thiếu phần của mình thì team sở hữu phần đó không được điểm (K36, K38).
 - Thầy không trả lời PMS giữ bản sao dữ liệu phòng hay chỉ chuyển request. Squad phải lập kế hoạch PMS trước rồi mang tới bàn với thầy (K37, T64).

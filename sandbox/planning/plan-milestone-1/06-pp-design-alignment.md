@@ -45,6 +45,8 @@ aliases: [PP Design Alignment, Đối chiếu thiết kế CP và PP]
 
 ## 3. Câu trả lời của CP cho các điểm PP đang chờ
 
+> Ngày 24/11, C1, C3 và C9 đã thành quyết định chính thức: K45, K46 và K47 trong [[design-rationales/01-decisions-log|Decisions Log]], với phần quy ước ở [[technical-documents/sdd/04-data-model-conventions|quy ước data model]] trên `main` (PR #79). Data model review-service (T34) đã vẽ lại theo quy ước và merge (PR #74).
+
 | # | Điểm PP đang chờ | Nguồn bên PP | Câu trả lời của CP |
 |---|---|---|---|
 | C1 | Ký hiệu ERD chung | S1-14 (issue #18 của PP), mục 1 đến 3 của "Gửi team CP" trong HO-M1-03 | CP nhận toàn bộ HO-M1-03: crow's foot, cột khoá PK, FK, UK, SK và RF, enum ghi `ENUM(...)` đủ giá trị và đúng tên trong `01-shared-types.md`, tên bảng snake_case số ít, bảng archive tên `archived_<tên>`, `outbox_message` và `processed_message`, stub xám nằm ngoài boundary. Các bản nháp data model của CP sẽ đổi cho khớp |

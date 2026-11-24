@@ -8,7 +8,7 @@ status: in-review
 > [!abstract] Summary
 > Data model of review-service, the CP service that owns customer reviews of accommodation providers and calculates every rating statistic (CP SRS 2.6). Reviews are sharded by `providerId` across three PostgreSQL shard databases; a small non-sharded routing database holds the shard directory, the customer index and the preset-option catalogue. One customer writes at most one active review per provider. Statistics are calculated on request from one shard and cached in Redis. The diagram follows the squad's data model conventions (K45): crow's foot, a key column with `PK`, `FK`, `UK`, `SK` and `RF`, full `ENUM(...)` types, and grey stubs for the tables of other services. It is one Excalidraw file, `images/review-service-erd.excalidraw.md`, exported as SVG; the process flows are Mermaid.
 
-**Navigation:** ⬆ [[technical-documents/sdd/00-index|SDD]] · Contract: `squad-9-room-scanner-api-contract/cp-provided/01-ratings-reviews.md` · Issue: cps-customer-portal-master#35 · Conventions: [[technical-documents/sdd/03-data-model-conventions|Data model conventions]]
+**Navigation:** ⬆ [[technical-documents/sdd/00-index|SDD]] · Contract: `squad-9-room-scanner-api-contract/cp-provided/01-ratings-reviews.md` · Issue: cps-customer-portal-master#35 · Conventions: [[technical-documents/sdd/04-data-model-conventions|Data model conventions]]
 
 ## Contents
 1. Databases owned by review-service
@@ -251,5 +251,5 @@ Replicated data held by review-service: none. Eligibility is asked from PP when 
 ## 🔗 Related notes
 - [[design-rationales/architecture-design-rationales/02-cp-bounded-context-proposal|Bounded-context proposal (N4, N6)]]
 - [[design-rationales/01-decisions-log|Decisions Log (K36, K45, K46)]]
-- [[technical-documents/sdd/03-data-model-conventions|Data model conventions of the squad]]
+- [[technical-documents/sdd/04-data-model-conventions|Data model conventions of the squad]]
 - [[assignment-requirements/lecturer-answers/02-data-model-answers|Lecturer answers on data-model notation]]

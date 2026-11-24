@@ -22,11 +22,14 @@ flowchart TB
 
     subgraph C["③ PP asks for statistics (CP-API-01)"]
         direction LR
-        C1(["PP: Kafka<br/>.request"]) --> C2{"Redis<br/>review:stats cached?"}
-        C2 -- "yes" --> C5(["answer on<br/>.response topic"])
+        C1(["PP: Kafka<br/>.request"]) --> C0{"Redis review:answered<br/>has correlationId?"}
+        C0 -- "yes (resend)" --> C5(["answer on<br/>.response topic"])
+        C0 -- "no" --> C2{"Redis<br/>review:stats cached?"}
+        C2 -- "yes" --> C6["save answer in Redis<br/>review:answered, 1 h"]
         C2 -- "no" --> C3[("GROUP BY review<br/>+ selected options<br/>ONE shard")]
         C3 --> C4["cache 5 min"]
-        C4 --> C5
+        C4 --> C6
+        C6 --> C5
     end
 
     subgraph D["④ Outbox relay"]

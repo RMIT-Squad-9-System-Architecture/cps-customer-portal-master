@@ -11,10 +11,9 @@ aliases: [Software Design Description]
 
 ## 📚 Danh sách
 
-Chưa có SDD nào được ghi nhận.
-
 | # | Tài liệu | Nội dung |
 |---|---|---|
+| 04 | [[technical-documents/sdd/04-data-model-conventions\|Data Model Conventions]] | Quy ước vẽ data model chung của squad (HO-M1-03 của PP, K45 và K46): ký hiệu, cột khoá, kiểu, đặt tên, stub, bố cục Excalidraw |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

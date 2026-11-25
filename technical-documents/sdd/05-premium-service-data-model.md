@@ -151,6 +151,21 @@ Common tables. `outbox_message` and `processed_message` have the same columns in
 
 ## 5. Redis keys
 
+premium-service keeps one cache key. This is a proposal until the container note (T10) is written, and T10 must copy the key from here.
+
+Premium customers open the events list often, and only an admin changes it, so a copy of the list is kept in Redis (BE-M08). The database stays the real source; losing the copy loses nothing.
+
+| Key | Value | Expiry and invalidation |
+|---|---|---|
+| `premium:events:published` | JSON list of published events (`event_id`, `name`, `summary`, `city_code`, `start_date`, `end_date`) | 5 minutes. Deleted when an admin creates, edits or archives an event |
+
+Not cached:
+- `membership`: a stale copy could show Premium after it has expired (CP-EVENT-U02).
+- `description` of an event: it is Premium-only content, so it is always read from the database.
+- `city_replica`: it is already a table refreshed every 24 hours.
+
+The token revocation Redis belongs to identity-service. premium-service only reads it when it validates a token, so it owns no keys there.
+
 ## 6. Field names against the API contract
 
 ## 7. Requirement walk-through (M1-P01)

@@ -119,6 +119,14 @@ Copy of the suggestion PP sent back for one favorite (EXP-PP-11, `EventSuggestio
 
 ## 3. Shard key
 
+`premium_db` is not sharded, so it has no shard key and no table is marked `SK`. In the diagram every table carries the tag `single database`.
+
+| Item | Decision | Reason |
+|---|---|---|
+| Sharding | None | BE-M07 shards the Primary Resource, which CP SRS section 2.6 defines as customer reviews and rating statistics; review-service shards them by `provider_id`. Premium data is not the Primary Resource |
+| Size (assumption) | Small | One `membership` row per customer and a few hundred events per year, so a single database is enough |
+| Query pattern | Primary key or index | Every read uses `customer_id`, `event_id`, `favorite_id` or `city_code` |
+
 ## 4. Kafka events and replicated data
 
 ## 5. Redis keys

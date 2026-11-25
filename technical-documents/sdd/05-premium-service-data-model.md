@@ -24,7 +24,7 @@ status: in-review
 
 | Database | Technology | Holds | Sharded |
 |---|---|---|---|
-| `premium_db` | PostgreSQL | `membership`, `premium_purchase`, `regional_event`, `city_replica`, `event_favorite`, `event_suggestion_replica`, `outbox_message` | No |
+| `premium_db` | PostgreSQL | `membership`, `premium_purchase`, `regional_event`, `city_replica`, `event_favorite`, `event_suggestion_replica`, `outbox_message`, `processed_message` | No |
 
 Assumption: premium data is small (one membership row per customer, a few hundred events per year), so the database is not sharded. The database has its own connection string used only by premium-service (BE-U03).
 
@@ -128,6 +128,25 @@ Copy of the suggestion PP sent back for one favorite (EXP-PP-11, `EventSuggestio
 | Query pattern | Primary key or index | Every read uses `customer_id`, `event_id`, `favorite_id` or `city_code` |
 
 ## 4. Kafka events and replicated data
+
+| Direction | Topic | Key | Payload | Purpose |
+|---|---|---|---|---|
+| Publishes, via `outbox_message` | `rs.event.favorite` (created by CP) | `eventId` | `EventFavorite` | Sent with `action` `ADDED` when a Premium customer favorites an event, and `REMOVED` when the customer removes it. Sent again as `ADDED` with the new dates when an admin changes the dates of the event (CP-EVENT-U01, EXP-PP-11) |
+| Consumes | `rs.event.notification` (created by CP) | `eventId` | `EventSuggestion` | PP's suggestion of the two best-rated providers. Read by a dedicated consumer and stored in `event_suggestion_replica` (CP-EVENT-U02) |
+| Publishes, via `outbox_message` | `cp.membership.changed` | `customerId` (proposed) | `customerId`, `tier`, `validUntil` | Sent when Premium is bought or expires. order-service keeps a copy for the Premium discount (N3) |
+| Publishes, via `outbox_message` | `cp.notification.requested` | `customerId` (proposed) | For the expiry email: recipient email and content. For the in-app notification: event brief, location, the two providers, search link. Both carry `validUntil` | Asks notification-service to deliver (R4-A). premium-service filters first; `validUntil` lets notification-service drop the message if Premium has expired by display time |
+
+Topic rules. Topics shared with PP start with `rs.`, and CP's internal topics start with `cp.` (K52), so PP's SASL user has no access to them. CP creates both event topics with 3 partitions (contract 8.4). The contract does not fix the keys of the internal topics, so the `customerId` keys are premium-service's proposal.
+
+Common tables. `outbox_message` and `processed_message` have the same columns in every CP service (conventions, section 7), so this note does not repeat them and the diagram names them in the boundary text. Every message above is first written to `outbox_message` in the same transaction as the business change, then sent to Kafka (K51).
+
+`processed_message`. premium-service consumes `rs.event.notification`, a one-way event topic, not a request/response pair, so the exemption used by review-service does not apply. Delivery is at least once (contract 8.3), so before handling a message the consumer inserts `(message_id, consumer_group)` into `processed_message`; a repeat of the same record is skipped. If PP publishes a second suggestion under a new `messageId`, the primary key `event_suggestion_replica.favorite_id` rejects it.
+
+| Data | Direction | Mechanism | Updated by |
+|---|---|---|---|
+| `event_suggestion_replica` | PP to premium-service | Kafka at Ultimo; WebSocket at Medium; REST response at Simplex | `rs.event.notification` |
+| `city_replica` | PP to premium-service | REST only, `GET {PP}/locations/cities`, refreshed every 24 hours (EXP-PP-01, K17) | No Kafka event |
+| Premium tier and `validUntil` | premium-service to order-service | Copy kept by order-service | `cp.membership.changed` |
 
 ## 5. Redis keys
 

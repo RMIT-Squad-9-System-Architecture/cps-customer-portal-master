@@ -6,7 +6,7 @@ status: in-review
 # 🗄️ Premium Service — Data Model (T09)
 
 > [!abstract] Summary
-> (write last)
+> Data model of premium-service, the CP service that owns Premium membership and regional events (CP SRS 2.5). It uses one PostgreSQL database, `premium_db`, which is not sharded because Premium data is not the Primary Resource (BE-M07). It holds each customer's membership, every purchase attempt, the events admins create, customers' favorites, and two copies of Provider Portal data: the supported cities and the suggestions PP sends back. Favorites go to PP over Kafka (`rs.event.favorite`) and suggestions return on `rs.event.notification`; `cp.membership.changed` and `cp.notification.requested` inform order-service and notification-service. One Redis key caches the published events list. The diagram follows the squad's data model conventions (K45) and is one Excalidraw file, `images/premium-service-erd.excalidraw.md`, exported as SVG.
 
 **Navigation:** ⬆ [[technical-documents/sdd/00-index|SDD]] · Issue: cps-customer-portal-master#10 · Conventions: [[technical-documents/sdd/04-data-model-conventions|Data model conventions]]
 

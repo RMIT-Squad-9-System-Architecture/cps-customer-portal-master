@@ -5,7 +5,7 @@ aliases: [Board Rules and Definition of Done, Quy tắc board và DoD]
 # 📋 Quy tắc board, Definition of Done và stand-up của Team 18
 
 > [!abstract] Tóm tắt
-> Checklist Definition of Done theo loại việc và quy tắc dùng Customer-Portal-Board của Team 18 (Customer Portal), chép từ mục 5 và mục 6 của note chia việc M1 theo trạng thái tối 2026-11-23. Mục 3 là quy tắc stand-up, chép từ mục 4 của kế hoạch tuần 23–27/11. Áp dụng cho mọi task của CP trên board; team PP có thể dùng để đối chiếu khi hai team làm chung. DoD riêng của từng task M1 vẫn nằm trong issue của task đó trên board.
+> Checklist Definition of Done theo loại việc và quy tắc dùng Customer-Portal-Board của Team 18 (Customer Portal), chép từ mục 5 và mục 6 của note chia việc M1 theo trạng thái tối 2026-11-23. Từ ngày 24/11 bản này được sửa trực tiếp: loại QA cho evidence lấy từ API contract hoặc đề, và loại DM có thêm dòng quy ước data model (K45, K46). Mục 3 là quy tắc stand-up, chép từ mục 4 của kế hoạch tuần 23–27/11. Áp dụng cho mọi task của CP trên board; team PP có thể dùng để đối chiếu khi hai team làm chung. DoD riêng của từng task M1 vẫn nằm trong issue của task đó trên board.
 
 **Điều hướng:** ⬆ [[group-contract/00-index|Group Contract]]
 
@@ -20,6 +20,7 @@ Khi tạo task trên board, chép checklist của loại việc vào phần mô 
 - [ ] Ghi shard key và lý do, nếu service có shard
 - [ ] Ghi bản sao dữ liệu nhận qua Kafka và event cập nhật bản sao đó
 - [ ] Tên field khớp API contract
+- [ ] Vẽ bằng Excalidraw theo [[technical-documents/sdd/04-data-model-conventions|quy ước data model]] của squad (K45, K46): mỗi service một file có legend ở trên cùng, cột khoá `PK`, `FK`, `UK`, `SK`, `RF`, enum ghi `ENUM(...)` đủ giá trị theo `01-shared-types.md`, stub xám cho bảng của service khác, và đã chạy checklist ở mục 10 của quy ước. Mermaid chỉ để nháp
 - [ ] Kiểm tra: đi qua từng requirement của mảng và chỉ ra entity, field phục vụ requirement đó (M1-P01)
 
 **SPEC, mô tả container của service**

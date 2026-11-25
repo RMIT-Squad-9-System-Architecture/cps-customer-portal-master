@@ -53,7 +53,7 @@ Mọi thư mục dùng để chứa tài liệu Markdown phải có `00-index.md
 
 ## 3a. Quy tắc bắt buộc khi vẽ C4
 
-**Mọi sơ đồ C4 (Context, Container, Component) phải vẽ bằng Excalidraw** và strictly follow bộ quy tắc trong `c4-rules/`, theo convention của thầy. Không dùng Mermaid/PlantUML cho sơ đồ C4 chính thức.
+**Mọi sơ đồ C4 (Context, Container, Component, Sequence, Deployment) phải vẽ bằng Excalidraw** theo hướng dẫn `obsidian-skills/05-excalidraw.md`, và strictly follow bộ quy tắc trong `c4-rules/`, theo convention của thầy. Không dùng Mermaid/PlantUML cho sơ đồ C4 chính thức; Mermaid vẫn được dùng cho sơ đồ minh họa trong note (K65, cùng luật với PP).
 
 1. Đọc theo thứ tự trước khi vẽ: `c4-rules/01-c4-modeling-rules.md` (ưu tiên cao nhất sau đề bài), `02-c4-level-rules.md`, `03-excalidraw-c4-drawing.md`, `04-c4-review-and-discussion.md`.
 2. Khi xung đột: đề bài, rubric và câu trả lời của thầy thắng trước, rồi tới `c4-rules/01`, rồi các note còn lại. `c4-rules/` thắng `knowledge/`, C4 chuẩn và sơ đồ cũ. Ghi rõ convention đã dùng.

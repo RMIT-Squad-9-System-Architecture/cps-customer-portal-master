@@ -80,6 +80,31 @@ An event created by an admin (CP-EVENT-S01).
 | created_at | TIMESTAMPTZ | | | |
 | updated_at | TIMESTAMPTZ | | | |
 
+### 2.4 city_replica
+
+Copy of PP's supported cities (EXP-PP-01). Refreshed from `GET {PP}/locations/cities` every 24 hours. REST only, no Kafka event.
+
+| Column | Type | Key | Rule | Contract field |
+|---|---|---|---|---|
+| city_code | VARCHAR(6) | PK | For example `VN-SGN` | `CityRef.cityCode` |
+| name | VARCHAR(80) | | Display name | `CityRef.name` |
+| country_code | CHAR(2) | | ISO-3166-1 alpha-2 | `CityRef.countryCode` |
+| time_zone | VARCHAR(40) | | IANA time zone, used for local event dates | `CityRef.timeZone` |
+| refreshed_at | TIMESTAMPTZ | | Time of the last refresh | |
+
+### 2.5 event_favorite
+
+One customer's favorite of one event (CP-EVENT-M01).
+
+| Column | Type | Key | Rule | Contract field |
+|---|---|---|---|---|
+| favorite_id | UUID | PK | Opaque to PP; also the envelope `correlationId` | `favoriteId` |
+| event_id | UUID | FK,UK | Together with `customer_id`: unique while `status` is `ACTIVE` (partial unique index) | `event.eventId` |
+| customer_id | UUID | RF,UK | Account ID from the token; never sent to PP | |
+| status | ENUM(ACTIVE, REMOVED) | | `ACTIVE` is sent as `action` `ADDED`; `REMOVED` as `REMOVED`. State machine in section 8 | `action` |
+| favorited_at | TIMESTAMPTZ | | When the customer clicked favorite; a resend does not change it | `favoritedAt` |
+| removed_at | TIMESTAMPTZ NULL | | Set when the customer removes the favorite | |
+
 ## 3. Shard key
 
 ## 4. Kafka events and replicated data

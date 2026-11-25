@@ -61,12 +61,12 @@ Vẽ đúng các diagram đề gọi tên, đúng số lượng, còn cách vẽ
 | API Gateway | Notification Service | Cùng mục đích `[WebSocket, JSON]` |
 | Service | Service khác | Mục đích `[Kafka, <topic>]` |
 | Service | Database của nó | Read/Write `<dữ liệu>` |
-| API Gateway | Redis revocation | Checks token revocation |
-| Group Microservices | Redis revocation | Checks token revocation |
+| API Gateway | Token Revocation Store | Checks token revocation |
+| Group Microservices | Token Revocation Store | Checks token revocation |
 | Service hoặc API Gateway | Redis khác mà nó dùng | Read/Write `<dữ liệu>` |
 | Service | PP, và chiều ngược lại | Mục đích `[Kafka, <topic>]`, không qua gateway |
 | Service | PP, với PP-API-01 và PP-API-09 | Mục đích `[REST over HTTPS, JSON]`, hai API này chỉ chạy REST |
-| Search Service, Order Service | PMS, và chiều ngược lại | Mục đích `[Kafka, <topic pms.*>]` theo contract PMS, không qua gateway (BE-U09) |
+| Search Service, Order Service, Review Service | PMS, và chiều ngược lại | Mục đích `[Kafka, <topic pms.*>]` theo contract PMS, không qua gateway (BE-U09). Review Service trả lời PMS về rating summary và review (K57) |
 | Service | Hệ thống ngoài | Mục đích và giao thức thật, ví dụ `[OAuth2]` |
 
 PMS vẽ là hệ thống ngoài dùng chung giữa hai squad. Thầy trả lời ngày 23/11 rằng mọi team phải nối với PMS, nên Search Service và Order Service có đường tới PMS (K36). Tên topic `pms.*` theo contract PMS (T65, T66); trước khi contract được merge, ghi trong note cạnh diagram rằng tên là tạm.
@@ -90,7 +90,7 @@ Theo template mở rộng của thầy cho thiết kế dùng Kafka. `<X>` là t
 | Từ | Đến | Nhãn |
 |---|---|---|
 | API Gateway | Security Filter | Cùng route và giao thức như container diagram |
-| Security Filter | Redis revocation | Checks token revocation |
+| Security Filter | Token Revocation Store | Checks token revocation |
 | Security Filter | Dispatcher | Forward Authenticated Requests |
 | Dispatcher | Controller | Route của controller |
 | Controller | Internal Interface | Calls Internal API |

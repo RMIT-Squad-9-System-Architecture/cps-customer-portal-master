@@ -33,7 +33,7 @@ aliases: [Excalidraw C4 Drawing, Quy tắc vẽ C4 bằng Excalidraw, Multi-inst
 | Hệ thống của team khác trong squad | Rectangle bo góc | `Provider Portal [Partner system]` |
 | Container | Rectangle bo góc | `Order Service [Container: Spring Boot]` |
 | Container, database tự host | Hình trụ | `Order Database [Container: PostgreSQL Database]` |
-| Container, cache tự host | Rectangle bo góc | `Cache [Container: Redis]` |
+| Container, cache tự host | Rectangle bo góc | `Review Cache [Container: Redis]` |
 | Container, thư viện dùng chung | Rectangle bo góc | `Shared DTOs [Container: Java Module]` |
 | Container, frontend | Rectangle bo góc | `Page [Container: React]` |
 | Component | Rectangle bo góc | `Order Controller [Component: Spring Boot]` |

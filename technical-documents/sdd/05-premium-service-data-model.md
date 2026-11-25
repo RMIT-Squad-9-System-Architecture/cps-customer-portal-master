@@ -43,6 +43,25 @@ The current Premium state of one customer.
 | updated_at | TIMESTAMPTZ | | | |
 | version | INT | | Optimistic lock, so the expiry job and a purchase cannot overwrite each other | |
 
+### 2.2 premium_purchase
+
+One attempt to buy Premium. Every attempt is kept, including failed ones.
+
+| Column | Type | Key | Rule | Contract field |
+|---|---|---|---|---|
+| purchase_id | UUID | PK | | |
+| customer_id | UUID | RF | Account ID from the token; identity-service owns the customer | |
+| amount_value | NUMERIC(10,2) | | `100.00` | |
+| currency | CHAR(3) | | `USD` | |
+| paypal_order_id | VARCHAR(40) | UK | PayPal order created for this attempt | |
+| paypal_capture_id | VARCHAR(40) NULL | | Set when the capture succeeds | |
+| status | ENUM(CREATED, APPROVED, CAPTURED, FAILED) | | State machine in section 8 | |
+| failure_message | VARCHAR(500) NULL | | PayPal's error, shown to the customer | |
+| period_start | DATE NULL | | Filled only when `CAPTURED` | |
+| period_end | DATE NULL | | Filled only when `CAPTURED`; copied to `membership.valid_until` in the same transaction | |
+| created_at | TIMESTAMPTZ | | | |
+| captured_at | TIMESTAMPTZ NULL | | | |
+
 ## 3. Shard key
 
 ## 4. Kafka events and replicated data

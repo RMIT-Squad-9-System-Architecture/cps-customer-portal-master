@@ -24,7 +24,7 @@ status: in-review
 
 | Database | Technology | Holds | Sharded |
 |---|---|---|---|
-| `premium_db` | PostgreSQL | `membership`, `premium_purchase`, `regional_event`, `event_favorite`, `event_suggestion`, `outbox_message` | No |
+| `premium_db` | PostgreSQL | `membership`, `premium_purchase`, `regional_event`, `city_replica`, `event_favorite`, `event_suggestion_replica`, `outbox_message` | No |
 
 Assumption: premium data is small (one membership row per customer, a few hundred events per year), so the database is not sharded. The database has its own connection string used only by premium-service (BE-U03).
 
@@ -36,7 +36,7 @@ The current Premium state of one customer.
 
 | Column | Type | Key | Rule | Contract field |
 |---|---|---|---|---|
-| customer_id | UUID | PK, RF | Account ID from the token; identity-service owns the customer | `customerId` |
+| customer_id | UUID | PK,RF | Account ID from the token; identity-service owns the customer | |
 | tier | ENUM(STANDARD, PREMIUM) | | Enum `MembershipTier`. Premium is active on a date when `tier` is `PREMIUM` and the date is not after `valid_until` | `MembershipInfo.tier` |
 | valid_from | DATE NULL | | Null while the customer is Standard | |
 | valid_until | DATE NULL | | Last day of Premium; null while Standard | `MembershipInfo.validUntil` |

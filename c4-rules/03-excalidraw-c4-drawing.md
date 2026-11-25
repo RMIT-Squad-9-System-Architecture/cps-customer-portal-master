@@ -63,7 +63,7 @@ Ví dụ: `Review Service` / `[Container: Spring Boot]` / `Stores reviews and an
 | Giao thức | Đường REST, Socket, Kafka và đường tới hệ thống ngoài ghi giao thức. Lời gọi trong cùng process, đường tới database và cache chỉ ghi mục đích, như template của thầy. |
 | Cách ghi giao thức | `[REST over HTTPS, JSON]` qua internet, `[REST, JSON]` trong mạng nội bộ, `[WebSocket, JSON]`, `[Kafka, <topic>]`. Giao thức khác ghi tên thật. |
 | Kafka | **Không vẽ hộp broker.** Arrow đi thẳng giữa hai bên. Request và response là hai arrow ngược chiều. Topic cùng chiều và cùng mục đích có thể chung một arrow, liệt kê đủ tên. |
-| Tên topic | Với PP lấy đúng tên trong API contract. Nội bộ CP dùng tên event trong thiết kế, ví dụ `membership.changed`. |
+| Tên topic | Với PP lấy đúng tên trong API contract (tiền tố `rs.`). Nội bộ CP dùng tên event có tiền tố `cp.`, ví dụ `cp.membership.changed` (K52, như O3 ở `c4-rules/01`). Với PMS theo contract PMS. |
 | Nối group | Được phép. Legend PHẢI có hai câu nguyên văn của thầy ở mục 5. |
 | Nét | Một kiểu nét cho cả bộ diagram. Nếu cần phân biệt, nét đứt chỉ dành cho phụ thuộc lúc build, ví dụ "Imports DTOs". |
 

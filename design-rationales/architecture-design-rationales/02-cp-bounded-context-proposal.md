@@ -187,8 +187,8 @@ Mọi mũi tên giữa các service của CP là event đi qua Kafka. Mũi tên 
 **Checkout và booking**
 1. Frontend lấy chi tiết phòng từ search-service, và search-service hỏi PP.
 2. Frontend xin quote từ order-service. Order đọc validUntil của khách trong bản sao của mình, rồi gửi QuoteRequest sang PP.
-3. Khách nhập thông tin người ở (đã được điền sẵn từ profile) và thanh toán. Order tạo giao dịch trên payment gateway, khách duyệt thanh toán, rồi Order capture tiền (Medium). Với escrow (CP-MONEY-U04, thiết kế ở M1 theo K12 và là requirement gốc ở M2), Order authorize rồi capture vào tài khoản giữ tiền.
-4. Order ghi order, payment và message outbox trong một transaction, rồi gửi BookingRequest sang PP với idempotency key là `orderId`. Theo contract 0.2.0, request mang thêm `payment.capturedAt` (R-02) và, ở Medium, `payment.payoutReceiver` là nơi PP gửi khoản payout trả về khách khi huỷ (R-01), nên Order phải lưu cả hai cùng payment.
+3. Khách nhập thông tin người ở (đã được điền sẵn từ profile) và thanh toán. Ở Ultimo mọi booking có trả tiền dùng escrow (CP-MONEY-U04, K47): Order tạo giao dịch trên payment gateway, khách duyệt, rồi Order authorize và capture vào tài khoản platform giữ tiền. Lễ tân duyệt thì tiền vẫn giữ; PP release vào ngày check-in (K48). Luồng capture thẳng cho provider ở Medium vẫn nằm trong contract, nhưng Squad 9 không dùng.
+4. Order ghi order, payment và message outbox trong một transaction, rồi gửi BookingRequest sang PP với idempotency key là `orderId`. Theo contract, request mang thêm `payment.capturedAt` (R-02), nên Order lưu thời điểm capture cùng payment. `payment.payoutReceiver` (R-01) chỉ dùng ở Medium, nên Squad 9 không gửi.
 5. Nếu PP từ chối (`NOT_ENOUGH_ROOMS`, hoặc `QUOTE_EXPIRED` khi tiền được capture sau `expiresAt`), Order tự hoàn khoản tiền vừa thu và đánh dấu order thất bại.
 6. Khi outcome của PP tới, Order cập nhật order rồi phát `cp.order.confirmed` hoặc `cp.order.cancelled`. Notification gửi email xác nhận, hoặc đẩy thông báo huỷ real-time.
 
@@ -228,9 +228,9 @@ Mô tả đầy đủ của từng điểm nằm ở [[sandbox/planning/plan-mil
 | # | Điểm | Ảnh hưởng tới ranh giới |
 |---|---|---|
 | E1 | Level tích hợp: CP đã chốt Kafka cho mọi tương tác, trừ hai API chỉ chạy REST (K17), chờ PP xác nhận | Quyết định service nào chạy Kafka consumer cho partner |
-| E2 | Escrow là bonus ở M1 và requirement gốc ở M2 (A5, K29) | order-service thiết kế escrow ở M1 (K12). Phần release và refund chờ PP xác nhận |
+| E2 | Escrow là bonus ở M1 và requirement gốc ở M2 (A5, K29) | order-service thiết kế escrow ở M1 (K12), và ở Ultimo mọi booking có trả tiền dùng escrow (K47). Release vào ngày check-in và refund khi huỷ thuộc PP, đã có trong data model D04 của PP; PP nhận thời điểm release ngày 24/11 (K48) |
 | E3 | PMS và BE-U09 (B14) | Đã trả lời ngày 23/11: CP phải nối PMS. Không thêm service mới: search-service gửi yêu cầu tìm phòng của squad đối tác tới PMS, order-service đặt phòng qua PMS bằng cùng saga và các component `partner/` (K36) |
-| E4 | Tài khoản nhận tiền của provider (B15) | Ảnh hưởng tới thư viện client của payment gateway mà Order và Premium dùng chung |
+| E4 | Tài khoản nhận tiền của provider (B15) | Không còn ảnh hưởng: ở Ultimo tiền vào tài khoản platform, PP giữ tài khoản nhận tiền của provider và tự release (K47), nên thư viện client của payment gateway mà Order và Premium dùng chung không cần dữ liệu này |
 
 ## 9. Bảng chốt cho buổi họp
 

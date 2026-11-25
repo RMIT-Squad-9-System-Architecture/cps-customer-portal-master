@@ -112,8 +112,8 @@ Topic names come from the API contract (`02-kafka-topics.md`); internal CP topic
 | Produces | `rs.rating.reviews.response` | `providerId` | `ReviewPage` | PP | PP |
 | Produces | `rs.booking.eligibility.request` | `customerId` | `EligibilityRequest` | PP (PP-API-10) | PP |
 | Consumes | `rs.booking.eligibility.response` | `customerId` | `ReviewEligibility` | PP | review-service |
-| Produces (outbox) | `review.created` | `customerId` | `reviewId`, `customerId`, `providerId`, `bookingId` | order-service (N4) | order-service |
-| Produces (outbox) | `review.archived` | `customerId` | `reviewId`, `customerId`, `providerId` | order-service (N4) | order-service |
+| Produces (outbox) | `cp.review.created` | `customerId` | `reviewId`, `customerId`, `providerId`, `bookingId` | order-service (N4) | order-service |
+| Produces (outbox) | `cp.review.archived` | `customerId` | `reviewId`, `customerId`, `providerId` | order-service (N4) | order-service |
 
 Request and response rules (contract 8.3): every message uses the envelope; review-service matches eligibility responses by `correlationId`, waits 10 seconds and resends on timeout; it answers each PP `correlationId` once and sends the same answer to a resend.
 
@@ -148,7 +148,7 @@ Ready for T27, following `c4-rules/02` section 2.1.
 | Review Service | Provider Portal | Returns rating statistics, summaries and reviews `[Kafka over SASL, rs.rating.statistics.response, rs.rating.summaries.response, rs.rating.reviews.response]` |
 | Review Service | Provider Portal | Asks for review eligibility `[Kafka over SASL, rs.booking.eligibility.request]` |
 | Provider Portal | Review Service | Returns review eligibility `[Kafka over SASL, rs.booking.eligibility.response]` |
-| Review Service | Order Service | Reports reviewed and archived reviews `[Kafka over SASL, review.created, review.archived]` |
+| Review Service | Order Service | Reports reviewed and archived reviews `[Kafka over SASL, cp.review.created, cp.review.archived]` |
 | PMS | Review Service | Requests rating summaries of shared providers (proposed) `[Kafka, pms.rating.summaries.request]` |
 | Review Service | PMS | Returns rating summaries (proposed) `[Kafka, pms.rating.summaries.response]` |
 
@@ -173,7 +173,7 @@ Checked against the bounded-context proposal (`design-rationales/architecture-de
 | CC-01 | Service name and label `Review Service [Container: Spring Boot]` | `c4-rules/02` 2.1 | Same |
 | CC-02 | Two instances | Bounded-context split A ("review-service x2"), CP section 3 | Same |
 | CC-03 | review-service answers CP-API-01 to 03 itself (no adapter) | R7-A | Same |
-| CC-04 | Events to order-service are `review.created` and `review.archived` | N4, split A diagram | Same |
+| CC-04 | Events to order-service are `cp.review.created` and `cp.review.archived` | N4, split A diagram | Same |
 | CC-05 | All eight PP topics exist with the same key and direction | `02-kafka-topics.md` rows 17, 18, 20 to 25 | Same |
 | CC-06 | Token checked by gateway and again by the service | O2, K32 | Same |
 | CC-07 | Shard key `providerId`, one cylinder per shard | Contract "Shard routing (R-10)", O4 | Same |

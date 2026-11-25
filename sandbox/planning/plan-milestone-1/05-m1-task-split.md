@@ -154,7 +154,7 @@ Biên bản họp là record nên nằm ở cột Documentation (Common mục 4.
 ## 5. Definition of Done
 
 > [!info] Bản chính thức
-> Từ ngày 2026-11-24, DoD theo loại việc nằm ở [[group-contract/01-board-rules-and-definition-of-done|Quy tắc board và Definition of Done]]. DoD riêng của từng task vẫn ở mục này và trong issue trên board.
+> Từ ngày 2026-11-24, DoD theo loại việc nằm ở [[group-contract/01-board-rules-and-definition-of-done|Quy tắc board và Definition of Done]]. DoD riêng của từng task: bản hiện hành là issue trên board, đã sửa thêm ngày 24/11 (K41, K45 đến K47). Mục này giữ bản lập ngày 22–23/11 để lưu vết.
 
 Khi tạo task trên board, chép checklist của loại việc vào phần mô tả của issue (TW-U01). Mọi loại trừ DOC kết thúc bằng hai mục chung:
 - [ ] Reviewer đã góp ý, owner ghi cách xử lý từng góp ý trong PR hoặc comment của issue (TW-M02)

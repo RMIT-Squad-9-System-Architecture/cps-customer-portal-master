@@ -56,8 +56,8 @@ Theo cách chia A ở mục 5 của [[design-rationales/architecture-design-rati
 |---|---|---|
 | PP | Xin quote (PP-API-06), tạo booking (PP-API-07), huỷ booking (PP-API-08), xem trạng thái (PP-API-09). Ở Ultimo chạy qua các topic `rs.booking.quote.*`, `rs.booking.create.*` và `rs.booking.cancel.*` | Contract 0.2.0, CP-MONEY-U01 đến U03 |
 | PP | Nhận outcome của booking (CP-API-04, topic `rs.booking.outcome`) | Contract 0.2.0 |
-| External system | PayPal: thanh toán booking ở Medium (CP-MONEY-M01), và authorize, capture của escrow (CP-MONEY-U04, bonus ở M1 và requirement gốc ở M2) | K15, K12, K29 |
-| Service khác của CP | Nhận `membership.changed` từ premium-service, nhận `review.created` và `review.archived` từ review-service, phát `order.confirmed` và `order.cancelled` cho notification-service | Đề xuất bounded context mục 3 và mục 5 |
+| External system | PayPal: authorize và capture tiền booking vào tài khoản platform theo escrow (CP-MONEY-U04, bonus ở M1 và requirement gốc ở M2; ở Ultimo mọi booking có trả tiền dùng escrow), và refund khi PP từ chối booking | K15, K12, K29, K47 |
+| Service khác của CP | Nhận `cp.membership.changed` từ premium-service, nhận `cp.review.created` và `cp.review.archived` từ review-service, phát `cp.order.confirmed` và `cp.order.cancelled` cho notification-service | Đề xuất bounded context mục 3 và mục 5; tên topic theo K52 |
 
 **premium-service**
 
@@ -66,7 +66,7 @@ Theo cách chia A ở mục 5 của [[design-rationales/architecture-design-rati
 | PP | Gửi favorite của event (PP-API-12, topic `rs.event.favorite` ở Ultimo) và nhận gợi ý (topic `rs.event.notification`) | CP-EVENT-U01, CP-EVENT-U02, contract 0.2.0 |
 | PP | Kiểm tra `cityCode` của event bằng cache PP-API-01 | Đề xuất bounded context, dòng N8 |
 | External system | PayPal: mua gói Premium | CP-SUB-S01, K15 |
-| Service khác của CP | Phát `membership.changed` cho order-service và `notification.requested` cho notification-service | Đề xuất bounded context mục 3 và mục 5 |
+| Service khác của CP | Phát `cp.membership.changed` cho order-service và `cp.notification.requested` cho notification-service | Đề xuất bounded context mục 3 và mục 5; tên topic theo K52 |
 
 Phác thảo component bên trong, để cho thấy các component gọi nhau. Owner chốt khi vẽ, theo check L1 và template mục 2.2 của [[c4-rules/02-c4-level-rules|C4 Level Rules]]. Security Filter kiểm tra lại token (K32).
 
@@ -81,7 +81,7 @@ Phác thảo component bên trong, để cho thấy các component gọi nhau. O
 |---|---|---|---|
 | Từng service giao tiếp với PP và một external system | Có PP và PayPal | Có PP và PayPal | Đạt |
 | Hai service cộng lại có PP và external system | Có | Có | Đạt |
-| Hai service được chọn giao tiếp với nhau | premium-service phát `membership.changed`, order-service nhận | | Đạt |
+| Hai service được chọn giao tiếp với nhau | premium-service phát `cp.membership.changed`, order-service nhận | | Đạt |
 | Các component bên trong mỗi service gọi nhau | Có nhiều component gọi nhau, ví dụ service gọi PayPal client rồi gọi Kafka requester | Có, ví dụ service xử lý favorite gọi Kafka producer | Đạt |
 
 ## 5. Các cặp khác đã cân nhắc
@@ -107,7 +107,7 @@ Theo cách đọc lỏng còn nhiều cặp khác dùng được, ví dụ revie
 | Chọn R2-B (payment-service riêng) | order-service và premium-service mất PayPal. payment-service có PayPal nhưng không có PP | Hỏi thầy cách đọc ARCH-D02 |
 | Chọn cách chia C (cả R1-B lẫn R2-B) | Không còn cặp nào đạt cách đọc chặt | Hỏi thầy cách đọc ARCH-D02 |
 | Chọn cách chia B (gộp search vào order, bỏ notification-service) | Cả hai service vẫn đạt | Không cần làm gì |
-| Bỏ phần thiết kế escrow ở M1, vốn là bonus | order-service vẫn gọi PayPal cho thanh toán Medium. Ở M2 escrow là requirement gốc | Không cần đổi cặp diagram |
+| Thầy trả lời thread 5 của Project Discussion rằng phải làm cả luồng Medium (K47) | order-service gọi PayPal ở cả luồng escrow lẫn luồng capture thẳng cho provider | Không cần đổi cặp diagram |
 
 ## 7. Lợi ích, cái giá và cách giảm
 

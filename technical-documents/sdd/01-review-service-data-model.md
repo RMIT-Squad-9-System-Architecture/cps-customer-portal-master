@@ -106,7 +106,7 @@ flowchart TB
 | `review` | One active review: scores (Overall 1–5 entered on its own; Service, Friendliness, Room nullable), comment up to 1,000 words, `reviewer_name` snapshot (N6), `booking_id` as eligibility evidence. `UNIQUE (customer_id, provider_id)`; index `(provider_id, created_at DESC)` |
 | `review_selected_option` | Preset options a review selected (0 to 6). The service checks each option matches the star group of its score, at most two per subcategory |
 | `archived_review` + `archived_review_selected_option` | Deleted reviews with the same `review_id` and references (CP-RATING-S04); never read by statistics. Named `archived_<table>` as the conventions' archive pattern requires |
-| `outbox_message` | `review.created` / `review.archived` waiting to be sent to Kafka; `status` stays `PENDING` until the relay sends the message. Common table with the same columns in every CP service (conventions, section 7) |
+| `outbox_message` | `cp.review.created` / `cp.review.archived` waiting to be sent to Kafka; `status` stays `PENDING` until the relay sends the message. Common table with the same columns in every CP service (conventions, section 7) |
 
 **Lines.** Solid = foreign key inside the shard. Dashed = reference by ID to another database or service. A deleted review moves to `archived_review` with the same `review_id`, so it is never in both tables; the archive pattern draws no line between the two.
 
@@ -120,7 +120,7 @@ flowchart TB
         A2 -- "PP-API-10" --> A3{"eligible?"}
         A3 -- "no" --> A4(["reject:<br/>stay not started"])
         A3 -- "yes" --> A5["find shard<br/>(routing DB)"]
-        A5 --> A6["ONE transaction in shard:<br/>review + selected options<br/>+ outbox_message review.created"]
+        A5 --> A6["ONE transaction in shard:<br/>review + selected options<br/>+ outbox_message cp.review.created"]
         A6 --> A7["routing DB:<br/>customer_review,<br/>shard_load +1"]
         A7 --> A8["delete Redis<br/>review:stats:providerId"]
     end
@@ -130,7 +130,7 @@ flowchart TB
         subgraph BT["ONE transaction in the shard"]
             direction LR
             B1["copy to archived_review<br/>+ archived options"] --> B2["DELETE from review<br/>+ selected options"]
-            B2 --> B3["outbox_message<br/>review.archived"]
+            B2 --> B3["outbox_message<br/>cp.review.archived"]
         end
         BT --> B4["routing DB:<br/>delete customer_review,<br/>shard_load -1<br/>(retried)"]
     end
@@ -185,8 +185,10 @@ flowchart TB
 
 | Direction | Topic or event | Payload | Purpose |
 |---|---|---|---|
-| Publishes, via `outbox_message` | `review.created` | `reviewId`, `customerId`, `providerId`, `bookingId` | order-service keeps its copy of "customer has reviewed this provider" for the three booking groups (CP-BOOK-S02, N4) |
-| Publishes, via `outbox_message` | `review.archived` | `reviewId`, `customerId`, `providerId` | Same copy, removed when a review is deleted |
+| Publishes, via `outbox_message` | `cp.review.created` | `reviewId`, `customerId`, `providerId`, `bookingId` | order-service keeps its copy of "customer has reviewed this provider" for the three booking groups (CP-BOOK-S02, N4) |
+| Publishes, via `outbox_message` | `cp.review.archived` | `reviewId`, `customerId`, `providerId` | Same copy, removed when a review is deleted |
+
+CP's internal topics carry the `cp.` prefix, and PP's SASL user has no access to them (K52; contract `00-conventions.md` section 8.1).
 | Consumes | `rs.rating.statistics.request`, `rs.rating.summaries.request`, `rs.rating.reviews.request` | Contract objects | PP's on-demand requests; answers go to the matching `.response` topic with the same `correlationId` (CP-RATING-U01) |
 | Sends and receives | `rs.booking.eligibility.request` / `.response` | `EligibilityRequest`, `ReviewEligibility` | Asks PP whether the customer may review (PP-API-10, CP-RATING-S01) |
 
@@ -235,7 +237,7 @@ Replicated data held by review-service: none. Eligibility is asked from PP when 
 | CP-RATING-M03 statistics, counts and option percentages | Aggregation over one shard; cached in `review:stats:*` |
 | CP-RATING-U01 answer PP's Kafka request on the correlated response channel | Consumes the `.request` topics; answers on `.response` (section 5); Redis key `review:answered:{correlationId}` stores each answer for one hour so a resend gets the same one (contract 8.3) |
 | CP-RATING-U02 read only relevant shards | `provider_directory`, `review:shard:*` (section 4) |
-| CP-BOOK-S02 "Not Reviewed" and "Past" booking groups | `review.created` and `review.archived` events (section 5) |
+| CP-BOOK-S02 "Not Reviewed" and "Past" booking groups | `cp.review.created` and `cp.review.archived` events (section 5) |
 | CP section 3, redundant rating service | Stateless service: two instances share the same databases and consumer group |
 
 ## 9. Design decisions and trade-offs

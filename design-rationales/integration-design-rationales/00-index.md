@@ -13,7 +13,7 @@ aliases: [Integration Design Rationales]
 
 | # | Tài liệu | Nội dung |
 |---|---|---|
-| 01 | [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|Lập trường tích hợp và thanh toán của CP]] | PayPal, `payee` trong Quote, escrow, Kafka cho mọi tương tác, ba nhóm bonus, lập trường B16 và câu trả lời cho R-01 đến R-12; chờ PP đồng ý |
+| 01 | [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|Lập trường tích hợp và thanh toán của CP]] | PayPal, escrow ở tài khoản platform với release vào ngày check-in, Kafka cho mọi tương tác, ba nhóm bonus, lập trường B16 và câu trả lời cho R-01 đến R-12. PP đã nhận ngày 24/11; `payee` trong Quote (I2) bị K47 thay |
 
 ## 🔗 Liên kết kiến thức
 - [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda|Các điểm cần chốt với lead PP]]

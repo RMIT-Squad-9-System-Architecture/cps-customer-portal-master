@@ -210,6 +210,18 @@ The token revocation Redis belongs to identity-service. premium-service only rea
 
 ## 7. Requirement walk-through (M1-P01)
 
+| Requirement | Entity and field |
+|---|---|
+| CP-SUB-S01 purchase through the sandbox, Premium only after payment | `premium_purchase.status`, `amount_value`, `paypal_capture_id`; `membership.tier` changes only in the transaction that sets the purchase to `CAPTURED`, so a failed purchase (`FAILED`, `failure_message`) grants no benefit |
+| CP-SUB-S02 annual period, status, end at expiry | `membership.valid_from`, `valid_until`, `tier`; `premium_purchase.period_start`, `period_end`; the daily expiry job writes `cp.membership.changed` and `cp.notification.requested` to `outbox_message` |
+| CP-EVENT-S01 admin manages events, content only for Premium | `regional_event` (`name`, `summary`, `description`, `city_code`, `start_date`, `end_date`, `status`, `created_by`); `city_replica` limits the city to those PP supports; `description` is read only after the active-Premium check on `membership` |
+| CP-EVENT-M01 favorite individual events, saved | `event_favorite` (`event_id`, `customer_id`, `status`, `favorited_at`); the active-Premium check reads `membership`; the partial unique index allows one active favorite per customer and event |
+| CP-EVENT-M02 event and city to PP, two providers back | `regional_event.city_code` and `event_favorite` go to PP through `outbox_message` (topic `rs.event.favorite`); the answer is kept in `event_suggestion_replica.providers` |
+| CP-EVENT-M03 real-time notification with brief info, location, two providers, search link | `regional_event.summary`, `city_code`; `event_suggestion_replica.providers`; the search link is built from `city_code`; `outbox_message` topic `cp.notification.requested` |
+| CP-EVENT-U01 Kafka message on favorite, Kafka answer from PP | `outbox_message` topic `rs.event.favorite`; `event_suggestion_replica` filled from `rs.event.notification` |
+| CP-EVENT-U02 dedicated consumer, only eligible active Premium customers who favorited | `processed_message` (a repeat is skipped); `event_suggestion_replica.display_status` (`FORWARDED` or `DROPPED`); `event_favorite.status`; `membership.tier`, `valid_until` |
+| CP-EVENT-U03 immediate or two-month notification (bonus in M1) | `event_favorite.favorited_at` and `regional_event.start_date` are sent to PP, which owns the timing and schedules the publication |
+
 ## 8. Design decisions and trade-offs
 
 ## 🔗 Liên kết kiến thức

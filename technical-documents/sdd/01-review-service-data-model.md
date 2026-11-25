@@ -1,7 +1,7 @@
 ---
 tags: [sdd, data-model, review-service, milestone-1, pps]
 aliases: [Review Service Data Model, T34]
-status: in-review
+status: accepted
 ---
 # 🗄️ Review Service — Data Model (T34)
 
@@ -27,7 +27,7 @@ status: in-review
 |---|---|---|---|
 | `review_routing` | PostgreSQL | `provider_directory`, `shard_load`, `customer_review`, `preset_option` | No |
 | `review_shard_1` … `review_shard_3` | PostgreSQL | `review`, `review_selected_option`, `archived_review`, `archived_review_selected_option`, `outbox_message` | Yes, by `providerId` |
-| Rating cache | Redis | Shard lookups, calculated statistics and the answers already sent to PP (section 6) | No |
+| Review Cache | Redis | Shard lookups, calculated statistics and the answers already sent to PP or the PMS (section 6) | No |
 
 Assumption: three shards at Milestone 1; the routing table allows more shards without moving existing providers. Each database has its own connection string used only by review-service (BE-U03).
 
@@ -187,16 +187,17 @@ flowchart TB
 |---|---|---|---|
 | Publishes, via `outbox_message` | `cp.review.created` | `reviewId`, `customerId`, `providerId`, `bookingId` | order-service keeps its copy of "customer has reviewed this provider" for the three booking groups (CP-BOOK-S02, N4) |
 | Publishes, via `outbox_message` | `cp.review.archived` | `reviewId`, `customerId`, `providerId` | Same copy, removed when a review is deleted |
-
-CP's internal topics carry the `cp.` prefix, and PP's SASL user has no access to them (K52; contract `00-conventions.md` section 8.1).
 | Consumes | `rs.rating.statistics.request`, `rs.rating.summaries.request`, `rs.rating.reviews.request` | Contract objects | PP's on-demand requests; answers go to the matching `.response` topic with the same `correlationId` (CP-RATING-U01) |
+| Consumes | `pms.rating.summaries.request`, `pms.rating.reviews.request` | The objects of CP-API-02 and CP-API-03 | The PMS's requests for shared providers; answers go to the matching `.response` topic with the same `correlationId` (K57) |
 | Sends and receives | `rs.booking.eligibility.request` / `.response` | `EligibilityRequest`, `ReviewEligibility` | Asks PP whether the customer may review (PP-API-10, CP-RATING-S01) |
 
-Resent PP requests (contract 8.3, INT-U03): review-service looks up `review:answered:{correlationId}` in Redis first and, when found, sends the stored answer again without recalculating. The key expires after one hour, since resends arrive within seconds. If Redis lost the key, the resend is recalculated: rating requests only read data, so the answer is still valid, though it may include a newer review.
+CP's internal topics carry the `cp.` prefix, and PP's SASL user has no access to them (K52; contract `00-conventions.md` section 8.1).
+
+Resent requests from PP or the PMS (contract 8.3, INT-U03): review-service looks up `review:answered:{correlationId}` in Redis first and, when found, sends the stored answer again without recalculating. The key expires after one hour, since resends arrive within seconds. If Redis lost the key, the resend is recalculated: rating requests only read data, so the answer is still valid, though it may include a newer review.
 
 No `processed_message` table. The conventions give `processed_message` to every service that consumes events (conventions, section 7). review-service consumes only request and response topics, and there contract section 8.3 makes `correlationId` the key: a resend carries a new `messageId` with the same `correlationId`, and the responder must send the stored answer again. A table keyed by `messageId` cannot do that, so the Redis answer store above does the job. Eligibility replies are matched to the pending request by `correlationId`, and unknown ones are dropped.
 
-PMS (proposed, pending the PMS contract): the lecturer requires every team to connect to the shared PMS (K36), and CP SRS section 1 says ratings and reviews of shared rooms are "available across the partnered platforms". review-service therefore proposes to answer PMS rating-summary requests over Kafka (`pms.rating.summaries.request` / `.response`, names to be fixed by the PMS contract) exactly as it answers PP's CP-API-02. The data model needs no new table for this.
+PMS (agreed by CP and PP in K57 and PP's PM8, pending Squad 10): the lecturer requires every team to connect to the shared PMS (K36), and CP SRS section 1 says ratings and reviews of shared rooms are "available across the partnered platforms". review-service answers the PMS over Kafka in the same way it answers PP: rating summaries of several providers like CP-API-02 (`pms.rating.summaries.request` / `.response`) and the reviews of one provider like CP-API-03 (`pms.rating.reviews.request` / `.response`). The topic names come from K64 and are fixed in the PMS contract with Squad 10. PP no longer attaches a `RatingSummary` to the rooms it publishes to the PMS. The data model needs no new table for this, and a resent PMS request gets its stored answer from the same Redis key as PP's.
 
 Replicated data held by review-service: none. Eligibility is asked from PP when a review is created and is not stored, apart from the `booking_id` kept as evidence. `reviewer_name` is a snapshot of the display name taken from the customer's JWE claim when the review is created (N6), not a Kafka copy.
 
@@ -207,7 +208,7 @@ Replicated data held by review-service: none. Eligibility is asked from PP when 
 | `review:shard:{providerId}` | `shardId` | No expiry; rewritten when a provider moves shard |
 | `review:stats:{providerId}:{scope}` | `RatingStatistics` JSON | 5 minutes; deleted when a review of that provider is created, edited or archived |
 | `review:summary:{providerId}` | `RatingSummary` JSON | 5 minutes; deleted on the same changes |
-| `review:answered:{correlationId}` | The response already sent to PP for that request | 1 hour; never deleted on change, so a resend gets the same answer (contract 8.3) |
+| `review:answered:{correlationId}` | The response already sent to PP or the PMS for that request | 1 hour; never deleted on change, so a resend gets the same answer (contract 8.3) |
 
 ## 7. Field names against the API contract
 
@@ -237,6 +238,7 @@ Replicated data held by review-service: none. Eligibility is asked from PP when 
 | CP-RATING-M03 statistics, counts and option percentages | Aggregation over one shard; cached in `review:stats:*` |
 | CP-RATING-U01 answer PP's Kafka request on the correlated response channel | Consumes the `.request` topics; answers on `.response` (section 5); Redis key `review:answered:{correlationId}` stores each answer for one hour so a resend gets the same one (contract 8.3) |
 | CP-RATING-U02 read only relevant shards | `provider_directory`, `review:shard:*` (section 4) |
+| CP SRS section 1, ratings and reviews "available across the partnered platforms" (K57) | No new table: the PMS's requests are answered from `review` and `review_selected_option`, like CP-API-02 and CP-API-03 (section 5) |
 | CP-BOOK-S02 "Not Reviewed" and "Past" booking groups | `cp.review.created` and `cp.review.archived` events (section 5) |
 | CP section 3, redundant rating service | Stateless service: two instances share the same databases and consumer group |
 
@@ -252,6 +254,6 @@ Replicated data held by review-service: none. Eligibility is asked from PP when 
 
 ## 🔗 Related notes
 - [[design-rationales/architecture-design-rationales/02-cp-bounded-context-proposal|Bounded-context proposal (N4, N6)]]
-- [[design-rationales/01-decisions-log|Decisions Log (K36, K45, K46)]]
+- [[design-rationales/01-decisions-log|Decisions Log (K36, K45, K46, K57, K59, K64)]]
 - [[technical-documents/sdd/04-data-model-conventions|Data model conventions of the squad]]
 - [[assignment-requirements/lecturer-answers/02-data-model-answers|Lecturer answers on data-model notation]]

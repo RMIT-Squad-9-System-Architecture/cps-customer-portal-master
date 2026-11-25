@@ -30,6 +30,19 @@ Assumption: premium data is small (one membership row per customer, a few hundre
 
 ## 2. Tables
 
+### 2.1 membership
+
+The current Premium state of one customer.
+
+| Column | Type | Key | Rule | Contract field |
+|---|---|---|---|---|
+| customer_id | UUID | PK, RF | Account ID from the token; identity-service owns the customer | `customerId` |
+| tier | ENUM(STANDARD, PREMIUM) | | Enum `MembershipTier`. Premium is active on a date when `tier` is `PREMIUM` and the date is not after `valid_until` | `MembershipInfo.tier` |
+| valid_from | DATE NULL | | Null while the customer is Standard | |
+| valid_until | DATE NULL | | Last day of Premium; null while Standard | `MembershipInfo.validUntil` |
+| updated_at | TIMESTAMPTZ | | | |
+| version | INT | | Optimistic lock, so the expiry job and a purchase cannot overwrite each other | |
+
 ## 3. Shard key
 
 ## 4. Kafka events and replicated data

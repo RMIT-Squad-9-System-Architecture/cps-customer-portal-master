@@ -6,7 +6,7 @@ status: accepted
 # 💳 Lập trường của CP về tích hợp với PP và thanh toán — Design Rationale
 
 > [!abstract] Tóm tắt
-> Ngày 2026-11-22, lead kỹ thuật CP chốt lập trường của CP cho năm điểm cần thống nhất với PP: chọn PayPal sandbox, PP trả `payee` của provider trong Quote, escrow giữ tiền ở tài khoản platform dùng chung, Kafka cho mọi tương tác với PP, và thiết kế cả ba nhóm bonus ở M1. Từ ngày 2026-11-24, note cũng giữ lập trường B16 (I6) và câu trả lời của CP cho 12 mục review R-01 đến R-12 của PP, chép từ note các điểm chốt với PP. Cũng ngày 24/11, K47 thay I2: Squad 9 chỉ dùng escrow ở Ultimo, nên không thêm `payee` vào Quote. Tối 24/11, PP nhận các đề xuất của CP trong bản đối chiếu thiết kế (K48 đến K52), nên trạng thái là `accepted`. Còn chờ hai việc ở mục 2: PP review PR #3 của contract, nơi đã viết R-01 đến R-12, và PP xác nhận I6. Ngày 25/11, lead thử trên PayPal sandbox (K23, T52) và cả bốn điểm đều đạt (mục 3). Lần thử cho thấy thêm một việc cần chốt với PP: phí PayPal làm tài khoản platform mất khoảng 4 USD cho mỗi booking escrow (mục 5).
+> Ngày 2026-11-22, lead kỹ thuật CP chốt lập trường của CP cho năm điểm cần thống nhất với PP: chọn PayPal sandbox, PP trả `payee` của provider trong Quote, escrow giữ tiền ở tài khoản platform dùng chung, Kafka cho mọi tương tác với PP, và thiết kế cả ba nhóm bonus ở M1. Từ ngày 2026-11-24, note cũng giữ lập trường B16 (I6) và câu trả lời của CP cho 12 mục review R-01 đến R-12 của PP, chép từ note các điểm chốt với PP. Cũng ngày 24/11, K47 thay I2: Squad 9 chỉ dùng escrow ở Ultimo, nên không thêm `payee` vào Quote. Tối 24/11, PP nhận các đề xuất của CP trong bản đối chiếu thiết kế (K48 đến K52), nên trạng thái là `accepted`. Còn chờ hai việc ở mục 2: PP review PR #3 của contract, nơi đã viết R-01 đến R-12, và PP xác nhận I6. Ngày 25/11, lead thử trên PayPal sandbox (K23, T52) và cả năm điểm đều đạt (mục 3). Lần thử cho thấy thêm một việc cần chốt với PP: phí PayPal làm tài khoản platform mất khoảng 4 USD cho mỗi booking escrow (mục 5).
 
 **Điều hướng:** [[design-rationales/00-index|Design Rationales]] · [[design-rationales/integration-design-rationales/00-index|Integration Rationale Index]] · [[sandbox/planning/plan-milestone-1/04-pp-alignment-agenda|Các điểm cần chốt với PP]]
 
@@ -35,7 +35,7 @@ status: accepted
 
 | # | Lập trường | Phía CP | Phía PP |
 |---|---|---|---|
-| I1 | PayPal sandbox | Đã chốt. Lead thử trên sandbox ngày 25/11, cả bốn điểm đều đạt (K23, T52, mục 3) | Đã đồng ý: PP chốt PayPal từ trước (điểm C6 trong note trả lời của PP ngày 24/11) |
+| I1 | PayPal sandbox | Đã chốt. Lead thử trên sandbox ngày 25/11, cả năm điểm đều đạt (K23, T52, mục 3) | Đã đồng ý: PP chốt PayPal từ trước (điểm C6 trong note trả lời của PP ngày 24/11) |
 | I2 | PP trả `payee` trong Quote | Thay bằng K47 ngày 24/11: chỉ dùng escrow ở Ultimo. Dùng lại I2 nếu thầy yêu cầu cả luồng Medium (thread 5) | Không cần nữa; data model D04 của PP cũng chỉ có escrow |
 | I3 | Escrow giữ tiền ở tài khoản platform dùng chung | Đã chốt; PP release vào ngày check-in (K48). Owner order-service chốt thời điểm capture | Đã đồng ý: tài khoản platform dùng chung là đề xuất R-03 của PP, và tối 24/11 PP nhận release vào ngày check-in (C4) |
 | I4 | Kafka cho mọi tương tác, trừ PP-API-01 và PP-API-09 | Đã chốt | PP đã đồng ý danh sách topic trong review; chờ xác nhận khối lượng. Tối 24/11 PP nhận một broker trên máy 4 và tên topic theo team sở hữu (K51, K52) |
@@ -66,7 +66,7 @@ status: accepted
 
 **Ràng buộc từ tài liệu PayPal.** `payee` chỉ dùng được với intent `CAPTURE` ([Multiseller payments](https://developer.paypal.com/docs/multiparty/checkout/multiseller-payments/)). Vì vậy luồng tiền đi thẳng tới provider phải capture ngay khi khách duyệt, khớp với R-02. Authorize rồi capture sau chỉ dùng được cho escrow, vì ở đó tài khoản nhận tiền là tài khoản platform, cũng là tài khoản gọi API.
 
-**Kết quả thử trên sandbox ngày 25/11 (K23, T52).** Lead dựng đúng cách squad sẽ dùng: một tài khoản business làm tài khoản platform, gắn hai REST app `cp-order-service` (vai CP) và `pp-escrow` (vai PP); một tài khoản business làm provider; một tài khoản personal làm khách. Cả ba tài khoản đặt ở United States. Mỗi giao dịch là 100 USD, và khách duyệt hai lần thanh toán trên trang của PayPal.
+**Kết quả thử trên sandbox ngày 25/11 (K23, T52).** Lead dựng đúng cách squad sẽ dùng: một tài khoản business làm tài khoản platform, gắn hai REST app `cp-order-service` (vai CP) và `pp-escrow` (vai PP); một tài khoản business làm provider; một tài khoản personal làm khách. Cả ba tài khoản đặt ở United States. Mỗi giao dịch là 100 USD, và khách duyệt thanh toán trên trang của PayPal. Điểm 1 đến 4 là bốn điểm của K23, cần hai lần duyệt. Điểm 5 thêm cho bước bù trừ của saga và cho K63, chạy riêng với một lần duyệt.
 
 | Điểm | Thử gì | Kết quả | Ý nghĩa cho thiết kế |
 |---|---|---|---|
@@ -74,18 +74,18 @@ status: accepted
 | 2 | Email PayPal của khách có trong kết quả capture | Đạt. Email trả về khớp tài khoản khách | R-01 lấy được `payoutReceiver` từ PayPal, khách không phải tự nhập |
 | 3 | Escrow: authorize, capture vào tài khoản platform, Payout tới provider, refund cho khách | Đạt. Khoản authorize hết hạn sau 29 ngày; capture, Payout và refund đều thành công | Luồng escrow của K47 và K48 chạy được |
 | 4 | App `pp-escrow` gửi Payout và refund khoản do `cp-order-service` capture | Đạt. Hai app cùng một tài khoản platform | R-03 đúng: PP release và refund được tiền CP đã thu, không cần key của CP |
+| 5 | App `cp-order-service` tự refund khoản do chính nó capture, rồi gửi lại đúng request đó với cùng `PayPal-Request-Id` | Đạt. Refund thành công; lần gửi lại, PayPal trả về refund cũ và không hoàn lần hai | order-service tự hoàn được khi PP từ chối booking (`NOT_ENOUGH_ROOMS`, `QUOTE_EXPIRED`) và khi squad đối tác từ chối booking qua PMS (K63), và retry bước này an toàn |
 
 ![Hoạt động của tài khoản provider sau lần thử ngày 25/11](images/t52-paypal-provider-activity.png)
 
 *Tài khoản provider nhận hai khoản. Khoản lúc 8:30 đến từ khách (John Doe, tên mặc định của tài khoản personal sandbox): đây là điểm 1, nên provider tự chịu phí 3.98 USD. Khoản lúc 8:31 là Payout release từ tài khoản platform ở điểm 3 (Test Store, tên mặc định của mọi tài khoản business sandbox): provider nhận đủ 100 USD, vì phí Payout do tài khoản platform trả. Giờ hiển thị theo múi giờ của PayPal, không phải giờ Việt Nam.*
 
-Lần thử còn cho thấy ba điều:
+Lần thử còn cho thấy bốn điều:
 
 - PP refund theo capture ID. Mã này khác order ID của cùng giao dịch (lần thử có order `86D25795LE223212G` và capture `53U05201SR972293L`). Vì vậy `payment.reference` mà CP gửi trong PP-API-07 phải là capture ID, như `cp-expected/02-booking-payment.md` của contract đã ghi.
 - Khoản authorize chỉ giữ được 29 ngày. Đây là bằng chứng cho lý do capture ngay vào tài khoản platform ở mục 5.
 - Phí PayPal ở luồng escrow do tài khoản platform chịu, xem mục 5.
-
-Chưa thử trường hợp order-service tự refund khoản do chính mình capture. Việc này cần cho bước bù trừ khi PP từ chối booking và cho booking phòng của squad đối tác (K63). Đây là thao tác refund thông thường của một app trên chính khoản nó đã thu, nên rủi ro thấp.
+- Gửi lại một request refund với cùng `PayPal-Request-Id` thì PayPal trả về refund cũ (điểm 5). Vì vậy, nếu order-service dùng một khoá cố định cho mỗi lần bù trừ, ví dụ suy ra từ `orderId`, thì retry sau timeout không hoàn tiền hai lần. PP dùng cùng cách này cho release và refund.
 
 ## 4. I2: PP trả payee trong Quote
 

@@ -137,7 +137,7 @@ The four `pms.rating.*` topics sit on Squad 9's broker on Machine 4, where the P
 
 ![Review service and its neighbours](images/review-service-container.png)
 
-*Preview only, in the team's C4 notation (`c4-rules/03`): Name / `[Kind: Technology]` / description, database cylinders (one per shard, O4), Customer Portal and Backend boundaries, the Microservices container group, one arrow style with `[protocol, topic]` labels, no Kafka broker box, and the lecturer's legend sentences. The submitted backend container diagram is T27, drawn in Excalidraw with all six services. Drawing source: `images/src/review-service-container.html`.*
+*Preview only, in the team's C4 notation (`c4-rules/03`): Name / `[Kind: Technology]` / description, database cylinders (one per shard, O4), Customer Portal and Backend boundaries, the Microservices container group, one arrow style with `[protocol, topic]` labels, no Kafka broker box, and the lecturer's legend sentences. The submitted backend container diagram is T27, drawn in Excalidraw with all six services. Drawing source: `images/src/review-service-container.html`. Under K65 every C4 diagram is drawn in Excalidraw, so this preview stays only until T27 is merged; T27's PR replaces it with a link.*
 
 Ready for T27, following `c4-rules/02` section 2.1.
 

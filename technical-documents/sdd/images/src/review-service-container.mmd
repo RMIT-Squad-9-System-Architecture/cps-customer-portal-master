@@ -33,4 +33,4 @@ flowchart TB
     PP -- "Returns review eligibility<br/>[Kafka over SASL, rs.booking.eligibility.response]" --> RS
     PMS -- "Requests rating summaries of shared providers (proposed)<br/>[Kafka, pms.rating.summaries.request]" --> RS
     RS -- "Returns rating summaries (proposed)<br/>[Kafka, pms.rating.summaries.response]" --> PMS
-    RS -- "Reports reviewed and archived reviews<br/>[Kafka over SASL, review.created, review.archived]" --> OS
+    RS -- "Reports reviewed and archived reviews<br/>[Kafka over SASL, cp.review.created, cp.review.archived]" --> OS

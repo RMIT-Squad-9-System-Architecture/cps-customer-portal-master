@@ -266,7 +266,7 @@ Provider Portal ^1deaf040
 Review Service ^3640fe00
 
 PostgreSQL: database review_routing (global, not sharded) and databases review_shard_1 to review_shard_3 (shard key provider_id). Two service instances share them.
-Common tables: outbox_message in every shard (events review.created and review.archived for order-service). No processed_message: the service only
+Common tables: outbox_message in every shard (events cp.review.created and cp.review.archived for order-service). No processed_message: the service only
 consumes request and response topics, handled by correlationId as contract section 8.3 requires; the answer already sent is kept in Redis (review:answered). ^4823e600
 
 %%
@@ -8539,9 +8539,9 @@ consumes request and response topics, handled by correlationId as contract secti
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "PostgreSQL: database review_routing (global, not sharded) and databases review_shard_1 to review_shard_3 (shard key provider_id). Two service instances share them.\nCommon tables: outbox_message in every shard (events review.created and review.archived for order-service). No processed_message: the service only\nconsumes request and response topics, handled by correlationId as contract section 8.3 requires; the answer already sent is kept in Redis (review:answered).",
-			"originalText": "PostgreSQL: database review_routing (global, not sharded) and databases review_shard_1 to review_shard_3 (shard key provider_id). Two service instances share them.\nCommon tables: outbox_message in every shard (events review.created and review.archived for order-service). No processed_message: the service only\nconsumes request and response topics, handled by correlationId as contract section 8.3 requires; the answer already sent is kept in Redis (review:answered).",
-			"rawText": "PostgreSQL: database review_routing (global, not sharded) and databases review_shard_1 to review_shard_3 (shard key provider_id). Two service instances share them.\nCommon tables: outbox_message in every shard (events review.created and review.archived for order-service). No processed_message: the service only\nconsumes request and response topics, handled by correlationId as contract section 8.3 requires; the answer already sent is kept in Redis (review:answered).",
+			"text": "PostgreSQL: database review_routing (global, not sharded) and databases review_shard_1 to review_shard_3 (shard key provider_id). Two service instances share them.\nCommon tables: outbox_message in every shard (events cp.review.created and cp.review.archived for order-service). No processed_message: the service only\nconsumes request and response topics, handled by correlationId as contract section 8.3 requires; the answer already sent is kept in Redis (review:answered).",
+			"originalText": "PostgreSQL: database review_routing (global, not sharded) and databases review_shard_1 to review_shard_3 (shard key provider_id). Two service instances share them.\nCommon tables: outbox_message in every shard (events cp.review.created and cp.review.archived for order-service). No processed_message: the service only\nconsumes request and response topics, handled by correlationId as contract section 8.3 requires; the answer already sent is kept in Redis (review:answered).",
+			"rawText": "PostgreSQL: database review_routing (global, not sharded) and databases review_shard_1 to review_shard_3 (shard key provider_id). Two service instances share them.\nCommon tables: outbox_message in every shard (events cp.review.created and cp.review.archived for order-service). No processed_message: the service only\nconsumes request and response topics, handled by correlationId as contract section 8.3 requires; the answer already sent is kept in Redis (review:answered).",
 			"fontSize": 14,
 			"fontFamily": 2,
 			"textAlign": "left",

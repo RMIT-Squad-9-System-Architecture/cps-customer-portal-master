@@ -157,7 +157,7 @@ Premium customers open the events list often, and only an admin changes it, so a
 
 | Key | Value | Expiry and invalidation |
 |---|---|---|
-| `premium:events:published` | JSON list of published events (`event_id`, `name`, `summary`, `city_code`, `start_date`, `end_date`) | 5 minutes. Deleted when an admin creates, edits or archives an event |
+| `premium:events:published` | JSON list of published events (`event_id`, `name`, `summary`, `city_code`, `start_date`, `end_date`) | 5 minutes. Deleted when an admin creates, edits, archives or restores an event. |
 
 Not cached:
 - `membership`: a stale copy could show Premium after it has expired (CP-EVENT-U02).
@@ -223,6 +223,61 @@ The token revocation Redis belongs to identity-service. premium-service only rea
 | CP-EVENT-U03 immediate or two-month notification (bonus in M1) | `event_favorite.favorited_at` and `regional_event.start_date` are sent to PP, which owns the timing and schedules the publication |
 
 ## 8. Design decisions and trade-offs
+
+### 8.1 State machines
+
+Every `status` column has a state table (conventions, section 10). A row is written once in its first status and then moves only as listed. A status with no outgoing move is final.
+
+**`premium_purchase.status`**
+
+| From | To | When |
+|---|---|---|
+| (new) | `CREATED` | Customer starts a purchase and the PayPal order is created |
+| `CREATED` | `APPROVED` | Customer approves on PayPal |
+| `CREATED` | `FAILED` | Customer abandons or PayPal rejects the order |
+| `APPROVED` | `CAPTURED` | Capture succeeds; `membership` is updated in the same transaction |
+| `APPROVED` | `FAILED` | Capture fails; `failure_message` is set |
+
+`CAPTURED` and `FAILED` are final. A new attempt creates a new row.
+
+**`regional_event.status`**
+
+| From | To | When |
+|---|---|---|
+| (new) | `PUBLISHED` | Admin creates the event |
+| `PUBLISHED` | `ARCHIVED` | Admin archives the event |
+| `ARCHIVED` | `PUBLISHED` | Admin restores the event |
+
+**`event_favorite.status`**
+
+| From | To | When |
+|---|---|---|
+| (new) | `ACTIVE` | Premium customer favorites an event |
+| `ACTIVE` | `REMOVED` | Customer removes the favorite |
+
+`REMOVED` is final. Favoriting the same event again creates a new row; the partial unique index only blocks two `ACTIVE` rows for the same customer and event.
+
+**`event_suggestion_replica.display_status`**
+
+| From | To | When |
+|---|---|---|
+| (new) | `FORWARDED` | Suggestion arrives, the favorite is `ACTIVE` and Premium is active; the notification is requested |
+| (new) | `DROPPED` | Suggestion arrives, but the favorite was removed or Premium has expired (CP-EVENT-U02) |
+
+The row is written once with its final status, so there is no later move.
+
+### 8.2 Design decisions
+
+| Decision | Advantage | Limitation |
+|---|---|---|
+| Premium and events in one service (R1-A, proposed, not yet approved) | The Premium check and the favorite insert happen in one transaction | A payment problem can also stop the events feature |
+| Payment inside premium-service (R2-A, proposed, not yet approved) | Purchase and membership change commit together | PayPal credentials are held in two services (order-service also pays) |
+| Every purchase attempt is kept in `premium_purchase` | A failed payment provably grants no benefit | Failed attempts stay in the table |
+| No second purchase while Premium is active (C4) | One simple period per customer | A customer cannot renew early |
+| `city_replica` as a table, refreshed every 24 hours | An event can only use a city PP supports, checked by a foreign key | A new PP city can take up to 24 hours to appear |
+| `providers` stored as JSONB | Same field names as the contract, no mapping | Cannot be queried by provider without a later migration |
+| `contact_email` kept in `membership` | The daily expiry job can send an email without a token | May be out of date; its source is still to be confirmed with the identity-service owner |
+| Events list cached in Redis for 5 minutes | Repeated reads skip the database | A copy can be old until the next admin change or expiry |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/04-data-model-conventions|Data model conventions of the squad]]

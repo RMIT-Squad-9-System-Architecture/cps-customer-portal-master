@@ -40,6 +40,7 @@ The current Premium state of one customer.
 | tier | ENUM(STANDARD, PREMIUM) | | Enum `MembershipTier`. Premium is active on a date when `tier` is `PREMIUM` and the date is not after `valid_until` | `MembershipInfo.tier` |
 | valid_from | DATE NULL | | Null while the customer is Standard | |
 | valid_until | DATE NULL | | Last day of Premium; null while Standard | `MembershipInfo.validUntil` |
+| contact_email | VARCHAR(254) | | Recipient of the expiry email. Source to be confirmed with the identity-service owner: the `email` claim of the access token, refreshed on each customer call (assumption) | |
 | updated_at | TIMESTAMPTZ | | | |
 | version | INT | | Optimistic lock, so the expiry job and a purchase cannot overwrite each other | |
 

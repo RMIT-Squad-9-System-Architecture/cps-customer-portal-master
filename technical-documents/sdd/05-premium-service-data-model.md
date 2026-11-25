@@ -22,6 +22,12 @@ status: in-review
 
 ## 1. Databases owned by premium-service
 
+| Database | Technology | Holds | Sharded |
+|---|---|---|---|
+| `premium_db` | PostgreSQL | `membership`, `premium_purchase`, `regional_event`, `event_favorite`, `event_suggestion`, `outbox_message` | No |
+
+Assumption: premium data is small (one membership row per customer, a few hundred events per year), so the database is not sharded. The database has its own connection string used only by premium-service (BE-U03).
+
 ## 2. Tables
 
 ## 3. Shard key

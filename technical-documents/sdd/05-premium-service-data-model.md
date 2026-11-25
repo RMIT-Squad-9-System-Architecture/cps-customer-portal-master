@@ -62,6 +62,24 @@ One attempt to buy Premium. Every attempt is kept, including failed ones.
 | created_at | TIMESTAMPTZ | | | |
 | captured_at | TIMESTAMPTZ NULL | | | |
 
+### 2.3 regional_event
+
+An event created by an admin (CP-EVENT-S01).
+
+| Column | Type | Key | Rule | Contract field |
+|---|---|---|---|---|
+| event_id | UUID | PK | | `event.eventId` |
+| name | VARCHAR(120) | | | `event.name` |
+| summary | VARCHAR(300) | | Brief text shown in the notification | `event.summary` |
+| description | TEXT | | Full content, shown only to active Premium customers | |
+| city_code | VARCHAR(6) | FK | City from `city_replica`, for example `VN-SGN` | `event.city.cityCode` |
+| start_date | DATE | | Local date in the time zone of the event's city | `event.startDate` |
+| end_date | DATE | | `CHECK (end_date >= start_date)` | `event.endDate` |
+| status | ENUM(PUBLISHED, ARCHIVED) | | State machine in section 8 | |
+| created_by | UUID | RF | Admin account ID from the token; identity-service owns it | |
+| created_at | TIMESTAMPTZ | | | |
+| updated_at | TIMESTAMPTZ | | | |
+
 ## 3. Shard key
 
 ## 4. Kafka events and replicated data

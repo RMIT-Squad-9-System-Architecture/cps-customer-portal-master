@@ -14,7 +14,7 @@ aliases: [Review Service ERD, T34 ERD]
 ## Text Elements
 [Data Model - Crow's Foot ERD] Customer Portal - Review Service ^7339deec
 
-Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-24 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45). ^27550d00
+Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45). ^27550d00
 
 How to read this diagram ^0dc7d140
 
@@ -252,12 +252,12 @@ booking_id ^4bcf6600
 
 UUID ^62336e40
 
-Rating cache [Redis] - keys, values and expiry ^2c302000
+Review Cache [Redis] - keys, values and expiry ^2c302000
 
 review:shard:{providerId}          shardId            none; rewritten on move
 review:stats:{providerId}:{scope}  RatingStatistics   5 min; deleted on change
 review:summary:{providerId}        RatingSummary      5 min; deleted on change
-review:answered:{correlationId}    answer sent to PP  1 h; kept on change ^612ef038
+review:answered:{correlationId}    answer to PP, PMS  1 h; kept on change ^612ef038
 
 Identity Service ^4471d280
 
@@ -341,9 +341,9 @@ consumes request and response topics, handled by correlationId as contract secti
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-24 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
-			"originalText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-24 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
-			"rawText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-24 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"text": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"originalText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"rawText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
 			"fontSize": 16,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -5035,9 +5035,9 @@ consumes request and response topics, handled by correlationId as contract secti
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Rating cache [Redis] - keys, values and expiry",
-			"originalText": "Rating cache [Redis] - keys, values and expiry",
-			"rawText": "Rating cache [Redis] - keys, values and expiry",
+			"text": "Review Cache [Redis] - keys, values and expiry",
+			"originalText": "Review Cache [Redis] - keys, values and expiry",
+			"rawText": "Review Cache [Redis] - keys, values and expiry",
 			"fontSize": 16,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -5073,9 +5073,9 @@ consumes request and response topics, handled by correlationId as contract secti
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "review:shard:{providerId}          shardId            none; rewritten on move\nreview:stats:{providerId}:{scope}  RatingStatistics   5 min; deleted on change\nreview:summary:{providerId}        RatingSummary      5 min; deleted on change\nreview:answered:{correlationId}    answer sent to PP  1 h; kept on change",
-			"originalText": "review:shard:{providerId}          shardId            none; rewritten on move\nreview:stats:{providerId}:{scope}  RatingStatistics   5 min; deleted on change\nreview:summary:{providerId}        RatingSummary      5 min; deleted on change\nreview:answered:{correlationId}    answer sent to PP  1 h; kept on change",
-			"rawText": "review:shard:{providerId}          shardId            none; rewritten on move\nreview:stats:{providerId}:{scope}  RatingStatistics   5 min; deleted on change\nreview:summary:{providerId}        RatingSummary      5 min; deleted on change\nreview:answered:{correlationId}    answer sent to PP  1 h; kept on change",
+			"text": "review:shard:{providerId}          shardId            none; rewritten on move\nreview:stats:{providerId}:{scope}  RatingStatistics   5 min; deleted on change\nreview:summary:{providerId}        RatingSummary      5 min; deleted on change\nreview:answered:{correlationId}    answer to PP, PMS  1 h; kept on change",
+			"originalText": "review:shard:{providerId}          shardId            none; rewritten on move\nreview:stats:{providerId}:{scope}  RatingStatistics   5 min; deleted on change\nreview:summary:{providerId}        RatingSummary      5 min; deleted on change\nreview:answered:{correlationId}    answer to PP, PMS  1 h; kept on change",
+			"rawText": "review:shard:{providerId}          shardId            none; rewritten on move\nreview:stats:{providerId}:{scope}  RatingStatistics   5 min; deleted on change\nreview:summary:{providerId}        RatingSummary      5 min; deleted on change\nreview:answered:{correlationId}    answer to PP, PMS  1 h; kept on change",
 			"fontSize": 14,
 			"fontFamily": 3,
 			"textAlign": "left",

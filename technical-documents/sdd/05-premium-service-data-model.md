@@ -28,6 +28,10 @@ status: in-review
 
 Assumption: premium data is small (one membership row per customer, a few hundred events per year), so the database is not sharded. The database has its own connection string used only by premium-service (BE-U03).
 
+![Premium service: data model](images/premium-service-erd.excalidraw.svg)
+
+*Source: `images/premium-service-erd.excalidraw.md`. Every table carries the tag `single database` (`premium_db`, not sharded). `customer` (`identity-service`) is a stub that shows only the key, outside the service boundary. `outbox_message` and `processed_message` are common tables with the same columns in every CP service, so the diagram names them in the boundary text instead of drawing them (conventions, section 7).*
+
 ## 2. Tables
 
 ### 2.1 membership

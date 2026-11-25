@@ -105,6 +105,18 @@ One customer's favorite of one event (CP-EVENT-M01).
 | favorited_at | TIMESTAMPTZ | | When the customer clicked favorite; a resend does not change it | `favoritedAt` |
 | removed_at | TIMESTAMPTZ NULL | | Set when the customer removes the favorite | |
 
+### 2.6 event_suggestion_replica
+
+Copy of the suggestion PP sent back for one favorite (EXP-PP-11, `EventSuggestion`). Arrives by REST response (Simplex), WebSocket (Medium) or Kafka `rs.event.notification` (Ultimo).
+
+| Column | Type | Key | Rule | Contract field |
+|---|---|---|---|---|
+| favorite_id | UUID | PK,FK | One suggestion per favorite; PP never publishes two for one favorite, and a duplicate message is ignored | `favoriteId` |
+| providers | JSONB | | Snapshot of 0 to 2 `SuggestedProvider` objects, best first. Provider IDs inside are for display only, so they are not `RF` | `providers` |
+| display_status | ENUM(FORWARDED, DROPPED) | | `FORWARDED` when sent to notification-service; `DROPPED` when the favorite was removed or Premium had expired (CP-EVENT-U02). State machine in section 8 | |
+| generated_at | TIMESTAMPTZ | | When PP generated the suggestion | `generatedAt` |
+| received_at | TIMESTAMPTZ | | When CP received it | |
+
 ## 3. Shard key
 
 ## 4. Kafka events and replicated data

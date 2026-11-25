@@ -168,6 +168,46 @@ The token revocation Redis belongs to identity-service. premium-service only rea
 
 ## 6. Field names against the API contract
 
+**`EventFavorite`** (`rs.event.favorite`, sent by CP)
+
+| Contract field | Column |
+|---|---|
+| `favoriteId` | `event_favorite.favorite_id` |
+| `action` (`ADDED`, `REMOVED`) | `event_favorite.status` (`ACTIVE`, `REMOVED`) |
+| `event.eventId` | `regional_event.event_id` |
+| `event.name`, `event.summary` | `regional_event.name`, `regional_event.summary` |
+| `event.city` | `city_replica.city_code`, `name`, `country_code`, `time_zone`, reached through `regional_event.city_code` |
+| `event.startDate`, `event.endDate` | `regional_event.start_date`, `regional_event.end_date` |
+| `favoritedAt` | `event_favorite.favorited_at` |
+| `searchLink` | Not stored. Built when the message is sent: `{CP_FRONTEND_URL}/search?cityCode={cityCode}` |
+
+**`EventSuggestion`** (`rs.event.notification`, sent by PP)
+
+| Contract field | Column |
+|---|---|
+| `favoriteId` | `event_suggestion_replica.favorite_id` |
+| `providers` (`SuggestedProvider[]`: `providerId`, `providerName`, `branchName`, `category`, `logoUrl`, `pricePerNight`, `overallRating`) | `event_suggestion_replica.providers` (JSONB, kept as received) |
+| `generatedAt` | `event_suggestion_replica.generated_at` |
+| `event.*`, `searchLink` | Not stored again: copied from the request, and the event is already in `regional_event` |
+
+**Shared types** (`01-shared-types.md`)
+
+| Contract field | Column |
+|---|---|
+| `MembershipInfo.tier` | `membership.tier` |
+| `MembershipInfo.validUntil` | `membership.valid_until` |
+| `CityRef.cityCode`, `name`, `countryCode`, `timeZone` | `city_replica.city_code`, `name`, `country_code`, `time_zone` |
+
+**Envelope** (contract 8.2): on `rs.event.favorite`, the envelope `correlationId` is the `favoriteId`. For each message premium-service consumes, the envelope `messageId` is recorded in `processed_message.message_id`.
+
+**Columns with no contract field** (internal to premium-service):
+- `membership`: `customer_id`, `valid_from`, `contact_email`, `updated_at`, `version`
+- `premium_purchase`: every column; buying Premium is not part of the PP contract
+- `regional_event`: `description`, `status`, `created_by`, `created_at`, `updated_at`
+- `event_favorite`: `customer_id`, `removed_at`
+- `event_suggestion_replica`: `display_status`, `received_at`
+- `city_replica`: `refreshed_at`
+
 ## 7. Requirement walk-through (M1-P01)
 
 ## 8. Design decisions and trade-offs

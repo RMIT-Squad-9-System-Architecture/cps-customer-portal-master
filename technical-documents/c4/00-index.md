@@ -14,6 +14,7 @@ aliases: [C4 Architecture Documents]
 | # | Tài liệu | Nội dung |
 |---|---|---|
 | 05 | [[technical-documents/c4/05-component-review-components\|Review Components (T37)]] | Component diagram of the review feature: Provider Reviews, Write Review and My Reviews, each with UI, hook and API component |
+| 06 | [[technical-documents/c4/06-component-headless-components\|Headless Components (T38)]] | Component diagram of the headless units the review feature uses: Headless List with Status View, Star Rating and Option Picker |
 
 ## 🔗 Liên kết kiến thức
 - [[knowledge/w1/03-c4-model/00-index|C4 Model Knowledge]]

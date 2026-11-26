@@ -31,15 +31,15 @@ Boundaries, outer to inner: `Frontend [Software System]`, `Review Components [Co
 | Name | Label | Description | Position | Requirements |
 |---|---|---|---|---|
 | Provider Review List | `[Component: React]` | Shows the provider's reviews, newest first, through the headless list | Provider Reviews group, top middle | CP-RATING-M03; CP SRS 1 ("read provider ratings and reviews") |
-| Rating Statistics | `[Component: React]` | Shows Overall and subcategory averages, rating counts and preset option percentages | Provider Reviews group, top left | CP-RATING-M03 |
+| Rating Statistics | `[Component: React]` | Shows the averages, rating counts and preset option percentages | Provider Reviews group, top left | CP-RATING-M03 |
 | Review Card | `[Component: React]` | Item template: one public review with its scores and comment | Provider Reviews group, top right | CP-RATING-M03 |
 | useProviderReviews | `[Component: React]` | Loads the statistics and gives the loader of the provider's reviews | Provider Reviews group, middle | CP-RATING-M03 |
-| Provider Review API | `[Component: React]` | Calls the rating-statistics and provider reviews endpoints | Provider Reviews group, bottom | CP-RATING-M03 |
+| Provider Review API | `[Component: React]` | Calls the statistics and provider reviews endpoints | Provider Reviews group, bottom | CP-RATING-M03 |
 | My Review List | `[Component: React]` | Shows the customer's reviews through the headless list | My Reviews group, top left | CP-RATING-S02, S04 |
 | My Review Card | `[Component: React]` | Item template: one own review with Edit and Delete | My Reviews group, top right | CP-RATING-S02, S04 |
 | useMyReviews | `[Component: React]` | Gives the loader of the customer's reviews and deletes a review | My Reviews group, middle | CP-RATING-S02, S04 |
 | My Review API | `[Component: React]` | Calls the my reviews and delete endpoints | My Reviews group, bottom | CP-RATING-S02, S04 |
-| Review Form | `[Component: React]` | Stars for Overall, Service, Friendliness and Room, preset options and comment; creates or edits a review | Write Review group, top | CP-RATING-S01, S02, S03, M01, M02 |
+| Review Form | `[Component: React]` | Stars, preset options and comment of one review; creates or edits it | Write Review group, top | CP-RATING-S01, S02, S03, M01, M02 |
 | useReviewEligibility | `[Component: React]` | Checks that the customer is signed in and may review this provider | Write Review group, middle left | CP-RATING-S01 |
 | useReviewForm | `[Component: React]` | Holds and validates the form, saves the review | Write Review group, middle right | CP-RATING-S02, S03, M01, M02 |
 | Review Submission API | `[Component: React]` | Calls the eligibility, preset options, create and edit endpoints | Write Review group, bottom | CP-RATING-S01, S02, M02 |

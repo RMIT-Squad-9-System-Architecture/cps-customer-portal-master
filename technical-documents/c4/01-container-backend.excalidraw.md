@@ -14,7 +14,7 @@ aliases: [Backend Container Diagram, T27]
 ## Text Elements
 Container Diagram: Backend (Microservices) ^276d9b54
 
-Customer Portal, Team 18. Draft for the Milestone 1 Progress Meeting, 2026-11-25 (T27, ARCH-D01). Review Service follows the merged T34 and T35; the other services, the gateway and the stores follow
+Customer Portal, Team 18. Draft for the Milestone 1 Progress Meeting on 2026-11-27 (T27). Review Service follows the merged T34 and T35; the other services, the gateway and the stores follow
 c4-rules/02 section 2.1 and the bounded-context proposal until T03, T10, T16 and T26 are merged. Topic names with the PMS are provisional until the PMS contract (T65, T66) is merged. ^00590300
 
 Customer Portal ^7f186400
@@ -662,7 +662,7 @@ Each shard is its own cylinder; its description names the shard key. Instance co
 			"type": "text",
 			"x": 0,
 			"y": 50,
-			"width": 1363.035,
+			"width": 1307.968,
 			"height": 37.5,
 			"angle": 0,
 			"strokeColor": "#424949",
@@ -683,9 +683,9 @@ Each shard is its own cylinder; its description names the shard key. Instance co
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Customer Portal, Team 18. Draft for the Milestone 1 Progress Meeting, 2026-11-25 (T27, ARCH-D01). Review Service follows the merged T34 and T35; the other services, the gateway and the stores follow\nc4-rules/02 section 2.1 and the bounded-context proposal until T03, T10, T16 and T26 are merged. Topic names with the PMS are provisional until the PMS contract (T65, T66) is merged.",
-			"originalText": "Customer Portal, Team 18. Draft for the Milestone 1 Progress Meeting, 2026-11-25 (T27, ARCH-D01). Review Service follows the merged T34 and T35; the other services, the gateway and the stores follow\nc4-rules/02 section 2.1 and the bounded-context proposal until T03, T10, T16 and T26 are merged. Topic names with the PMS are provisional until the PMS contract (T65, T66) is merged.",
-			"rawText": "Customer Portal, Team 18. Draft for the Milestone 1 Progress Meeting, 2026-11-25 (T27, ARCH-D01). Review Service follows the merged T34 and T35; the other services, the gateway and the stores follow\nc4-rules/02 section 2.1 and the bounded-context proposal until T03, T10, T16 and T26 are merged. Topic names with the PMS are provisional until the PMS contract (T65, T66) is merged.",
+			"text": "Customer Portal, Team 18. Draft for the Milestone 1 Progress Meeting on 2026-11-27 (T27). Review Service follows the merged T34 and T35; the other services, the gateway and the stores follow\nc4-rules/02 section 2.1 and the bounded-context proposal until T03, T10, T16 and T26 are merged. Topic names with the PMS are provisional until the PMS contract (T65, T66) is merged.",
+			"originalText": "Customer Portal, Team 18. Draft for the Milestone 1 Progress Meeting on 2026-11-27 (T27). Review Service follows the merged T34 and T35; the other services, the gateway and the stores follow\nc4-rules/02 section 2.1 and the bounded-context proposal until T03, T10, T16 and T26 are merged. Topic names with the PMS are provisional until the PMS contract (T65, T66) is merged.",
+			"rawText": "Customer Portal, Team 18. Draft for the Milestone 1 Progress Meeting on 2026-11-27 (T27). Review Service follows the merged T34 and T35; the other services, the gateway and the stores follow\nc4-rules/02 section 2.1 and the bounded-context proposal until T03, T10, T16 and T26 are merged. Topic names with the PMS are provisional until the PMS contract (T65, T66) is merged.",
 			"fontSize": 15,
 			"fontFamily": 2,
 			"textAlign": "left",

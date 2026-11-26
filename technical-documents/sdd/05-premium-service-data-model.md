@@ -139,7 +139,7 @@ Copy of the suggestion PP sent back for one favorite (EXP-PP-11, `EventSuggestio
 | Publishes, via `outbox_message` | `rs.event.favorite` (created by CP) | `eventId` | `EventFavorite` | Sent with `action` `ADDED` when a Premium customer favorites an event, and `REMOVED` when the customer removes it. Sent again as `ADDED` with the new dates when an admin changes the dates of the event (CP-EVENT-U01, EXP-PP-11) |
 | Consumes | `rs.event.notification` (created by CP) | `eventId` | `EventSuggestion` | PP's suggestion of the two best-rated providers. Read by a dedicated consumer and stored in `event_suggestion_replica` (CP-EVENT-U02) |
 | Publishes, via `outbox_message` | `cp.membership.changed` | `customerId` (proposed) | `customerId`, `tier`, `validUntil` | Sent when Premium is bought or expires. order-service keeps a copy for the Premium discount (N3) |
-| Publishes, via `outbox_message` | `cp.notification.requested` | `customerId` (proposed) | For the expiry email: recipient email and content. For the in-app notification: event brief, location, the two providers, search link. Both carry `validUntil` | Asks notification-service to deliver (R4-A). premium-service filters first; `validUntil` lets notification-service drop the message if Premium has expired by display time |
+| Publishes, via `outbox_message` | `cp.notification.requested` | `customerId` (proposed) | `recipientId`, `type` (`EVENT_SUGGESTION` or `MEMBERSHIP_EXPIRED`), `channel` (`IN_APP` or `EMAIL`), `email`, `premiumValidUntil`, `title` and `data` (T10 section 6) | Asks notification-service to deliver (R4-A). premium-service filters first; `premiumValidUntil` lets notification-service drop the message if Premium has expired by display time |
 
 Topic rules. Topics shared with PP start with `rs.`, and CP's internal topics start with `cp.` (K52), so PP's SASL user has no access to them. CP creates both event topics with 3 partitions (contract 8.4). The contract does not fix the keys of the internal topics, so the `customerId` keys are premium-service's proposal.
 
@@ -190,9 +190,11 @@ The token revocation Redis belongs to identity-service. premium-service only rea
 | Contract field | Column |
 |---|---|
 | `favoriteId` | `event_suggestion_replica.favorite_id` |
-| `providers` (`SuggestedProvider[]`: `providerId`, `providerName`, `branchName`, `category`, `logoUrl`, `pricePerNight`, `overallRating`) | `event_suggestion_replica.providers` (JSONB, kept as received) |
+| `providers` (`SuggestedProvider[]`: `providerId`, `providerName`, `branchName`, `category`, `logoUrl`, `pricePerNight`, `overallRating`, `reviewCount`) | `event_suggestion_replica.providers` (JSONB, kept as received) |
 | `generatedAt` | `event_suggestion_replica.generated_at` |
 | `event.*`, `searchLink` | Not stored again: copied from the request, and the event is already in `regional_event` |
+
+`reviewCount` is PP's tie-breaker when two providers have the same rating and is displayed next to `overallRating` (CP-EVENT-M03); the JSONB snapshot stores it unchanged.
 
 **Shared types** (`01-shared-types.md`)
 

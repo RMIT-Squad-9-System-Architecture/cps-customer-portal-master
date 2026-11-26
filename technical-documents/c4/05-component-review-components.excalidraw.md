@@ -9,267 +9,263 @@ tags: [excalidraw]
 # Excalidraw Data
 
 ## Text Elements
-Page ^I0rxNss5
+Page ^j58SLQCp
 
-[Container: React] ^3aYrrXXK
+[Container: React] ^Vwm4k6ju
 
-Pages of the application: provider page, Bookings page (Not Reviewed), review form page and My Reviews page ^0YPgZjTE
+Pages of the application: provider page, Bookings page (Not Reviewed), review form page and My Reviews page ^mnLdx105
 
-Rating Statistics ^AYMYZGDT
+Rating Statistics ^RzpAAHLa
 
-[Component: React] ^a9Gk0ogA
+[Component: React] ^ESm8zF8s
 
-Shows Overall and
-subcategory averages,
+Shows the averages,
 rating counts and preset
-option percentages ^1et00GbY
+option percentages ^2X4w4FBC
 
-Provider Review List ^FecMUyFD
+Provider Review List ^47GxmSm9
 
-[Component: React] ^LgoeIOe1
+[Component: React] ^0dY7C51S
 
 Shows the provider's
 reviews, newest first,
-through the headless list ^x7AFsWRi
+through the headless list ^vB1YaeM8
 
-Review Card ^6XKy7UP6
+Review Card ^6W7iu6Ba
 
-[Component: React] ^L2IOfJKm
+[Component: React] ^kT5qTBym
 
 Item template: one public
 review with its scores
-and comment ^l2wg6sfh
+and comment ^78QgdOEl
 
-useProviderReviews ^uNVhsFot
+useProviderReviews ^qE0oaHiZ
 
-[Component: React] ^M0BWFFZP
+[Component: React] ^zkcWtWlq
 
 Loads the statistics and
 gives the loader of the
-provider's reviews ^Rn3082PE
+provider's reviews ^iB8LFwud
 
-Provider Review API ^INRXQi0B
+Provider Review API ^Lo1na9Nl
 
-[Component: React] ^zO9xavCY
+[Component: React] ^YxDb4d7c
 
-Calls the
-rating-statistics and
+Calls the statistics and
 provider reviews
-endpoints ^IpqwlLc3
+endpoints ^W4bwiHfQ
 
-My Review List ^KUM3EcXg
+My Review List ^ZvhpPC2v
 
-[Component: React] ^AaD24sQj
+[Component: React] ^04MhgGGF
 
 Shows the customer's
 reviews through the
-headless list ^VpdUxzLV
+headless list ^RNvXMU4o
 
-My Review Card ^MgBoMVow
+My Review Card ^gG8J9ExA
 
-[Component: React] ^Cwbo9Zt5
+[Component: React] ^mQrjKvTm
 
 Item template: one own
 review with Edit and
-Delete ^qym6KYQd
+Delete ^2YHy12zX
 
-useMyReviews ^wwIgRoQU
+useMyReviews ^oU8LhixK
 
-[Component: React] ^gOBAAq18
+[Component: React] ^HQvdgRBJ
 
 Gives the loader of the
 customer's reviews and
-deletes a review ^BqMqdLr7
+deletes a review ^kyuNMtw3
 
-My Review API ^TxRKBOf4
+My Review API ^VIqfKons
 
-[Component: React] ^fOPqB7Sg
+[Component: React] ^Bkvi6KAm
 
 Calls the my reviews and
-delete endpoints ^ZmWXa6fj
+delete endpoints ^9e7zfTvz
 
-Review Form ^1pAjKoiX
+Review Form ^VPgVHIKI
 
-[Component: React] ^hWVSzh2t
+[Component: React] ^mYgYgvi9
 
-Stars for Overall,
-Service, Friendliness and
-Room, preset options and
-comment; creates or edits
-a review ^s4X1na4l
+Stars, preset options and
+comment of one review;
+creates or edits it ^72pHh8j3
 
-useReviewEligibility ^owdQvQ6F
+useReviewEligibility ^Fpiudh7H
 
-[Component: React] ^DvO8EjBY
+[Component: React] ^RN8pSlnv
 
 Checks that the customer
 is signed in and may
-review this provider ^kiu2aWyP
+review this provider ^VSYla7Au
 
-useReviewForm ^FLWUkYII
+useReviewForm ^HDrCqEUR
 
-[Component: React] ^ESVtnUHn
+[Component: React] ^AnZ8mmfP
 
 Holds and validates the
-form, saves the review ^02LLRCcC
+form, saves the review ^lGVKdzSe
 
-Review Submission API ^wKz5uKWV
+Review Submission API ^0FWXpqox
 
-[Component: React] ^KMn4iqBS
+[Component: React] ^i69YSYlJ
 
 Calls the eligibility,
 preset options, create
-and edit endpoints ^vv7YNraU
+and edit endpoints ^JWmwuuJU
 
 Provider Reviews
-[Component Group] ^YhXCW10J
+[Component Group] ^QgSz1wbv
 
 My Reviews
-[Component Group] ^6tQo6y32
+[Component Group] ^rm0PP1Il
 
 Write Review
-[Component Group] ^zSagkEPF
+[Component Group] ^rMYqPd5Z
 
 Review Module
-[Component Group] ^P34DGtTN
+[Component Group] ^ccYNGQTe
 
 Review Components
-[Container] ^305pvR1E
+[Container] ^Rd2pTy7g
 
-Headless Components ^HtcJSF80
+Headless Components ^PoQYoobv
 
-[Container: React] ^qikOCAF4
+[Container: React] ^84TE4i08
 
 Shared logic and templates with
 no business concepts: Headless
 List, Star Rating, Option
-Picker, Status View ^mjxA68nE
+Picker, Status View ^e4XpTAvk
 
-Reusable ^RXbWdvqq
+Reusable ^T3AvlIGp
 
-[Container: React] ^eDz7kxWF
+[Container: React] ^ja8T7pxI
 
 Atomic UI elements used
-by components of pages ^Iyml43ap
+by components of pages ^lSVoTiYj
 
-Security ^VxlQQ5bY
+Security ^yvDfFHKc
 
-[Container: React] ^e4jonyzE
+[Container: React] ^pnghTYsc
 
 Tells whether a customer is
 signed in and guards the review
-form and My Reviews pages ^ZQdHfqPX
+form and My Reviews pages ^CsaLeybM
 
-State Management ^nb9FLHN0
+State Management ^gHFSzpNw
 
-[Container: Redux] ^Kzm07B9u
+[Container: Redux] ^T8shnM72
 
 Holds the signed-in session for
 the whole frontend; holds no
-review data ^VrOzD3Ik
+review data ^U8z86r3y
 
-URL Config ^31iCbgam
+URL Config ^2WY6PMuR
 
-[Container: React] ^HWIZFMxD
+[Container: React] ^pplHee1B
 
 Global Configuration of Backend
-URL ^2uQKY6m6
+URL ^WooPcOIo
 
-HttpUtil ^tLGmjzxG
+HttpUtil ^ryXkPOcW
 
-[Container: Axios] ^B9L0aave
+[Container: Axios] ^eUrHwPo0
 
-Send REST requests and store responses from the backend; turns HTTP errors into one error shape ^MuLkVq3j
+Send REST requests and store responses from the backend; turns HTTP errors into one error shape ^uGlhJjUe
 
 Frontend
-[Software System] ^f13Woney
+[Software System] ^IBM391VQ
 
-Backend ^oigR9WRn
+Backend ^ZUWwyhqL
 
-[Software System] ^vmqWuWK2
+[Software System] ^zHIVxXVX
 
 Customer Portal microservices behind
-the API Gateway ^Wzt4G5Ik
+the API Gateway ^8K8ZW07Q
 
-Renders Provider Review List ^281xoKnz
+Renders Provider Review List ^VGyqugW7
 
-Renders My Review List ^Xcpa5rpE
+Renders My Review List ^lyELXQXc
 
 Renders Review Form for a provider,
-a booking or a review to edit ^duJ3MlSQ
+a booking or a review to edit ^bvfifiEX
 
 Passes the review loader and
-the Review Card template ^fOeqb94w
+the Review Card template ^NTia2lM2
 
 Passes the my reviews loader and
-the My Review Card template ^REqd5NM1
+the My Review Card template ^M3ikZX7k
 
 Passes the star and option templates,
-options, limits, loading state ^rBijMkxn
+options, limits, loading state ^2Fau3Z8O
 
 Includes and passes
-the statistics ^m7mNOcvv
+the statistics ^2ibnnATn
 
 Uses as the
-item template ^6ITkmO98
+item template ^JzqHlCSM
 
 Uses as the
-item template ^Ssy8GEc0
+item template ^N5nmALEy
 
-Uses atomic UI elements ^CNvRi9ei
+Uses atomic UI elements ^QqPAUW2z
 
-Uses atomic UI elements ^vntlV32a
+Uses atomic UI elements ^hUew3sLX
 
-Uses atomic UI elements ^0IreEyn0
+Uses atomic UI elements ^g9H5Z3uS
 
-Uses atomic UI elements ^w34rodUD
+Uses atomic UI elements ^wYezgZV7
 
 Gets the statistics and
-the review loader ^hSMgYw35
+the review loader ^eDTUSeQD
 
 Gets the review loader,
-deletes a review ^99wlmRge
+deletes a review ^Cm9RExIe
 
 Asks whether to
-show the form ^b07sHQ4U
+show the form ^CDQgihNe
 
-Submits the review ^1HTud9zc
+Submits the review ^z4LoddEc
 
 Gets the provider's
-statistics and reviews ^05s9OWCn
+statistics and reviews ^arYeBYd5
 
 Lists and deletes the
-customer's reviews ^5XEnAYvk
+customer's reviews ^T7dO7A5l
 
-Checks eligibility ^TOz6e1az
+Checks eligibility ^k4ewRS6n
 
 Gets preset options,
-saves the review ^zn4JGw6U
+saves the review ^ClXSghoo
 
 Checks that the
-customer is signed in ^faWjbjqy
+customer is signed in ^ZZSIC9A2
 
 Checks that the
-customer is signed in ^hoxjdWrG
+customer is signed in ^Z70PJGn4
 
-Reads the signed-in session ^tpfNiYgY
+Reads the signed-in session ^LuoTrxk8
 
-Sends REST requests ^Bzn9gPPt
+Sends REST requests ^pFUbRrKA
 
-Sends REST requests ^6qXkewmI
+Sends REST requests ^puG9hSHy
 
-Sends REST requests ^ZP88YKjv
+Sends REST requests ^Yr8zzgm9
 
-Reads backend URL ^AAcjJSB0
+Reads backend URL ^qRMy1ss3
 
-Reads backend URL ^2tpUWrvW
+Reads backend URL ^4jjuamJ9
 
-Reads backend URL ^1WtPLS07
+Reads backend URL ^nElMdcfS
 
 Make API Calls
-[REST over HTTPS, JSON] ^oEUUjYPY
+[REST over HTTPS, JSON] ^URF8W1fB
 
-Component Diagram: Review Components (Headless) ^Pei7pQDu
+Component Diagram: Review Components (Headless) ^I5b6NZs6
 
 Legend
 Light blue box: Component, a React function component or
@@ -282,7 +278,7 @@ Each group is one sub-feature with its own UI, hook and API
 component.
 Arrows without a protocol are in-process: React props
 between UI components and to Headless Components, function
-calls elsewhere. ^r2qZk1in
+calls elsewhere. ^Dre6g2OZ
 
 %%
 ## Drawing
@@ -297,7 +293,7 @@ calls elsewhere. ^r2qZk1in
 			"type": "rectangle",
 			"x": -550,
 			"y": 95,
-			"width": 3360,
+			"width": 3630,
 			"height": 2080,
 			"angle": 0,
 			"strokeColor": "#666666",
@@ -314,10 +310,10 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 1549364707,
 			"version": 2,
-			"versionNonce": 1371940832,
+			"versionNonce": 270336836,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"index": "a0",
@@ -329,7 +325,7 @@ calls elsewhere. ^r2qZk1in
 			"type": "rectangle",
 			"x": -70,
 			"y": 595,
-			"width": 2520,
+			"width": 2790,
 			"height": 1100,
 			"angle": 0,
 			"strokeColor": "#666666",
@@ -346,10 +342,10 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 529068684,
 			"version": 2,
-			"versionNonce": 855164448,
+			"versionNonce": 1318765308,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"index": "a1",
@@ -361,7 +357,7 @@ calls elsewhere. ^r2qZk1in
 			"type": "rectangle",
 			"x": -40,
 			"y": 640,
-			"width": 2460,
+			"width": 2730,
 			"height": 980,
 			"angle": 0,
 			"strokeColor": "#666666",
@@ -378,10 +374,10 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 200773486,
 			"version": 2,
-			"versionNonce": 712387552,
+			"versionNonce": 262404804,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"index": "a2",
@@ -391,7 +387,7 @@ calls elsewhere. ^r2qZk1in
 		{
 			"id": "g_write",
 			"type": "rectangle",
-			"x": 1760,
+			"x": 2030,
 			"y": 670,
 			"width": 630,
 			"height": 875,
@@ -410,10 +406,10 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 222237648,
 			"version": 2,
-			"versionNonce": 3867168,
+			"versionNonce": 683737980,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"index": "a3",
@@ -423,9 +419,9 @@ calls elsewhere. ^r2qZk1in
 		{
 			"id": "g_my",
 			"type": "rectangle",
-			"x": 1050,
+			"x": 1230,
 			"y": 670,
-			"width": 630,
+			"width": 720,
 			"height": 875,
 			"angle": 0,
 			"strokeColor": "#666666",
@@ -442,10 +438,10 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 739351275,
 			"version": 2,
-			"versionNonce": 1988472800,
+			"versionNonce": 39846468,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"index": "a4",
@@ -457,7 +453,7 @@ calls elsewhere. ^r2qZk1in
 			"type": "rectangle",
 			"x": -10,
 			"y": 670,
-			"width": 980,
+			"width": 1160,
 			"height": 875,
 			"angle": 0,
 			"strokeColor": "#666666",
@@ -474,10 +470,10 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 763142514,
 			"version": 2,
-			"versionNonce": 1641397792,
+			"versionNonce": 1430991868,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"index": "a5",
@@ -489,7 +485,7 @@ calls elsewhere. ^r2qZk1in
 			"type": "rectangle",
 			"x": 20,
 			"y": 160,
-			"width": 2340,
+			"width": 2610,
 			"height": 110,
 			"angle": 0,
 			"strokeColor": "#3c7fc0",
@@ -508,7 +504,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 161389046,
 			"version": 2,
-			"versionNonce": 503624672,
+			"versionNonce": 1596922308,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -524,7 +520,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -535,9 +531,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "I0rxNss5",
+			"id": "j58SLQCp",
 			"type": "text",
-			"x": 1166.6455078125,
+			"x": 1301.6455078125,
 			"y": 170,
 			"width": 46.708984375,
 			"height": 25,
@@ -556,10 +552,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 50425196,
 			"version": 2,
-			"versionNonce": 951646752,
+			"versionNonce": 1111184508,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Page",
@@ -574,14 +570,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "a7",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Page",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "3aYrrXXK",
+			"id": "Vwm4k6ju",
 			"type": "text",
-			"x": 1133.5830078125,
+			"x": 1268.5830078125,
 			"y": 197,
 			"width": 112.833984375,
 			"height": 17.5,
@@ -600,10 +596,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 457483868,
 			"version": 2,
-			"versionNonce": 117651424,
+			"versionNonce": 288309572,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Container: React]",
@@ -618,14 +614,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "a8",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Container: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "0YPgZjTE",
+			"id": "mnLdx105",
 			"type": "text",
-			"x": 839.80517578125,
+			"x": 974.80517578125,
 			"y": 222,
 			"width": 700.3896484375,
 			"height": 17.5,
@@ -644,10 +640,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 137808695,
 			"version": 2,
-			"versionNonce": 1205122592,
+			"versionNonce": 1297310972,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Pages of the application: provider page, Bookings page (Not Reviewed), review form page and My Reviews page",
@@ -662,7 +658,7 @@ calls elsewhere. ^r2qZk1in
 			"index": "a9",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Pages of the application: provider page, Bookings page (Not Reviewed), review form page and My Reviews page",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -690,7 +686,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 1160947197,
 			"version": 2,
-			"versionNonce": 1435581408,
+			"versionNonce": 1874753732,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -702,7 +698,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -713,7 +709,7 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "AYMYZGDT",
+			"id": "RzpAAHLa",
 			"type": "text",
 			"x": 58.3056640625,
 			"y": 710,
@@ -734,10 +730,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1764047673,
 			"version": 2,
-			"versionNonce": 1947791904,
+			"versionNonce": 1276470652,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Rating Statistics",
@@ -752,12 +748,12 @@ calls elsewhere. ^r2qZk1in
 			"index": "aB",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Rating Statistics",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "a9Gk0ogA",
+			"id": "ESm8zF8s",
 			"type": "text",
 			"x": 67.7451171875,
 			"y": 737,
@@ -778,10 +774,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 714566503,
 			"version": 2,
-			"versionNonce": 733921248,
+			"versionNonce": 914014276,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Component: React]",
@@ -796,17 +792,17 @@ calls elsewhere. ^r2qZk1in
 			"index": "aC",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Component: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "1et00GbY",
+			"id": "2X4w4FBC",
 			"type": "text",
 			"x": 54.89697265625,
 			"y": 762,
 			"width": 150.2060546875,
-			"height": 70,
+			"height": 52.5,
 			"angle": 0,
 			"strokeColor": "#000000",
 			"backgroundColor": "transparent",
@@ -822,14 +818,14 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1880773891,
 			"version": 2,
-			"versionNonce": 74821152,
+			"versionNonce": 331568636,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
-			"text": "Shows Overall and\nsubcategory averages,\nrating counts and preset\noption percentages",
-			"originalText": "Shows Overall and\nsubcategory averages,\nrating counts and preset\noption percentages",
+			"text": "Shows the averages,\nrating counts and preset\noption percentages",
+			"originalText": "Shows the averages,\nrating counts and preset\noption percentages",
 			"fontSize": 14,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -840,14 +836,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aD",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Shows Overall and\nsubcategory averages,\nrating counts and preset\noption percentages",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "plist",
 			"type": "rectangle",
-			"x": 370,
+			"x": 460,
 			"y": 700,
 			"width": 220,
 			"height": 130,
@@ -868,7 +864,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 1026415545,
 			"version": 2,
-			"versionNonce": 1771815904,
+			"versionNonce": 2101483460,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -892,7 +888,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -903,9 +899,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "FecMUyFD",
+			"id": "47GxmSm9",
 			"type": "text",
-			"x": 388.857421875,
+			"x": 478.857421875,
 			"y": 710,
 			"width": 182.28515625,
 			"height": 25,
@@ -924,10 +920,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 535563625,
 			"version": 2,
-			"versionNonce": 1641736736,
+			"versionNonce": 23017084,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Provider Review List",
@@ -942,14 +938,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aF",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Provider Review List",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "LgoeIOe1",
+			"id": "0dY7C51S",
 			"type": "text",
-			"x": 417.7451171875,
+			"x": 507.7451171875,
 			"y": 737,
 			"width": 124.509765625,
 			"height": 17.5,
@@ -968,10 +964,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 795941488,
 			"version": 2,
-			"versionNonce": 1832404960,
+			"versionNonce": 808615748,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Component: React]",
@@ -986,14 +982,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aG",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Component: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "x7AFsWRi",
+			"id": "vB1YaeM8",
 			"type": "text",
-			"x": 404.11767578125,
+			"x": 494.11767578125,
 			"y": 762,
 			"width": 151.7646484375,
 			"height": 52.5,
@@ -1012,10 +1008,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 98455199,
 			"version": 2,
-			"versionNonce": 1463330336,
+			"versionNonce": 27985660,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Shows the provider's\nreviews, newest first,\nthrough the headless list",
@@ -1030,14 +1026,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aH",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Shows the provider's\nreviews, newest first,\nthrough the headless list",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "card",
 			"type": "rectangle",
-			"x": 720,
+			"x": 900,
 			"y": 700,
 			"width": 220,
 			"height": 130,
@@ -1058,7 +1054,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 1209425184,
 			"version": 2,
-			"versionNonce": 1386499040,
+			"versionNonce": 128579268,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -1070,7 +1066,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -1081,9 +1077,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "6XKy7UP6",
+			"id": "6W7iu6Ba",
 			"type": "text",
-			"x": 772.7587890625,
+			"x": 952.7587890625,
 			"y": 710,
 			"width": 114.482421875,
 			"height": 25,
@@ -1102,10 +1098,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 309415385,
 			"version": 2,
-			"versionNonce": 1367269920,
+			"versionNonce": 422102908,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Review Card",
@@ -1120,14 +1116,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aJ",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Review Card",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "L2IOfJKm",
+			"id": "kT5qTBym",
 			"type": "text",
-			"x": 767.7451171875,
+			"x": 947.7451171875,
 			"y": 737,
 			"width": 124.509765625,
 			"height": 17.5,
@@ -1146,10 +1142,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1247558321,
 			"version": 2,
-			"versionNonce": 871354336,
+			"versionNonce": 4619844,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Component: React]",
@@ -1164,14 +1160,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aK",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Component: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "l2wg6sfh",
+			"id": "78QgdOEl",
 			"type": "text",
-			"x": 751.7900390625,
+			"x": 931.7900390625,
 			"y": 762,
 			"width": 156.419921875,
 			"height": 52.5,
@@ -1190,10 +1186,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 978686386,
 			"version": 2,
-			"versionNonce": 530423328,
+			"versionNonce": 1813673980,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Item template: one public\nreview with its scores\nand comment",
@@ -1208,14 +1204,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aL",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Item template: one public\nreview with its scores\nand comment",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "useprov",
 			"type": "rectangle",
-			"x": 370,
+			"x": 460,
 			"y": 1040,
 			"width": 220,
 			"height": 130,
@@ -1236,7 +1232,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 1721629940,
 			"version": 2,
-			"versionNonce": 1764414432,
+			"versionNonce": 1390810564,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -1248,7 +1244,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -1259,9 +1255,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "uNVhsFot",
+			"id": "qE0oaHiZ",
 			"type": "text",
-			"x": 388.8525390625,
+			"x": 478.8525390625,
 			"y": 1050,
 			"width": 182.294921875,
 			"height": 25,
@@ -1280,10 +1276,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1063079690,
 			"version": 2,
-			"versionNonce": 847567392,
+			"versionNonce": 1182931068,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "useProviderReviews",
@@ -1298,14 +1294,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aN",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "useProviderReviews",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "M0BWFFZP",
+			"id": "zkcWtWlq",
 			"type": "text",
-			"x": 417.7451171875,
+			"x": 507.7451171875,
 			"y": 1077,
 			"width": 124.509765625,
 			"height": 17.5,
@@ -1324,10 +1320,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 811331687,
 			"version": 2,
-			"versionNonce": 1214601184,
+			"versionNonce": 1822866756,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Component: React]",
@@ -1342,14 +1338,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aO",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Component: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "Rn3082PE",
+			"id": "iB8LFwud",
 			"type": "text",
-			"x": 406.84521484375,
+			"x": 496.84521484375,
 			"y": 1102,
 			"width": 146.3095703125,
 			"height": 52.5,
@@ -1368,10 +1364,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 2084564059,
 			"version": 2,
-			"versionNonce": 1562678816,
+			"versionNonce": 606185724,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Loads the statistics and\ngives the loader of the\nprovider's reviews",
@@ -1386,14 +1382,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aP",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Loads the statistics and\ngives the loader of the\nprovider's reviews",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "provapi",
 			"type": "rectangle",
-			"x": 370,
+			"x": 460,
 			"y": 1340,
 			"width": 220,
 			"height": 130,
@@ -1414,7 +1410,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 1216476634,
 			"version": 2,
-			"versionNonce": 1705991136,
+			"versionNonce": 1726379204,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -1430,7 +1426,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -1441,9 +1437,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "INRXQi0B",
+			"id": "Lo1na9Nl",
 			"type": "text",
-			"x": 388.30078125,
+			"x": 478.30078125,
 			"y": 1350,
 			"width": 183.3984375,
 			"height": 25,
@@ -1462,10 +1458,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1003232300,
 			"version": 2,
-			"versionNonce": 342676000,
+			"versionNonce": 947595644,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Provider Review API",
@@ -1480,14 +1476,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aR",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Provider Review API",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "zO9xavCY",
+			"id": "YxDb4d7c",
 			"type": "text",
-			"x": 417.7451171875,
+			"x": 507.7451171875,
 			"y": 1377,
 			"width": 124.509765625,
 			"height": 17.5,
@@ -1506,10 +1502,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1332559209,
 			"version": 2,
-			"versionNonce": 1394139104,
+			"versionNonce": 2135112772,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Component: React]",
@@ -1524,17 +1520,17 @@ calls elsewhere. ^r2qZk1in
 			"index": "aS",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Component: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "IpqwlLc3",
+			"id": "W4bwiHfQ",
 			"type": "text",
-			"x": 419.69677734375,
+			"x": 500.35888671875,
 			"y": 1402,
-			"width": 120.6064453125,
-			"height": 70,
+			"width": 139.2822265625,
+			"height": 52.5,
 			"angle": 0,
 			"strokeColor": "#000000",
 			"backgroundColor": "transparent",
@@ -1550,14 +1546,14 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 313133819,
 			"version": 2,
-			"versionNonce": 793611808,
+			"versionNonce": 1993382396,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
-			"text": "Calls the\nrating-statistics and\nprovider reviews\nendpoints",
-			"originalText": "Calls the\nrating-statistics and\nprovider reviews\nendpoints",
+			"text": "Calls the statistics and\nprovider reviews\nendpoints",
+			"originalText": "Calls the statistics and\nprovider reviews\nendpoints",
 			"fontSize": 14,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -1568,14 +1564,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aT",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Calls the\nrating-statistics and\nprovider reviews\nendpoints",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "mylist",
 			"type": "rectangle",
-			"x": 1080,
+			"x": 1260,
 			"y": 700,
 			"width": 220,
 			"height": 130,
@@ -1596,7 +1592,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 1234117044,
 			"version": 2,
-			"versionNonce": 1622270944,
+			"versionNonce": 261821380,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -1616,7 +1612,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -1627,9 +1623,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "KUM3EcXg",
+			"id": "ZvhpPC2v",
 			"type": "text",
-			"x": 1122.763671875,
+			"x": 1302.763671875,
 			"y": 710,
 			"width": 134.47265625,
 			"height": 25,
@@ -1648,10 +1644,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1205098761,
 			"version": 2,
-			"versionNonce": 649513504,
+			"versionNonce": 438565500,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "My Review List",
@@ -1666,14 +1662,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aV",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "My Review List",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "AaD24sQj",
+			"id": "04MhgGGF",
 			"type": "text",
-			"x": 1127.7451171875,
+			"x": 1307.7451171875,
 			"y": 737,
 			"width": 124.509765625,
 			"height": 17.5,
@@ -1692,10 +1688,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 692956198,
 			"version": 2,
-			"versionNonce": 1552574432,
+			"versionNonce": 101448516,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Component: React]",
@@ -1710,14 +1706,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aW",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Component: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "VpdUxzLV",
+			"id": "RNvXMU4o",
 			"type": "text",
-			"x": 1121.74658203125,
+			"x": 1301.74658203125,
 			"y": 762,
 			"width": 136.5068359375,
 			"height": 52.5,
@@ -1736,10 +1732,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1559728541,
 			"version": 2,
-			"versionNonce": 1436059168,
+			"versionNonce": 758598396,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Shows the customer's\nreviews through the\nheadless list",
@@ -1754,14 +1750,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aX",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Shows the customer's\nreviews through the\nheadless list",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "mycard",
 			"type": "rectangle",
-			"x": 1430,
+			"x": 1700,
 			"y": 700,
 			"width": 220,
 			"height": 130,
@@ -1782,7 +1778,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 764297792,
 			"version": 2,
-			"versionNonce": 1387424736,
+			"versionNonce": 1559491268,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -1794,7 +1790,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -1805,9 +1801,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "MgBoMVow",
+			"id": "gG8J9ExA",
 			"type": "text",
-			"x": 1466.650390625,
+			"x": 1736.650390625,
 			"y": 710,
 			"width": 146.69921875,
 			"height": 25,
@@ -1826,10 +1822,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1423138572,
 			"version": 2,
-			"versionNonce": 954384928,
+			"versionNonce": 311200636,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "My Review Card",
@@ -1844,14 +1840,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aZ",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "My Review Card",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "Cwbo9Zt5",
+			"id": "mQrjKvTm",
 			"type": "text",
-			"x": 1477.7451171875,
+			"x": 1747.7451171875,
 			"y": 737,
 			"width": 124.509765625,
 			"height": 17.5,
@@ -1870,10 +1866,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1723567476,
 			"version": 2,
-			"versionNonce": 1295642592,
+			"versionNonce": 317782596,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Component: React]",
@@ -1888,14 +1884,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aa",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Component: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "qym6KYQd",
+			"id": "2YHy12zX",
 			"type": "text",
-			"x": 1467.23828125,
+			"x": 1737.23828125,
 			"y": 762,
 			"width": 145.5234375,
 			"height": 52.5,
@@ -1914,10 +1910,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 246237217,
 			"version": 2,
-			"versionNonce": 797277728,
+			"versionNonce": 207993852,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Item template: one own\nreview with Edit and\nDelete",
@@ -1932,14 +1928,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "ab",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Item template: one own\nreview with Edit and\nDelete",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "usemy",
 			"type": "rectangle",
-			"x": 1080,
+			"x": 1260,
 			"y": 1040,
 			"width": 220,
 			"height": 130,
@@ -1960,7 +1956,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 1167030367,
 			"version": 2,
-			"versionNonce": 338752480,
+			"versionNonce": 585175492,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -1976,7 +1972,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -1987,9 +1983,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "wwIgRoQU",
+			"id": "oU8LhixK",
 			"type": "text",
-			"x": 1122.7587890625,
+			"x": 1302.7587890625,
 			"y": 1050,
 			"width": 134.482421875,
 			"height": 25,
@@ -2008,10 +2004,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 436861963,
 			"version": 2,
-			"versionNonce": 980466208,
+			"versionNonce": 1153752188,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "useMyReviews",
@@ -2026,14 +2022,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "ad",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "useMyReviews",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "gOBAAq18",
+			"id": "HQvdgRBJ",
 			"type": "text",
-			"x": 1127.7451171875,
+			"x": 1307.7451171875,
 			"y": 1077,
 			"width": 124.509765625,
 			"height": 17.5,
@@ -2052,10 +2048,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 749672418,
 			"version": 2,
-			"versionNonce": 1839691744,
+			"versionNonce": 2078423364,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Component: React]",
@@ -2070,14 +2066,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "ae",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Component: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "BqMqdLr7",
+			"id": "kyuNMtw3",
 			"type": "text",
-			"x": 1117.0810546875,
+			"x": 1297.0810546875,
 			"y": 1102,
 			"width": 145.837890625,
 			"height": 52.5,
@@ -2096,10 +2092,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1154753661,
 			"version": 2,
-			"versionNonce": 1016362528,
+			"versionNonce": 1433136380,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Gives the loader of the\ncustomer's reviews and\ndeletes a review",
@@ -2114,14 +2110,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "af",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Gives the loader of the\ncustomer's reviews and\ndeletes a review",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "myapi",
 			"type": "rectangle",
-			"x": 1080,
+			"x": 1260,
 			"y": 1340,
 			"width": 220,
 			"height": 130,
@@ -2142,7 +2138,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 2134834648,
 			"version": 2,
-			"versionNonce": 1571650528,
+			"versionNonce": 2035445956,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -2158,7 +2154,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -2169,9 +2165,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "TxRKBOf4",
+			"id": "VIqfKons",
 			"type": "text",
-			"x": 1122.20703125,
+			"x": 1302.20703125,
 			"y": 1350,
 			"width": 135.5859375,
 			"height": 25,
@@ -2190,10 +2186,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1179025019,
 			"version": 2,
-			"versionNonce": 987804192,
+			"versionNonce": 1339878780,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "My Review API",
@@ -2208,14 +2204,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "ah",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "My Review API",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "fOPqB7Sg",
+			"id": "Bkvi6KAm",
 			"type": "text",
-			"x": 1127.7451171875,
+			"x": 1307.7451171875,
 			"y": 1377,
 			"width": 124.509765625,
 			"height": 17.5,
@@ -2234,10 +2230,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1697085308,
 			"version": 2,
-			"versionNonce": 1716715488,
+			"versionNonce": 1523562564,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Component: React]",
@@ -2252,14 +2248,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "ai",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Component: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "ZmWXa6fj",
+			"id": "9e7zfTvz",
 			"type": "text",
-			"x": 1112.193359375,
+			"x": 1292.193359375,
 			"y": 1402,
 			"width": 155.61328125,
 			"height": 35,
@@ -2278,10 +2274,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 461466,
 			"version": 2,
-			"versionNonce": 474312224,
+			"versionNonce": 1163517436,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Calls the my reviews and\ndelete endpoints",
@@ -2296,14 +2292,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aj",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Calls the my reviews and\ndelete endpoints",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "form",
 			"type": "rectangle",
-			"x": 1790,
+			"x": 2060,
 			"y": 700,
 			"width": 220,
 			"height": 130,
@@ -2324,7 +2320,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 270402201,
 			"version": 2,
-			"versionNonce": 1202193376,
+			"versionNonce": 1010307012,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -2348,7 +2344,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -2359,9 +2355,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "1pAjKoiX",
+			"id": "VPgVHIKI",
 			"type": "text",
-			"x": 1841.103515625,
+			"x": 2111.103515625,
 			"y": 710,
 			"width": 117.79296875,
 			"height": 25,
@@ -2380,10 +2376,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 2016962946,
 			"version": 2,
-			"versionNonce": 1773316640,
+			"versionNonce": 1323613820,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Review Form",
@@ -2398,14 +2394,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "al",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Review Form",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "hWVSzh2t",
+			"id": "mYgYgvi9",
 			"type": "text",
-			"x": 1837.7451171875,
+			"x": 2107.7451171875,
 			"y": 737,
 			"width": 124.509765625,
 			"height": 17.5,
@@ -2424,10 +2420,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1385339438,
 			"version": 2,
-			"versionNonce": 1069320160,
+			"versionNonce": 229209924,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Component: React]",
@@ -2442,17 +2438,17 @@ calls elsewhere. ^r2qZk1in
 			"index": "am",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Component: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "s4X1na4l",
+			"id": "72pHh8j3",
 			"type": "text",
-			"x": 1819.46923828125,
+			"x": 2092.17626953125,
 			"y": 762,
-			"width": 161.0615234375,
-			"height": 87.5,
+			"width": 155.6474609375,
+			"height": 52.5,
 			"angle": 0,
 			"strokeColor": "#000000",
 			"backgroundColor": "transparent",
@@ -2468,14 +2464,14 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1269426387,
 			"version": 2,
-			"versionNonce": 236480032,
+			"versionNonce": 356486908,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
-			"text": "Stars for Overall,\nService, Friendliness and\nRoom, preset options and\ncomment; creates or edits\na review",
-			"originalText": "Stars for Overall,\nService, Friendliness and\nRoom, preset options and\ncomment; creates or edits\na review",
+			"text": "Stars, preset options and\ncomment of one review;\ncreates or edits it",
+			"originalText": "Stars, preset options and\ncomment of one review;\ncreates or edits it",
 			"fontSize": 14,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -2486,14 +2482,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "an",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Stars for Overall,\nService, Friendliness and\nRoom, preset options and\ncomment; creates or edits\na review",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "useelig",
 			"type": "rectangle",
-			"x": 1790,
+			"x": 2060,
 			"y": 1040,
 			"width": 220,
 			"height": 130,
@@ -2514,7 +2510,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 1447870862,
 			"version": 2,
-			"versionNonce": 1252035552,
+			"versionNonce": 193064644,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -2530,7 +2526,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -2541,9 +2537,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "owdQvQ6F",
+			"id": "Fpiudh7H",
 			"type": "text",
-			"x": 1812.1875,
+			"x": 2082.1875,
 			"y": 1050,
 			"width": 175.625,
 			"height": 25,
@@ -2562,10 +2558,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 664571566,
 			"version": 2,
-			"versionNonce": 375824928,
+			"versionNonce": 1491881852,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "useReviewEligibility",
@@ -2580,14 +2576,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "ap",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "useReviewEligibility",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "DvO8EjBY",
+			"id": "RN8pSlnv",
 			"type": "text",
-			"x": 1837.7451171875,
+			"x": 2107.7451171875,
 			"y": 1077,
 			"width": 124.509765625,
 			"height": 17.5,
@@ -2606,10 +2602,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1856922713,
 			"version": 2,
-			"versionNonce": 1650724832,
+			"versionNonce": 912225860,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Component: React]",
@@ -2624,14 +2620,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "aq",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Component: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "kiu2aWyP",
+			"id": "VSYla7Au",
 			"type": "text",
-			"x": 1820.63134765625,
+			"x": 2090.63134765625,
 			"y": 1102,
 			"width": 158.7373046875,
 			"height": 52.5,
@@ -2650,10 +2646,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1283913357,
 			"version": 2,
-			"versionNonce": 1905090080,
+			"versionNonce": 2049769468,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Checks that the customer\nis signed in and may\nreview this provider",
@@ -2668,14 +2664,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "ar",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Checks that the customer\nis signed in and may\nreview this provider",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "useform",
 			"type": "rectangle",
-			"x": 2140,
+			"x": 2410,
 			"y": 1040,
 			"width": 220,
 			"height": 130,
@@ -2696,7 +2692,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 1682884992,
 			"version": 2,
-			"versionNonce": 1058477024,
+			"versionNonce": 1260391876,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -2708,7 +2704,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -2719,9 +2715,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "FLWUkYII",
+			"id": "HDrCqEUR",
 			"type": "text",
-			"x": 2177.7587890625,
+			"x": 2447.7587890625,
 			"y": 1050,
 			"width": 144.482421875,
 			"height": 25,
@@ -2740,10 +2736,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 782934833,
 			"version": 2,
-			"versionNonce": 813472288,
+			"versionNonce": 17014908,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "useReviewForm",
@@ -2758,14 +2754,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "at",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "useReviewForm",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "ESVtnUHn",
+			"id": "AnZ8mmfP",
 			"type": "text",
-			"x": 2187.7451171875,
+			"x": 2457.7451171875,
 			"y": 1077,
 			"width": 124.509765625,
 			"height": 17.5,
@@ -2784,10 +2780,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 114975046,
 			"version": 2,
-			"versionNonce": 382310368,
+			"versionNonce": 987870532,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Component: React]",
@@ -2802,14 +2798,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "au",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Component: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "02LLRCcC",
+			"id": "lGVKdzSe",
 			"type": "text",
-			"x": 2177.2314453125,
+			"x": 2447.2314453125,
 			"y": 1102,
 			"width": 145.537109375,
 			"height": 35,
@@ -2828,10 +2824,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 272483129,
 			"version": 2,
-			"versionNonce": 1176786464,
+			"versionNonce": 624046332,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Holds and validates the\nform, saves the review",
@@ -2846,14 +2842,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "av",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Holds and validates the\nform, saves the review",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "subapi",
 			"type": "rectangle",
-			"x": 1790,
+			"x": 2060,
 			"y": 1340,
 			"width": 220,
 			"height": 130,
@@ -2874,7 +2870,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 1204474805,
 			"version": 2,
-			"versionNonce": 1569430496,
+			"versionNonce": 587361476,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -2894,7 +2890,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -2905,9 +2901,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "wKz5uKWV",
+			"id": "0FWXpqox",
 			"type": "text",
-			"x": 1793.84765625,
+			"x": 2063.84765625,
 			"y": 1350,
 			"width": 212.3046875,
 			"height": 25,
@@ -2926,10 +2922,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 98609627,
 			"version": 2,
-			"versionNonce": 1198821920,
+			"versionNonce": 1446687100,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Review Submission API",
@@ -2944,14 +2940,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "ax",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Review Submission API",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "KMn4iqBS",
+			"id": "i69YSYlJ",
 			"type": "text",
-			"x": 1837.7451171875,
+			"x": 2107.7451171875,
 			"y": 1377,
 			"width": 124.509765625,
 			"height": 17.5,
@@ -2970,10 +2966,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 487684788,
 			"version": 2,
-			"versionNonce": 91037664,
+			"versionNonce": 1159738436,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Component: React]",
@@ -2988,14 +2984,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "ay",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Component: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "vv7YNraU",
+			"id": "JWmwuuJU",
 			"type": "text",
-			"x": 1832.68310546875,
+			"x": 2102.68310546875,
 			"y": 1402,
 			"width": 134.6337890625,
 			"height": 52.5,
@@ -3014,10 +3010,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1128111877,
 			"version": 2,
-			"versionNonce": 727535136,
+			"versionNonce": 1130308092,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Calls the eligibility,\npreset options, create\nand edit endpoints",
@@ -3032,12 +3028,12 @@ calls elsewhere. ^r2qZk1in
 			"index": "az",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Calls the eligibility,\npreset options, create\nand edit endpoints",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "YhXCW10J",
+			"id": "QgSz1wbv",
 			"type": "text",
 			"x": 2,
 			"y": 1500,
@@ -3056,10 +3052,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 632786265,
 			"version": 2,
-			"versionNonce": 1048454112,
+			"versionNonce": 2132347844,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Provider Reviews\n[Component Group]",
@@ -3074,14 +3070,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b00",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Provider Reviews\n[Component Group]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "6tQo6y32",
+			"id": "rm0PP1Il",
 			"type": "text",
-			"x": 1062,
+			"x": 1242,
 			"y": 1500,
 			"width": 122.9580078125,
 			"height": 35,
@@ -3098,10 +3094,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 466237343,
 			"version": 2,
-			"versionNonce": 181307936,
+			"versionNonce": 1671529084,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "My Reviews\n[Component Group]",
@@ -3116,14 +3112,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b01",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "My Reviews\n[Component Group]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "zSagkEPF",
+			"id": "rMYqPd5Z",
 			"type": "text",
-			"x": 1772,
+			"x": 2042,
 			"y": 1500,
 			"width": 122.9580078125,
 			"height": 35,
@@ -3140,10 +3136,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 245558526,
 			"version": 2,
-			"versionNonce": 919513056,
+			"versionNonce": 1124791108,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Write Review\n[Component Group]",
@@ -3158,12 +3154,12 @@ calls elsewhere. ^r2qZk1in
 			"index": "b02",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Write Review\n[Component Group]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "P34DGtTN",
+			"id": "ccYNGQTe",
 			"type": "text",
 			"x": -28,
 			"y": 1575,
@@ -3182,10 +3178,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1918406717,
 			"version": 2,
-			"versionNonce": 1622689312,
+			"versionNonce": 2109985532,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Review Module\n[Component Group]",
@@ -3200,12 +3196,12 @@ calls elsewhere. ^r2qZk1in
 			"index": "b03",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Review Module\n[Component Group]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "305pvR1E",
+			"id": "Rd2pTy7g",
 			"type": "text",
 			"x": -58,
 			"y": 1650,
@@ -3224,10 +3220,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 326961015,
 			"version": 2,
-			"versionNonce": 1517202400,
+			"versionNonce": 257157828,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Review Components\n[Container]",
@@ -3242,14 +3238,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b04",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Review Components\n[Container]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "headless",
 			"type": "rectangle",
-			"x": 2500,
+			"x": 2770,
 			"y": 320,
 			"width": 260,
 			"height": 320,
@@ -3270,7 +3266,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 2141878366,
 			"version": 2,
-			"versionNonce": 1242202656,
+			"versionNonce": 810029948,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -3286,7 +3282,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -3297,9 +3293,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "HtcJSF80",
+			"id": "PoQYoobv",
 			"type": "text",
-			"x": 2528.8330078125,
+			"x": 2798.8330078125,
 			"y": 330,
 			"width": 202.333984375,
 			"height": 25,
@@ -3318,10 +3314,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 91999691,
 			"version": 2,
-			"versionNonce": 325988320,
+			"versionNonce": 1720840772,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Headless Components",
@@ -3336,14 +3332,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b06",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Headless Components",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "qikOCAF4",
+			"id": "84TE4i08",
 			"type": "text",
-			"x": 2573.5830078125,
+			"x": 2843.5830078125,
 			"y": 357,
 			"width": 112.833984375,
 			"height": 17.5,
@@ -3362,10 +3358,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1382427062,
 			"version": 2,
-			"versionNonce": 1169505824,
+			"versionNonce": 2037400572,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Container: React]",
@@ -3380,14 +3376,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b07",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Container: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "mjxA68nE",
+			"id": "e4XpTAvk",
 			"type": "text",
-			"x": 2529.607421875,
+			"x": 2799.607421875,
 			"y": 382,
 			"width": 200.78515625,
 			"height": 70,
@@ -3406,10 +3402,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1094426918,
 			"version": 2,
-			"versionNonce": 165491680,
+			"versionNonce": 1201867204,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Shared logic and templates with\nno business concepts: Headless\nList, Star Rating, Option\nPicker, Status View",
@@ -3424,7 +3420,7 @@ calls elsewhere. ^r2qZk1in
 			"index": "b08",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Shared logic and templates with\nno business concepts: Headless\nList, Star Rating, Option\nPicker, Status View",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3452,7 +3448,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 709285245,
 			"version": 2,
-			"versionNonce": 1957198368,
+			"versionNonce": 1061053564,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -3472,7 +3468,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -3483,7 +3479,7 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "RXbWdvqq",
+			"id": "T3AvlIGp",
 			"type": "text",
 			"x": -432.2509765625,
 			"y": 830,
@@ -3504,10 +3500,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 583678841,
 			"version": 2,
-			"versionNonce": 1674295264,
+			"versionNonce": 631583044,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Reusable",
@@ -3522,12 +3518,12 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0A",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Reusable",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "eDz7kxWF",
+			"id": "ja8T7pxI",
 			"type": "text",
 			"x": -446.4169921875,
 			"y": 857,
@@ -3548,10 +3544,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1699657185,
 			"version": 2,
-			"versionNonce": 1507079712,
+			"versionNonce": 1467249916,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Container: React]",
@@ -3566,12 +3562,12 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0B",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Container: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "Iyml43ap",
+			"id": "lSVoTiYj",
 			"type": "text",
 			"x": -467.81005859375,
 			"y": 882,
@@ -3592,10 +3588,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1504395733,
 			"version": 2,
-			"versionNonce": 88718304,
+			"versionNonce": 1609984196,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Atomic UI elements used\nby components of pages",
@@ -3610,14 +3606,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0C",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Atomic UI elements used\nby components of pages",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "security",
 			"type": "rectangle",
-			"x": 2500,
+			"x": 2770,
 			"y": 1260,
 			"width": 260,
 			"height": 130,
@@ -3638,7 +3634,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 658285983,
 			"version": 2,
-			"versionNonce": 438858272,
+			"versionNonce": 261387644,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -3654,7 +3650,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -3665,9 +3661,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "VxlQQ5bY",
+			"id": "yvDfFHKc",
 			"type": "text",
-			"x": 2593.876953125,
+			"x": 2863.876953125,
 			"y": 1270,
 			"width": 72.24609375,
 			"height": 25,
@@ -3686,10 +3682,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1703109668,
 			"version": 2,
-			"versionNonce": 1348943840,
+			"versionNonce": 976531524,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Security",
@@ -3704,14 +3700,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0E",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Security",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "e4jonyzE",
+			"id": "pnghTYsc",
 			"type": "text",
-			"x": 2573.5830078125,
+			"x": 2843.5830078125,
 			"y": 1297,
 			"width": 112.833984375,
 			"height": 17.5,
@@ -3730,10 +3726,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 834923919,
 			"version": 2,
-			"versionNonce": 1016409632,
+			"versionNonce": 887121404,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Container: React]",
@@ -3748,14 +3744,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0F",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Container: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "ZQdHfqPX",
+			"id": "CsaLeybM",
 			"type": "text",
-			"x": 2531.1591796875,
+			"x": 2801.1591796875,
 			"y": 1322,
 			"width": 197.681640625,
 			"height": 52.5,
@@ -3774,10 +3770,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 415038789,
 			"version": 2,
-			"versionNonce": 1697924064,
+			"versionNonce": 1413351364,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Tells whether a customer is\nsigned in and guards the review\nform and My Reviews pages",
@@ -3792,14 +3788,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0G",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Tells whether a customer is\nsigned in and guards the review\nform and My Reviews pages",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "state",
 			"type": "rectangle",
-			"x": 2500,
+			"x": 2770,
 			"y": 1480,
 			"width": 260,
 			"height": 130,
@@ -3820,7 +3816,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 1379256235,
 			"version": 2,
-			"versionNonce": 1779067424,
+			"versionNonce": 475678332,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -3828,7 +3824,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -3839,9 +3835,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "nb9FLHN0",
+			"id": "gHFSzpNw",
 			"type": "text",
-			"x": 2545.5029296875,
+			"x": 2815.5029296875,
 			"y": 1490,
 			"width": 168.994140625,
 			"height": 25,
@@ -3860,10 +3856,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 936932656,
 			"version": 2,
-			"versionNonce": 1640024032,
+			"versionNonce": 573599556,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "State Management",
@@ -3878,14 +3874,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0I",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "State Management",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "Kzm07B9u",
+			"id": "T8shnM72",
 			"type": "text",
-			"x": 2571.634765625,
+			"x": 2841.634765625,
 			"y": 1517,
 			"width": 116.73046875,
 			"height": 17.5,
@@ -3904,10 +3900,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 2120268072,
 			"version": 2,
-			"versionNonce": 762848800,
+			"versionNonce": 717494012,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Container: Redux]",
@@ -3922,14 +3918,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0J",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Container: Redux]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "VrOzD3Ik",
+			"id": "U8z86r3y",
 			"type": "text",
-			"x": 2534.283203125,
+			"x": 2804.283203125,
 			"y": 1542,
 			"width": 191.43359375,
 			"height": 52.5,
@@ -3948,10 +3944,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 292360731,
 			"version": 2,
-			"versionNonce": 572312544,
+			"versionNonce": 1684661956,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Holds the signed-in session for\nthe whole frontend; holds no\nreview data",
@@ -3966,14 +3962,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0K",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Holds the signed-in session for\nthe whole frontend; holds no\nreview data",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "urlcfg",
 			"type": "rectangle",
-			"x": 2500,
+			"x": 2770,
 			"y": 1960,
 			"width": 260,
 			"height": 120,
@@ -3994,7 +3990,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 329841740,
 			"version": 2,
-			"versionNonce": 869163552,
+			"versionNonce": 1553979260,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -4010,7 +4006,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -4021,9 +4017,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "31iCbgam",
+			"id": "2WY6PMuR",
 			"type": "text",
-			"x": 2578.310546875,
+			"x": 2848.310546875,
 			"y": 1970,
 			"width": 103.37890625,
 			"height": 25,
@@ -4042,10 +4038,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1694268243,
 			"version": 2,
-			"versionNonce": 5787616,
+			"versionNonce": 529034820,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "URL Config",
@@ -4060,14 +4056,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0M",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "URL Config",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "HWIZFMxD",
+			"id": "pplHee1B",
 			"type": "text",
-			"x": 2573.5830078125,
+			"x": 2843.5830078125,
 			"y": 1997,
 			"width": 112.833984375,
 			"height": 17.5,
@@ -4086,10 +4082,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 474443057,
 			"version": 2,
-			"versionNonce": 201137696,
+			"versionNonce": 1311737852,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Container: React]",
@@ -4104,14 +4100,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0N",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Container: React]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "2uQKY6m6",
+			"id": "WooPcOIo",
 			"type": "text",
-			"x": 2529.21435546875,
+			"x": 2799.21435546875,
 			"y": 2022,
 			"width": 201.5712890625,
 			"height": 35,
@@ -4130,10 +4126,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1917215038,
 			"version": 2,
-			"versionNonce": 344151008,
+			"versionNonce": 342492612,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Global Configuration of Backend\nURL",
@@ -4148,7 +4144,7 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0O",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Global Configuration of Backend\nURL",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4176,7 +4172,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 1900300851,
 			"version": 2,
-			"versionNonce": 1727289888,
+			"versionNonce": 1131751548,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -4196,7 +4192,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -4207,7 +4203,7 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "tLGmjzxG",
+			"id": "ryXkPOcW",
 			"type": "text",
 			"x": 1217.216796875,
 			"y": 1970,
@@ -4228,10 +4224,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 604156060,
 			"version": 2,
-			"versionNonce": 1957550048,
+			"versionNonce": 942452036,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "HttpUtil",
@@ -4246,12 +4242,12 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0Q",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "HttpUtil",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "B9L0aave",
+			"id": "eUrHwPo0",
 			"type": "text",
 			"x": 1194.751953125,
 			"y": 1997,
@@ -4272,10 +4268,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1596805983,
 			"version": 2,
-			"versionNonce": 1470371360,
+			"versionNonce": 808630524,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Container: Axios]",
@@ -4290,12 +4286,12 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0R",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Container: Axios]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "MuLkVq3j",
+			"id": "uGlhJjUe",
 			"type": "text",
 			"x": 938.349609375,
 			"y": 2022,
@@ -4316,10 +4312,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1078424454,
 			"version": 2,
-			"versionNonce": 1961352160,
+			"versionNonce": 741237956,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Send REST requests and store responses from the backend; turns HTTP errors into one error shape",
@@ -4334,12 +4330,12 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0S",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Send REST requests and store responses from the backend; turns HTTP errors into one error shape",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "f13Woney",
+			"id": "IBM391VQ",
 			"type": "text",
 			"x": -538,
 			"y": 2130,
@@ -4358,10 +4354,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1155094708,
 			"version": 2,
-			"versionNonce": 318525984,
+			"versionNonce": 1072314748,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Frontend\n[Software System]",
@@ -4376,14 +4372,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0T",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Frontend\n[Software System]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "backend",
 			"type": "rectangle",
-			"x": 1100,
+			"x": 1280,
 			"y": 2260,
 			"width": 300,
 			"height": 120,
@@ -4404,7 +4400,7 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 1311903432,
 			"version": 2,
-			"versionNonce": 1732337632,
+			"versionNonce": 906832964,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -4412,7 +4408,7 @@ calls elsewhere. ^r2qZk1in
 					"type": "arrow"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"customData": {
@@ -4423,9 +4419,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "oigR9WRn",
+			"id": "ZUWwyhqL",
 			"type": "text",
-			"x": 1211.083984375,
+			"x": 1391.083984375,
 			"y": 2270,
 			"width": 77.83203125,
 			"height": 25,
@@ -4444,10 +4440,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1734884937,
 			"version": 2,
-			"versionNonce": 804064800,
+			"versionNonce": 1574808060,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Backend",
@@ -4462,14 +4458,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0V",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Backend",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "vmqWuWK2",
+			"id": "zHIVxXVX",
 			"type": "text",
-			"x": 1193.20361328125,
+			"x": 1373.20361328125,
 			"y": 2297,
 			"width": 113.5927734375,
 			"height": 17.5,
@@ -4488,10 +4484,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1397514649,
 			"version": 2,
-			"versionNonce": 1539990496,
+			"versionNonce": 933692356,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "[Software System]",
@@ -4506,14 +4502,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0W",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "[Software System]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "Wzt4G5Ik",
+			"id": "8K8ZW07Q",
 			"type": "text",
-			"x": 1131.73486328125,
+			"x": 1311.73486328125,
 			"y": 2322,
 			"width": 236.5302734375,
 			"height": 35,
@@ -4532,10 +4528,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1805565088,
 			"version": 2,
-			"versionNonce": 1734756896,
+			"versionNonce": 1024395900,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Customer Portal microservices behind\nthe API Gateway",
@@ -4550,14 +4546,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0X",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Customer Portal microservices behind\nthe API Gateway",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "cz48ajrfdhqfqgh7",
 			"type": "arrow",
-			"x": 480,
+			"x": 570,
 			"y": 270,
 			"width": 0,
 			"height": 430,
@@ -4574,15 +4570,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 897768398,
 			"version": 2,
-			"versionNonce": 1620240352,
+			"versionNonce": 656010052,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "281xoKnz",
+					"id": "VGyqugW7",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -4601,16 +4597,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "page",
 				"mode": "orbit",
+				"elementId": "page",
 				"fixedPoint": [
-					0.19658119658119655,
-					0.8034188034188036
+					0.21072796934865895,
+					0.7892720306513406
 				]
 			},
 			"endBinding": {
-				"elementId": "plist",
 				"mode": "orbit",
+				"elementId": "plist",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -4627,9 +4623,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "281xoKnz",
+			"id": "VGyqugW7",
 			"type": "text",
-			"x": 429.421875,
+			"x": 519.421875,
 			"y": 513.75,
 			"width": 101.15625,
 			"height": 32.5,
@@ -4646,10 +4642,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1190708378,
 			"version": 2,
-			"versionNonce": 1415054880,
+			"versionNonce": 1614830332,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Renders Provider\nReview List",
@@ -4664,14 +4660,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0Z",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Renders Provider Review List",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "z6he6gmp93q4e2px",
 			"type": "arrow",
-			"x": 1190,
+			"x": 1370,
 			"y": 270,
 			"width": 0,
 			"height": 430,
@@ -4688,15 +4684,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 805022253,
 			"version": 2,
-			"versionNonce": 1101720544,
+			"versionNonce": 113500868,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "Xcpa5rpE",
+					"id": "lyELXQXc",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -4715,16 +4711,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "page",
 				"mode": "orbit",
+				"elementId": "page",
 				"fixedPoint": [
-					0.5001,
-					0.5001
+					0.5172413793103449,
+					0.5172413793103446
 				]
 			},
 			"endBinding": {
-				"elementId": "mylist",
 				"mode": "orbit",
+				"elementId": "mylist",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -4741,9 +4737,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "Xcpa5rpE",
+			"id": "lyELXQXc",
 			"type": "text",
-			"x": 1119.921875,
+			"x": 1299.921875,
 			"y": 521.875,
 			"width": 140.15625,
 			"height": 16.25,
@@ -4760,10 +4756,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 380633606,
 			"version": 2,
-			"versionNonce": 867320352,
+			"versionNonce": 569613180,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Renders My Review List",
@@ -4778,14 +4774,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0b",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Renders My Review List",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "4q6soky87fhsihcy",
 			"type": "arrow",
-			"x": 1900,
+			"x": 2170,
 			"y": 270,
 			"width": 0,
 			"height": 430,
@@ -4802,15 +4798,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 720709646,
 			"version": 2,
-			"versionNonce": 1226993632,
+			"versionNonce": 1564666436,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "duJ3MlSQ",
+					"id": "bvfifiEX",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -4829,16 +4825,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "page",
 				"mode": "orbit",
+				"elementId": "page",
 				"fixedPoint": [
-					0.8034188034188035,
-					0.8034188034188036
+					0.8237547892720308,
+					0.8237547892720308
 				]
 			},
 			"endBinding": {
-				"elementId": "form",
 				"mode": "orbit",
+				"elementId": "form",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -4855,9 +4851,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "duJ3MlSQ",
+			"id": "bvfifiEX",
 			"type": "text",
-			"x": 1830.98828125,
+			"x": 2100.98828125,
 			"y": 497.5,
 			"width": 138.0234375,
 			"height": 65,
@@ -4874,10 +4870,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1967583252,
 			"version": 2,
-			"versionNonce": 610598432,
+			"versionNonce": 1013631996,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Renders Review Form\nfor a provider,\na booking or a review to\nedit",
@@ -4892,16 +4888,16 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0d",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Renders Review Form for a provider,\na booking or a review to edit",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "89v2dgrcmznq77u4",
 			"type": "arrow",
-			"x": 540,
+			"x": 630,
 			"y": 700,
-			"width": 1960,
+			"width": 2140,
 			"height": 340,
 			"angle": 0,
 			"strokeColor": "#1e1e1e",
@@ -4916,15 +4912,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 564321277,
 			"version": 2,
-			"versionNonce": 2131325920,
+			"versionNonce": 762642884,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "fOeqb94w",
+					"id": "NTia2lM2",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -4937,32 +4933,32 @@ calls elsewhere. ^r2qZk1in
 					-340
 				],
 				[
-					1810,
+					1990,
 					-340
 				],
 				[
-					1880,
+					2060,
 					-340
 				],
 				[
-					1960,
+					2140,
 					-340
 				]
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "plist",
 				"mode": "orbit",
+				"elementId": "plist",
 				"fixedPoint": [
 					0.7727272727272727,
 					0.22727272727272782
 				]
 			},
 			"endBinding": {
-				"elementId": "headless",
 				"mode": "orbit",
+				"elementId": "headless",
 				"fixedPoint": [
-					0.12500000000000175,
+					0.1250000000000035,
 					0.125
 				]
 			},
@@ -4977,9 +4973,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "fOeqb94w",
+			"id": "NTia2lM2",
 			"type": "text",
-			"x": 2264.728759765625,
+			"x": 2534.728759765625,
 			"y": 343.75,
 			"width": 170.54248046875,
 			"height": 32.5,
@@ -4996,10 +4992,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 899856872,
 			"version": 2,
-			"versionNonce": 1734359584,
+			"versionNonce": 1369959548,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Passes the review loader and\nthe Review Card template",
@@ -5014,16 +5010,16 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0f",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Passes the review loader and\nthe Review Card template",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "n6dfne375wzt6sds",
 			"type": "arrow",
-			"x": 1250,
+			"x": 1430,
 			"y": 700,
-			"width": 1250,
+			"width": 1340,
 			"height": 295,
 			"angle": 0,
 			"strokeColor": "#1e1e1e",
@@ -5038,15 +5034,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 62298623,
 			"version": 2,
-			"versionNonce": 1768945632,
+			"versionNonce": 1853368644,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "REqd5NM1",
+					"id": "M3ikZX7k",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -5059,30 +5055,30 @@ calls elsewhere. ^r2qZk1in
 					-295
 				],
 				[
-					1100,
+					1190,
 					-295
 				],
 				[
-					1170,
+					1260,
 					-295
 				],
 				[
-					1250,
+					1340,
 					-295
 				]
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "mylist",
 				"mode": "orbit",
+				"elementId": "mylist",
 				"fixedPoint": [
-					0.7727272727272727,
+					0.7727272727272737,
 					0.22727272727272696
 				]
 			},
 			"endBinding": {
-				"elementId": "headless",
 				"mode": "orbit",
+				"elementId": "headless",
 				"fixedPoint": [
 					0.2656250000000018,
 					0.26562500000000017
@@ -5099,9 +5095,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "REqd5NM1",
+			"id": "M3ikZX7k",
 			"type": "text",
-			"x": 2251.00830078125,
+			"x": 2521.00830078125,
 			"y": 388.75,
 			"width": 197.9833984375,
 			"height": 32.5,
@@ -5118,10 +5114,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 287168668,
 			"version": 2,
-			"versionNonce": 529790496,
+			"versionNonce": 1936522492,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Passes the my reviews loader and\nthe My Review Card template",
@@ -5136,14 +5132,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0h",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Passes the my reviews loader and\nthe My Review Card template",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "uyhtzmwam9bxqdca",
 			"type": "arrow",
-			"x": 1960,
+			"x": 2230,
 			"y": 700,
 			"width": 540,
 			"height": 250,
@@ -5160,15 +5156,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 216150740,
 			"version": 2,
-			"versionNonce": 1281752032,
+			"versionNonce": 61497540,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "rBijMkxn",
+					"id": "2Fau3Z8O",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -5195,16 +5191,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "form",
 				"mode": "orbit",
+				"elementId": "form",
 				"fixedPoint": [
 					0.7727272727272727,
 					0.22727272727272696
 				]
 			},
 			"endBinding": {
-				"elementId": "headless",
 				"mode": "orbit",
+				"elementId": "headless",
 				"fixedPoint": [
 					0.4062500000000018,
 					0.40625000000000017
@@ -5221,11 +5217,11 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "rBijMkxn",
+			"id": "2Fau3Z8O",
 			"type": "text",
-			"x": 2239.090576171875,
+			"x": 2511.242431640625,
 			"y": 433.75,
-			"width": 221.81884765625,
+			"width": 217.51513671875,
 			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1e1e1e",
@@ -5240,10 +5236,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1429722508,
 			"version": 2,
-			"versionNonce": 300954144,
+			"versionNonce": 725351804,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Passes the star and option templates,\noptions, limits, loading state",
@@ -5258,16 +5254,16 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0j",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Passes the star and option templates,\noptions, limits, loading state",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "p3ivbreo0gmf3u3i",
 			"type": "arrow",
-			"x": 370,
+			"x": 460,
 			"y": 765,
-			"width": 130,
+			"width": 220,
 			"height": 0,
 			"angle": 0,
 			"strokeColor": "#1e1e1e",
@@ -5282,15 +5278,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1269552334,
 			"version": 2,
-			"versionNonce": 1778089952,
+			"versionNonce": 883533892,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "m7mNOcvv",
+					"id": "2ibnnATn",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -5299,26 +5295,26 @@ calls elsewhere. ^r2qZk1in
 					0
 				],
 				[
-					-65,
+					-110,
 					0
 				],
 				[
-					-130,
+					-220,
 					0
 				]
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "plist",
 				"mode": "orbit",
+				"elementId": "plist",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"elementId": "stats",
 				"mode": "orbit",
+				"elementId": "stats",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -5335,9 +5331,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "m7mNOcvv",
+			"id": "2ibnnATn",
 			"type": "text",
-			"x": 245.73828125,
+			"x": 290.73828125,
 			"y": 748.75,
 			"width": 118.5234375,
 			"height": 32.5,
@@ -5354,10 +5350,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 296001610,
 			"version": 2,
-			"versionNonce": 1701113376,
+			"versionNonce": 39251452,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Includes and passes\nthe statistics",
@@ -5372,16 +5368,16 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0l",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Includes and passes\nthe statistics",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "224ojwz73o7gpr79",
 			"type": "arrow",
-			"x": 590,
+			"x": 680,
 			"y": 765,
-			"width": 130,
+			"width": 220,
 			"height": 0,
 			"angle": 0,
 			"strokeColor": "#1e1e1e",
@@ -5396,15 +5392,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 838940170,
 			"version": 2,
-			"versionNonce": 1111524320,
+			"versionNonce": 626261956,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "6ITkmO98",
+					"id": "JzqHlCSM",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -5413,26 +5409,26 @@ calls elsewhere. ^r2qZk1in
 					0
 				],
 				[
-					65,
+					110,
 					0
 				],
 				[
-					130,
+					220,
 					0
 				]
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "plist",
 				"mode": "orbit",
+				"elementId": "plist",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"elementId": "card",
 				"mode": "orbit",
+				"elementId": "card",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -5449,9 +5445,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "6ITkmO98",
+			"id": "JzqHlCSM",
 			"type": "text",
-			"x": 615.984130859375,
+			"x": 750.984130859375,
 			"y": 748.75,
 			"width": 78.03173828125,
 			"height": 32.5,
@@ -5468,10 +5464,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 75554848,
 			"version": 2,
-			"versionNonce": 1658989088,
+			"versionNonce": 163565180,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Uses as the\nitem template",
@@ -5486,16 +5482,16 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0n",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Uses as the\nitem template",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "ojw0718ykija9u6i",
 			"type": "arrow",
-			"x": 1300,
+			"x": 1480,
 			"y": 765,
-			"width": 130,
+			"width": 220,
 			"height": 0,
 			"angle": 0,
 			"strokeColor": "#1e1e1e",
@@ -5510,15 +5506,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1984634918,
 			"version": 2,
-			"versionNonce": 1397032928,
+			"versionNonce": 1304913732,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "Ssy8GEc0",
+					"id": "N5nmALEy",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -5527,26 +5523,26 @@ calls elsewhere. ^r2qZk1in
 					0
 				],
 				[
-					65,
+					110,
 					0
 				],
 				[
-					130,
+					220,
 					0
 				]
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "mylist",
 				"mode": "orbit",
+				"elementId": "mylist",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"elementId": "mycard",
 				"mode": "orbit",
+				"elementId": "mycard",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -5563,9 +5559,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "Ssy8GEc0",
+			"id": "N5nmALEy",
 			"type": "text",
-			"x": 1325.984130859375,
+			"x": 1550.984130859375,
 			"y": 748.75,
 			"width": 78.03173828125,
 			"height": 32.5,
@@ -5582,10 +5578,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1854002767,
 			"version": 2,
-			"versionNonce": 894952992,
+			"versionNonce": 1647877884,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Uses as the\nitem template",
@@ -5600,7 +5596,7 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0p",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Uses as the\nitem template",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -5624,15 +5620,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1342794313,
 			"version": 2,
-			"versionNonce": 1494813664,
+			"versionNonce": 1919016644,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "CNvRi9ei",
+					"id": "QqPAUW2z",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -5659,16 +5655,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "stats",
 				"mode": "orbit",
+				"elementId": "stats",
 				"fixedPoint": [
 					0.18181818181818182,
 					0.8181818181818182
 				]
 			},
 			"endBinding": {
-				"elementId": "reusable",
 				"mode": "orbit",
+				"elementId": "reusable",
 				"fixedPoint": [
 					0.7333333333333333,
 					0.26666666666666744
@@ -5685,7 +5681,7 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "CNvRi9ei",
+			"id": "QqPAUW2z",
 			"type": "text",
 			"x": -262.245849609375,
 			"y": 851.875,
@@ -5704,10 +5700,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1315014069,
 			"version": 2,
-			"versionNonce": 699802144,
+			"versionNonce": 1145266044,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Uses atomic UI elements",
@@ -5722,16 +5718,16 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0r",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Uses atomic UI elements",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "fubxbs51ao8evtg2",
 			"type": "arrow",
-			"x": 760,
+			"x": 940,
 			"y": 830,
-			"width": 1040,
+			"width": 1220,
 			"height": 55,
 			"angle": 0,
 			"strokeColor": "#1e1e1e",
@@ -5746,15 +5742,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1279982187,
 			"version": 2,
-			"versionNonce": 231509984,
+			"versionNonce": 465659460,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "vntlV32a",
+					"id": "hUew3sLX",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -5767,30 +5763,30 @@ calls elsewhere. ^r2qZk1in
 					55
 				],
 				[
-					-950,
+					-1130,
 					55
 				],
 				[
-					-1000,
+					-1180,
 					55
 				],
 				[
-					-1040,
+					-1220,
 					55
 				]
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "card",
 				"mode": "orbit",
+				"elementId": "card",
 				"fixedPoint": [
 					0.18181818181818182,
 					0.8181818181818182
 				]
 			},
 			"endBinding": {
-				"elementId": "reusable",
 				"mode": "orbit",
+				"elementId": "reusable",
 				"fixedPoint": [
 					0.5666666666666668,
 					0.43333333333333407
@@ -5807,7 +5803,7 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "vntlV32a",
+			"id": "hUew3sLX",
 			"type": "text",
 			"x": -262.245849609375,
 			"y": 876.875,
@@ -5826,10 +5822,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 9009687,
 			"version": 2,
-			"versionNonce": 1861017120,
+			"versionNonce": 136450044,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Uses atomic UI elements",
@@ -5844,16 +5840,16 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0t",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Uses atomic UI elements",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "ctsjnj1v6q0mzvno",
 			"type": "arrow",
-			"x": 1470,
+			"x": 1740,
 			"y": 830,
-			"width": 1750,
+			"width": 2020,
 			"height": 80,
 			"angle": 0,
 			"strokeColor": "#1e1e1e",
@@ -5868,15 +5864,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 259187568,
 			"version": 2,
-			"versionNonce": 1768920032,
+			"versionNonce": 247725508,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "0IreEyn0",
+					"id": "g9H5Z3uS",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -5889,30 +5885,30 @@ calls elsewhere. ^r2qZk1in
 					80
 				],
 				[
-					-1660,
+					-1930,
 					80
 				],
 				[
-					-1710,
+					-1980,
 					80
 				],
 				[
-					-1750,
+					-2020,
 					80
 				]
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "mycard",
 				"mode": "orbit",
+				"elementId": "mycard",
 				"fixedPoint": [
-					0.18181818181818182,
-					0.8181818181818182
+					0.18181818181818285,
+					0.8181818181818173
 				]
 			},
 			"endBinding": {
-				"elementId": "reusable",
 				"mode": "orbit",
+				"elementId": "reusable",
 				"fixedPoint": [
 					0.6,
 					0.6
@@ -5929,7 +5925,7 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "0IreEyn0",
+			"id": "g9H5Z3uS",
 			"type": "text",
 			"x": -262.245849609375,
 			"y": 901.875,
@@ -5948,10 +5944,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1254468721,
 			"version": 2,
-			"versionNonce": 1441536544,
+			"versionNonce": 769044604,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Uses atomic UI elements",
@@ -5966,16 +5962,16 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0v",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Uses atomic UI elements",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "hpxfxp00jrb081r4",
 			"type": "arrow",
-			"x": 1830,
+			"x": 2100,
 			"y": 830,
-			"width": 2110,
+			"width": 2380,
 			"height": 105,
 			"angle": 0,
 			"strokeColor": "#1e1e1e",
@@ -5990,15 +5986,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1421786351,
 			"version": 2,
-			"versionNonce": 1645352928,
+			"versionNonce": 1149740356,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "w34rodUD",
+					"id": "wYezgZV7",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -6011,30 +6007,30 @@ calls elsewhere. ^r2qZk1in
 					105
 				],
 				[
-					-2020,
+					-2290,
 					105
 				],
 				[
-					-2070,
+					-2340,
 					105
 				],
 				[
-					-2110,
+					-2380,
 					105
 				]
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "form",
 				"mode": "orbit",
+				"elementId": "form",
 				"fixedPoint": [
-					0.18181818181818285,
-					0.8181818181818182
+					0.18181818181817974,
+					0.81818181818182
 				]
 			},
 			"endBinding": {
-				"elementId": "reusable",
 				"mode": "orbit",
+				"elementId": "reusable",
 				"fixedPoint": [
 					0.7666666666666663,
 					0.7666666666666667
@@ -6051,7 +6047,7 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "w34rodUD",
+			"id": "wYezgZV7",
 			"type": "text",
 			"x": -262.245849609375,
 			"y": 926.875,
@@ -6070,10 +6066,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1408770391,
 			"version": 2,
-			"versionNonce": 295949856,
+			"versionNonce": 1696809212,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Uses atomic UI elements",
@@ -6088,14 +6084,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0x",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Uses atomic UI elements",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "uogsfstapswgrcrk",
 			"type": "arrow",
-			"x": 480,
+			"x": 570,
 			"y": 830,
 			"width": 0,
 			"height": 210,
@@ -6112,15 +6108,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 361554718,
 			"version": 2,
-			"versionNonce": 734272480,
+			"versionNonce": 1651137732,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "hSMgYw35",
+					"id": "eDTUSeQD",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -6139,16 +6135,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "plist",
 				"mode": "orbit",
+				"elementId": "plist",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"elementId": "useprov",
 				"mode": "orbit",
+				"elementId": "useprov",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -6165,9 +6161,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "hSMgYw35",
+			"id": "eDTUSeQD",
 			"type": "text",
-			"x": 416.0537109375,
+			"x": 506.0537109375,
 			"y": 978.75,
 			"width": 127.892578125,
 			"height": 32.5,
@@ -6184,10 +6180,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1061872670,
 			"version": 2,
-			"versionNonce": 1996755488,
+			"versionNonce": 361349500,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Gets the statistics and\nthe review loader",
@@ -6202,14 +6198,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0z",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Gets the statistics and\nthe review loader",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "dzejeuyqyr28l15z",
 			"type": "arrow",
-			"x": 1190,
+			"x": 1370,
 			"y": 830,
 			"width": 0,
 			"height": 210,
@@ -6226,15 +6222,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 260735829,
 			"version": 2,
-			"versionNonce": 2023071712,
+			"versionNonce": 839525444,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "99wlmRge",
+					"id": "Cm9RExIe",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -6253,16 +6249,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "mylist",
 				"mode": "orbit",
+				"elementId": "mylist",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"elementId": "usemy",
 				"mode": "orbit",
+				"elementId": "usemy",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -6279,9 +6275,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "99wlmRge",
+			"id": "Cm9RExIe",
 			"type": "text",
-			"x": 1123.52099609375,
+			"x": 1303.52099609375,
 			"y": 978.75,
 			"width": 132.9580078125,
 			"height": 32.5,
@@ -6298,10 +6294,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 399069462,
 			"version": 2,
-			"versionNonce": 1023200800,
+			"versionNonce": 1716269564,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Gets the review loader,\ndeletes a review",
@@ -6316,14 +6312,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b11",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Gets the review loader,\ndeletes a review",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "t9nlhj65m0oqwyu7",
 			"type": "arrow",
-			"x": 1900,
+			"x": 2170,
 			"y": 830,
 			"width": 0,
 			"height": 210,
@@ -6340,15 +6336,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 2101609535,
 			"version": 2,
-			"versionNonce": 949396448,
+			"versionNonce": 423951300,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "b07sHQ4U",
+					"id": "CDQgihNe",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -6367,16 +6363,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "form",
 				"mode": "orbit",
+				"elementId": "form",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"elementId": "useelig",
 				"mode": "orbit",
+				"elementId": "useelig",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -6393,9 +6389,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "b07sHQ4U",
+			"id": "CDQgihNe",
 			"type": "text",
-			"x": 1853.75732421875,
+			"x": 2123.75732421875,
 			"y": 978.75,
 			"width": 92.4853515625,
 			"height": 32.5,
@@ -6412,10 +6408,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 48447516,
 			"version": 2,
-			"versionNonce": 1014893088,
+			"versionNonce": 1181520508,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Asks whether to\nshow the form",
@@ -6430,14 +6426,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b13",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Asks whether to\nshow the form",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "jpkgzil0tzeq7jx8",
 			"type": "arrow",
-			"x": 1990,
+			"x": 2260,
 			"y": 830,
 			"width": 260,
 			"height": 210,
@@ -6454,15 +6450,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1512480757,
 			"version": 2,
-			"versionNonce": 1507272672,
+			"versionNonce": 305718084,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "1HTud9zc",
+					"id": "z4LoddEc",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -6485,16 +6481,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "form",
 				"mode": "orbit",
+				"elementId": "form",
 				"fixedPoint": [
 					0.9090909090909091,
-					0.9090909090909096
+					0.9090909090909104
 				]
 			},
 			"endBinding": {
-				"elementId": "useform",
 				"mode": "orbit",
+				"elementId": "useform",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -6511,9 +6507,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "1HTud9zc",
+			"id": "z4LoddEc",
 			"type": "text",
-			"x": 2065.089599609375,
+			"x": 2335.089599609375,
 			"y": 951.875,
 			"width": 109.82080078125,
 			"height": 16.25,
@@ -6530,10 +6526,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 2098121863,
 			"version": 2,
-			"versionNonce": 813155872,
+			"versionNonce": 1957487356,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Submits the review",
@@ -6548,14 +6544,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b15",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Submits the review",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "yyzq3os4sethhmv0",
 			"type": "arrow",
-			"x": 480,
+			"x": 570,
 			"y": 1170,
 			"width": 0,
 			"height": 170,
@@ -6572,15 +6568,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 2059521317,
 			"version": 2,
-			"versionNonce": 140979168,
+			"versionNonce": 591649476,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "05s9OWCn",
+					"id": "arYeBYd5",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -6599,16 +6595,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "useprov",
 				"mode": "orbit",
+				"elementId": "useprov",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"elementId": "provapi",
 				"mode": "orbit",
+				"elementId": "provapi",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -6625,9 +6621,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "05s9OWCn",
+			"id": "arYeBYd5",
 			"type": "text",
-			"x": 418.589599609375,
+			"x": 508.58959960937506,
 			"y": 1283.75,
 			"width": 122.82080078125,
 			"height": 32.5,
@@ -6644,10 +6640,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1127525055,
 			"version": 2,
-			"versionNonce": 1977221664,
+			"versionNonce": 126821244,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Gets the provider's\nstatistics and reviews",
@@ -6662,14 +6658,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b17",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Gets the provider's\nstatistics and reviews",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "x3wf4nruevbmul3c",
 			"type": "arrow",
-			"x": 1190,
+			"x": 1370,
 			"y": 1170,
 			"width": 0,
 			"height": 170,
@@ -6686,15 +6682,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1224106672,
 			"version": 2,
-			"versionNonce": 1851174880,
+			"versionNonce": 1459872324,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "5XEnAYvk",
+					"id": "T7dO7A5l",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -6713,16 +6709,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "usemy",
 				"mode": "orbit",
+				"elementId": "usemy",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"elementId": "myapi",
 				"mode": "orbit",
+				"elementId": "myapi",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -6739,9 +6735,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "5XEnAYvk",
+			"id": "T7dO7A5l",
 			"type": "text",
-			"x": 1130.37646484375,
+			"x": 1310.37646484375,
 			"y": 1283.75,
 			"width": 119.2470703125,
 			"height": 32.5,
@@ -6758,10 +6754,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1013180149,
 			"version": 2,
-			"versionNonce": 1268039200,
+			"versionNonce": 1968526332,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Lists and deletes the\ncustomer's reviews",
@@ -6776,14 +6772,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b19",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Lists and deletes the\ncustomer's reviews",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "ma5f8lavofohipjh",
 			"type": "arrow",
-			"x": 1900,
+			"x": 2170,
 			"y": 1170,
 			"width": 0,
 			"height": 170,
@@ -6800,15 +6796,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1856185817,
 			"version": 2,
-			"versionNonce": 1941287904,
+			"versionNonce": 878115268,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "TOz6e1az",
+					"id": "k4ewRS6n",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -6827,16 +6823,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "useelig",
 				"mode": "orbit",
+				"elementId": "useelig",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"elementId": "subapi",
 				"mode": "orbit",
+				"elementId": "subapi",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -6853,9 +6849,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "TOz6e1az",
+			"id": "k4ewRS6n",
 			"type": "text",
-			"x": 1851.95458984375,
+			"x": 2121.95458984375,
 			"y": 1291.875,
 			"width": 96.0908203125,
 			"height": 16.25,
@@ -6872,10 +6868,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 506511916,
 			"version": 2,
-			"versionNonce": 311949856,
+			"versionNonce": 469857404,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Checks eligibility",
@@ -6890,14 +6886,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b1B",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Checks eligibility",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "6irtkhyh3hwi10cw",
 			"type": "arrow",
-			"x": 2250,
+			"x": 2520,
 			"y": 1170,
 			"width": 260,
 			"height": 170,
@@ -6914,15 +6910,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1535290436,
 			"version": 2,
-			"versionNonce": 2123642848,
+			"versionNonce": 911941956,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "zn4JGw6U",
+					"id": "ClXSghoo",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -6945,19 +6941,19 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "useform",
 				"mode": "orbit",
+				"elementId": "useform",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"elementId": "subapi",
 				"mode": "orbit",
+				"elementId": "subapi",
 				"fixedPoint": [
-					0.9090909090909081,
-					0.09090909090908868
+					0.9090909090909091,
+					0.09090909090909043
 				]
 			},
 			"startArrowhead": null,
@@ -6971,9 +6967,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "zn4JGw6U",
+			"id": "ClXSghoo",
 			"type": "text",
-			"x": 2061.830078125,
+			"x": 2331.830078125,
 			"y": 1298.75,
 			"width": 116.33984375,
 			"height": 32.5,
@@ -6990,10 +6986,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 2054076270,
 			"version": 2,
-			"versionNonce": 231978528,
+			"versionNonce": 1230341372,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Gets preset options,\nsaves the review",
@@ -7008,16 +7004,16 @@ calls elsewhere. ^r2qZk1in
 			"index": "b1D",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Gets preset options,\nsaves the review",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "ijaojnab5a2vs2pa",
 			"type": "arrow",
-			"x": 1250,
+			"x": 1430,
 			"y": 1170,
-			"width": 1410,
+			"width": 1500,
 			"height": 90,
 			"angle": 0,
 			"strokeColor": "#1e1e1e",
@@ -7032,15 +7028,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 627075769,
 			"version": 2,
-			"versionNonce": 855784416,
+			"versionNonce": 1148082372,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "faWjbjqy",
+					"id": "ZZSIC9A2",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -7053,32 +7049,32 @@ calls elsewhere. ^r2qZk1in
 					25
 				],
 				[
-					1130,
+					1220,
 					25
 				],
 				[
-					1410,
+					1500,
 					25
 				],
 				[
-					1410,
+					1500,
 					90
 				]
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "usemy",
 				"mode": "orbit",
+				"elementId": "usemy",
 				"fixedPoint": [
 					0.7727272727272727,
 					0.7727272727272713
 				]
 			},
 			"endBinding": {
-				"elementId": "security",
 				"mode": "orbit",
+				"elementId": "security",
 				"fixedPoint": [
-					0.6153846153846154,
+					0.6153846153846171,
 					0.38461538461538114
 				]
 			},
@@ -7093,9 +7089,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "faWjbjqy",
+			"id": "ZZSIC9A2",
 			"type": "text",
-			"x": 2318.945068359375,
+			"x": 2588.945068359375,
 			"y": 1178.75,
 			"width": 122.10986328125,
 			"height": 32.5,
@@ -7112,10 +7108,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1243308991,
 			"version": 2,
-			"versionNonce": 574091808,
+			"versionNonce": 1121158524,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Checks that the\ncustomer is signed in",
@@ -7130,14 +7126,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b1F",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Checks that the\ncustomer is signed in",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "e7nafre6nxcxbaxs",
 			"type": "arrow",
-			"x": 1960,
+			"x": 2230,
 			"y": 1170,
 			"width": 600,
 			"height": 90,
@@ -7154,15 +7150,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1948888787,
 			"version": 2,
-			"versionNonce": 856670176,
+			"versionNonce": 707698756,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "hoxjdWrG",
+					"id": "Z70PJGn4",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -7189,16 +7185,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "useelig",
 				"mode": "orbit",
+				"elementId": "useelig",
 				"fixedPoint": [
 					0.7727272727272727,
 					0.772727272727273
 				]
 			},
 			"endBinding": {
-				"elementId": "security",
 				"mode": "orbit",
+				"elementId": "security",
 				"fixedPoint": [
 					0.23076923076923078,
 					0.23076923076922903
@@ -7215,9 +7211,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "hoxjdWrG",
+			"id": "Z70PJGn4",
 			"type": "text",
-			"x": 2318.945068359375,
+			"x": 2588.945068359375,
 			"y": 1223.75,
 			"width": 122.10986328125,
 			"height": 32.5,
@@ -7234,10 +7230,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 666465,
 			"version": 2,
-			"versionNonce": 380939808,
+			"versionNonce": 1304262140,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Checks that the\ncustomer is signed in",
@@ -7252,14 +7248,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b1H",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Checks that the\ncustomer is signed in",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "zl839nadnrvdpfys",
 			"type": "arrow",
-			"x": 2630,
+			"x": 2900,
 			"y": 1390,
 			"width": 0,
 			"height": 90,
@@ -7276,15 +7272,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 99661794,
 			"version": 2,
-			"versionNonce": 1590477792,
+			"versionNonce": 259651524,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "tpfNiYgY",
+					"id": "LuoTrxk8",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -7303,16 +7299,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "security",
 				"mode": "orbit",
+				"elementId": "security",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"elementId": "state",
 				"mode": "orbit",
+				"elementId": "state",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -7329,9 +7325,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "tpfNiYgY",
+			"id": "LuoTrxk8",
 			"type": "text",
-			"x": 2572.185546875,
+			"x": 2842.185546875,
 			"y": 1418.75,
 			"width": 115.62890625,
 			"height": 32.5,
@@ -7348,10 +7344,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1351205141,
 			"version": 2,
-			"versionNonce": 1413081632,
+			"versionNonce": 924145276,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Reads the signed-in\nsession",
@@ -7366,14 +7362,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b1J",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Reads the signed-in session",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "3ytnxm53y2am8fqq",
 			"type": "arrow",
-			"x": 430,
+			"x": 520,
 			"y": 1470,
 			"width": 0,
 			"height": 490,
@@ -7390,15 +7386,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 331328677,
 			"version": 2,
-			"versionNonce": 340346848,
+			"versionNonce": 1886281540,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "Bzn9gPPt",
+					"id": "pFUbRrKA",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -7417,19 +7413,19 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "provapi",
 				"mode": "orbit",
+				"elementId": "provapi",
 				"fixedPoint": [
-					0.272727272727273,
-					0.7272727272727287
+					0.2727272727272727,
+					0.7272727272727252
 				]
 			},
 			"endBinding": {
-				"elementId": "http",
 				"mode": "orbit",
+				"elementId": "http",
 				"fixedPoint": [
-					0.10952380952380955,
-					0.10952380952381115
+					0.15238095238095242,
+					0.15238095238095564
 				]
 			},
 			"startArrowhead": null,
@@ -7443,9 +7439,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "Bzn9gPPt",
+			"id": "pFUbRrKA",
 			"type": "text",
-			"x": 365.69189453125,
+			"x": 455.69189453124994,
 			"y": 1911.875,
 			"width": 128.6162109375,
 			"height": 16.25,
@@ -7462,10 +7458,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 239940478,
 			"version": 2,
-			"versionNonce": 632792608,
+			"versionNonce": 1537025788,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Sends REST requests",
@@ -7480,14 +7476,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b1L",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Sends REST requests",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "qb2la89v5xzaxebj",
 			"type": "arrow",
-			"x": 1140,
+			"x": 1320,
 			"y": 1470,
 			"width": 0,
 			"height": 490,
@@ -7504,15 +7500,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1932416800,
 			"version": 2,
-			"versionNonce": 1872055264,
+			"versionNonce": 359257796,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "6qXkewmI",
+					"id": "puG9hSHy",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -7531,19 +7527,19 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "myapi",
 				"mode": "orbit",
+				"elementId": "myapi",
 				"fixedPoint": [
-					0.2727272727272727,
-					0.727272727272727
+					0.2727272727272717,
+					0.7272727272727252
 				]
 			},
 			"endBinding": {
-				"elementId": "http",
 				"mode": "orbit",
+				"elementId": "http",
 				"fixedPoint": [
-					0.44761904761904764,
-					0.4476190476190501
+					0.5333333333333333,
+					0.46666666666667045
 				]
 			},
 			"startArrowhead": null,
@@ -7557,9 +7553,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "6qXkewmI",
+			"id": "puG9hSHy",
 			"type": "text",
-			"x": 1075.69189453125,
+			"x": 1255.69189453125,
 			"y": 1911.875,
 			"width": 128.6162109375,
 			"height": 16.25,
@@ -7576,10 +7572,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1285631676,
 			"version": 2,
-			"versionNonce": 2015224352,
+			"versionNonce": 802613116,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Sends REST requests",
@@ -7594,14 +7590,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b1N",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Sends REST requests",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "w0korfi7p0e9jc47",
 			"type": "arrow",
-			"x": 1850,
+			"x": 2120,
 			"y": 1470,
 			"width": 0,
 			"height": 490,
@@ -7618,15 +7614,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1126127764,
 			"version": 2,
-			"versionNonce": 180408288,
+			"versionNonce": 185228868,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "ZP88YKjv",
+					"id": "Yr8zzgm9",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -7645,19 +7641,19 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "subapi",
 				"mode": "orbit",
+				"elementId": "subapi",
 				"fixedPoint": [
-					0.2727272727272727,
+					0.27272727272727065,
 					0.7272727272727252
 				]
 			},
 			"endBinding": {
-				"elementId": "http",
 				"mode": "orbit",
+				"elementId": "http",
 				"fixedPoint": [
-					0.7857142857142857,
-					0.21428571428571672
+					0.9142857142857143,
+					0.08571428571428706
 				]
 			},
 			"startArrowhead": null,
@@ -7671,9 +7667,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "ZP88YKjv",
+			"id": "Yr8zzgm9",
 			"type": "text",
-			"x": 1785.69189453125,
+			"x": 2055.69189453125,
 			"y": 1911.875,
 			"width": 128.6162109375,
 			"height": 16.25,
@@ -7690,10 +7686,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1710858525,
 			"version": 2,
-			"versionNonce": 442277408,
+			"versionNonce": 1208260604,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Sends REST requests",
@@ -7708,16 +7704,16 @@ calls elsewhere. ^r2qZk1in
 			"index": "b1P",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Sends REST requests",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "wr3ahsbxsvcbhybb",
 			"type": "arrow",
-			"x": 530,
+			"x": 620,
 			"y": 1470,
-			"width": 2000,
+			"width": 2180,
 			"height": 490,
 			"angle": 0,
 			"strokeColor": "#1e1e1e",
@@ -7732,15 +7728,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 457964423,
 			"version": 2,
-			"versionNonce": 1037816800,
+			"versionNonce": 439219652,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "AAcjJSB0",
+					"id": "qRMy1ss3",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -7753,29 +7749,29 @@ calls elsewhere. ^r2qZk1in
 					380
 				],
 				[
-					2000,
+					2180,
 					380
 				],
 				[
-					2000,
+					2180,
 					490
 				]
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "provapi",
 				"mode": "orbit",
+				"elementId": "provapi",
 				"fixedPoint": [
-					0.7272727272727277,
+					0.7272727272727273,
 					0.727272727272727
 				]
 			},
 			"endBinding": {
-				"elementId": "urlcfg",
 				"mode": "orbit",
+				"elementId": "urlcfg",
 				"fixedPoint": [
 					0.11538461538461539,
-					0.11538461538461699
+					0.1153846153846151
 				]
 			},
 			"startArrowhead": null,
@@ -7789,9 +7785,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "AAcjJSB0",
+			"id": "qRMy1ss3",
 			"type": "text",
-			"x": 1470.02099609375,
+			"x": 1650.02099609375,
 			"y": 1841.875,
 			"width": 119.9580078125,
 			"height": 16.25,
@@ -7808,10 +7804,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 582518675,
 			"version": 2,
-			"versionNonce": 2103695904,
+			"versionNonce": 1613248636,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Reads backend URL",
@@ -7826,16 +7822,16 @@ calls elsewhere. ^r2qZk1in
 			"index": "b1R",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Reads backend URL",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "i0apjogztp545byc",
 			"type": "arrow",
-			"x": 1240,
+			"x": 1420,
 			"y": 1470,
-			"width": 1380,
+			"width": 1470,
 			"height": 490,
 			"angle": 0,
 			"strokeColor": "#1e1e1e",
@@ -7850,15 +7846,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1908150319,
 			"version": 2,
-			"versionNonce": 1593202656,
+			"versionNonce": 1072864580,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "2tpUWrvW",
+					"id": "4jjuamJ9",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -7871,29 +7867,29 @@ calls elsewhere. ^r2qZk1in
 					330
 				],
 				[
-					1380,
+					1470,
 					330
 				],
 				[
-					1380,
+					1470,
 					490
 				]
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "myapi",
 				"mode": "orbit",
+				"elementId": "myapi",
 				"fixedPoint": [
-					0.7272727272727273,
+					0.7272727272727283,
 					0.727272727272727
 				]
 			},
 			"endBinding": {
-				"elementId": "urlcfg",
 				"mode": "orbit",
+				"elementId": "urlcfg",
 				"fixedPoint": [
-					0.4615384615384633,
-					0.4615384615384642
+					0.46153846153846156,
+					0.4615384615384604
 				]
 			},
 			"startArrowhead": null,
@@ -7907,9 +7903,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "2tpUWrvW",
+			"id": "4jjuamJ9",
 			"type": "text",
-			"x": 1870.02099609375,
+			"x": 2095.02099609375,
 			"y": 1791.875,
 			"width": 119.9580078125,
 			"height": 16.25,
@@ -7926,10 +7922,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1993363603,
 			"version": 2,
-			"versionNonce": 1948489248,
+			"versionNonce": 1677969660,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Reads backend URL",
@@ -7944,14 +7940,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b1T",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Reads backend URL",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "6o342fl1ex2l9a5n",
 			"type": "arrow",
-			"x": 1950,
+			"x": 2220,
 			"y": 1470,
 			"width": 760,
 			"height": 490,
@@ -7968,15 +7964,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1931436845,
 			"version": 2,
-			"versionNonce": 35675104,
+			"versionNonce": 632706244,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "1WtPLS07",
+					"id": "nElMdcfS",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -7999,19 +7995,19 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "subapi",
 				"mode": "orbit",
+				"elementId": "subapi",
 				"fixedPoint": [
 					0.7272727272727273,
 					0.727272727272727
 				]
 			},
 			"endBinding": {
-				"elementId": "urlcfg",
 				"mode": "orbit",
+				"elementId": "urlcfg",
 				"fixedPoint": [
 					0.8076923076923077,
-					0.19230769230769246
+					0.19230769230768865
 				]
 			},
 			"startArrowhead": null,
@@ -8025,9 +8021,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "1WtPLS07",
+			"id": "nElMdcfS",
 			"type": "text",
-			"x": 2270.02099609375,
+			"x": 2540.02099609375,
 			"y": 1741.875,
 			"width": 119.9580078125,
 			"height": 16.25,
@@ -8044,10 +8040,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1024286159,
 			"version": 2,
-			"versionNonce": 1938543136,
+			"versionNonce": 1998145916,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Reads backend URL",
@@ -8062,14 +8058,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b1V",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Reads backend URL",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "dxegpu3nd1qbxxuc",
 			"type": "arrow",
-			"x": 1250,
+			"x": 1430,
 			"y": 2080,
 			"width": 0,
 			"height": 180,
@@ -8086,15 +8082,15 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1365733817,
 			"version": 2,
-			"versionNonce": 963239904,
+			"versionNonce": 420944964,
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "oEUUjYPY",
+					"id": "URF8W1fB",
 					"type": "text"
 				}
 			],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"points": [
@@ -8113,16 +8109,16 @@ calls elsewhere. ^r2qZk1in
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"elementId": "http",
 				"mode": "orbit",
+				"elementId": "http",
 				"fixedPoint": [
-					0.5001,
-					0.5001
+					0.5857142857142856,
+					0.5857142857142833
 				]
 			},
 			"endBinding": {
-				"elementId": "backend",
 				"mode": "orbit",
+				"elementId": "backend",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -8139,9 +8135,9 @@ calls elsewhere. ^r2qZk1in
 			"hasTextLink": false
 		},
 		{
-			"id": "oEUUjYPY",
+			"id": "URF8W1fB",
 			"type": "text",
-			"x": 1191.490478515625,
+			"x": 1371.490478515625,
 			"y": 2185.625,
 			"width": 117.01904296875,
 			"height": 48.75,
@@ -8158,10 +8154,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 521115793,
 			"version": 2,
-			"versionNonce": 1384943136,
+			"versionNonce": 2091563516,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Make API Calls\n[REST over HTTPS,\nJSON]",
@@ -8176,12 +8172,12 @@ calls elsewhere. ^r2qZk1in
 			"index": "b1X",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Make API Calls\n[REST over HTTPS, JSON]",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "Pei7pQDu",
+			"id": "I5b6NZs6",
 			"type": "text",
 			"x": 60,
 			"y": 40,
@@ -8200,10 +8196,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1372697786,
 			"version": 2,
-			"versionNonce": 1424155616,
+			"versionNonce": 66253764,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Component Diagram: Review Components (Headless)",
@@ -8218,14 +8214,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b1Y",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Component Diagram: Review Components (Headless)",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
-			"id": "r2qZk1in",
+			"id": "Dre6g2OZ",
 			"type": "text",
-			"x": 1600,
+			"x": 1870,
 			"y": 2260,
 			"width": 396.12890625,
 			"height": 210,
@@ -8242,10 +8238,10 @@ calls elsewhere. ^r2qZk1in
 			"roundness": null,
 			"seed": 1397999734,
 			"version": 2,
-			"versionNonce": 169200160,
+			"versionNonce": 532290172,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"text": "Legend\nLight blue box: Component, a React function component or\ncustom hook inside Review Components.\nBlue box: neighbouring Container, shown without internals.\nDark blue box: Software System.\nSolid frame: boundary (Software System or Container). Dashed\nframe: group.\nEach group is one sub-feature with its own UI, hook and API\ncomponent.\nArrows without a protocol are in-process: React props\nbetween UI components and to Headless Components, function\ncalls elsewhere.",
@@ -8260,14 +8256,14 @@ calls elsewhere. ^r2qZk1in
 			"index": "b1Z",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Legend\nLight blue box: Component, a React function component or\ncustom hook inside Review Components.\nBlue box: neighbouring Container, shown without internals.\nDark blue box: Software System.\nSolid frame: boundary (Software System or Container). Dashed\nframe: group.\nEach group is one sub-feature with its own UI, hook and API\ncomponent.\nArrows without a protocol are in-process: React props\nbetween UI components and to Headless Components, function\ncalls elsewhere.",
+			"rawText": "",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
 		{
 			"id": "gpwn5cm65mdfbkej",
 			"type": "rectangle",
-			"x": 1585,
+			"x": 1855,
 			"y": 2245,
 			"width": 496.00000000000006,
 			"height": 240,
@@ -8286,10 +8282,10 @@ calls elsewhere. ^r2qZk1in
 			},
 			"seed": 2033372329,
 			"version": 2,
-			"versionNonce": 580610016,
+			"versionNonce": 1684527940,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795697196183,
+			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
 			"index": "b1a",
@@ -8316,10 +8312,10 @@ calls elsewhere. ^r2qZk1in
 		"currentItemEndArrowhead": "arrow",
 		"currentItemArrowType": "round",
 		"currentItemFrameRole": null,
-		"scrollX": 892.8513351802374,
-		"scrollY": 24.34247038183574,
+		"scrollX": -420.8254288369026,
+		"scrollY": -301.0498365317635,
 		"zoom": {
-			"value": 0.305015
+			"value": 0.505015
 		},
 		"currentItemRoundness": "round",
 		"gridSize": 20,

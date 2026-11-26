@@ -6,16 +6,16 @@ status: draft
 # 🧩 Component Diagram: Review Components (Headless) (T37)
 
 > [!abstract] Summary
-> Frontend component diagram of the business-domain component chosen at kickoff (ARCH-D03): the customer reviews of a provider (CP SRS 2.6). `Review Components [Container]` is split into three sub-features, each with its own UI, hook and API component: Provider Reviews, Write Review and My Reviews. The shared, business-free logic (star rating, option picker, remote data) lives in `Headless Components`, drawn in T38.
+> Frontend component diagram of the business-domain component chosen at kickoff (ARCH-D03): the customer reviews of a provider (CP SRS 2.6). `Review Components [Container]` is split into three sub-features, each with its own UI, hook and API component: Provider Reviews, My Reviews and Write Review. Following the lecturer's Headless Table example (W3, pages 16 to 18), Provider Review List and My Review List share one headless list and pass it their own loader and card template; Review Form passes its star and option templates to the headless Star Rating and Option Picker. The headless components are drawn in T38.
 
-**Navigation:** ⬆ [[technical-documents/c4/00-index|C4 Architecture]] · Issue: cps-customer-portal-master#38 · Container diagram: T17 (#18) · Headless diagram: T38 (#39) · Endpoints: [[technical-documents/sdd/02-review-service-container|T35]] section 5
+**Navigation:** ⬆ [[technical-documents/c4/00-index|C4 Architecture]] · Issue: cps-customer-portal-master#38 · Container diagram: T17 (#18) · Headless diagram: T38 (#39) · Endpoints: [[technical-documents/sdd/02-review-service-container|T35]] section 5 · Session handling: [[design-rationales/frontend-design-rationales/02-session-token-in-httponly-cookie|F1 (proposed)]]
 
 ![[technical-documents/c4/05-component-review-components.excalidraw]]
 
 ## Contents
 1. Spec
 2. Endpoints per sub-feature
-3. Feature workflow (test)
+3. Feature workflows (test)
 4. Design justification
 5. State Management holds the session, not review data
 6. Error handling
@@ -30,59 +30,63 @@ Boundaries, outer to inner: `Frontend [Software System]`, `Review Components [Co
 
 | Name | Label | Description | Position | Requirements |
 |---|---|---|---|---|
-| Rating Statistics | `[Component: React]` | Shows Overall and subcategory averages, rating counts and preset option percentages; display only, its data comes from Provider Review List | Provider Reviews group, top | CP-RATING-M03 |
-| Provider Review List | `[Component: React]` | Shows the provider's reviews, newest first | Provider Reviews group, top | CP SRS 2.4 provider page |
-| useProviderReviews | `[Component: React]` | Loads the statistics and reviews of one provider | Provider Reviews group, middle | CP-RATING-M03 |
+| Provider Review List | `[Component: React]` | Shows the provider's reviews, newest first, through the headless list | Provider Reviews group, top middle | CP-RATING-M03; CP SRS 1 ("read provider ratings and reviews") |
+| Rating Statistics | `[Component: React]` | Shows Overall and subcategory averages, rating counts and preset option percentages | Provider Reviews group, top left | CP-RATING-M03 |
+| Review Card | `[Component: React]` | Item template: one public review with its scores and comment | Provider Reviews group, top right | CP-RATING-M03 |
+| useProviderReviews | `[Component: React]` | Loads the statistics and gives the loader of the provider's reviews | Provider Reviews group, middle | CP-RATING-M03 |
 | Provider Review API | `[Component: React]` | Calls the rating-statistics and provider reviews endpoints | Provider Reviews group, bottom | CP-RATING-M03 |
+| My Review List | `[Component: React]` | Shows the customer's reviews through the headless list | My Reviews group, top left | CP-RATING-S02, S04 |
+| My Review Card | `[Component: React]` | Item template: one own review with Edit and Delete | My Reviews group, top right | CP-RATING-S02, S04 |
+| useMyReviews | `[Component: React]` | Gives the loader of the customer's reviews and deletes a review | My Reviews group, middle | CP-RATING-S02, S04 |
+| My Review API | `[Component: React]` | Calls the my reviews and delete endpoints | My Reviews group, bottom | CP-RATING-S02, S04 |
 | Review Form | `[Component: React]` | Stars for Overall, Service, Friendliness and Room, preset options and comment; creates or edits a review | Write Review group, top | CP-RATING-S01, S02, S03, M01, M02 |
 | useReviewEligibility | `[Component: React]` | Checks that the customer is signed in and may review this provider | Write Review group, middle left | CP-RATING-S01 |
 | useReviewForm | `[Component: React]` | Holds and validates the form, saves the review | Write Review group, middle right | CP-RATING-S02, S03, M01, M02 |
 | Review Submission API | `[Component: React]` | Calls the eligibility, preset options, create and edit endpoints | Write Review group, bottom | CP-RATING-S01, S02, M02 |
-| My Review List | `[Component: React]` | Lists the customer's reviews with Edit and Delete | My Reviews group, top | CP-RATING-S02, S04 |
-| useMyReviews | `[Component: React]` | Loads and deletes the customer's reviews | My Reviews group, middle | CP-RATING-S02, S04 |
-| My Review API | `[Component: React]` | Calls the my reviews and delete endpoints | My Reviews group, bottom | CP-RATING-S02, S04 |
-| Page | `[Container: React]` | Pages of the application: provider page, review form page and My Reviews page | Above the boundary | All |
-| Headless Components | `[Container: React]` | Shared logic and templates with no business concepts: Star Rating, Option Picker, Remote Data with loading and error views | Right of the boundary | CP-RATING-M01, M02 |
-| Reusable | `[Container: React]` | Atomic UI elements used by components of pages | Left of the boundary, level with the UI row | All |
-| URL Config | `[Container: React]` | Global Configuration of Backend URL | Below the boundary | All |
-| HttpUtil | `[Container: Axios]` | Send REST requests and store responses from the backend; turns HTTP errors into one error shape; the browser adds the HttpOnly session cookie | Below the boundary | All |
-| Security | `[Container: React]` | Tells whether a customer is signed in and guards the review form and My Reviews pages | Right of the boundary, below Headless Components | CP-RATING-S01, S02, S04 |
-| State Management | `[Container: Redux]` | Holds the signed-in session for the whole frontend; holds no review data | Right of the boundary, below Security | CP-RATING-S01, S02, S04 |
-| Session Storage | `[Container: Session Storage]` | Keeps the signed-in customer's id, role and display name for the tab; holds no token | Bottom right | CP-RATING-S01, S02, S04 |
+| Page | `[Container: React]` | Pages of the application: provider page, Bookings page (Not Reviewed), review form page and My Reviews page | Top | All; CP-BOOK-S02 for the Bookings entry |
+| Headless Components | `[Container: React]` | Shared logic and templates with no business concepts: Headless List, Star Rating, Option Picker, Status View | Right, top | CP-RATING-M01, M02, FE-U01 |
+| Reusable | `[Container: React]` | Atomic UI elements used by components of pages | Left, level with the UI row | All |
+| Security | `[Container: React]` | Tells whether a customer is signed in and guards the review form and My Reviews pages | Right, middle | CP-RATING-S01, S02, S04 |
+| State Management | `[Container: Redux]` | Holds the signed-in session for the whole frontend; holds no review data | Right, below Security | CP-RATING-S01, S02, S04 |
+| URL Config | `[Container: React]` | Global Configuration of Backend URL | Bottom right | All |
+| HttpUtil | `[Container: Axios]` | Send REST requests and store responses from the backend; turns HTTP errors into one error shape | Bottom | All |
 | Backend | `[Software System]` | Customer Portal microservices behind the API Gateway | Bottom, outside Frontend | All |
 
 | From | To | Label with [protocol] | Requirements |
 |---|---|---|---|
-| Page | Provider Review List | Renders Provider Review List | SRS 2.4 |
-| Page | Review Form | Renders Review Form for a provider or a review to edit | S01, S02 |
+| Page | Provider Review List | Renders Provider Review List | M03 |
 | Page | My Review List | Renders My Review List | S02, S04 |
-| Provider Review List | Rating Statistics | Includes Rating Statistics and passes the provider's statistics | M03 |
-| Provider Review List | useProviderReviews | Loads the statistics and reviews | M03, SRS 2.4 |
+| Page | Review Form | Renders Review Form for a provider, a booking or a review to edit | S01, S02; CP-BOOK-S02 |
+| Provider Review List | Rating Statistics | Includes and passes the statistics | M03 |
+| Provider Review List | Review Card | Uses as the item template | M03 |
+| My Review List | My Review Card | Uses as the item template | S02, S04 |
+| Provider Review List | Headless Components | Passes the review loader and the Review Card template | M03, FE-U01 |
+| My Review List | Headless Components | Passes the my reviews loader and the My Review Card template | S02, FE-U01 |
+| Review Form | Headless Components | Passes the star and option templates, options, filter keys, limits, loading state | M01, M02 |
+| Rating Statistics, Review Card, My Review Card, Review Form | Reusable | Uses atomic UI elements | All |
+| Provider Review List | useProviderReviews | Gets the statistics and the review loader | M03 |
+| My Review List | useMyReviews | Gets the review loader, deletes a review | S02, S04 |
 | Review Form | useReviewEligibility | Asks whether to show the form | S01 |
 | Review Form | useReviewForm | Submits the review | S02, S03, M01, M02 |
-| My Review List | useMyReviews | Deletes a review | S04 |
 | useProviderReviews | Provider Review API | Gets the provider's statistics and reviews | M03 |
+| useMyReviews | My Review API | Lists and deletes the customer's reviews | S02, S04 |
 | useReviewEligibility | Review Submission API | Checks eligibility | S01 |
 | useReviewForm | Review Submission API | Gets preset options, saves the review | S02, M02 |
-| useMyReviews | My Review API | Lists and deletes the customer's reviews | S02, S04 |
-| Each API component | URL Config | Reads backend URL | All |
-| Each API component | HttpUtil | Sends REST requests | All |
-| Review Form | Headless Components | Passes the star and option templates | M01, M02 |
-| useProviderReviews, useReviewEligibility, useReviewForm, useMyReviews | Headless Components | Passes fetch functions | All |
-| Rating Statistics, Provider Review List, Review Form, My Review List | Reusable | Uses atomic UI elements | All |
-| useReviewEligibility | Security | Checks that the customer is signed in | S01 |
-| useMyReviews | Security | Checks that the customer is signed in | S02, S04 |
+| useMyReviews, useReviewEligibility | Security | Checks that the customer is signed in | S01, S02, S04 |
 | Security | State Management | Reads the signed-in session | S01, S02, S04 |
-| State Management | Session Storage | Persists the signed-in session | S01, S02, S04 |
+| Each API component | HttpUtil | Sends REST requests | All |
+| Each API component | URL Config | Reads backend URL | All |
 | HttpUtil | Backend | Make API Calls [REST over HTTPS, JSON] | All |
 
-Legend: Component, neighbouring Container and Software System boxes; solid frame for a boundary, dashed frame for a group. Arrows without a protocol are in-process: React props between UI components and to Headless Components, function calls elsewhere (the team rule in `c4-rules/03` section 3 writes no protocol on in-process arrows, so the legend states it once).
+Legend: Component, neighbouring Container and Software System boxes; solid frame for a boundary, dashed frame for a group; each group is one sub-feature. Arrows without a protocol are in-process: React props between UI components and to Headless Components, function calls elsewhere (the team rule in `c4-rules/03` section 3 writes no protocol on in-process arrows, so the legend states it once).
 
-No arrow starts or ends at a group. An arrow from `Review Module` would mean that all ten components have the relationship (lecturer's legend rule), but hooks and API components have no UI and API components pass nothing to Headless Components. Each arrow therefore starts at the components that really have the relationship, as `c4-rules/02` section 2.4 lists them (UI to Reusable, feature to Headless Components). This splits the single "Group Components" arrows of the container diagram (rule U1).
+No arrow starts or ends at a group. An arrow from `Review Module` would mean that every component has the relationship (lecturer's legend rule), but hooks and API components have no UI. Each arrow starts at the components that really have the relationship (`c4-rules/02` section 2.4).
 
-UI to UI: Provider Review List includes Rating Statistics and passes it the statistics as props, so Rating Statistics is a display-only component with no hook (container and presentational components, as in the lecturer's `Product Table → Product Card`). The arrow stays inside one sub-feature, so the sub-features remain independent.
+UI to UI: Provider Review List includes Rating Statistics and passes it the statistics, and uses Review Card as the item template of the headless list; My Review List does the same with My Review Card. The two cards differ (a public review, and an own review with Edit and Delete), so each stays in its own sub-feature and the sub-features remain independent.
 
-Layout: Write Review is the right-most group so that Review Form reaches Headless Components without crossing another sub-feature.
+Headless placement: the lecturer's slide 17 keeps headless elements inside the `Reusable` container. CP draws them as a separate `Headless Components [Container]` because the team's frontend container template does (`c4-rules/02` section 2.3, T17); the relationships are the same.
+
+Layout: Write Review is the right-most group so that Review Form reaches Headless Components without crossing another sub-feature. The legend sits below the drawing to keep the exported image narrow.
 
 ## 2. Endpoints per sub-feature
 
@@ -91,7 +95,7 @@ The eight endpoints are the official list in T35 section 5 (K58). The gateway ro
 | API component | Method and path | Requirement |
 |---|---|---|
 | Provider Review API | `GET /api/review/providers/{providerId}/rating-statistics` | CP-RATING-M03 |
-| Provider Review API | `GET /api/review/providers/{providerId}/reviews` | CP SRS 2.4 provider page |
+| Provider Review API | `GET /api/review/providers/{providerId}/reviews` | CP-RATING-M03; CP SRS 1 |
 | Review Submission API | `GET /api/review/eligibility?providerId=` | CP-RATING-S01 |
 | Review Submission API | `GET /api/review/preset-options` | CP-RATING-M02 |
 | Review Submission API | `POST /api/review/reviews` | CP-RATING-S01, S02, S03, M01, M02 |
@@ -99,18 +103,24 @@ The eight endpoints are the official list in T35 section 5 (K58). The gateway ro
 | My Review API | `GET /api/review/reviews/me` | CP-RATING-S02 |
 | My Review API | `DELETE /api/review/reviews/{reviewId}` | CP-RATING-S04 |
 
-## 3. Feature workflow (test)
+## 3. Feature workflows (test)
 
-A customer writes a review of a provider (CP-RATING-S01 to S03, M01, M02):
+**Read a provider's reviews** (CP-RATING-M03):
 
-1. The customer opens the provider page. **Page** renders **Provider Review List**; **useProviderReviews** loads the statistics and reviews through **Provider Review API**, and the list passes the statistics to **Rating Statistics**.
-2. **Page** renders **Review Form** for this provider. **useReviewEligibility** asks **Security** whether the customer is signed in (Security reads the session held in **State Management**), then asks **Review Submission API** for eligibility (`GET /eligibility`). The form shows "Write a review" only when the customer is eligible.
-3. **useReviewForm** gets the 18 preset options (`GET /preset-options`). **Review Form** passes its star and option templates to **Headless Components** (Star Rating, Option Picker).
+1. The customer opens the provider page. **Page** renders **Provider Review List**.
+2. **useProviderReviews** loads the statistics through **Provider Review API** and gives the list a loader for the reviews. The list passes the statistics to **Rating Statistics**.
+3. The list passes the loader and the **Review Card** template to the headless list in **Headless Components**, which calls the loader and renders one Review Card per review (T38).
+
+**Write a review** (CP-RATING-S01 to S03, M01, M02):
+
+1. The customer starts from the provider page or from a booking in the **Not Reviewed** group of the Bookings page (CP-BOOK-S02). **Page** renders **Review Form** for that provider.
+2. **useReviewEligibility** asks **Security** whether the customer is signed in (Security reads the session held in **State Management**), then asks **Review Submission API** for eligibility (`GET /eligibility`). The form shows "Write a review" only when the customer is eligible.
+3. **useReviewForm** gets the 18 preset options (`GET /preset-options`). **Review Form** passes its star and option templates, the options, the filter key of each subcategory and the limit 2 to **Headless Components** (Star Rating, Option Picker).
 4. The customer enters the Overall score, optional subcategory scores, preset options and comment, then submits. **useReviewForm** validates the form: Overall 1 to 5 is required, each option matches the star group of its subcategory, at most two options per subcategory, comment up to 1,000 words.
-5. **Review Submission API** reads the base URL from **URL Config** and sends `POST /api/review/reviews` through **HttpUtil** to **Backend** [REST over HTTPS, JSON]. The browser adds the HttpOnly session cookie; no frontend code touches the token.
+5. **Review Submission API** reads the base URL from **URL Config** and sends `POST /api/review/reviews` through **HttpUtil** to **Backend** [REST over HTTPS, JSON].
 6. Backend side: API Gateway, review-service, eligibility from PP through `rs.booking.eligibility.request` (T35, T27). Not drawn here.
 
-Edit path: **My Review List** opens the edit route with the selected review; **Page** renders **Review Form** with it, and **useReviewForm** saves with `PUT`. The backend has no `GET /reviews/{reviewId}`, so the review travels as a parameter.
+**Edit or delete an own review** (CP-RATING-S02, S04): **My Review List** passes its loader and **My Review Card** to the headless list. Delete calls `useMyReviews`, which sends `DELETE` and reloads the list. Edit opens the edit route with the selected review; **Page** renders **Review Form** with it, and **useReviewForm** saves with `PUT`. The backend has no `GET /reviews/{reviewId}`, so the review travels in the route state: if the customer reloads the edit page, the state is gone and the page returns to My Reviews (open point 5).
 
 ## 4. Design justification
 
@@ -118,35 +128,46 @@ Edit path: **My Review List** opens the edit route with the selected review; **P
 
 | Principle | Where it shows |
 |---|---|
-| Single Responsibility | UI components render and raise events; hooks hold state and rules; API components only call HTTP. Writing a review is split into two hooks with one reason to change each: `useReviewEligibility` changes when the eligibility rule or PP's answer changes (S01), `useReviewForm` when the form rules change (S02, S03, M01, M02). Rating Statistics only displays what it is given |
-| Open/Closed | Preset options come from `GET /preset-options` and the form renders that list, so a new option needs no code change. A new look for the stars is a new template passed to the headless component, with no change to the logic |
-| Liskov Substitution | Weak in React, which has no inheritance: any template that follows the props of Star Rating or Option Picker can replace another |
+| Single Responsibility | UI components render and raise events; hooks hold state and rules; API components only call HTTP. Writing a review is split into two hooks with one reason to change each: `useReviewEligibility` changes when the eligibility rule or PP's answer changes (S01), `useReviewForm` when the form rules change (S02, S03, M01, M02). Rating Statistics and the two cards only display what they are given |
+| Open/Closed | Preset options come from `GET /preset-options` and the form renders that list, so a new option needs no code change. A new list of reviews (for example on an admin page) is a new loader and card passed to the same headless list |
+| Liskov Substitution | Weak in React, which has no inheritance: any card that follows the item props of the headless list can replace another, which is how Review Card and My Review Card share it |
 | Interface Segregation | Three small API components instead of one: each hook depends only on the calls it uses |
-| Dependency Inversion | Two places. (1) The headless Remote Data hook declares that it needs a fetch function and each feature hook passes one in, so the shared hook never imports a business service. (2) The hooks ask Security, an abstraction of the session, instead of reading where the session is kept. Hooks importing their API component is plain layering with a facade, not dependency inversion |
+| Dependency Inversion | Two places. (1) The headless list declares that it needs a loader and an item template, and each list passes its own, so the shared component never imports a business service or card (the lecturer's `loadItemApi` and `CardComponent`). (2) The hooks ask Security, an abstraction of the session, instead of reading where the session is kept. Hooks importing their API component is plain layering with a facade, not dependency inversion |
 
 ### Coupling and cohesion
 
 | Where | Level | Reason |
 |---|---|---|
-| Between the three sub-features | No interaction | Only Page composes them |
+| Between the three sub-features | No interaction | Only Page composes them; each list has its own card |
+| Provider Review List to Rating Statistics and Review Card | Data coupling | Statistics and review items are passed as props |
+| Review Module to Headless Components | Data coupling | Loaders, templates, options and limits are passed in |
+| API components to HttpUtil and URL Config | Data coupling | |
 | Page to Review Form | Control coupling, mild (accepted) | Passing a review or not decides whether the form edits or creates, so the parameter acts as a flag. Accepted to keep one form for both (DRY): `useReviewForm` sends `PUT` when the review has a `reviewId` and `POST` otherwise, and the UI only changes the button text |
 | Security to State Management | Common coupling (accepted, contained) | The signed-in session is one global structure. Only Security reads it in this diagram and only the sign-in feature (outside this diagram) writes it, so no review component depends on its shape |
-| Review Module to Headless Components | Data coupling | Templates and fetch functions are passed in |
 | Inside each chain | Sequential cohesion | The output of the UI is the input of the hook, and the output of the hook is the input of the API component |
-| Provider Reviews (list includes statistics) | Communicational cohesion | One hook loads the review data of one `providerId`; the list shows the reviews and hands the statistics to Rating Statistics |
-| Review Module seen from outside | Encapsulation | The module exports only its three page-level UI components; hooks and API components stay internal (modularized style) |
-| useReviewEligibility, useReviewForm, Review Submission API | Sequential and procedural cohesion | Eligibility opens the form and the form saves the review: the steps of one task. Splitting the eligibility hook out removed the mix of rules that made `useReviewForm` close to logical cohesion |
-| Headless Components and Reusable (containers) | Logical cohesion (lecturer's template) | Grouped as "shared, no business concept". Each pair inside Headless Components (Star Rating, Option Picker, Remote Data) is functionally cohesive |
+| Write Review (two hooks, one API component) | Sequential and procedural cohesion | Eligibility opens the form and the form saves the review: the steps of one task |
+| Provider Reviews | Communicational cohesion | All its parts work on the review data of one `providerId` |
+| Review Module seen from outside | Encapsulation | The module exports only its three page-level UI components; hooks, cards and API components stay internal (modularized style) |
+| Headless Components and Reusable (containers) | Logical cohesion (lecturer's template) | Grouped as "shared, no business concept"; each headless pair inside is functionally cohesive (T38) |
 
 ### Design patterns (K41)
 
 | Pattern | Where | Course source |
 |---|---|---|
 | Layered UI, hook and service (separation of concerns) | Each chain | W3 Frontend Architecture Styles |
-| Headless component (Bridge, Template Method) | Review Form passes its templates to Star Rating and Option Picker | W3 Headless Component |
-| Remote data hook (`useService`) with dependency inversion | The three hooks pass their fetch functions to Remote Data | W3 Headless Component, section 6 |
-| Facade | Each API component hides HttpUtil, URL Config and the endpoint paths | W5 Facade |
-| MVVM (hook as view model) | The three hooks | W3 Headless Component, section 8 |
+| Headless component (Bridge, Template Method) | The two lists pass a loader and a card to the headless list; Review Form passes templates to Star Rating and Option Picker | W3 Frontend Architecture Styles, pages 15 to 18 (Headless Table, User Card) |
+| Container and presentational components | Provider Review List gets the data; Rating Statistics and the cards only display it | W3 (Product Table and Product Card) |
+| Facade | Each API component hides HttpUtil, URL Config and the endpoint paths; Security hides where the session is kept | W5 Facade |
+| MVVM (hook as view model) | The four hooks | W3 Headless Component |
+
+### Course and test requirements
+
+| Requirement | Source | Where it is met |
+|---|---|---|
+| FE-U01: headless for two common UI elements and two business components that share templates or actions | Common Requirements | Star Rating and Option Picker (common elements); Provider Review List and My Review List share the headless list with their own cards |
+| Mandatory UI to UI relationship in a component diagram | Lab Test 1 | Provider Review List to Rating Statistics and Review Card; My Review List to My Review Card |
+| Level 3: state kept inside the domain component | Lab Test 2 frontend levels | Review state lives in the module's hooks; only the session is global |
+| Level 4: a headless list view and a headless atomic element | Lab Test 2 frontend levels | Headless List and Star Rating (T38) |
 
 ## 5. State Management holds the session, not review data
 
@@ -156,11 +177,11 @@ The lecturer's template links feature hooks to `State Management` when they shar
 - Review data in the store would add common coupling between Write Review and My Reviews: two modules changing one global structure, so a change in one can break the other.
 - A store entry with nothing to share goes against YAGNI and KISS.
 
-`State Management` is still common coupling for the session: one global structure that several features read. The design accepts it, because the whole frontend needs the same signed-in customer, and contains it: the sign-in feature (outside this diagram) is the only writer, Security is the only reader here, and the review hooks reach the session only through Security and never write to `State Management`. `State Management` persists the session to `Session Storage`, so a reload keeps the customer signed in until the tab closes. If a later requirement needs shared review state, the hooks are the only place that changes.
+`State Management` is still common coupling for the session: one global structure that several features read. The design accepts it, because the whole frontend needs the same signed-in customer, and contains it: the sign-in feature (outside this diagram) is the only writer, Security is the only reader here, and the review hooks reach the session only through Security. How the session survives a reload belongs to the frontend container diagram (T17), so this diagram does not draw a storage box.
 
 ## 6. Error handling
 
-Every UI shows loading and error states through the headless Remote Data hook and its loading and error views (T38). HttpUtil turns HTTP errors into one error shape, so a failed eligibility check, an expired session (401) or a rejected review (400, 409) reaches the hook in the same form, and the UI shows a message instead of breaking.
+The headless list shows the loading and error states of both review lists through its Status View, and Review Form passes the loading state of the eligibility check to Status View (T38). HttpUtil turns HTTP errors into one error shape, so a failed eligibility check, an expired session (401) or a rejected review (400, 409) reaches the hook in the same form, and the UI shows a message instead of breaking.
 
 ## 7. Security in the frontend
 
@@ -168,39 +189,45 @@ The backend creates the token and makes every security decision. identity-servic
 
 | Check | Where | How |
 |---|---|---|
-| The token cannot be read by page scripts | Backend sets it; the browser stores it | identity-service returns the JWE in a cookie with `HttpOnly`, `Secure` and `SameSite=Strict`. JavaScript, including a script injected by XSS, cannot read it. The browser sends it with every call to the backend; HttpUtil only sends requests with credentials |
-| Forged requests from other sites (CSRF) are rejected | API Gateway | `SameSite=Strict` keeps the cookie off requests started by other sites, and the gateway checks a CSRF token on `POST`, `PUT` and `DELETE` |
-| Only a signed-in customer writes, edits, lists or deletes reviews | `useReviewEligibility` and `useMyReviews` ask **Security**; the backend enforces it | A guest sees "Sign in to write a review" and the form never calls the eligibility endpoint. A call without a valid cookie is rejected by the gateway. Statistics and the provider's reviews are public, so `useProviderReviews` does not ask Security |
+| Only a signed-in customer writes, edits, lists or deletes reviews | `useReviewEligibility` and `useMyReviews` ask **Security**; the backend enforces it | A guest sees "Sign in to write a review" and the form never calls the eligibility endpoint. A call without a valid token is rejected by the gateway. Statistics and the provider's reviews are public, so `useProviderReviews` does not ask Security |
 | Pages of the customer are guarded | Browser Router asks Security | Drawn on the frontend container diagram (T17), not repeated here |
-| A customer edits or deletes only their own reviews | review-service | My Review List shows Edit and Delete only on the customer's own reviews, but review-service checks ownership from the token's `accountId`; hiding a button is not a security control |
-| Review comments cannot run scripts (XSS) | Provider Review List, My Review List | Comments (up to 1,000 words, written by customers) are rendered as React text, never as HTML |
+| A customer edits or deletes only their own reviews | review-service | My Review Card shows Edit and Delete only on the customer's own reviews, but review-service checks ownership from the token's `accountId`; hiding a button is not a security control |
+| Review comments cannot run scripts (XSS) | Review Card, My Review Card | Comments (up to 1,000 words, written by customers) are rendered as React text, never as HTML |
+| Where the browser keeps the token | Proposal F1 | The team has not decided yet. F1 proposes `HttpOnly`, `Secure`, `SameSite=Strict` cookies set by identity-service, so no page script can read the token, with a CSRF check at the gateway. Until F1 is accepted, the drawing does not show the cookie (open point 4) |
 
-What State Management and Session Storage keep: only the customer's id, role and display name from the login response, so the pages can show the name and the right buttons after a reload. None of it is secret, and none of it lets anyone call the API. The JWE is encrypted with a key only the backend holds, so the frontend could not read these values from the token anyway.
+The JWE is encrypted with a key only the backend holds, so the frontend cannot read its claims. The customer's id, role and display name come from the login response and are kept in State Management.
 
-Why a cookie and not Web Storage for the token: anything in Session Storage or Local Storage can be read by any script on the page, so one XSS flaw, for example in a third-party package, would leak the token until it expires. An `HttpOnly` cookie cannot be read by scripts. Its own risk, CSRF, is closed in the backend by `SameSite` and the CSRF token (OWASP guidance; the W3 VietRice checklist also asks for the token in an HttpOnly cookie).
-
-Why the hooks ask Security instead of reading State Management: Security is a facade over the signed-in session. If the session data moves, only Security changes; the review hooks do not (dependency inversion, low coupling). Section 5 explains why review data stays out of State Management.
+Why the hooks ask Security instead of reading State Management: Security is a facade over the signed-in session. If the session data moves, only Security changes; the review hooks do not (dependency inversion, low coupling).
 
 ## 8. Open points
 
 | # | Point | Owner | Status |
 |---|---|---|---|
-| 1 | Container names and libraries must match T17 (`Review Components`, `HttpUtil [Container: Axios]`, `State Management [Container: Redux]`) | Quân (T17) | Open |
-| 2 | T17 names the review form as one of the two business components that use headless components (FE-U01) | Quân (T17) | Open |
-| 3 | The internals of Headless Components (Star Rating, Option Picker, Remote Data) are drawn in T38 | Ngoc (T38) | Open |
-| 4 | Session handling: identity-service sets the access and refresh tokens as `HttpOnly`, `Secure`, `SameSite=Strict` cookies (CP-LOGIN-U02), and Session Storage keeps only the non-secret id, role and display name. The names `Security [Container: React]` and `Session Storage [Container: Session Storage]` must match T17 | Quân (T16, T17) | Open |
-| 5 | The API Gateway reads the JWE from the cookie instead of an `Authorization` header and checks a CSRF token on `POST`, `PUT` and `DELETE` | Lam (T26) | Open |
+| 1 | Container names and libraries must match T17 (`Review Components`, `Headless Components`, `HttpUtil [Container: Axios]`, `State Management [Container: Redux]`, `Security [Container: React]`) | Quân (T17) | Open |
+| 2 | T17 shows which two common UI elements and which two business components use headless components (FE-U01); this diagram proposes Star Rating and Option Picker, and Provider Review List and My Review List | Quân (T17) | Open |
+| 3 | The internals of Headless Components (Headless List, Star Rating, Option Picker, Status View) are drawn in T38 | Ngoc (T38) | Open |
+| 4 | Where the browser keeps the token: proposal [[design-rationales/frontend-design-rationales/02-session-token-in-httponly-cookie\|F1]] (HttpOnly cookies, CSRF check at the gateway). If accepted, HttpUtil's description adds "the browser adds the session cookie" | Quân (T16, T17), Lam (T26) | Proposed |
+| 5 | Edit after a reload: the backend has no `GET /reviews/{reviewId}`, so a reload of the edit page returns to My Reviews. Adding that endpoint to T35 would let the edit page reload in place | Ngoc (T35, T37) | Open |
 
 ## 9. Consistency check
 
 | Check | Result |
 |---|---|
 | Endpoints match T35 section 5 (K58) | Yes, all eight, each in one API component |
-| UI never calls an API component or the backend | Yes |
-| Headless Components receive templates and functions, never call a business hook or API | Yes |
+| UI never calls an API component or the backend | Yes; the lists pass loaders they get from their own hooks |
+| Headless Components receive loaders, templates and values, never call a business hook or API | Yes |
 | Neighbours keep their Container label and show no internals (ARCH-D04) | Yes |
-| Security, State Management and Session Storage names follow the lecturer's frontend template; to be rechecked with T17 (open points 1 and 4) | Pending |
-| Lab Test mandatory relationship UI Component to UI Component | Yes, Provider Review List to Rating Statistics |
-| Every arrow holds for every element it connects (no group arrow claims a relationship that some members lack) | Yes |
+| Every arrow holds for every element it connects (no group arrow) | Yes |
+| Lab Test mandatory relationship UI Component to UI Component | Yes, three |
 | Arrow names reuse the container diagram labels (`Make API Calls`, `Sends REST requests`, `Reads backend URL`) | Yes, to be rechecked when T17 is merged |
+| Security and State Management names follow the lecturer's frontend template | Pending T17 (open point 1) |
 | Requirement codes are in this note, not on the drawing (`c4-rules/02` section 3) | Yes |
+
+## 🔗 Liên kết kiến thức
+- [[technical-documents/c4/00-index|C4 Architecture]]
+- [[technical-documents/sdd/02-review-service-container|Review Service Container (T35)]]
+- [[technical-documents/sdd/01-review-service-data-model|Review Service Data Model (T34)]]
+- [[c4-rules/02-c4-level-rules|C4 Level Rules]]
+- [[c4-rules/03-excalidraw-c4-drawing|Excalidraw C4 Drawing]]
+- [[design-rationales/frontend-design-rationales/02-session-token-in-httponly-cookie|Session Token in an HttpOnly Cookie (F1)]]
+- [[design-rationales/architecture-design-rationales/01-cp-architecture-levels-and-stack|CP Architecture Levels and Stack (D2 headless)]]

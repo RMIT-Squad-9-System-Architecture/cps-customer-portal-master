@@ -1,7 +1,7 @@
 ---
 tags: [sdd, container, premium-service, milestone-1, pps]
 aliases: [Premium Service Container, T10]
-status: draft
+status: in-review
 ---
 # 📦 Premium Service — Container Description (T10)
 
@@ -83,9 +83,10 @@ Gateway route: `/api/premium/**` (K58). The endpoint paths below are proposed un
 | `GET` | `/api/premium/events/{eventId}` | Active Premium customer | Read the full description of one event | CP-EVENT-S01 |
 | `POST` | `/api/premium/events/{eventId}/favorite` | Active Premium customer | Add a favorite | CP-EVENT-M01, CP-EVENT-U01 |
 | `DELETE` | `/api/premium/events/{eventId}/favorite` | Active Premium customer | Remove a favorite | CP-EVENT-M01 |
-| `GET` | `/api/premium/events/favorites` | Active Premium customer | Favorites with suggestions, also for a customer who was offline | CP-EVENT-M03, C6 |
+| `GET` | `/api/premium/favorites` | Active Premium customer | Favorites with suggestions, also for a customer who was offline | CP-EVENT-M03, C6 |
 | `GET`, `POST` | `/api/premium/admin/events` | Admin | List and create events | CP-EVENT-S01 |
 | `PUT`, `DELETE` | `/api/premium/admin/events/{eventId}` | Admin | Edit or archive an event | CP-EVENT-S01 |
+| `POST` | `/api/premium/admin/events/{eventId}/restore` | Admin | Restore an archived event to `PUBLISHED` | CP-EVENT-S01 |
 
 Token check, following O2 in `c4-rules/01` and K32:
 
@@ -93,9 +94,9 @@ Token check, following O2 in `c4-rules/01` and K32:
 |---|---|---|
 | 1 | API Gateway | Decrypts the JWE, checks expiry and revocation in `Token Revocation Store`, then routes `/api/premium/**` |
 | 2 | Premium Security Filter inside premium-service | Checks the JWE and revocation again, then reads `accountId` and `role` from the claims. Role `ADMIN` for `/api/premium/admin/**`, role `CUSTOMER` for the other paths |
-| 3 | Event logic | For `/api/premium/events/**`, reads the active-Premium state from `Premium Database` in the same request. A favorite is accepted only while Premium is active (CP-EVENT-U02) |
+| 3 | Event logic | For `/api/premium/events/**` and `/api/premium/favorites`, reads the active-Premium state from `Premium Database` in the same request. A favorite is accepted only while Premium is active (CP-EVENT-M01) |
 
-The filter is a component on T11, not a separate container on T27. Partner requests with an API key do not reach premium-service: the Partner Portal calls PP, not CP, on the event flows described in section 8.
+The filter is a component on T11, not a separate container on T27. Requests authenticated with a partner API key do not reach premium-service: the Provider Portal enters CP through the gateway's partner route (`/api/v1/partner`) at Simplex and Medium, and the event flow at Ultimo runs over Kafka, as section 8 describes.
 
 ## 6. Kafka topics
 
@@ -132,6 +133,8 @@ premium-service sends no email itself and opens no WebSocket to the browser; not
 | Medium | The same REST call, answered with `202 Accepted` | A STOMP message on `/topic/partner/event-suggestions`, matched by `favoriteId`; a missed message is fetched with `GET {PP}/event-suggestions/{favoriteId}` (R-08) |
 | Ultimo, the designed level | `rs.event.favorite` | `rs.event.notification`, published immediately or at the 60-day mark before the event (CP-EVENT-U03, K13) |
 
+The recovery path is confirmed in `pp-provided/03-event-suggestions.md`: `GET {PP}/event-suggestions/{favoriteId}` returns `404 SUGGESTION_NOT_READY` until PP has generated the suggestion, so a retry after the `202` is safe.
+
 The container diagram shows the chosen level, Ultimo, so the Medium WebSocket is described here and in T11's note but is not drawn as an arrow on T27 (ARCH-D06).
 
 ## 9. Relationships for the container diagram
@@ -159,8 +162,7 @@ No Kafka broker box and no PMS arrow. The two group-level arrows to Service Disc
 | 1 | The endpoint paths in section 5 are not agreed by the team | `/api/premium/**` follows K58. Confirm the paths with Lam (T26) and the frontend owners (T37, T38) before T27 is drawn |
 | 2 | Payload fields of the two internal events | T09 fixes `customerId`, `tier` and `validUntil`; `reason`, `changedAt` and the notification fields are proposals. Cross-check with Dat (T02, T03) and Lam (T25) during Staging |
 | 3 | Source of `membership.contact_email` | T09 left this open with the identity-service owner; the expiry email cannot be sent until it is confirmed |
-| 4 | Recovery of a missed suggestion | `GET {PP}/event-suggestions/{favoriteId}` is owned by PP (R-08); check the final path in contract 1.0.0 before quoting it in T11 |
-| 5 | Instance count | MI-5 says to omit it; add it only if the team agrees to run more than one instance |
+| 4 | Instance count | MI-5 says to omit it; add it only if the team agrees to run more than one instance |
 
 ## 11. Consistency check
 

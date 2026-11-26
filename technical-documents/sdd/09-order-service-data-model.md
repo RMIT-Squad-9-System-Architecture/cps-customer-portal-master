@@ -75,7 +75,7 @@ One checkout of one quote. The order also stores the guest, the provider and the
 | check_in, check_out | DATE | | Same as the quote. Copied so that the booking list is served by one index; `check_out` is the final booking date (B9) | `checkIn`, `checkOut` |
 | quantity | SMALLINT | | Same as the quote | `quantity` |
 | adults | SMALLINT | | `CHECK (adults >= 1)` | `adults` |
-| children | SMALLINT | | `CHECK (children >= 0)` and `CHECK (quantity <= adults + children)` (CP-BOOK-S02) | `children` |
+| children | SMALLINT | | `CHECK (children >= 0)` and `CHECK (quantity <= adults + children)` (CP-BOOK-S02a) | `children` |
 | guest | JSONB | | `fullName`, `email`, `phone`, `countryCode`, prefilled from the profile and confirmed in the booking form (N2). Never updated afterwards. The only customer fields that leave CP, also through the PMS | `customer.fullName`, `.email`, `.phone`, `.countryCode` |
 | stay_snapshot | JSONB NULL | | `provider` (`providerId`, `name`), `branch` (`BranchRef` with its `city` and `timeZone`), `roomId` and `roomName` copied from the `Booking` response, plus the room's public image URL from the search result (K49, display only). Null until PP accepts | `Booking.provider`, `.branch`, `.roomName` |
 | cancelled_by | ENUM(CUSTOMER, RECEPTIONIST) NULL | | Set when the order is `CANCELLED` | `cancelledBy` |
@@ -185,7 +185,7 @@ Local copy of "this customer has reviewed this provider" (N4), used to split the
 | Publishes, directly or via `outbox_message` | `pms.booking.quote.request`, `pms.booking.create.request`, `pms.booking.cancel.request` | provisional | Mirror of the three requests above (T66) | Partner room through the PMS (K36, K64); create and cancel go through the outbox as above |
 | Consumes | `pms.booking.quote.response`, `pms.booking.create.response`, `pms.booking.cancel.response`, `pms.booking.outcome` | provisional | Mirror of `Quote`, `Booking` and `BookingOutcome` (T66) | Same tables as for a Squad 9 room |
 | Publishes, via `outbox_message` | `cp.order.confirmed` | `orderId` | `orderId`, `bookingId`, `customerId`, `guestEmail`, the stay and the total, as T25 proposes | notification-service emails the confirmation (CP-MONEY-S01) |
-| Publishes, via `outbox_message` | `cp.order.cancelled` | `orderId` | `orderId`, `bookingId`, `customerId`, `cancelledBy`, `reason`, `funds`, as T25 proposes | notification-service pushes the real-time cancellation notice (CP-MONEY-M02, CP-MONEY-U02) |
+| Publishes, via `outbox_message` | `cp.order.cancelled` | `orderId` | `orderId`, `bookingId`, `customerId`, `cancelledBy`, `reason`, `funds`, as T25 proposes | notification-service pushes the real-time cancellation notice (CP-MONEY-M02b, CP-MONEY-U02) |
 | Consumes | `cp.membership.changed` | `customerId` | `customerId`, `tier`, `validUntil`, `reason`, `changedAt` | Fills `membership_replica` (N3) |
 | Consumes | `cp.review.created`, `cp.review.archived` | `customerId` | `reviewId`, `customerId`, `providerId` (`bookingId` on created) | Fills `reviewed_provider_replica` (N4) |
 
@@ -267,17 +267,17 @@ None. The booking list reads one customer through one index, the quote is short-
 
 ## 7. Requirement walk-through (M1-P01)
 
-Requirement IDs and wording from `CustomerPortalSRS_v1.2.pdf`, section 2.7 and section 3. Version 1.2 only marks CP-MONEY-U04 as a bonus in M1; the text of section 2.7 is unchanged from version 1.0.
+Requirement IDs and wording from `CustomerPortalSRS_v1.2.pdf`, section 2.7 and section 3. Version 1.2 only marks CP-MONEY-U04 as a bonus in M1; the text of section 2.7 is unchanged from version 1.0. The SRS uses CP-BOOK-S02 and CP-MONEY-M02 twice each, so this table names them as A12 in the Decisions Log does: CP-BOOK-S02a, CP-BOOK-S02b, CP-MONEY-M02a (Simplex) and CP-MONEY-M02b (Medium).
 
 | Requirement | Entity and field |
 |---|---|
 | CP-BOOK-S01 booking data with customer and membership details | `customer_order.guest`, `customer_id`, `adults`, `children`; `quote_snapshot.membership_tier`, `membership_valid_until`; `outbox_message` topic `rs.booking.create.request` |
-| CP-BOOK-S02 quantity ≤ adults + children; rooms reserved while pending | `CHECK (quantity <= adults + children)` on `customer_order`; status `PENDING_APPROVAL` with no expiry column, because PP holds the rooms |
-| CP-BOOK-S02 (booking groups) Pending and Active, Not Reviewed, Past | `customer_order.status`, `check_out`, `provider_id`; `reviewed_provider_replica` (queries in section 8.3) |
+| CP-BOOK-S02a quantity ≤ adults + children; rooms reserved while pending | `CHECK (quantity <= adults + children)` on `customer_order`; status `PENDING_APPROVAL` with no expiry column, because PP holds the rooms |
+| CP-BOOK-S02b booking groups: Pending and Active, Not Reviewed, Past | `customer_order.status`, `check_out`, `provider_id`; `reviewed_provider_replica` (queries in section 8.3) |
 | CP-MONEY-S01 simulated transaction order, outcome shown, confirmation email | `payment.mode` `SIMULATED`, `status` `SIMULATED_ISSUED`, `payment_reference`; `booking_outcome`; `outbox_message` topic `cp.order.confirmed` |
-| CP-MONEY-M02 (Simplex) PP approves; no second capture | `BOOKING_CONFIRMED` only changes `customer_order.status`; no transition of `payment.status` follows an outcome |
+| CP-MONEY-M02a (Simplex) PP approves; no second capture | `BOOKING_CONFIRMED` only changes `customer_order.status`; no transition of `payment.status` follows an outcome |
 | CP-MONEY-M01 sandbox payment, exact error, booking sent only after success | `payment.paypal_order_id`, `authorization_id`, `payment_reference`, `failure_code`, `failure_message`; the booking request is written only in the transaction that sets `CAPTURED_HELD` (or `CAPTURED`) and `PAID` |
-| CP-MONEY-M02 (Medium) PP cancellation shown in real time | `booking_outcome` `BOOKING_CANCELLED`; `customer_order.status` `CANCELLED`, `cancelled_by`, `cancellation_reason`; `outbox_message` topic `cp.order.cancelled` |
+| CP-MONEY-M02b (Medium) PP cancellation shown in real time | `booking_outcome` `BOOKING_CANCELLED`; `customer_order.status` `CANCELLED`, `cancelled_by`, `cancellation_reason`; `outbox_message` topic `cp.order.cancelled` |
 | CP-MONEY-M03 customer cancellation, refund by the beneficiary | Status `CANCELLATION_REQUESTED`; `outbox_message` topic `rs.booking.cancel.request`; refund reported in `funds_movement` (`ESCROW_REFUND`) |
 | CP-MONEY-U01 booking through Kafka | `outbox_message` with key `orderId`; responses applied to `customer_order` |
 | CP-MONEY-U02 actual completion or cancellation with refund; pending distinct from final | `customer_order.status` (`PAID` and `PENDING_APPROVAL` are pending, `CONFIRMED` is final completion); `funds_movement.status`, `failure_reason` |
@@ -354,16 +354,18 @@ What the customer sees about escrow is read from these two tables, so no escrow 
 | Escrow only at Ultimo (K47) | One payment flow to design and demonstrate. The lecturer answered thread 5 on 25/11: "Escrow payment indeed replaces the Medium payment in Milestone 2. For Milestone 1, escrow remains an optional payment scheme." | If K47 is reopened, add `payment.payout_receiver JSONB NULL` and write `DIRECT`; the enums already hold every value |
 | Not sharded | Simple; every query reads one customer or one order | Revisit only if order volume grows; section 3 gives the shard key |
 
-### 8.3 Booking groups (CP-BOOK-S02, decision B9)
+### 8.3 Booking groups (CP-BOOK-S02b, decision B9)
 
 "Today" is the local date in the branch time zone, read from `stay_snapshot` (`branch.city.timeZone`). The final booking date is `check_out` (B9).
 
 | Group in the UI | Query on `customer_order` of the customer |
 |---|---|
-| Pending and Active | `status IN ('PAID', 'PENDING_APPROVAL', 'CONFIRMED', 'CANCELLATION_REQUESTED') AND today <= check_out` |
+| Pending and Active | `status IN ('PAID', 'PENDING_APPROVAL', 'CANCELLATION_REQUESTED') OR (status = 'CONFIRMED' AND today <= check_out)` |
 | Not Reviewed | `status = 'CONFIRMED' AND today > check_out` and no `reviewed_provider_replica` row for `(customer_id, provider_id)` |
 | Past | `status = 'CONFIRMED' AND today > check_out` and a `reviewed_provider_replica` row exists |
 | Cancelled (separate tab) | `status IN ('CANCELLED', 'REJECTED')` |
+
+A booking that is still waiting for PP (`PAID`, `PENDING_APPROVAL`, `CANCELLATION_REQUESTED`) stays in Pending and Active whatever the date. A receptionist may not decide before `check_out`; such a booking is neither active nor past, and it must not disappear from the list. With this rule every order after payment falls in exactly one group.
 
 `PAYMENT_PENDING` and `PAYMENT_FAILED` orders are not bookings and are shown only on the checkout page. The index `(customer_id, check_out)` serves every group.
 

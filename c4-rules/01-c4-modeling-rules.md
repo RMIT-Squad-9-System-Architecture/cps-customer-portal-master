@@ -179,4 +179,4 @@ Khi tài liệu khóa học xung đột với bộ rule này, làm theo bộ rul
 - [[c4-rules/02-c4-level-rules|C4 Level Rules]]
 - [[c4-rules/03-excalidraw-c4-drawing|Excalidraw C4 Drawing]]
 - [[c4-rules/04-c4-review-and-discussion|C4 Review and Discussion]]
-- [[assignment-requirements/CommonRequirements_v1.0.pdf|Common Requirements]]
+- [[assignment-requirements/CommonRequirements_v1.1.pdf|Common Requirements]]

@@ -36,7 +36,7 @@ status: accepted
 | # | Lập trường | Phía CP | Phía PP |
 |---|---|---|---|
 | I1 | PayPal sandbox | Đã chốt. Lead thử trên sandbox ngày 25/11, cả năm điểm đều đạt (K23, T52, mục 3) | Đã đồng ý: PP chốt PayPal từ trước (điểm C6 trong note trả lời của PP ngày 24/11) |
-| I2 | PP trả `payee` trong Quote | Thay bằng K47 ngày 24/11: chỉ dùng escrow ở Ultimo. Dùng lại I2 nếu thầy yêu cầu cả luồng Medium (thread 5) | Không cần nữa; data model D04 của PP cũng chỉ có escrow |
+| I2 | PP trả `payee` trong Quote | Thay bằng K47 ngày 24/11: chỉ dùng escrow ở Ultimo. Không dùng lại: thầy trả lời thread 5 ngày 25/11 rằng ở M2 escrow thay luồng Medium, còn ở M1 escrow là bonus (SRS v1.2) | Không cần nữa; data model D04 của PP cũng chỉ có escrow |
 | I3 | Escrow giữ tiền ở tài khoản platform dùng chung | Đã chốt; PP release vào ngày check-in (K48). Owner order-service chốt thời điểm capture | Đã đồng ý: tài khoản platform dùng chung là đề xuất R-03 của PP, và tối 24/11 PP nhận release vào ngày check-in (C4) |
 | I4 | Kafka cho mọi tương tác, trừ PP-API-01 và PP-API-09 | Đã chốt | PP đã đồng ý danh sách topic trong review; chờ xác nhận khối lượng. Tối 24/11 PP nhận một broker trên máy 4 và tên topic theo team sở hữu (K51, K52) |
 | I5 | Thiết kế ba nhóm bonus ở M1 | Đã chốt. Ở M2 cả ba là requirement gốc (K29) | Có trong data model D04 của PP: escrow (`escrow_transaction`), lịch thông báo mốc 60 ngày (`event_favorite_schedule`) và Full Text Search (`search_vector`) |
@@ -70,7 +70,7 @@ status: accepted
 
 | Điểm | Thử gì | Kết quả | Ý nghĩa cho thiết kế |
 |---|---|---|---|
-| 1 | Đơn `CAPTURE` có `payee` là provider | Đạt. 100 USD vào thẳng tài khoản provider | Luồng Medium (I2) dùng được nếu thầy yêu cầu ở thread 5 |
+| 1 | Đơn `CAPTURE` có `payee` là provider | Đạt. 100 USD vào thẳng tài khoản provider | `payee` chạy được trên sandbox, nhưng Squad 9 không dùng: thầy trả lời thread 5 rằng ở M2 escrow thay luồng Medium (K47) |
 | 2 | Email PayPal của khách có trong kết quả capture | Đạt. Email trả về khớp tài khoản khách | R-01 lấy được `payoutReceiver` từ PayPal, khách không phải tự nhập |
 | 3 | Escrow: authorize, capture vào tài khoản platform, Payout tới provider, refund cho khách | Đạt. Khoản authorize hết hạn sau 29 ngày; capture, Payout và refund đều thành công | Luồng escrow của K47 và K48 chạy được |
 | 4 | App `pp-escrow` gửi Payout và refund khoản do `cp-order-service` capture | Đạt. Hai app cùng một tài khoản platform | R-03 đúng: PP release và refund được tiền CP đã thu, không cần key của CP |
@@ -90,7 +90,7 @@ Lần thử còn cho thấy bốn điều:
 ## 4. I2: PP trả payee trong Quote
 
 > [!note] Thay bằng K47 ngày 2026-11-24
-> Squad 9 chỉ dùng escrow cho booking có trả tiền ở Ultimo. Tiền đi từ khách vào tài khoản platform, rồi PP chuyển cho provider bằng Payouts, nên CP không cần `payee` của provider. Mục này giữ lại để dùng nếu thầy trả lời thread 5 của Project Discussion rằng phải làm cả luồng Medium.
+> Squad 9 chỉ dùng escrow cho booking có trả tiền ở Ultimo. Tiền đi từ khách vào tài khoản platform, rồi PP chuyển cho provider bằng Payouts, nên CP không cần `payee` của provider. Thầy đã trả lời thread 5 của Project Discussion ngày 25/11 (21:57): "Escrow payment indeed replaces the Medium payment in Milestone 2. For Milestone 1, escrow remains an optional payment scheme." Vì vậy I2 không dùng lại; mục này chỉ giữ để thấy lập trường trước K47.
 
 **Lập trường.** PP-API-06 trả thêm `payee`, là email PayPal sandbox hoặc merchant ID của provider. order-service đưa giá trị này vào giao dịch PayPal.
 
@@ -110,11 +110,13 @@ Lần thử còn cho thấy bốn điều:
 
 **Còn mở: ai chịu phí PayPal.** Lần thử ngày 25/11 (mục 3) cho thấy tài khoản platform chịu phí ở cả ba bước của escrow:
 
-| Bước | Tài khoản platform nhận hoặc trả, với booking 100 USD |
-|---|---|
-| Capture tiền khách trả | Nhận 96.02 USD, vì PayPal thu phí 3.98 USD |
-| Release bằng Payout tới provider | Trả 100.25 USD: 100 USD cho provider và 0.25 USD phí Payout |
-| Refund khi booking bị huỷ | Trả 100 USD cho khách. PayPal không hoàn lại phí 3.98 USD |
+| Bước | Tài khoản platform nhận hoặc trả, với booking 100 USD | Bằng chứng: trường PayPal trả về |
+|---|---|---|
+| Capture tiền khách trả | Nhận 96.02 USD, vì PayPal thu phí 3.98 USD | `seller_receivable_breakdown` của capture `53U05201SR972293L`: `gross_amount` 100.00, `paypal_fee` 3.98, `net_amount` 96.02 |
+| Release bằng Payout tới provider | Trả 100.25 USD: 100 USD cho provider và 0.25 USD phí Payout | Payout batch `LUN5S4H8655V2`: `amount` 100.00, `fees` 0.25, `payout_item_fee` 0.25 |
+| Refund khi booking bị huỷ | Trả 100 USD cho khách. PayPal không hoàn lại phí 3.98 USD | `seller_payable_breakdown` của refund `521333538A7758039`: `gross_amount` 100.00, `paypal_fee` 0.00, `net_amount` 100.00 |
+
+Cột bằng chứng là của tài khoản platform, khác ảnh chụp ở mục 3 (tài khoản provider). Lead đọc lại ba giao dịch của lần thử ngày 25/11 bằng lệnh GET của PayPal API ngày 27/11, không tạo giao dịch mới. `paypal_fee` 0.00 trên refund nghĩa là PayPal không trả lại phí của capture.
 
 Nếu PP release hoặc refund đủ số tiền khách đã trả, tài khoản platform mất khoảng 4.23 USD cho mỗi booking được release và 3.98 USD cho mỗi booking bị huỷ. CP và PP cần chốt hai điều: PP release số tiền gộp hay số tiền đã trừ phí, và bên nào chịu phí (platform, provider hay khách). Số tiền release là `funds.amount` trong `FUNDS_UPDATED` mà order-service nhận, nên câu trả lời ảnh hưởng tới data model Order (T02). Trên sandbox không mất tiền thật, nhưng thiết kế phải trả lời được khi interview.
 

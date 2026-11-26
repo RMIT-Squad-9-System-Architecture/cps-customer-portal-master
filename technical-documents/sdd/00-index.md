@@ -19,6 +19,7 @@ aliases: [Software Design Description]
 | 04 | [[technical-documents/sdd/04-data-model-conventions\|Data Model Conventions]] | Quy ước vẽ data model chung của squad (HO-M1-03 của PP, K45 và K46): ký hiệu, cột khoá, kiểu, đặt tên, stub, bố cục Excalidraw |
 | 05 | [[technical-documents/sdd/05-premium-service-data-model\|Premium Service Data Model]] | T09: membership, purchase, regional event, favorite, PP suggestions, Kafka events |
 | 06 | [[technical-documents/sdd/06-premium-service-container\|Premium Service Container]] | T10: container description of premium-service, input for the backend container diagram (T27) |
+| 09 | [[technical-documents/sdd/09-order-service-data-model\|Order Service Data Model]] | T02: quote, order, payment with escrow, funds movements, outcomes, PMS partner rooms, replicas of Premium and reviews |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

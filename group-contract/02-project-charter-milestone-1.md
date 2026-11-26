@@ -1,29 +1,29 @@
 ---
 tags: [group-contract, teamwork, project-charter, milestone-1, pps]
-aliases: [Project Charter Team 18, Project Charter M1, Điều lệ dự án Team 18]
+aliases: [Project Charter Team 18, Project Charter M1]
 status: draft
 ---
-# 📜 Project Charter của Team 18 (Customer Portal) — bản nháp Milestone 1
+# 📜 Project Charter of Team 18 (Customer Portal) — Milestone 1 draft
 
-> [!abstract] Tóm tắt
-> Bản nháp Project Charter của Team 18 theo template `ProjectCharterTemplate.docx` trên Canvas (T14, issue #15). Charter nộp cùng Milestone 1, mỗi team một bản trong folder của mình (K26, Canvas 13/11). Phần nội dung từ mục 2 viết bằng tiếng Anh để chép thẳng vào file `.docx`, theo đúng thứ tự mục của template. Mọi ô chưa có căn cứ trong vault ghi `[TO FILL: ...]`; các ô này và năm chữ ký phải được chốt ở stand-up trước khi charter thành bản cuối.
+> [!abstract] Summary
+> Draft Project Charter of Team 18, following the Canvas template `ProjectCharterTemplate.docx` (T14, issue #15). The charter is submitted with Milestone 1, one per team in that team's folder (K26, Canvas 13/11). Sections 2 to 4 follow the template's section order so they can be pasted straight into the `.docx`. Every field without evidence in the vault is marked `[TO FILL: ...]`; these fields and the five signatures must be settled at the stand-up before the charter becomes final.
 
-**Điều hướng:** ⬆ [[group-contract/00-index|Group Contract]] · ← [[group-contract/01-board-rules-and-definition-of-done|Quy tắc board và Definition of Done]]
+**Navigation:** ⬆ [[group-contract/00-index|Group Contract]] · ← [[group-contract/01-board-rules-and-definition-of-done|Board Rules and Definition of Done]]
 
-## 1. Cách dùng bản nháp
+## 1. How to use this draft
 
-| Hạng mục | Nội dung |
+| Item | Detail |
 |---|---|
-| Template | `ProjectCharterTemplate.docx` / `.pdf` trên Canvas (bản sao trong vault PP: `templates/03-team-charters/`) |
-| Thứ tự mục | General Project Information → Project Details (Vision, Success Metrics, Risks, Milestones, Team Rules) → Approval Signatures |
+| Template | `ProjectCharterTemplate.docx` / `.pdf` on Canvas (copy in the PP vault: `templates/03-team-charters/`) |
+| Section order | General Project Information → Project Details (Vision, Success Metrics, Risks, Milestones, Team Rules) → Approval Signatures |
 | Owner / reviewer | Quan Le Dam (`damquan1001`) / Lam Dao Duc (`ddl0620`) |
-| Hạn nội bộ | 27/11/2026 (K26) |
-| Nguồn | [[design-rationales/01-decisions-log\|Decisions Log]], [[group-contract/01-board-rules-and-definition-of-done\|Quy tắc board và DoD]], [[assignment-requirements/milestone-1/01-milestone-1-overview\|đề M1]], [[assignment-requirements/milestone-2/01-milestone-2-overview\|đề M2]], [[assignment-requirements/announcements/00-index\|thông báo của thầy]], [[design-rationales/architecture-design-rationales/01-cp-architecture-levels-and-stack\|rationale level kiến trúc]], [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|rationale tích hợp]], bảng task trên Customer-Portal-Board |
+| Internal deadline | 27/11/2026 (K26) |
+| Sources | [[design-rationales/01-decisions-log\|Decisions Log]], [[group-contract/01-board-rules-and-definition-of-done\|Board Rules and DoD]], [[assignment-requirements/milestone-1/01-milestone-1-overview\|M1 brief]], [[assignment-requirements/milestone-2/01-milestone-2-overview\|M2 brief]], [[assignment-requirements/announcements/00-index\|lecturer announcements]], [[design-rationales/architecture-design-rationales/01-cp-architecture-levels-and-stack\|architecture-level rationale]], [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|integration rationale]], task table on Customer-Portal-Board |
 
-Ghi chú:
-- Template còn chữ "Team Code (Job Applicant or Job Manager)" của học kỳ trước; bản nháp điền mã team và subsystem của RoomScanner.
-- Thứ tự thành viên là thứ tự trong bảng task và trên board. Thư mục `assignment-requirements/announcements/` không chép danh sách tên của trang Squad Formation, nên cần đối chiếu lại với trang đó trên Canvas.
-- Sprint 2 đến Sprint 4 (Milestone 2) là đề xuất theo sprint hai tuần của thầy, chưa có quyết định K nào; team chốt ở stand-up.
+Notes:
+- The template still says "Team Code (Job Applicant or Job Manager)" from an earlier semester; this draft fills in the RoomScanner team code and subsystem.
+- Members are listed in the order of the task table and the board. `assignment-requirements/announcements/` does not copy the names from the Squad Formation page, so the order must be checked against that page on Canvas.
+- Sprints 2 to 4 (Milestone 2) are a proposal based on the lecturer's two-week sprints; no K decision covers them yet, and the team settles them at the stand-up.
 
 ## 2. General Project Information
 
@@ -150,22 +150,22 @@ By signing below, each member commits to the objectives, rules, and guidelines o
 | [TO FILL: signature] | [TO FILL: signature] | [TO FILL: signature] | [TO FILL: signature] | [TO FILL: signature] |
 | [TO FILL: date] | [TO FILL: date] | [TO FILL: date] | [TO FILL: date] | [TO FILL: date] |
 
-## 5. Căn cứ của từng mục
+## 5. Evidence for each section
 
-| Mục | Căn cứ trong vault |
+| Section | Evidence in the vault |
 |---|---|
-| Thành viên, vai trò | Bảng task trên board; K20, K35, K38 |
-| Stakeholders | [[assignment-requirements/announcements/09-coordinator-github-username\|Thông báo 20/11]]; K22, K44, K61 |
-| Ngày bắt đầu, hoàn thành | [[assignment-requirements/announcements/10-final-squad-formation\|Thông báo 23/11]]; K42; [[assignment-requirements/milestone-2/01-milestone-2-overview\|đề M2]] |
-| Vision | CP SRS v1.2 mục 2; D1 đến D3 của [[design-rationales/architecture-design-rationales/01-cp-architecture-levels-and-stack\|rationale level kiến trúc]]; K06, K09, K10, K15, K17, K29, K32, K44 |
-| Success Metrics | Rubric [[assignment-requirements/milestone-1/01-milestone-1-overview\|M1]]; TW-S04, TW-S07, TW-U01 đến TW-U03, TW-M02; K41 |
-| Risks | I5 của [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|rationale tích hợp]]; K12, K43, K47, K51, K55, K61; trade-off của D1; rubric Presentation |
-| Milestones | K42, K43, K30; hạn của từng task trên board; [[assignment-requirements/announcements/02-welcome-project-process\|thông báo Welcome]] (sprint hai tuần) |
-| Team Rules | [[group-contract/01-board-rules-and-definition-of-done\|Quy tắc board và DoD]]; K40; [[assignment-requirements/announcements/02-welcome-project-process\|thông báo Welcome]] (việc nhỏ trong hai ngày làm việc, báo thầy qua email) |
+| Members, roles | Task table on the board; K20, K35, K38 |
+| Stakeholders | [[assignment-requirements/announcements/09-coordinator-github-username\|Announcement of 20/11]]; K22, K44, K61 |
+| Start and completion dates | [[assignment-requirements/announcements/10-final-squad-formation\|Announcement of 23/11]]; K42; [[assignment-requirements/milestone-2/01-milestone-2-overview\|M2 brief]] |
+| Vision | CP SRS v1.2 section 2; D1 to D3 of the [[design-rationales/architecture-design-rationales/01-cp-architecture-levels-and-stack\|architecture-level rationale]]; K06, K09, K10, K15, K17, K29, K32, K44 |
+| Success Metrics | [[assignment-requirements/milestone-1/01-milestone-1-overview\|M1 rubric]]; TW-S04, TW-S07, TW-U01 to TW-U03, TW-M02; K41 |
+| Risks | I5 of the [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|integration rationale]]; K12, K43, K47, K51, K55, K61; D1 trade-offs; Presentation rubric |
+| Milestones | K42, K43, K30; task deadlines on the board; [[assignment-requirements/announcements/02-welcome-project-process\|Welcome announcement]] (two-week sprints) |
+| Team Rules | [[group-contract/01-board-rules-and-definition-of-done\|Board Rules and DoD]]; K40; [[assignment-requirements/announcements/02-welcome-project-process\|Welcome announcement]] (small task within two business days, then email the lecturer) |
 
-## 🔗 Liên kết kiến thức
-- [[group-contract/01-board-rules-and-definition-of-done|Quy tắc board và Definition of Done]]
+## 🔗 Related notes
+- [[group-contract/01-board-rules-and-definition-of-done|Board Rules and Definition of Done]]
 - [[design-rationales/01-decisions-log|Decisions Log]]
-- [[assignment-requirements/announcements/04-project-clarification|Thông báo 13/11: nộp Charter cùng M1]]
+- [[assignment-requirements/announcements/04-project-clarification|Announcement of 13/11: Charter submitted with M1]]
 - [[assignment-requirements/milestone-1/01-milestone-1-overview|Milestone 1 Overview and Rubric]]
 - [[assignment-requirements/milestone-2/01-milestone-2-overview|Milestone 2 Overview]]

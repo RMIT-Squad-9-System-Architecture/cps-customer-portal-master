@@ -122,7 +122,7 @@ On the diagram every Kafka arrow lists its topics in full; the `*` above only sh
 
 **Rating statistics for the Provider Portal.** The Provider Portal sends `rs.rating.statistics.request`. One of the two Review Service instances finds the provider's shard in the Review Cache, or in the Review Routing Database on a miss, reads only that Review Shard Database, and answers on `rs.rating.statistics.response`. If one instance stops, the other one in the same consumer group answers (CP section 3).
 
-**Room of the partner squad.** The customer picks a city of the partner squad, so Search Service sends `pms.search.providers.request` to the PMS instead of the Provider Portal (T25, section 3). Order Service books the room through the PMS on `pms.booking.quote.request` and `pms.booking.create.request`, takes the payment through PayPal into Squad 9's platform account (K63), and receives `pms.booking.outcome`. The PMS asks Review Service for the ratings and reviews of shared providers on `pms.rating.summaries.request` and `pms.rating.reviews.request` (K57).
+**Room of the partner squad.** The customer picks a city of the partner squad, so Search Service sends `pms.search.providers.request` to the PMS instead of the Provider Portal (T25, section 3). Order Service books the room through the PMS on `pms.booking.quote.request` and `pms.booking.create.request`, takes the payment through PayPal into Squad 9's platform account (K63), and receives `pms.booking.outcome`. As with Provider Portal rooms, the quote holds no room, so a rejection after the capture ends in a refund by Order Service (K67, Saga row in section 8). The PMS asks Review Service for the ratings and reviews of shared providers on `pms.rating.summaries.request` and `pms.rating.reviews.request` (K57).
 
 **Event favorite and notification.** A Premium customer favorites an event through the gateway route `/api/premium/**`. Premium Service checks the membership in the Premium Database and sends `rs.event.favorite` to the Provider Portal, which later publishes `rs.event.notification`. Premium Service checks the favorite and the membership again and sends `cp.notification.requested`; Notification Service pushes the notification over the channel the Frontend opened through the gateway `[WebSocket, JSON]`, or keeps it in the inbox until the customer connects.
 
@@ -143,7 +143,7 @@ The Property Management System is shared by Squad 9 and its partner squad, Squad
 | All elements | Section 5 (4) | Frontend, six microservices, PP, PMS and the three external systems |
 | Labels | Section 5 (5, 11), U4 | Every container has `[Container: technology]` and a real description; software systems carry no technology |
 | L2 Service Discovery | `c4-rules/01`, section 3 | One arrow from the group ("Registers on start-up and sends heartbeats"), one from the gateway ("Looks up healthy instances"), the two group sentences in the legend |
-| Database ownership and shards | BE-U03, O4, MI-7 | Every database and cache has arrows from its owner only; one cylinder per shard, shard key in the description |
+| Database ownership and shards | BE-U03, O4, MI-7 | Each service's database and cache has arrows from its owner only. Rate Limit Store and Token Revocation Store are shared infrastructure stores: the API Gateway reads and writes the Rate Limit Store, Identity Service writes the Token Revocation Store, and the gateway and the Microservices group read it (`c4-rules/02`, section 2.1). One cylinder per shard, shard key in the description |
 | Instances | MI-1 to MI-9 | One box per container; "Runs 2 instances" on Identity Service and Review Service only |
 | Arrows | Section 5 (12), `c4-rules/03` section 3 | 58 arrows, each with a verb label; REST, WebSocket, Kafka and external lines name the protocol; database and cache lines give the purpose only |
 | Kafka | `c4-rules/03`, section 3 | No broker box; every Kafka arrow lists its topics; request and response are opposite arrows |
@@ -158,13 +158,13 @@ The Property Management System is shared by Squad 9 and its partner squad, Squad
 |---|---|
 | API Gateway | One entry for routing, rate limits and the first token check |
 | Service Discovery | Services register with Eureka; the gateway looks up healthy instances |
-| Database per Service | Each database and cache connects only to its owner |
+| Database per Service | Each service's database and cache connects only to its owner. Rate Limit Store and Token Revocation Store are shared infrastructure stores, not the database of one service (section 7) |
 | Sharding with a directory | Review Routing Database and Identity Directory Database say which shard holds a row |
 | Cache-aside | Search Cache, Review Cache, Premium Cache |
 | Publish-subscribe | `cp.*` events between CP services |
 | Request-reply over Kafka | Paired `.request` and `.response` topics with the Provider Portal and the PMS, matched by `correlationId` |
 | Transactional Outbox | The outbox in the Order Database and the review shards |
-| Saga | Order Service pays first, then books; it refunds its own capture when the booking is rejected (contract, K63) |
+| Saga | Order Service pays first, then books; it refunds its own capture when the booking is rejected (contract, K63). The quote holds no room (K67), a flow the lecturer accepted in thread 8 on 26/11 ("either way is acceptable"): if the Provider Portal or the PMS answers `NOT_ENOUGH_ROOMS` or `QUOTE_EXPIRED` after the capture, Order Service refunds the customer, whose bank may return the money hours or a day later, and the platform loses the capture fee (3.98 USD on a 100 USD booking, PayPal spike, PR #89) |
 
 Interview question (K41): *Which design patterns does this diagram show, and where?* Answer from the table, starting with the element on the diagram.
 
@@ -177,6 +177,7 @@ Interview question (K41): *Which design patterns does this diagram show, and whe
 | 3 | Identity boxes: 2 instances, Identity Directory Database, two account shards, Avatar Storage on MinIO | They come from the bounded-context proposal, B8 and the conventions' object key pattern, not from T15 or T16 | T16 confirms; the shard count follows the country-to-shard table of B8 |
 | 4 | Partner squad's cities | The PMS plan has no operation that lists them (T25, search-service open point 1) | T65 adds it; no new arrow is needed, it travels on the Search Service and PMS arrows |
 | 5 | Order Service REST arrow for PP-API-09 | Proposed here to repair a missing outcome | T03 confirms |
+| 6 | What PMS search returns for availability | The PMS keeps static room data only (PM6), but the `pms.search.*` topics reuse the `rs.search.*` types (K64), whose responses carry `availableQuantity` for the requested stay and `lowestPricePerNight`. Without an answer, CP could show partner rooms as available for dates nobody checked (Quân's review, #93 point 1 and `pms-master` PR #3 point 2) | Decided once for T25, the PMS plan (T64) and the PMS contract (T65). The answers raised so far change the fields of the search result, not the arrows on this diagram |
 
 ## 🔗 Liên kết kiến thức
 - [[c4-rules/01-c4-modeling-rules|C4 Modeling Rules]]

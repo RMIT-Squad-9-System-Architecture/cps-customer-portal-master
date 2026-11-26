@@ -11,10 +11,9 @@ aliases: [C4 Architecture Documents]
 
 ## 📚 Danh sách
 
-Chưa có tài liệu C4 được lưu.
-
 | # | Tài liệu | Nội dung |
 |---|---|---|
+| 01 | [[technical-documents/c4/01-container-backend\|Container Diagram: Backend (Microservices)]] | T27, bản nháp: sáu microservice, API Gateway, Service Discovery, database và shard, Redis, PP, PMS và hệ ngoài; file Excalidraw `01-container-backend.excalidraw.md` |
 
 ## 🔗 Liên kết kiến thức
 - [[knowledge/w1/03-c4-model/00-index|C4 Model Knowledge]]

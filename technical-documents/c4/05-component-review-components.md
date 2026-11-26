@@ -62,7 +62,7 @@ Boundaries, outer to inner: `Frontend [Software System]`, `Review Components [Co
 | My Review List | My Review Card | Uses as the item template | S02, S04 |
 | Provider Review List | Headless Components | Passes the review loader and the Review Card template | M03, FE-U01 |
 | My Review List | Headless Components | Passes the my reviews loader and the My Review Card template | S02, FE-U01 |
-| Review Form | Headless Components | Passes the star and option templates, options, filter keys, limits, loading state | M01, M02 |
+| Review Form | Headless Components | Passes the star and option templates, options, limits, loading state | M01, M02 |
 | Rating Statistics, Review Card, My Review Card, Review Form | Reusable | Uses atomic UI elements | All |
 | Provider Review List | useProviderReviews | Gets the statistics and the review loader | M03 |
 | My Review List | useMyReviews | Gets the review loader, deletes a review | S02, S04 |
@@ -115,12 +115,12 @@ The eight endpoints are the official list in T35 section 5 (K58). The gateway ro
 
 1. The customer starts from the provider page or from a booking in the **Not Reviewed** group of the Bookings page (CP-BOOK-S02). **Page** renders **Review Form** for that provider.
 2. **useReviewEligibility** asks **Security** whether the customer is signed in (Security reads the session held in **State Management**), then asks **Review Submission API** for eligibility (`GET /eligibility`). The form shows "Write a review" only when the customer is eligible.
-3. **useReviewForm** gets the 18 preset options (`GET /preset-options`). **Review Form** passes its star and option templates, the options, the filter key of each subcategory and the limit 2 to **Headless Components** (Star Rating, Option Picker).
+3. **useReviewForm** gets the 18 preset options (`GET /preset-options`). For each subcategory, **useReviewForm** keeps only the two preset options of the star group of its score (1–2, 3 or 4–5), so the rule of CP-RATING-M02 stays in this module. **Review Form** passes its star and option templates, these options and the limit 2 to **Headless Components** (Star Rating, Option Picker).
 4. The customer enters the Overall score, optional subcategory scores, preset options and comment, then submits. **useReviewForm** validates the form: Overall 1 to 5 is required, each option matches the star group of its subcategory, at most two options per subcategory, comment up to 1,000 words.
 5. **Review Submission API** reads the base URL from **URL Config** and sends `POST /api/review/reviews` through **HttpUtil** to **Backend** [REST over HTTPS, JSON].
 6. Backend side: API Gateway, review-service, eligibility from PP through `rs.booking.eligibility.request` (T35, T27). Not drawn here.
 
-**Edit or delete an own review** (CP-RATING-S02, S04): **My Review List** passes its loader and **My Review Card** to the headless list. Delete calls `useMyReviews`, which sends `DELETE` and reloads the list. Edit opens the edit route with the selected review; **Page** renders **Review Form** with it, and **useReviewForm** saves with `PUT`. The backend has no `GET /reviews/{reviewId}`, so the review travels in the route state: if the customer reloads the edit page, the state is gone and the page returns to My Reviews (open point 5).
+**Edit or delete an own review** (CP-RATING-S02, S04): **My Review List** passes its loader and **My Review Card** to the headless list. The headless list gives each card its item and a `reload` function. Delete calls `useMyReviews`, which sends `DELETE`; the card then calls `reload` to refresh the list. Edit opens the edit route with the selected review; **Page** renders **Review Form** with it, and **useReviewForm** saves with `PUT`. The backend has no `GET /reviews/{reviewId}`, so the review travels in the route state: if the customer reloads the edit page, the state is gone and the page returns to My Reviews (open point 5).
 
 ## 4. Design justification
 

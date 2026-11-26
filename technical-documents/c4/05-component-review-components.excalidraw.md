@@ -205,7 +205,7 @@ Passes the my reviews loader and
 the My Review Card template ^REqd5NM1
 
 Passes the star and option templates,
-options, filter keys, limits, loading state ^rBijMkxn
+options, limits, loading state ^rBijMkxn
 
 Includes and passes
 the statistics ^m7mNOcvv
@@ -5246,8 +5246,8 @@ calls elsewhere. ^r2qZk1in
 			"updated": 1795697196183,
 			"link": null,
 			"locked": false,
-			"text": "Passes the star and option templates,\noptions, filter keys, limits, loading state",
-			"originalText": "Passes the star and option templates,\noptions, filter keys, limits, loading state",
+			"text": "Passes the star and option templates,\noptions, limits, loading state",
+			"originalText": "Passes the star and option templates,\noptions, limits, loading state",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -5258,7 +5258,7 @@ calls elsewhere. ^r2qZk1in
 			"index": "b0j",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "Passes the star and option templates,\noptions, filter keys, limits, loading state",
+			"rawText": "Passes the star and option templates,\noptions, limits, loading state",
 			"labelPosition": null,
 			"baseFontSize": null
 		},

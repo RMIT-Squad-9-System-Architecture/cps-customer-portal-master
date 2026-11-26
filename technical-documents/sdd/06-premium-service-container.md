@@ -1,0 +1,191 @@
+---
+tags: [sdd, container, premium-service, milestone-1, pps]
+aliases: [Premium Service Container, T10]
+status: in-review
+---
+# 📦 Premium Service — Container Description (T10)
+
+> [!abstract] Summary
+> Input for the backend container diagram (T27). premium-service is a Spring Boot microservice that owns CP SRS section 2.5. It sells the annual Premium plan, ends it at expiry, lets admins manage regional events, and lets active Premium customers favorite events. It sends each favorite to the Provider Portal and forwards PP's suggestions as notifications, while order-service receives every Premium change and notification-service receives notification requests. One PostgreSQL database owns all of its data, and one Redis cache holds the published event list. At Ultimo, PP traffic uses Kafka; the REST and WebSocket variants at Simplex and Medium are recorded in section 8. Data model: [[technical-documents/sdd/05-premium-service-data-model|T09]].
+
+**Navigation:** ⬆ [[technical-documents/sdd/00-index|SDD]] · Issue: cps-customer-portal-master#11 · Diagram that uses this note: T27 (#28)
+
+## Contents
+1. Box on the backend container diagram
+2. Responsibility
+3. Technology and data stores
+4. Instances
+5. HTTP endpoints and token checks
+6. Kafka topics
+7. Connections to PP and external systems
+8. Behaviour per integration level
+9. Relationships for the container diagram
+10. Open points
+11. Consistency check
+
+## 1. Box on the backend container diagram
+
+```text
+Premium Service
+[Container: Spring Boot]
+
+Sells the annual Premium plan, manages regional events and favorites, and forwards event suggestions from the Provider Portal.
+```
+
+The name and label are copied exactly onto T27. The Security Filter is a component and is drawn only on the backend component diagram of premium-service (T11), not on this container box. No instance count is written in the box (MI-5 in `c4-rules/03`); see section 4.
+
+## 2. Responsibility
+
+premium-service owns the Premium and Event block of CP SRS section 2.5. It:
+
+1. sells the USD 100 annual Premium plan through PayPal and activates it only after a successful capture (CP-SUB-S01);
+2. ends Premium at annual expiry with a daily job and asks for the expiry email (CP-SUB-S02);
+3. lets admins create, edit, archive and restore regional events, using only cities that PP supports (CP-EVENT-S01);
+4. lets active Premium customers favorite events, sends every favorite to PP, and receives PP's suggestions of the two best-rated providers (CP-EVENT-M01, CP-EVENT-M02, CP-EVENT-U01, CP-EVENT-U02);
+5. forwards a suggestion only if the favorite still exists and Premium is still active, and publishes each Premium change so order-service can request discounted quotes (CP-EVENT-U02, N3).
+
+| Does not | Owner |
+|---|---|
+| Own bookings, payments for bookings or escrow | order-service (R2-A) |
+| Own reviews or rating statistics | review-service; PMS rating sharing is also review-service (K57) |
+| Own email delivery or the WebSocket connection to the browser | notification-service |
+| Store customer profiles or issue tokens | identity-service; `accountId` and `role` arrive as JWE claims (N1) |
+| Connect to the PMS | K36, K57 and K61 name search-service and order-service for CP |
+
+## 3. Technology and data stores
+
+| Item | Choice |
+|---|---|
+| Runtime | Spring Boot 3 on Java 21: Spring Web, Spring Security, Spring Data JPA, Spring Kafka, Spring scheduling for the expiry job, Flyway per database |
+| Payment client | Shared `payment-client` library, also used by order-service, calling PayPal Orders v2 (R2-A) |
+| Partner client at Medium | Spring WebSocket STOMP client for the suggestion pushed by PP; recorded in section 8, never drawn as an arrow on the Ultimo container diagram |
+| Database | `Premium Database [Container: PostgreSQL Database]`, owned only by premium-service with its own connection string `PREMIUM_DB_URL` (BE-U03). It holds memberships, premium purchases, regional events, favorites, PP suggestions, the copy of supported cities, `outbox_message` and `processed_message` (T09). One database, no shard, because Premium data is not the Primary Resource (BE-M07) |
+| Cache | `Premium Cache [Container: Redis]`: `premium:events:published`, a JSON list of published events with a 5-minute expiry, deleted when an admin creates, edits, archives or restores an event (BE-M08, T09 section 5) |
+| Token revocation | `Token Revocation Store [Container: Redis]`, the dedicated instance owned by identity-service (CP-LOGIN-M04, K59); premium-service only reads it |
+| Discovery | Registers with `Service Discovery [Container: Eureka]` using credentials and sends heartbeats (BE-U06) |
+
+The Redis names follow K59 and must match T26 and T27 exactly.
+
+## 4. Instances
+
+No SRS requirement or architecture decision fixes a number of instances for premium-service, so the box carries no count (MI-5). The service follows the group-level arrows on T27: it registers with Service Discovery on start-up and sends heartbeats, and the API Gateway looks up a healthy instance before routing. If the team later chooses two instances, the count is added to the box description, the component diagram (T11) and the design discussion together (MI-9).
+
+## 5. HTTP endpoints and token checks
+
+Gateway route: `/api/premium/**` (K58). The endpoint paths below are proposed until the frontend owners (T37, T38) and the gateway owner (T26) confirm them.
+
+| Method | Path | Who | Purpose | Requirement |
+|---|---|---|---|---|
+| `GET` | `/api/premium/membership` | Customer | Current tier and `validUntil` | CP-SUB-S01, CP-SUB-S02 |
+| `POST` | `/api/premium/purchases` | Customer | Create a PayPal order for USD 100 | CP-SUB-S01 |
+| `POST` | `/api/premium/purchases/{purchaseId}/capture` | Customer | Capture after approval and activate Premium | CP-SUB-S01 |
+| `GET` | `/api/premium/events` | Active Premium customer | List published events | CP-EVENT-S01 |
+| `GET` | `/api/premium/events/{eventId}` | Active Premium customer | Read the full description of one event | CP-EVENT-S01 |
+| `POST` | `/api/premium/events/{eventId}/favorite` | Active Premium customer | Add a favorite | CP-EVENT-M01, CP-EVENT-U01 |
+| `DELETE` | `/api/premium/events/{eventId}/favorite` | Active Premium customer | Remove a favorite | CP-EVENT-M01 |
+| `GET` | `/api/premium/favorites` | Active Premium customer | Favorites with suggestions, also for a customer who was offline | CP-EVENT-M03, C6 |
+| `GET`, `POST` | `/api/premium/admin/events` | Admin | List and create events | CP-EVENT-S01 |
+| `PUT`, `DELETE` | `/api/premium/admin/events/{eventId}` | Admin | Edit or archive an event | CP-EVENT-S01 |
+| `POST` | `/api/premium/admin/events/{eventId}/restore` | Admin | Restore an archived event to `PUBLISHED` | CP-EVENT-S01 |
+
+Token check, following O2 in `c4-rules/01` and K32:
+
+| Step | Who | Check |
+|---|---|---|
+| 1 | API Gateway | Decrypts the JWE, checks expiry and revocation in `Token Revocation Store`, then routes `/api/premium/**` |
+| 2 | Premium Security Filter inside premium-service | Checks the JWE and revocation again, then reads `accountId` and `role` from the claims. Role `ADMIN` for `/api/premium/admin/**`, role `CUSTOMER` for the other paths |
+| 3 | Event logic | For `/api/premium/events/**` and `/api/premium/favorites`, reads the active-Premium state from `Premium Database` in the same request. A favorite is accepted only while Premium is active (CP-EVENT-M01) |
+
+The filter is a component on T11, not a separate container on T27. Requests authenticated with a partner API key do not reach premium-service: the Provider Portal enters CP through the gateway's partner route (`/api/v1/partner`) at Simplex and Medium, and the event flow at Ultimo runs over Kafka, as section 8 describes.
+
+## 6. Kafka topics
+
+Topic names come from the API contract. Topics shared with PP keep the `rs.` prefix; internal CP topics use `cp.<domain>.<event>` (K52). CP creates both event topics with three partitions; each internal `cp.*` topic is created by its receiving service, not by premium-service (K54).
+
+| Direction | Topic | Key | Payload | Created by | Purpose |
+|---|---|---|---|---|---|
+| Publishes to PP | `rs.event.favorite` | `eventId` | `EventFavorite` with `favoriteId`, `action` (`ADDED` or `REMOVED`), event fields, `favoritedAt` and `searchLink` | premium-service, as agreed for both event topics | CP-EVENT-U01; an admin date change resends `ADDED` with the new dates |
+| Consumes from PP | `rs.event.notification` | `eventId` | `EventSuggestion` with `favoriteId`, `providers` and `generatedAt` | premium-service | CP-EVENT-U02; a dedicated consumer stores the suggestion in `event_suggestion_replica` and requests a notification only when the favorite is still active and Premium is still valid |
+| Publishes to order-service | `cp.membership.changed` | `customerId` | `customerId`, `tier`, `validUntil`, plus `reason` (`PURCHASED` or `EXPIRED`) and `changedAt` as proposed additions | order-service (K54) | N3: order-service keeps `membership_replica` for discounted quotes |
+| Publishes to notification-service | `cp.notification.requested` | `customerId` | `recipientId`, `type` (`EVENT_SUGGESTION` or `MEMBERSHIP_EXPIRED`), `channel` (`IN_APP` or `EMAIL`), `email`, `premiumValidUntil`, `title` and `data`, as proposed | notification-service (K54) | CP-EVENT-M03 and the expiry email of CP-SUB-S02; `premiumValidUntil` lets notification-service drop a suggestion that is stale when displayed (C6) |
+
+Every published message is first written to `outbox_message` in the same transaction as the business change (K51). The consumer of `rs.event.notification` records each envelope `messageId` in `processed_message`, because delivery is at least once (T09 section 4). PP owns the dead-letter topic `rs.event.favorite.dlt` and reads it (R-09); premium-service does not publish to it or draw an arrow to it.
+
+## 7. Connections to PP and external systems
+
+| With | Purpose | Protocol at Ultimo | Earlier levels |
+|---|---|---|---|
+| Provider Portal | Send a favorite and receive a suggestion | `[Kafka over SASL, rs.event.favorite]` out; `[Kafka over SASL, rs.event.notification]` in | `[REST over HTTPS, JSON]` at Simplex and Medium; at Medium the answer arrives by `[WebSocket, JSON]` and can be fetched again with `GET {PP}/event-suggestions/{favoriteId}` (R-08) |
+| Provider Portal | Refresh the supported cities used to validate events | `[REST over HTTPS, JSON]` to `GET {PP}/locations/cities` once per day | Same; PP-API-01 stays REST at every level (K17) |
+| Provider Portal | Security and rate limits | Each subsystem has its own SASL/SCRAM user and topic ACLs; CP is limited to 5 event-suggestion requests per second (R-12) | At Simplex and Medium the partner key is checked at the gateway |
+| PayPal sandbox | Create, approve and capture the Premium payment | `[REST over HTTPS, JSON]` through the shared `payment-client` | Same |
+| Order Service | Tell order-service that Premium was bought or expired | `[Kafka, cp.membership.changed]` | Same internal topic at every level (BE-U02) |
+| Notification Service | Ask for the in-app suggestion notification and the expiry email | `[Kafka, cp.notification.requested]` | Same internal topic at every level |
+| PMS | None | No connection. K57 gives PMS rating sharing to review-service, and K61 gives CP only Listing Search and Booking Relay in the PMS | No connection |
+
+premium-service sends no email itself and opens no WebSocket to the browser; notification-service owns both.
+
+## 8. Behaviour per integration level
+
+| Level | Favorite to PP | Suggestion back |
+|---|---|---|
+| Simplex | `POST {PP}/event-suggestions` over REST; a PP mock is allowed | In the `200` response |
+| Medium | The same REST call, answered with `202 Accepted` | A STOMP message on `/topic/partner/event-suggestions`, matched by `favoriteId`; a missed message is fetched with `GET {PP}/event-suggestions/{favoriteId}` (R-08) |
+| Ultimo, the designed level | `rs.event.favorite` | `rs.event.notification`, published immediately or at the 60-day mark before the event (CP-EVENT-U03, K13) |
+
+The recovery path is confirmed in `pp-provided/03-event-suggestions.md`: `GET {PP}/event-suggestions/{favoriteId}` returns `404 SUGGESTION_NOT_READY` until PP has generated the suggestion, so a retry after the `202` is safe.
+
+The container diagram shows the chosen level, Ultimo, so the Medium WebSocket is described here and in T11's note but is not drawn as an arrow on T27 (ARCH-D06).
+
+## 9. Relationships for the container diagram
+
+| From | To | Label |
+|---|---|---|
+| API Gateway | Premium Service | Routes `/api/premium/**` `[REST over HTTPS, JSON]` |
+| Premium Service | Service Discovery | Registers on start-up and sends heartbeats `[REST, JSON]` (via the Microservices group) |
+| Premium Service | Premium Database | Reads/writes memberships, purchases, events, favorites, suggestions, the city copy and the outbox |
+| Premium Service | Premium Cache | Reads/writes the published event list |
+| Premium Service | Token Revocation Store | Checks token revocation (via the Microservices group) |
+| Premium Service | Provider Portal | Sends event favorites `[Kafka over SASL, rs.event.favorite]` |
+| Provider Portal | Premium Service | Publishes event suggestions `[Kafka over SASL, rs.event.notification]` |
+| Premium Service | Provider Portal | Gets supported cities `[REST over HTTPS, JSON]` |
+| Premium Service | Order Service | Publishes membership changes `[Kafka, cp.membership.changed]` |
+| Premium Service | Notification Service | Requests event and expiry notifications `[Kafka, cp.notification.requested]` |
+| Premium Service | PayPal | Creates and captures Premium payments `[REST over HTTPS, JSON]` |
+
+No Kafka broker box and no PMS arrow. The two group-level arrows to Service Discovery and Token Revocation Store are drawn once on T27, in the wording of `c4-rules/02` section 2.1; the rows above only state that premium-service uses them.
+
+## 10. Open points
+
+| # | Point | Proposed handling |
+|---|---|---|
+| 1 | The endpoint paths in section 5 are not agreed by the team | `/api/premium/**` follows K58. Confirm the paths with Lam (T26) and the frontend owners (T37, T38) before T27 is drawn |
+| 2 | Payload fields of the two internal events | T09 fixes `customerId`, `tier` and `validUntil`; `reason`, `changedAt` and the notification fields are proposals. Cross-check with Dat (T02, T03) and Lam (T25) during Staging |
+| 3 | Source of `membership.contact_email` | T09 left this open with the identity-service owner; the expiry email cannot be sent until it is confirmed |
+| 4 | Instance count | MI-5 says to omit it; add it only if the team agrees to run more than one instance |
+
+## 11. Consistency check
+
+| ID | Check | Source | Result |
+|---|---|---|---|
+| CC-01 | One service owns Premium and Event; name and label `Premium Service [Container: Spring Boot]` | Bounded-context split A, R1-A; `c4-rules/02` 2.1 | Same |
+| CC-02 | Payment stays in the service that is paid; shared client library, no payment-service | R2-A, K15 | Same |
+| CC-03 | No PMS connection for premium-service | K36, K57, K61 | Same |
+| CC-04 | order-service receives `cp.membership.changed`; notification-service receives `cp.notification.requested` | N3, N7, R4-A, K52 | Same |
+| CC-05 | Gateway checks the token first and the Security Filter checks again | O2, K32 | Same |
+| CC-06 | Both event topics and their payload names match the contract; `rs.event.favorite.dlt` stays with PP | `02-kafka-topics.md`, `cp-provided/03-regional-event-topics.md`, `pp-provided/03-event-suggestions.md`, R-08, R-09 | Same |
+| CC-07 | Internal topics use `cp.` prefixes, three partitions, and are created by the receivers | K52, K54, contract 8.4 | Same |
+| CC-08 | Redis boxes are `Premium Cache` and `Token Revocation Store` | K59, T09 section 5 | Same |
+| CC-09 | Single gateway prefix `/api/premium/**` | K58 | Same |
+| CC-10 | Database name, tables, cache key and topic key match the data model | [[technical-documents/sdd/05-premium-service-data-model\|T09]] | Same |
+
+## 🔗 Liên kết kiến thức
+- [[technical-documents/sdd/05-premium-service-data-model|Premium service data model (T09)]]
+- [[technical-documents/sdd/00-index|Software Design Description]]
+- [[c4-rules/01-c4-modeling-rules|C4 modeling rules (O2)]]
+- [[c4-rules/02-c4-level-rules|C4 level rules]]
+- [[design-rationales/architecture-design-rationales/02-cp-bounded-context-proposal|Bounded-context proposal]]
+- [[design-rationales/architecture-design-rationales/03-be-component-diagram-selection|Component diagram selection]]
+- [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions|Integration and payment positions]]
+- [[design-rationales/01-decisions-log|Decisions Log]]
+- [[group-contract/01-board-rules-and-definition-of-done|Board rules and Definition of Done]]

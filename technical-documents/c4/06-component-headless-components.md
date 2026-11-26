@@ -29,7 +29,7 @@ Boundaries, outer to inner: `Frontend [Software System]`, `Headless Components [
 |---|---|---|---|---|
 | Headless List | `[Component: React]` | Shows a list of items with the item template it is given | Headless List group, top left | CP-RATING-M03, S02; FE-U01 |
 | Status View | `[Component: React]` | Shows a loading or error state from the values it is given | In the boundary, outside the groups (shared by Headless List and Review Form) | All review screens |
-| useListData | `[Component: React]` | Calls the loader it is given; returns items, loading and error, and a reload function | Headless List group, bottom | CP-RATING-M03, S02, S04 |
+| useListData | `[Component: React]` | Calls the given loader; returns items, loading, error and reload | Headless List group, bottom | CP-RATING-M03, S02, S04 |
 | Star Rating | `[Component: React]` | Shows 1 to 5 stars with the template it is given, or a default star | Star Rating group, top | CP-RATING-S02, M01 |
 | useStarRating | `[Component: React]` | Holds the value, hover and keyboard input | Star Rating group, bottom | CP-RATING-S02, M01 |
 | Option Picker | `[Component: React]` | Shows the choices it is given and marks the selected ones | Option Picker group, top left | CP-RATING-M02 |

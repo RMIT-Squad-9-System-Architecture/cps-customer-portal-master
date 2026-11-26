@@ -43,7 +43,7 @@ One message for one customer, whatever the channel. In-app rows are the inbox.
 | Key | Column | Type | Rule |
 |---|---|---|---|
 | PK | `notification_id` | `UUID` | |
-| RF | `customer_id` | `UUID` | The customer who receives it; dashed line to the stub `customer` of identity-service. Index `(customer_id, status, created_at DESC)` for the inbox |
+| RF | `customer_id` | `UUID` | The customer who receives it (`customerId` of the event, `recipientId` in `cp.notification.requested`); dashed line to the stub `customer` of identity-service. Index `(customer_id, status, created_at DESC)` for the inbox |
 | | `channel` | `ENUM(EMAIL, IN_APP)` | |
 | | `type` | `ENUM(ACCOUNT_ACTIVATION, ACCOUNT_LOCKED, BOOKING_CONFIRMED, BOOKING_CANCELLED, EVENT_SUGGESTION, MEMBERSHIP_EXPIRED)` | One value per kind of message (section 4); a new kind adds a value |
 | | `title` | `VARCHAR(200)` | Text of the bell entry or the email subject |
@@ -53,7 +53,7 @@ One message for one customer, whatever the channel. In-app rows are the inbox.
 | | `source_topic` | `VARCHAR(120)` | Kafka topic of the event |
 | | `source_message_id` | `UUID` | Envelope `messageId` of the event, for tracing |
 | | `status` | `ENUM(PENDING, SENT, DELIVERED, READ, FAILED, DROPPED)` | State machine in section 7 |
-| | `premium_valid_until` | `DATE NULL` | Only for `EVENT_SUGGESTION`: the customer's `validUntil` when premium-service asked for the notification. A suggestion still waiting after that date is dropped (CP-EVENT-U02) |
+| | `premium_valid_until` | `DATE NULL` | Only for `EVENT_SUGGESTION`: `premiumValidUntil` of the request, the customer's `validUntil` when premium-service asked for the notification. A suggestion still waiting after that date is dropped (CP-EVENT-U02) |
 | | `created_at` | `TIMESTAMPTZ` | |
 | | `delivered_at` | `TIMESTAMPTZ NULL` | When the email provider accepted the email, or when the in-app notification reached the customer |
 | | `read_at` | `TIMESTAMPTZ NULL` | When the customer opened it |
@@ -88,7 +88,7 @@ The address and retry state of one email. Only `EMAIL` rows have one.
 
 ## 4. Kafka events and replicated data
 
-notification-service consumes five CP-internal event topics in the consumer group `cp-notification`. Under K54 the consumer creates `cp.*` topics, so notification-service creates all five, with 3 partitions each. The payload fields are what this data model needs; the producers' owners confirm them in T03, T10 and T16.
+notification-service consumes five CP-internal event topics in the consumer group `cp-notification`. Under K54 the consumer creates `cp.*` topics, so notification-service creates all five, with 3 partitions each. The payload of `cp.notification.requested` uses the field names of T10 (PR #91). The payloads of the other four topics are what this data model needs; the owners of T03 and T16 confirm them.
 
 | Topic | Producer | Key | Fields used | Rows created |
 |---|---|---|---|---|
@@ -96,7 +96,7 @@ notification-service consumes five CP-internal event topics in the consumer grou
 | `cp.account.locked` | identity-service | `customerId` | `customerId`, `email`, `lockedUntil`, `resetUrl` | `EMAIL`, `ACCOUNT_LOCKED`, and one `email_delivery` (C1, CP-LOGIN-M02) |
 | `cp.order.confirmed` | order-service | `orderId` | `orderId`, `bookingId`, `customerId`, `guestEmail`, the stay and the total | `EMAIL`, `BOOKING_CONFIRMED`, and one `email_delivery` (CP-MONEY-S01) |
 | `cp.order.cancelled` | order-service | `orderId` | `orderId`, `bookingId`, `customerId`, `cancelledBy`, `reason`, `funds` | `IN_APP`, `BOOKING_CANCELLED`, pushed in real time (CP-MONEY-M02, CP-MONEY-U02) |
-| `cp.notification.requested` | premium-service | `customerId` | For an event: the `EventSuggestion` data and `validUntil`. For expiry: `email` and `validUntil` | `IN_APP`, `EVENT_SUGGESTION` (CP-EVENT-M03, CP-EVENT-U02), or `EMAIL`, `MEMBERSHIP_EXPIRED` with one `email_delivery` (CP-SUB-S02) |
+| `cp.notification.requested` | premium-service | `customerId` | `recipientId`, `type`, `channel`, `email`, `premiumValidUntil`, `title` and `data` (T10). For an event, `data` holds the `EventSuggestion`; for expiry, `email` is the address | `IN_APP`, `EVENT_SUGGESTION` (CP-EVENT-M03, CP-EVENT-U02), or `EMAIL`, `MEMBERSHIP_EXPIRED` with one `email_delivery` (CP-SUB-S02) |
 
 Idempotent consumer: for every message, `(message_id, consumer_group)` is inserted into `processed_message` in the same transaction as the `notification` row, so a redelivered event creates nothing new (conventions, section 7). No `outbox_message`: notification-service publishes no event.
 
@@ -168,12 +168,12 @@ notification-service exposes no partner API. The contract matters only where a s
 
 | # | Point | Why it matters | Proposed handling |
 |---|---|---|---|
-| 1 | Payload fields of the five topics | The producers' owners write the events (T03 order, T10 premium, T16 identity) | The fields in section 4 are what this model needs; T36 checks the seams when the five data models are side by side (K56) |
+| 1 | Payload fields of the four `cp.account.*` and `cp.order.*` topics | The producers' owners write the events (T03 order, T16 identity). T10 (PR #91) already gives the fields of `cp.notification.requested`, and section 4 uses its names | The fields in section 4 are what this model needs; the owners of T03 and T16 confirm them, and T36 checks the seams when the five data models are side by side (K56) |
 | 2 | Name of the identity-service table | The stub uses `customer` until T15 names the real table (conventions, section 8) | Rename the stub when T15 is merged |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/04-data-model-conventions|Data model conventions of the squad]]
 - [[technical-documents/sdd/01-review-service-data-model|Review service data model (T34), the CP example]]
-- [[technical-documents/sdd/06-search-service-data-model|Search service data model (T25)]]
+- [[technical-documents/sdd/07-search-service-data-model|Search service data model (T25)]]
 - [[design-rationales/architecture-design-rationales/02-cp-bounded-context-proposal|Bounded-context proposal (R4, N7)]]
 - [[design-rationales/01-decisions-log|Decisions Log (C1, C6, K45, K49, K54)]]

@@ -135,6 +135,6 @@ Every cached value is the whole contract object, stored as JSON with the contrac
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/04-data-model-conventions|Data model conventions of the squad]]
 - [[technical-documents/sdd/01-review-service-data-model|Review service data model (T34), the CP example]]
-- [[technical-documents/sdd/07-notification-service-data-model|Notification service data model (T25)]]
+- [[technical-documents/sdd/08-notification-service-data-model|Notification service data model (T25)]]
 - [[design-rationales/architecture-design-rationales/02-cp-bounded-context-proposal|Bounded-context proposal (R3)]]
 - [[design-rationales/01-decisions-log|Decisions Log (K37, K44, K49, K50, K61, K64)]]

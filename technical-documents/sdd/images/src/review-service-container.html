@@ -49,12 +49,12 @@
     <rect x="973" y="381" width="316" height="30" fill="#ffffff"/>
     <text x="977" y="392" fill="#333333" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="start">Reports reviewed and archived reviews</text>
     <text x="977" y="406" fill="#333333" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="start">[Kafka over SASL, cp.review.created, cp.review.archived]</text>
-    <rect x="994" y="88" width="353" height="30" fill="#ffffff"/>
-    <text x="1170" y="99" fill="#333333" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Requests rating summaries of shared providers (proposed)</text>
-    <text x="1170" y="113" fill="#333333" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">[Kafka, pms.rating.summaries.request]</text>
-    <rect x="1049" y="128" width="242" height="30" fill="#ffffff"/>
-    <text x="1170" y="139" fill="#333333" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Returns rating summaries (proposed)</text>
-    <text x="1170" y="153" fill="#333333" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">[Kafka, pms.rating.summaries.response]</text>
+    <rect x="1042" y="88" width="256" height="30" fill="#ffffff"/>
+    <text x="1170" y="99" fill="#333333" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Requests rating summaries and reviews</text>
+    <text x="1170" y="113" fill="#333333" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">[Kafka over SASL, pms.rating.*.request]</text>
+    <rect x="1039" y="128" width="262" height="30" fill="#ffffff"/>
+    <text x="1170" y="139" fill="#333333" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Returns rating summaries and reviews</text>
+    <text x="1170" y="153" fill="#333333" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">[Kafka over SASL, pms.rating.*.response]</text>
     <rect x="1024" y="173" width="291" height="30" fill="#ffffff"/>
     <text x="1170" y="184" fill="#333333" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Requests rating statistics, summaries, reviews</text>
     <text x="1170" y="198" fill="#333333" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">[Kafka over SASL, rs.rating.*.request]</text>
@@ -140,12 +140,12 @@
     <text x="791.0" y="734" fill="#ffffff" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Reviews; shard key</text>
     <text x="791.0" y="748" fill="#ffffff" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">providerId</text>
     <rect x="908" y="650" width="190" height="110" rx="8" fill="#438dd5" stroke="#3c7fc0" stroke-width="1.2"/>
-    <text x="1003.0" y="676" fill="#ffffff" font-size="14" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Cache</text>
+    <text x="1003.0" y="676" fill="#ffffff" font-size="14" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Review Cache</text>
     <text x="1003.0" y="693" fill="#ffffff" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">[Container: Redis]</text>
     <text x="1003.0" y="716" fill="#ffffff" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Shard lookups and rating</text>
     <text x="1003.0" y="730" fill="#ffffff" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">statistics</text>
     <rect x="1120" y="650" width="190" height="110" rx="8" fill="#438dd5" stroke="#3c7fc0" stroke-width="1.2"/>
-    <text x="1215.0" y="676" fill="#ffffff" font-size="14" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Token Revocation</text>
+    <text x="1215.0" y="676" fill="#ffffff" font-size="14" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Token Revocation Store</text>
     <text x="1215.0" y="693" fill="#ffffff" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">[Container: Redis]</text>
     <text x="1215.0" y="716" fill="#ffffff" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Revoked JWEs; owned by</text>
     <text x="1215.0" y="730" fill="#ffffff" font-size="11" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">identity-service</text>
@@ -166,7 +166,7 @@
     <text x="36" y="906" fill="#333333" font-size="12" font-family="Helvetica, Arial, sans-serif">A Partner system is the subsystem of the other team in the squad.</text>
     <text x="36" y="924" fill="#333333" font-size="12" font-family="Helvetica, Arial, sans-serif">The Kafka broker is not drawn. An arrow labelled [Kafka, &lt;topic&gt;] is a message on that topic.</text>
     <text x="36" y="942" fill="#333333" font-size="12" font-family="Helvetica, Arial, sans-serif">[Kafka over SASL, &lt;topic&gt;]: the client uses its own SASL/SCRAM user, and topic ACLs allow only its topics (API contract, conventions section 3).</text>
-    <text x="36" y="960" fill="#333333" font-size="12" font-family="Helvetica, Arial, sans-serif">Arrows to PMS are proposed until the PMS contract is agreed (K36).</text>
+    <text x="36" y="960" fill="#333333" font-size="12" font-family="Helvetica, Arial, sans-serif">The arrows to the PMS are agreed by CP and PP (K57); their topic names (K64) and the PMS's SASL/SCRAM user (K62) wait for Squad 10 in the PMS contract.</text>
     <text x="36" y="978" fill="#333333" font-size="12" font-family="Helvetica, Arial, sans-serif">Preview for T35 only: the submitted backend container diagram is T27, drawn in Excalidraw with all six services.</text>
   </svg>
 </body></html>

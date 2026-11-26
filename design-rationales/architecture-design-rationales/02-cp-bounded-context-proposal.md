@@ -229,7 +229,7 @@ Mô tả đầy đủ của từng điểm nằm ở [[sandbox/planning/plan-mil
 |---|---|---|
 | E1 | Level tích hợp: CP đã chốt Kafka cho mọi tương tác, trừ hai API chỉ chạy REST (K17), chờ PP xác nhận | Quyết định service nào chạy Kafka consumer cho partner |
 | E2 | Escrow là bonus ở M1 và requirement gốc ở M2 (A5, K29) | order-service thiết kế escrow ở M1 (K12), và ở Ultimo mọi booking có trả tiền dùng escrow (K47). Release vào ngày check-in và refund khi huỷ thuộc PP, đã có trong data model D04 của PP; PP nhận thời điểm release ngày 24/11 (K48) |
-| E3 | PMS và BE-U09 (B14) | Đã trả lời ngày 23/11: CP phải nối PMS. Không thêm service mới: search-service gửi yêu cầu tìm phòng của squad đối tác tới PMS, order-service đặt phòng qua PMS bằng cùng saga và các component `partner/` (K36) |
+| E3 | PMS và BE-U09 (B14) | Đã trả lời ngày 23/11: CP phải nối PMS. Không thêm service mới: search-service gửi yêu cầu tìm phòng của squad đối tác tới PMS, order-service đặt phòng qua PMS bằng cùng saga và các component `partner/` (K36). Từ 25/11, review-service cũng trả lời PMS về rating summary và review, cùng cách nó trả lời PP (K57) |
 | E4 | Tài khoản nhận tiền của provider (B15) | Không còn ảnh hưởng: ở Ultimo tiền vào tài khoản platform, PP giữ tài khoản nhận tiền của provider và tự release (K47), nên thư viện client của payment gateway mà Order và Premium dùng chung không cần dữ liệu này |
 
 ## 9. Bảng chốt cho buổi họp

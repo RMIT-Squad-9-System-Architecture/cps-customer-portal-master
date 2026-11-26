@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2265 2251" width="2265" height="2251">
 <rect x="0" y="0" width="2265" height="2251" fill="#ffffff"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="32" fill="#1a1a1a" xml:space="preserve"><tspan x="20" y="51.36">[Data Model - Crow's Foot ERD] Customer Portal - Review Service</tspan></text>
-<text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#424949" xml:space="preserve"><tspan x="20" y="85.68">Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-24 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#424949" xml:space="preserve"><tspan x="20" y="85.68">Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).</tspan></text>
 <rect x="20" y="140" width="1500" height="600" rx="0" fill="#FDFEFE" stroke="#1a1a1a" stroke-width="2"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#1a1a1a" xml:space="preserve"><tspan x="50" y="183.52">How to read this diagram</tspan></text>
 <rect x="220" y="214" width="14" height="32" rx="0" fill="#7E5109" stroke="#1a1a1a" stroke-width="1"/>
@@ -131,8 +131,8 @@
 <text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#1a1a1a" xml:space="preserve"><tspan x="85.408" y="1873.22">booking_id</tspan></text>
 <text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="190.44799999999998" y="1873.22">UUID</tspan></text>
 <rect x="1485" y="1239.5" width="700" height="150" rx="32" fill="#ffffff" stroke="#7E5109" stroke-width="2"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#7E5109" xml:space="preserve"><tspan x="1505" y="1269.18">Rating cache [Redis] - keys, values and expiry</tspan></text>
-<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="1505" y="1297.22">review:shard:{providerId}          shardId            none; rewritten on move</tspan><tspan x="1505" y="1314.72">review:stats:{providerId}:{scope}  RatingStatistics   5 min; deleted on change</tspan><tspan x="1505" y="1332.22">review:summary:{providerId}        RatingSummary      5 min; deleted on change</tspan><tspan x="1505" y="1349.72">review:answered:{correlationId}    answer sent to PP  1 h; kept on change</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#7E5109" xml:space="preserve"><tspan x="1505" y="1269.18">Review Cache [Redis] - keys, values and expiry</tspan></text>
+<text font-family="Cascadia, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace" font-size="14" fill="#2E4053" xml:space="preserve"><tspan x="1505" y="1297.22">review:shard:{providerId}          shardId            none; rewritten on move</tspan><tspan x="1505" y="1314.72">review:stats:{providerId}:{scope}  RatingStatistics   5 min; deleted on change</tspan><tspan x="1505" y="1332.22">review:summary:{providerId}        RatingSummary      5 min; deleted on change</tspan><tspan x="1505" y="1349.72">review:answered:{correlationId}    answer to PP, PMS  1 h; kept on change</tspan></text>
 <polyline points="1040,1090.25 791,1090.25" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linejoin="round"/>
 <polyline points="1031,1082.25 1031,1098.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
 <polyline points="1025,1082.25 1025,1098.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>

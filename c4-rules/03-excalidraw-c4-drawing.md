@@ -5,7 +5,7 @@ aliases: [Excalidraw C4 Drawing, Quy tắc vẽ C4 bằng Excalidraw, Multi-inst
 # ✏️ Vẽ C4 bằng Excalidraw
 
 > [!abstract] TL;DR
-> Mọi sơ đồ C4 của CP **bắt buộc vẽ bằng Excalidraw** (plugin Obsidian Excalidraw), không dùng Mermaid hay PlantUML cho sơ đồ C4 nộp bài. Ký hiệu và nhãn theo convention của thầy. Container chạy nhiều instance vẫn là **một hộp**, số instance ghi trong mô tả.
+> Mọi sơ đồ C4 của CP (Context, Container, Component, Sequence, Deployment) **bắt buộc vẽ bằng Excalidraw** (plugin Obsidian Excalidraw, hướng dẫn tại [[obsidian-skills/05-excalidraw|Excalidraw Skill]]), không dùng Mermaid hay PlantUML cho sơ đồ C4 nộp bài. Ký hiệu và nhãn theo convention của thầy. Container chạy nhiều instance vẫn là **một hộp**, số instance ghi trong mô tả.
 
 **Điều hướng:** [[c4-rules/00-index|🏠 C4 Rules]] · Prev: [[c4-rules/02-c4-level-rules|C4 Level Rules]] · Next: [[c4-rules/04-c4-review-and-discussion|C4 Review and Discussion]]
 
@@ -13,10 +13,10 @@ aliases: [Excalidraw C4 Drawing, Quy tắc vẽ C4 bằng Excalidraw, Multi-inst
 
 | Hạng mục | Quy định |
 |---|---|
-| Công cụ | Obsidian Excalidraw plugin (file `.excalidraw.md`). |
+| Công cụ | Obsidian Excalidraw plugin (file `.excalidraw.md`). Agent có thể dùng Excalidraw CLI của plugin (Obsidian ≥ 1.12.2, xem lệnh `obsidian-excalidraw-plugin:help`) theo [[obsidian-skills/05-excalidraw\|Excalidraw Skill]] (K65). |
 | Cài đặt trên mỗi máy | Tắt **Compress Excalidraw JSON in Markdown** để PR và agent đọc được file. Bật **Auto-export SVG** và **Keep the .SVG and/or .PNG filenames in sync with the drawing file**. Tắt **Export image with theme** để ảnh luôn nền sáng. |
 | Thư viện | "C4 Architecture" của Dmitry Burnyshev. Tải file tại [libraries.excalidraw.com](https://libraries.excalidraw.com) rồi mở từ menu Library. Nhãn mẫu của thư viện phải sửa theo mục 2. |
-| Không dùng | Mermaid, PlantUML/C4-PlantUML hoặc ảnh chụp tay cho sơ đồ C4 chính thức. Mermaid chỉ dùng để xem trước hoặc minh họa trong note. |
+| Không dùng | Mermaid, PlantUML/C4-PlantUML hoặc ảnh chụp tay cho sơ đồ C4 chính thức. Mermaid vẫn được dùng cho sơ đồ minh họa trong note (theo Obsidian Skills, K65). |
 | Vị trí | `technical-documents/c4/`, một file Excalidraw cho mỗi sơ đồ, kèm một note Markdown giải thích (spec, requirement, luồng tính năng). |
 | Đặt tên | `NN-<level>-<scope>.excalidraw.md`, theo bảng ở note 02 mục 1, ví dụ `01-container-backend.excalidraw.md`. |
 | Nhúng | Note giải thích nhúng bằng `![[technical-documents/c4/<file>.excalidraw]]`. Commit kèm ảnh `<file>.excalidraw.svg` được xuất tự động. |
@@ -33,7 +33,7 @@ aliases: [Excalidraw C4 Drawing, Quy tắc vẽ C4 bằng Excalidraw, Multi-inst
 | Hệ thống của team khác trong squad | Rectangle bo góc | `Provider Portal [Partner system]` |
 | Container | Rectangle bo góc | `Order Service [Container: Spring Boot]` |
 | Container, database tự host | Hình trụ | `Order Database [Container: PostgreSQL Database]` |
-| Container, cache tự host | Rectangle bo góc | `Cache [Container: Redis]` |
+| Container, cache tự host | Rectangle bo góc | `Review Cache [Container: Redis]` |
 | Container, thư viện dùng chung | Rectangle bo góc | `Shared DTOs [Container: Java Module]` |
 | Container, frontend | Rectangle bo góc | `Page [Container: React]` |
 | Component | Rectangle bo góc | `Order Controller [Component: Spring Boot]` |

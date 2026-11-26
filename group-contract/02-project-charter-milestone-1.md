@@ -35,7 +35,7 @@ Notes:
 | Project manager (team representative) | Lam Dao Duc (`ddl0620`), team lead |
 | Expected start date | 23/11/2026 (start of Sprint 1, the week the final squad list was published) |
 | Expected date of completion | 13/01/2027, 18:00 (Milestone 2 deadline) |
-| Date of document | [TO FILL: date the five members sign; draft prepared 26/11/2026] |
+| Date of document | 26/11/2026 |
 
 **Team members (roster order)**
 
@@ -147,8 +147,8 @@ By signing below, each member commits to the objectives, rules, and guidelines o
 | Member 1 | Member 2 | Member 3 | Member 4 | Member 5 |
 |---|---|---|---|---|
 | Dat Tran Van | Bach Nguyen | Quan Le Dam | Lam Dao Duc | Ngoc Duong Bao |
-| [TO FILL: signature] | [TO FILL: signature] | [TO FILL: signature] | [TO FILL: signature] | [TO FILL: signature] |
-| [TO FILL: date] | [TO FILL: date] | [TO FILL: date] | [TO FILL: date] | [TO FILL: date] |
+| Tran Van Dat | Nguyen Bach | Le Dam Quan | Dao Duc Lam | Duong Bao Ngoc |
+| 26-11-2026 | 26-11-2026 | 26-11-2026 | 26-11-2026 | 26-11-2026 |
 
 ## 5. Evidence for each section
 

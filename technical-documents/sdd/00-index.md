@@ -18,6 +18,7 @@ aliases: [Software Design Description]
 | 03 | [[technical-documents/sdd/03-scalability\|Scalability]] | T40: two advantages and two limitations of the design for scalability, the Scalability section of the report (M1-P03) |
 | 04 | [[technical-documents/sdd/04-data-model-conventions\|Data Model Conventions]] | Quy ước vẽ data model chung của squad (HO-M1-03 của PP, K45 và K46): ký hiệu, cột khoá, kiểu, đặt tên, stub, bố cục Excalidraw |
 | 05 | [[technical-documents/sdd/05-premium-service-data-model\|Premium Service Data Model]] | T09: membership, purchase, regional event, favorite, PP suggestions, Kafka events |
+| 06 | [[technical-documents/sdd/06-premium-service-container\|Premium Service Container]] | T10: container description of premium-service, input for the backend container diagram (T27) |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

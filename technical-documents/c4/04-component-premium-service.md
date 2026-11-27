@@ -109,6 +109,17 @@ Scope: Show the internal structure of premium-service and its relevant paths to 
 | PayPal Client | PayPal | Creates and captures Premium payments `[REST over HTTPS, JSON]` | CP-SUB-S01 |
 | Expiry Job | Membership Service | Ends expired plans | CP-SUB-S02 |
 
+### Legend
+
+- Element types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.
+- Thin solid frames show boundaries; dashed frames show named groups such as `service/`, `partner/` and `Internal API`.
+- In-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.
+- Neighboring containers, partner systems and external systems are abstract; no internals are shown.
+- A Partner system is the subsystem of the other team in the squad.
+- The Kafka broker is not drawn. An arrow labelled `[Kafka, <topic>]` is a message on that topic.
+- No arrows connect to groups; each relationship points to a specific element.
+- Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and `cp.membership.changed` to Order Service.
+
 ## 2. Feature workflows (test)
 
 **Favorite an event and receive a Provider Portal suggestion** (CP-EVENT-M01, CP-EVENT-U01, CP-EVENT-U02, CP-EVENT-M03)

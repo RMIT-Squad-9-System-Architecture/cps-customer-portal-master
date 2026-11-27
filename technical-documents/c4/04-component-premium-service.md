@@ -47,7 +47,7 @@ Scope: Show the internal structure of premium-service and its relevant paths to 
 |---|---|---|---|---|
 | Event Service | `[Component: Spring Boot]` | Handles regional events, favorites, suggestions and supported-city data | Inside the `service/` group | CP-EVENT-S01 to CP-EVENT-U02 |
 | Membership Service | `[Component: Spring Boot]` | Handles Premium purchase, activation and expiry | Inside the `service/` group | CP-SUB-S01, CP-SUB-S02 |
-| Event Repository | `[Component: Spring Data JPA]` | Queries and persists `regional_event`, `city_replica`, `event_favorite` and `event_suggestion_replica` | Inside the `service/` group | |
+| Event Repository | `[Component: Spring Data JPA]` | Queries and persists `regional_event`, `city_replica`, `event_favorite`, `event_suggestion_replica` and consumed message IDs in `processed_message` | Inside the `service/` group | |
 | Membership Repository | `[Component: Spring Data JPA]` | Queries and persists `membership` and `premium_purchase` | Inside the `service/` group | |
 | Outbox Repository | `[Component: Spring Data JPA]` | Persists outbound messages in `outbox_message` | Inside the `service/` group | |
 | Premium Model | `[Component: Spring Boot]` | Defines object representation for Premium Service domain data | Outside the `service/` group | M1-D01 |
@@ -83,14 +83,14 @@ Scope: Show the internal structure of premium-service and its relevant paths to 
 | Membership Service | Internal Interface | Implements | CP-SUB-S01, CP-SUB-S02 |
 | Membership Service | Internal DTOs | Uses DTOs | CP-SUB-S01, CP-SUB-S02 |
 | Event Service | Membership Service | Checks active Premium | CP-EVENT-M01, CP-EVENT-U02 |
-| Event Service | Event Repository | Loads and saves event, city, favorite and suggestion data | CP-EVENT-S01, CP-EVENT-M01, CP-EVENT-U02 |
+| Event Service | Event Repository | Checks/records consumed message IDs; loads/saves event, city, favorite and suggestion data | CP-EVENT-S01, CP-EVENT-M01, CP-EVENT-U02 |
 | Membership Service | Membership Repository | Loads and saves memberships and purchase attempts | CP-SUB-S01, CP-SUB-S02 |
 | Event Service | Premium Cache | Reads and writes the published-events list | BE-M08 |
 | Event Service | Premium Model | Uses the Model | |
 | Membership Service | Premium Model | Uses the Model | |
 | Event Repository | Premium Model | Maps rows | |
 | Membership Repository | Premium Model | Maps rows | |
-| Event Repository | Premium Database | Reads/writes `regional_event`, `city_replica`, `event_favorite` and `event_suggestion_replica` | |
+| Event Repository | Premium Database | Reads/writes `regional_event`, `city_replica`, `event_favorite`, `event_suggestion_replica` and `processed_message` | |
 | Membership Repository | Premium Database | Reads/writes `membership` and `premium_purchase` | |
 | Outbox Repository | Premium Database | Reads/writes `outbox_message` | |
 | Event Service | Partner Interface | Implements | CP-EVENT-U01, CP-EVENT-U02 |
@@ -100,8 +100,8 @@ Scope: Show the internal structure of premium-service and its relevant paths to 
 | Provider Portal | Suggestion Listener | Publishes event suggestions `[Kafka over SASL, rs.event.notification]` | CP-EVENT-U02 |
 | Event Service | City Client | Refreshes the supported-city list | PP-API-01 |
 | City Client | Provider Portal | Gets supported cities `[REST over HTTPS, JSON]` | PP-API-01 |
-| Event Service | Outbox Repository | Saves favorite messages | CP-EVENT-U01 |
-| Membership Service | Outbox Repository | Saves membership-change messages | CP-SUB-S01, CP-SUB-S02 |
+| Event Service | Outbox Repository | Saves favorite and event-notification request messages | CP-EVENT-U01, CP-EVENT-M03 |
+| Membership Service | Outbox Repository | Saves membership-change and expiry-notification request messages | CP-SUB-S01, CP-SUB-S02 |
 | Outbox Relay | Outbox Repository | Loads pending messages | |
 | Outbox Relay | Provider Portal | Sends event favorites `[Kafka over SASL, rs.event.favorite]` | CP-EVENT-U01 |
 | Outbox Relay | Order Service | Publishes membership changes `[Kafka over SASL, cp.membership.changed]` | N3 |

@@ -96,7 +96,7 @@ notification-service consumes five CP-internal event topics in the consumer grou
 | `cp.account.locked` | identity-service | `customerId` | `customerId`, `email`, `lockedUntil`, `resetUrl` | `EMAIL`, `ACCOUNT_LOCKED`, and one `email_delivery` (C1, CP-LOGIN-M02) |
 | `cp.order.confirmed` | order-service | `orderId` | `orderId`, `bookingId`, `customerId`, `guestEmail`, the stay and the total | `EMAIL`, `BOOKING_CONFIRMED`, and one `email_delivery` (CP-MONEY-S01) |
 | `cp.order.cancelled` | order-service | `orderId` | `orderId`, `bookingId`, `customerId`, `cancelledBy`, `reason`, `funds` | `IN_APP`, `BOOKING_CANCELLED`, pushed in real time (CP-MONEY-M02, CP-MONEY-U02) |
-| `cp.notification.requested` | premium-service | `recipientId` | `recipientId`, `type`, `channel`, `email`, `premiumValidUntil`, `title` and `data` (T10). For an event, `data` holds the `EventSuggestion`; for expiry, `email` is the address | `IN_APP`, `EVENT_SUGGESTION` (CP-EVENT-M03, CP-EVENT-U02), or `EMAIL`, `MEMBERSHIP_EXPIRED` with one `email_delivery` (CP-SUB-S02) |
+| `cp.notification.requested` | premium-service | `recipientId` | `recipientId`, `type`, `channel`, `email`, `premiumValidUntil`, `title` and `data` (T10). For an event, `data` holds the `EventSuggestion`; for expiry, `email` is the address; for `EVENT_SUGGESTION_WITHDRAWN` (proposed, open point 3), `data` holds the `favoriteId` | `IN_APP`, `EVENT_SUGGESTION` (CP-EVENT-M03, CP-EVENT-U02), or `EMAIL`, `MEMBERSHIP_EXPIRED` with one `email_delivery` (CP-SUB-S02). `EVENT_SUGGESTION_WITHDRAWN` creates no row: it drops the waiting suggestions of that favorite (CP-EVENT-U02) |
 
 A Kafka key is a value, not a payload field. For `cp.notification.requested` it is the customer ID, which the payload carries as `recipientId`, so the table names the key after that field; T09 and T10 call the same value `customerId`.
 
@@ -104,7 +104,9 @@ Idempotent consumer: for every message, `(message_id, consumer_group)` is insert
 
 Replicated data held by notification-service: none. The `payload` snapshot and `to_email` are copied from the event at the time it arrives and are never updated, because a sent message must show what the customer received.
 
-Delivery. An `IN_APP` row starts `PENDING`. If the customer has an open WebSocket session, the row is pushed at once; otherwise it waits in the inbox. When the customer connects, every `PENDING` row is sent, oldest first, except event suggestions whose `premium_valid_until` has passed, which become `DROPPED` (C6). The frontend opens the session at login, so a pending suggestion is shown before the customer can remove the favorite it came from.
+Delivery. An `IN_APP` row starts `PENDING`. If the customer has an open WebSocket session, the row is pushed at once; otherwise it waits in the inbox. When the customer connects, every `PENDING` row is sent, oldest first, except event suggestions whose `premium_valid_until` has passed, which become `DROPPED` (C6). The frontend opens the session at login, so a pending suggestion is normally shown before the customer can remove the favorite it came from.
+
+Withdrawal. CP-EVENT-U02 allows a suggestion only for a customer who still favors the event, so a suggestion that waits while the favorite is removed must not be shown, for example when the favorite is removed on a device whose WebSocket session did not connect. When the customer removes a favorite, premium-service writes an `EVENT_SUGGESTION_WITHDRAWN` request with the `favoriteId` to its outbox in the same transaction (open point 3). notification-service then sets every `PENDING` `EVENT_SUGGESTION` row of that customer whose `payload` has the same `favoriteId` to `DROPPED`. Both requests are keyed by the customer ID on the same topic, so they reach the same partition in the order premium-service wrote them: a withdrawal never overtakes the suggestion it cancels, and premium-service itself drops suggestions that arrive after the removal (T09). A suggestion already shown stays in the bell, because the customer still favored the event when it was shown. The lookup uses the index `(customer_id, status, created_at DESC)`; a customer has only a few pending rows, so filtering them on `payload` costs little. Decided by the lead on 27/11, on Quân's review of PR #93 (point 5).
 
 ## 5. Redis keys
 
@@ -130,7 +132,7 @@ notification-service exposes no partner API. The contract matters only where a s
 | `PENDING` | `SENT` | `EMAIL`: the email provider accepted the email (`email_delivery` is `SENT`) |
 | `PENDING` | `FAILED` | `EMAIL`: the last retry failed (`email_delivery` is `FAILED`) |
 | `PENDING` | `DELIVERED` | `IN_APP`: pushed over the customer's WebSocket session |
-| `PENDING` | `DROPPED` | `EVENT_SUGGESTION`: `premium_valid_until` passed before the customer connected (CP-EVENT-U02) |
+| `PENDING` | `DROPPED` | `EVENT_SUGGESTION`: `premium_valid_until` passed before the customer connected, or the customer removed the favorite (`EVENT_SUGGESTION_WITHDRAWN`) (CP-EVENT-U02) |
 | `DELIVERED` | `READ` | The customer opens it |
 
 `SENT`, `FAILED`, `DROPPED` and `READ` are final.
@@ -154,7 +156,7 @@ notification-service exposes no partner API. The contract matters only where a s
 | CP-MONEY-M02 real-time notification of a cancellation (Medium) and CP-MONEY-U02 cancellation with refund shown to the customer | `notification` with `IN_APP`, `BOOKING_CANCELLED`; `payload.funds` |
 | CP-SUB-S02 evidence: expiry sends the configured email | `notification` with `MEMBERSHIP_EXPIRED`; `email_delivery` |
 | CP-EVENT-M03 in-app notification with brief event information, location, the top two providers and the city-search link | `payload` (`EventSuggestion` fields), `link_url` |
-| CP-EVENT-U02 notification only to eligible active Premium customers who favorited the event | premium-service filters before it asks; `premium_valid_until` and `DROPPED` cover a customer whose Premium ends while the suggestion waits |
+| CP-EVENT-U02 notification only to eligible active Premium customers who favorited the event | premium-service filters before it asks; while the suggestion waits, `premium_valid_until` covers a customer whose Premium ends and `EVENT_SUGGESTION_WITHDRAWN` covers a removed favorite, both ending in `DROPPED` |
 | C6 inbox for customers who are offline | `IN_APP` rows with status `PENDING` (section 4) |
 
 ## 9. Design decisions and trade-offs
@@ -165,6 +167,7 @@ notification-service exposes no partner API. The contract matters only where a s
 | `email_delivery` kept apart from `notification` | Email addresses are deleted after 30 days while the notification record stays; the retry job reads a small table | Two writes for every email |
 | Snapshot in `payload` instead of references to other services | The inbox shows what the customer received without calling any service | A later change, such as a renamed provider, does not reach notifications already stored |
 | Inbox in PostgreSQL, sessions in memory | A restart loses no notification; pending rows are sent when the customer reconnects | A restart closes the sessions held by that instance, and those customers reconnect |
+| Withdrawal on the same topic as the request | Same key and partition as the suggestion, so the two can never arrive in the wrong order; no new topic | One more request type for premium-service to send, and a JSONB filter on `payload` |
 
 ## 10. Open points
 
@@ -172,6 +175,7 @@ notification-service exposes no partner API. The contract matters only where a s
 |---|---|---|---|
 | 1 | Payload fields of the four `cp.account.*` and `cp.order.*` topics | The producers' owners write the events (T03 order, T16 identity). T10 (PR #91) already gives the fields of `cp.notification.requested`, and section 4 uses its names | The fields in section 4 are what this model needs; the owners of T03 and T16 confirm them, and T36 checks the seams when the five data models are side by side (K56) |
 | 2 | Name of the identity-service table | The stub uses `customer` until T15 names the real table (conventions, section 8) | Rename the stub when T15 is merged |
+| 3 | `EVENT_SUGGESTION_WITHDRAWN` is not yet in T10 | premium-service sends it (section 4); T10 lists only `EVENT_SUGGESTION` and `MEMBERSHIP_EXPIRED` | The owner of T09 and T10 (Bach) adds the type to `cp.notification.requested`, with `data.favoriteId`, written to `outbox_message` in the transaction that removes the favorite |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/04-data-model-conventions|Data model conventions of the squad]]

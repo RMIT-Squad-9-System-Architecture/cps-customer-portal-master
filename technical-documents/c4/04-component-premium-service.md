@@ -65,6 +65,20 @@ Scope: Show the internal structure of premium-service and its relevant paths to 
 | Expiry Job | `[Component: Spring Scheduling]` | Triggers processing of expired Premium memberships daily | Near Membership Service | CP-SUB-S02 |
 | Outbox Relay | `[Component: Spring Kafka]` | Publishes pending transactional-outbox messages to Kafka | Near Outbox Repository | |
 
+### Relationships — request entry
+
+| From | To | Label with [protocol] | Requirements |
+|---|---|---|---|
+| API Gateway | Premium Security Filter | Routes `/api/premium/**` `[REST, JSON]` | BE-U05 |
+| Premium Security Filter | Token Revocation Store | Checks token revocation | O2, CP-LOGIN-M04 |
+| Premium Security Filter | Premium Dispatcher | Forwards authenticated requests | O2 |
+| Premium Dispatcher | Membership Controller | Routes membership and purchase operations | CP-SUB-S01, CP-SUB-S02 |
+| Premium Dispatcher | Event Controller | Routes customer event and favorite operations | CP-EVENT-S01, CP-EVENT-M01, CP-EVENT-U01 |
+| Premium Dispatcher | Event Admin Controller | Routes admin event operations | CP-EVENT-S01 |
+| Membership Controller | Internal Interface | Calls Internal API | CP-SUB-S01, CP-SUB-S02 |
+| Event Controller | Internal Interface | Calls Internal API | CP-EVENT-S01, CP-EVENT-M01, CP-EVENT-U01 |
+| Event Admin Controller | Internal Interface | Calls Internal API | CP-EVENT-S01 |
+
 ## 🔗 Liên kết kiến thức
 - [[c4-rules/01-c4-modeling-rules|C4 Modeling Rules]]
 - [[c4-rules/02-c4-level-rules|C4 Level Rules]]

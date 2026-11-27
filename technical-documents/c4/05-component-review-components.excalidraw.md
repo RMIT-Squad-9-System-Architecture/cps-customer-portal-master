@@ -281,6 +281,12 @@ Arrows without a protocol are in-process: React props
 between UI components and to Headless Components, function
 calls elsewhere. ^Dre6g2OZ
 
+Renders each item with
+this template ^Rc37aRtn
+
+Renders each item with
+this template ^Rm37bRtn
+
 %%
 ## Drawing
 ```json
@@ -571,7 +577,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "a7",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Page",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -615,7 +621,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "a8",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Container: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -659,7 +665,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "a9",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Pages of the application: provider page, Bookings page (Not Reviewed), review form page and My Reviews page",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -749,7 +755,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aB",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Rating Statistics",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -793,7 +799,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aC",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Component: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -837,7 +843,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aD",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Shows the averages,\nrating counts and preset\noption percentages",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -939,7 +945,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aF",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Provider Review List",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -983,7 +989,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aG",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Component: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1027,7 +1033,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aH",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Shows the provider's\nreviews, newest first,\nthrough the headless list",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1064,6 +1070,10 @@ calls elsewhere. ^Dre6g2OZ
 				},
 				{
 					"id": "fubxbs51ao8evtg2",
+					"type": "arrow"
+				},
+				{
+					"id": "rtcardq37a1b2c3d",
 					"type": "arrow"
 				}
 			],
@@ -1117,7 +1127,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aJ",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Review Card",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1161,7 +1171,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aK",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Component: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1205,7 +1215,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aL",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Item template: one public\nreview with its scores\nand comment",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1295,7 +1305,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aN",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "useProviderReviews",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1339,7 +1349,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aO",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Component: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1383,7 +1393,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aP",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Loads the statistics and\ngives the loader of the\nprovider's reviews",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1477,7 +1487,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aR",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Provider Review API",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1521,7 +1531,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aS",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Component: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1565,7 +1575,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aT",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Calls the statistics and\nprovider reviews\nendpoints",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1663,7 +1673,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aV",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "My Review List",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1707,7 +1717,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aW",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Component: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1751,7 +1761,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aX",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Shows the customer's\nreviews through the\nheadless list",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1788,6 +1798,10 @@ calls elsewhere. ^Dre6g2OZ
 				},
 				{
 					"id": "ctsjnj1v6q0mzvno",
+					"type": "arrow"
+				},
+				{
+					"id": "rtmycrd37e4f5g6h",
 					"type": "arrow"
 				}
 			],
@@ -1841,7 +1855,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aZ",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "My Review Card",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1885,7 +1899,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aa",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Component: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -1929,7 +1943,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "ab",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Item template: one own\nreview with Edit and\nDelete",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2023,7 +2037,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "ad",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "useMyReviews",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2067,7 +2081,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "ae",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Component: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2111,7 +2125,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "af",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Gives the loader of the\ncustomer's reviews and\ndeletes a review",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2205,7 +2219,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "ah",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "My Review API",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2249,7 +2263,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "ai",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Component: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2293,7 +2307,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aj",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Calls the my reviews and\ndelete endpoints",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2395,7 +2409,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "al",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Review Form",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2439,7 +2453,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "am",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Component: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2483,7 +2497,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "an",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Stars, preset options and\ncomment of one review;\ncreates or edits it",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2577,7 +2591,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "ap",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "useReviewEligibility",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2621,7 +2635,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "aq",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Component: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2665,7 +2679,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "ar",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Checks that the customer\nis signed in and may\nreview this provider",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2755,7 +2769,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "at",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "useReviewForm",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2799,7 +2813,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "au",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Component: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2843,7 +2857,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "av",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Holds and validates the\nform, saves the review",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2941,7 +2955,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "ax",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Review Submission API",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -2985,7 +2999,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "ay",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Component: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3029,7 +3043,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "az",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Calls the eligibility,\npreset options, create\nand edit endpoints",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3071,7 +3085,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b00",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Provider Reviews\n[Component Group]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3113,7 +3127,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b01",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "My Reviews\n[Component Group]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3155,7 +3169,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b02",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Write Review\n[Component Group]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3197,7 +3211,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b03",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Review Module\n[Component Group]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3239,7 +3253,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b04",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Review Components\n[Container]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3280,6 +3294,14 @@ calls elsewhere. ^Dre6g2OZ
 				},
 				{
 					"id": "uyhtzmwam9bxqdca",
+					"type": "arrow"
+				},
+				{
+					"id": "rtcardq37a1b2c3d",
+					"type": "arrow"
+				},
+				{
+					"id": "rtmycrd37e4f5g6h",
 					"type": "arrow"
 				}
 			],
@@ -3333,7 +3355,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b06",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Headless Components",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3377,7 +3399,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b07",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Container: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3421,7 +3443,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b08",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Shared logic and templates with\nno business concepts: Headless\nList, Star Rating, Option\nPicker, Status View",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3519,7 +3541,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0A",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Reusable",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3563,7 +3585,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0B",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Container: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3607,7 +3629,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0C",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Atomic UI elements used\nby components of pages",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3701,7 +3723,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0E",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Security",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3745,7 +3767,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0F",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Container: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3789,7 +3811,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0G",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Tells whether a customer is\nsigned in and guards the review\nform and My Reviews pages",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3875,7 +3897,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0I",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "State Management",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3919,7 +3941,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0J",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Container: Redux]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -3963,7 +3985,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0K",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Holds the signed-in session for\nthe whole frontend; holds no\nreview data",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4057,7 +4079,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0M",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "URL Config",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4101,7 +4123,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0N",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Container: React]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4145,7 +4167,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0O",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Global Configuration of Backend\nURL",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4243,7 +4265,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0Q",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "HttpUtil",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4287,7 +4309,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0R",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Container: Axios]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4331,7 +4353,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0S",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Send REST requests and store responses from the backend; turns HTTP errors into one error shape\nSends requests with credentials so the browser adds the HttpOnly session cookie",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4373,7 +4395,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0T",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Frontend\n[Software System]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4459,7 +4481,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0V",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Backend",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4503,7 +4525,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0W",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "[Software System]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4547,7 +4569,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0X",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Customer Portal microservices behind\nthe API Gateway",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4598,16 +4620,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "page",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.21072796934865895,
 					0.7892720306513406
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "plist",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -4661,7 +4683,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0Z",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Renders Provider Review List",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4712,16 +4734,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "page",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5172413793103449,
 					0.5172413793103446
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "mylist",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -4775,7 +4797,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0b",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Renders My Review List",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4826,16 +4848,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "page",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.8237547892720308,
 					0.8237547892720308
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "form",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -4889,7 +4911,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0d",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Renders Review Form for a provider,\na booking or a review to edit",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -4948,16 +4970,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "plist",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.7727272727272727,
 					0.22727272727272782
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "headless",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.1250000000000035,
 					0.125
@@ -5011,7 +5033,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0f",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Passes the review loader and\nthe Review Card template",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -5070,16 +5092,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "mylist",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.7727272727272737,
 					0.22727272727272696
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "headless",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.2656250000000018,
 					0.26562500000000017
@@ -5133,7 +5155,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0h",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Passes the my reviews loader and\nthe My Review Card template",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -5192,16 +5214,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "form",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.7727272727272727,
 					0.22727272727272696
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "headless",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.4062500000000018,
 					0.40625000000000017
@@ -5255,7 +5277,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0j",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Passes the star and option templates,\noptions, limits, loading state",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -5306,16 +5328,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "plist",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "stats",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -5369,7 +5391,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0l",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Includes and passes\nthe statistics",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -5420,16 +5442,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "plist",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "card",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -5483,7 +5505,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0n",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Uses as the\nitem template",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -5534,16 +5556,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "mylist",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "mycard",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -5597,7 +5619,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0p",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Uses as the\nitem template",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -5656,16 +5678,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "stats",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.18181818181818182,
 					0.8181818181818182
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "reusable",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.7333333333333333,
 					0.26666666666666744
@@ -5719,7 +5741,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0r",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Uses atomic UI elements",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -5778,16 +5800,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "card",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.18181818181818182,
 					0.8181818181818182
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "reusable",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5666666666666668,
 					0.43333333333333407
@@ -5841,7 +5863,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0t",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Uses atomic UI elements",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -5900,16 +5922,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "mycard",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.18181818181818285,
 					0.8181818181818173
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "reusable",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.6,
 					0.6
@@ -5963,7 +5985,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0v",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Uses atomic UI elements",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -6022,16 +6044,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "form",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.18181818181817974,
 					0.81818181818182
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "reusable",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.7666666666666663,
 					0.7666666666666667
@@ -6085,7 +6107,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0x",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Uses atomic UI elements",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -6136,16 +6158,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "plist",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "useprov",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -6199,7 +6221,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b0z",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Gets the statistics and\nthe review loader",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -6250,16 +6272,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "mylist",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "usemy",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -6313,7 +6335,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b11",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Gets the review loader,\ndeletes a review",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -6364,16 +6386,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "form",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "useelig",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -6427,7 +6449,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b13",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Asks whether to\nshow the form",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -6482,16 +6504,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "form",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.9090909090909091,
 					0.9090909090909104
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "useform",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -6545,7 +6567,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b15",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Submits the review",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -6596,16 +6618,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "useprov",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "provapi",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -6624,7 +6646,7 @@ calls elsewhere. ^Dre6g2OZ
 		{
 			"id": "arYeBYd5",
 			"type": "text",
-			"x": 508.58959960937506,
+			"x": 508.589599609375,
 			"y": 1283.75,
 			"width": 122.82080078125,
 			"height": 32.5,
@@ -6659,7 +6681,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b17",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Gets the provider's\nstatistics and reviews",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -6710,16 +6732,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "usemy",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "myapi",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -6773,7 +6795,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b19",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Lists and deletes the\ncustomer's reviews",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -6824,16 +6846,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "useelig",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "subapi",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -6887,7 +6909,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1B",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Checks eligibility",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -6942,16 +6964,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "useform",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "subapi",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.9090909090909091,
 					0.09090909090909043
@@ -7005,7 +7027,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1D",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Gets preset options,\nsaves the review",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -7064,16 +7086,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "usemy",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.7727272727272727,
 					0.7727272727272713
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "security",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.6153846153846171,
 					0.38461538461538114
@@ -7127,7 +7149,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1F",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Checks that the\ncustomer is signed in",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -7186,16 +7208,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "useelig",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.7727272727272727,
 					0.772727272727273
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "security",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.23076923076923078,
 					0.23076923076922903
@@ -7249,7 +7271,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1H",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Checks that the\ncustomer is signed in",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -7300,16 +7322,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "security",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "state",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -7363,7 +7385,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1J",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Reads the signed-in session",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -7414,16 +7436,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "provapi",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.2727272727272727,
 					0.7272727272727252
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "http",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.15238095238095242,
 					0.15238095238095564
@@ -7442,7 +7464,7 @@ calls elsewhere. ^Dre6g2OZ
 		{
 			"id": "pFUbRrKA",
 			"type": "text",
-			"x": 455.69189453124994,
+			"x": 455.69189453125,
 			"y": 1911.875,
 			"width": 128.6162109375,
 			"height": 16.25,
@@ -7477,7 +7499,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1L",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Sends REST requests",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -7528,16 +7550,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "myapi",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.2727272727272717,
 					0.7272727272727252
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "http",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5333333333333333,
 					0.46666666666667045
@@ -7591,7 +7613,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1N",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Sends REST requests",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -7642,16 +7664,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "subapi",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.27272727272727065,
 					0.7272727272727252
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "http",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.9142857142857143,
 					0.08571428571428706
@@ -7705,7 +7727,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1P",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Sends REST requests",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -7760,16 +7782,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "provapi",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.7272727272727273,
 					0.727272727272727
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "urlcfg",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.11538461538461539,
 					0.1153846153846151
@@ -7823,7 +7845,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1R",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Reads backend URL",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -7878,16 +7900,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "myapi",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.7272727272727283,
 					0.727272727272727
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "urlcfg",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.46153846153846156,
 					0.4615384615384604
@@ -7941,7 +7963,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1T",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Reads backend URL",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -7996,16 +8018,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "subapi",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.7272727272727273,
 					0.727272727272727
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "urlcfg",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.8076923076923077,
 					0.19230769230768865
@@ -8059,7 +8081,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1V",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Reads backend URL",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -8110,16 +8132,16 @@ calls elsewhere. ^Dre6g2OZ
 			],
 			"lastCommittedPoint": null,
 			"startBinding": {
-				"mode": "orbit",
 				"elementId": "http",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5857142857142856,
 					0.5857142857142833
 				]
 			},
 			"endBinding": {
-				"mode": "orbit",
 				"elementId": "backend",
+				"mode": "orbit",
 				"fixedPoint": [
 					0.5001,
 					0.5001
@@ -8173,7 +8195,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1X",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Make API Calls\n[REST over HTTPS, JSON]",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -8215,7 +8237,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1Y",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Component Diagram: Review Components (Headless)",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -8257,7 +8279,7 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1Z",
 			"created": null,
 			"hasTextLink": false,
-			"rawText": "",
+			"rawText": "Legend\nLight blue box: Component, a React function component or\ncustom hook inside Review Components.\nBlue box: neighbouring Container, shown without internals.\nDark blue box: Software System.\nSolid frame: boundary (Software System or Container). Dashed\nframe: group.\nEach group is one sub-feature with its own UI, hook and API\ncomponent.\nArrows without a protocol are in-process: React props\nbetween UI components and to Headless Components, function\ncalls elsewhere.",
 			"labelPosition": null,
 			"baseFontSize": null
 		},
@@ -8292,6 +8314,250 @@ calls elsewhere. ^Dre6g2OZ
 			"index": "b1a",
 			"created": null,
 			"hasTextLink": false
+		},
+		{
+			"id": "rtcardq37a1b2c3d",
+			"type": "arrow",
+			"x": 2770,
+			"y": 575,
+			"width": 1770,
+			"height": 125,
+			"angle": 0,
+			"strokeColor": "#1e1e1e",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": null,
+			"seed": 37000,
+			"version": 2,
+			"versionNonce": 1006934902,
+			"isDeleted": false,
+			"boundElements": [
+				{
+					"id": "Rc37aRtn",
+					"type": "text"
+				}
+			],
+			"updated": 1795747206398,
+			"link": null,
+			"locked": false,
+			"points": [
+				[
+					0,
+					0
+				],
+				[
+					-1170,
+					0
+				],
+				[
+					-1570,
+					0
+				],
+				[
+					-1770,
+					0
+				],
+				[
+					-1770,
+					125
+				]
+			],
+			"lastCommittedPoint": null,
+			"startBinding": {
+				"elementId": "headless",
+				"mode": "orbit",
+				"fixedPoint": [
+					0.0001,
+					0.796875
+				]
+			},
+			"endBinding": {
+				"elementId": "card",
+				"mode": "orbit",
+				"fixedPoint": [
+					0.45454545454545453,
+					0.0001
+				]
+			},
+			"startArrowhead": null,
+			"endArrowhead": "arrow",
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"index": "b1b",
+			"created": null,
+			"hasTextLink": false
+		},
+		{
+			"id": "Rc37aRtn",
+			"type": "text",
+			"x": 1132.080078125,
+			"y": 558.75,
+			"width": 135.83984375,
+			"height": 32.5,
+			"angle": 0,
+			"strokeColor": "#1e1e1e",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": null,
+			"seed": 37200,
+			"version": 2,
+			"versionNonce": 1757249258,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1795747206398,
+			"link": null,
+			"locked": false,
+			"text": "Renders each item with\nthis template",
+			"originalText": "Renders each item with\nthis template",
+			"fontSize": 13,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "middle",
+			"containerId": "rtcardq37a1b2c3d",
+			"autoResize": true,
+			"lineHeight": 1.25,
+			"index": "b1c",
+			"created": null,
+			"hasTextLink": false,
+			"rawText": "Renders each item with\nthis template",
+			"labelPosition": null,
+			"baseFontSize": null
+		},
+		{
+			"id": "rtmycrd37e4f5g6h",
+			"type": "arrow",
+			"x": 2770,
+			"y": 617,
+			"width": 900,
+			"height": 83,
+			"angle": 0,
+			"strokeColor": "#1e1e1e",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": null,
+			"seed": 37001,
+			"version": 2,
+			"versionNonce": 722320566,
+			"isDeleted": false,
+			"boundElements": [
+				{
+					"id": "Rm37bRtn",
+					"type": "text"
+				}
+			],
+			"updated": 1795747206398,
+			"link": null,
+			"locked": false,
+			"points": [
+				[
+					0,
+					0
+				],
+				[
+					-170,
+					0
+				],
+				[
+					-295,
+					0
+				],
+				[
+					-900,
+					0
+				],
+				[
+					-900,
+					83
+				]
+			],
+			"lastCommittedPoint": null,
+			"startBinding": {
+				"elementId": "headless",
+				"mode": "orbit",
+				"fixedPoint": [
+					0.0001,
+					0.928125
+				]
+			},
+			"endBinding": {
+				"elementId": "mycard",
+				"mode": "orbit",
+				"fixedPoint": [
+					0.7727272727272727,
+					0.0001
+				]
+			},
+			"startArrowhead": null,
+			"endArrowhead": "arrow",
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"index": "b1d",
+			"created": null,
+			"hasTextLink": false
+		},
+		{
+			"id": "Rm37bRtn",
+			"type": "text",
+			"x": 2407.080078125,
+			"y": 600.75,
+			"width": 135.83984375,
+			"height": 32.5,
+			"angle": 0,
+			"strokeColor": "#1e1e1e",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": null,
+			"seed": 37201,
+			"version": 2,
+			"versionNonce": 591532458,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1795747206398,
+			"link": null,
+			"locked": false,
+			"text": "Renders each item with\nthis template",
+			"originalText": "Renders each item with\nthis template",
+			"fontSize": 13,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "middle",
+			"containerId": "rtmycrd37e4f5g6h",
+			"autoResize": true,
+			"lineHeight": 1.25,
+			"index": "b1e",
+			"created": null,
+			"hasTextLink": false,
+			"rawText": "Renders each item with\nthis template",
+			"labelPosition": null,
+			"baseFontSize": null
 		}
 	],
 	"appState": {
@@ -8313,10 +8579,10 @@ calls elsewhere. ^Dre6g2OZ
 		"currentItemEndArrowhead": "arrow",
 		"currentItemArrowType": "round",
 		"currentItemFrameRole": null,
-		"scrollX": -420.8254288369026,
-		"scrollY": -301.0498365317635,
+		"scrollX": 757.8513351802374,
+		"scrollY": 1007.9006560448361,
 		"zoom": {
-			"value": 0.505015
+			"value": 0.305015
 		},
 		"currentItemRoundness": "round",
 		"gridSize": 20,

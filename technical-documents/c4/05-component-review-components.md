@@ -63,6 +63,8 @@ Boundaries, outer to inner: `Frontend [Software System]`, `Review Components [Co
 | Provider Review List | Headless Components | Passes the review loader and the Review Card template | M03, FE-U01 |
 | My Review List | Headless Components | Passes the my reviews loader and the My Review Card template | S02, FE-U01 |
 | Review Form | Headless Components | Passes the star and option templates, options, limits, loading state | M01, M02 |
+| Headless Components | Review Card | Renders each item with this template | M03 |
+| Headless Components | My Review Card | Renders each item with this template | S02, S04 |
 | Rating Statistics, Review Card, My Review Card, Review Form | Reusable | Uses atomic UI elements | All |
 | Provider Review List | useProviderReviews | Gets the statistics and the review loader | M03 |
 | My Review List | useMyReviews | Gets the review loader, deletes a review | S02, S04 |
@@ -216,6 +218,7 @@ Why the hooks ask Security instead of reading State Management: Security is a fa
 | Endpoints match T35 section 5 (K58) | Yes, all eight, each in one API component |
 | UI never calls an API component or the backend | Yes; the lists pass loaders they get from their own hooks |
 | Headless Components receive loaders, templates and values, never call a business hook or API | Yes |
+| The headless list renders the cards it is given; matches T38's arrow Headless List → Review Components (U1) | Yes |
 | Neighbours keep their Container label and show no internals (ARCH-D04) | Yes |
 | Every arrow holds for every element it connects (no group arrow) | Yes |
 | Lab Test mandatory relationship UI Component to UI Component | Yes, three |

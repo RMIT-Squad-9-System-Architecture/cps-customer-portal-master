@@ -14,6 +14,7 @@ aliases: [C4 Architecture Documents]
 | # | Tài liệu | Nội dung |
 |---|---|---|
 | 01 | [[technical-documents/c4/01-container-backend\|Container Diagram: Backend (Microservices)]] | T27, bản nháp: sáu microservice, API Gateway, Service Discovery, database và shard, Redis, PP, PMS và hệ ngoài; file Excalidraw `01-container-backend.excalidraw.md` |
+| 05 | [[technical-documents/c4/05-component-review-components\|Review Components (T37)]] | Component diagram of the review feature: Provider Reviews, Write Review and My Reviews, each with UI, hook and API component |
 
 ## 🔗 Liên kết kiến thức
 - [[knowledge/w1/03-c4-model/00-index|C4 Model Knowledge]]

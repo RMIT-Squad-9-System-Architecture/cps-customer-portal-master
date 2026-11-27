@@ -80,7 +80,7 @@ Gateway route: `/api/review/**` → review-service.
 | `PUT` | `/api/review/reviews/{reviewId}` | Edit the caller's own review | CP-RATING-S02 |
 | `DELETE` | `/api/review/reviews/{reviewId}` | Archive the caller's own review | CP-RATING-S04 |
 | `GET` | `/api/review/reviews/me` | List the caller's reviews | CP-RATING-S02 |
-| `GET` | `/api/review/providers/{providerId}/reviews` | Comments on CP's provider page, newest first | CP SRS 2.4 provider page |
+| `GET` | `/api/review/providers/{providerId}/reviews` | Comments on CP's provider page, newest first | CP-RATING-M03 ("provide review data"); CP SRS section 1 ("read provider ratings and reviews") |
 | `GET` | `/api/review/providers/{providerId}/rating-statistics` | Statistics on CP's provider page | CP-RATING-M03 |
 | `GET` | `/api/review/preset-options` | The 18 preset options for the review form | CP-RATING-M02 |
 | `GET` | `/api/review/eligibility?providerId=` | Show or hide "Write a review" | CP-RATING-S01 |

@@ -17,6 +17,18 @@ Boundaries, outer to inner: `Backend [Software System]`, `Premium Service [Conta
 
 Scope: Show the internal structure of premium-service and its relevant paths to the API Gateway, Provider Portal, PayPal, its data stores, and Order Service for `cp.membership.changed`. Keep neighboring containers and external systems abstract. Notification Service is not shown in this diagram; its delivery path remains on T27. Check L2 against T27 rather than adding Service Discovery here.
 
+### Elements — neighboring boxes
+
+| Name | Label | Description | Position | Requirements |
+|---|---|---|---|---|
+| API Gateway | `[Container: Spring Cloud Gateway]` | Routes requests to healthy service instances, rate-limits requests and performs the first token check | Above the Premium Service boundary | BE-U05 |
+| Order Service | `[Container: Spring Boot]` | Quotes and books rooms through PP or PMS; handles booking payments and outcomes | Right of the Premium Service boundary | N3 |
+| Provider Portal | `[Partner system]` | Team 17 subsystem | Right of the Premium Service boundary | CP-EVENT-U01, CP-EVENT-U02, PP-API-01 |
+| PayPal | `[Software System]` | Sandbox payment system | Lower right | CP-SUB-S01 |
+| Premium Database | `[Container: PostgreSQL Database]` | Stores memberships, purchases, regional events, favorites, suggestions, supported-city copy, `outbox_message` and `processed_message` | Below the Premium Service boundary | BE-U03, CP SRS 2.5 |
+| Premium Cache | `[Container: Redis]` | Caches `premium:events:published`, the published-events list, for 5 minutes | Below the Premium Service boundary, beside the database | BE-M08 |
+| Token Revocation Store | `[Container: Redis]` | Stores revoked tokens; Premium Service reads it during token validation | Near the API Gateway | CP-LOGIN-M04 |
+
 ## 🔗 Liên kết kiến thức
 - [[c4-rules/01-c4-modeling-rules|C4 Modeling Rules]]
 - [[c4-rules/02-c4-level-rules|C4 Level Rules]]

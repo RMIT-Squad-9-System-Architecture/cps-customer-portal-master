@@ -93,6 +93,21 @@ Scope: Show the internal structure of premium-service and its relevant paths to 
 | Event Repository | Premium Database | Reads/writes `regional_event`, `city_replica`, `event_favorite` and `event_suggestion_replica` | |
 | Membership Repository | Premium Database | Reads/writes `membership` and `premium_purchase` | |
 | Outbox Repository | Premium Database | Reads/writes `outbox_message` | |
+| Event Service | Partner Interface | Implements | CP-EVENT-U01, CP-EVENT-U02 |
+| Event Service | Partner DTO In | Uses DTOs | CP-EVENT-U02, PP-API-01 |
+| Event Service | Partner DTO Out | Uses DTOs | CP-EVENT-U01 |
+| Suggestion Listener | Partner Interface | Calls the interface | CP-EVENT-U02 |
+| Provider Portal | Suggestion Listener | Publishes event suggestions `[Kafka over SASL, rs.event.notification]` | CP-EVENT-U02 |
+| Event Service | City Client | Refreshes the supported-city list | PP-API-01 |
+| City Client | Provider Portal | Gets supported cities `[REST over HTTPS, JSON]` | PP-API-01 |
+| Event Service | Outbox Repository | Saves favorite messages | CP-EVENT-U01 |
+| Membership Service | Outbox Repository | Saves membership-change messages | CP-SUB-S01, CP-SUB-S02 |
+| Outbox Relay | Outbox Repository | Loads pending messages | |
+| Outbox Relay | Provider Portal | Sends event favorites `[Kafka over SASL, rs.event.favorite]` | CP-EVENT-U01 |
+| Outbox Relay | Order Service | Publishes membership changes `[Kafka over SASL, cp.membership.changed]` | N3 |
+| Membership Service | PayPal Client | Creates and captures Premium payments | CP-SUB-S01 |
+| PayPal Client | PayPal | Creates and captures Premium payments `[REST over HTTPS, JSON]` | CP-SUB-S01 |
+| Expiry Job | Membership Service | Ends expired plans | CP-SUB-S02 |
 
 ## 🔗 Liên kết kiến thức
 - [[c4-rules/01-c4-modeling-rules|C4 Modeling Rules]]

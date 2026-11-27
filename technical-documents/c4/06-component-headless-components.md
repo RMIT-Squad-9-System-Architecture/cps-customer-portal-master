@@ -62,8 +62,11 @@ The arrows from `Review Components` split the three arrows of T37 to Headless Co
 |---|---|
 | Provider Review List and My Review List: "Passes the (my) review loader and the (My) Review Card template" | Headless List: "Passes a loader and an item template" |
 | Review Form: "Passes the star and option templates, options, limits, loading state" | Star Rating, Option Picker and Status View |
+| Headless Components to Review Card and My Review Card: "Renders each item with this template" | Headless List → Review Components: "Renders each item with the passed template (item, reload)" |
 
 Data flow back to the caller: Headless List renders each item with the item template the business component passed in (Review Card or My Review Card in T37) and gives it the item and `reload`. This is the lecturer's "the Headless Table gets the UI rendering of Cards from the User Card UI" (slide 18) and the tutorial's "illustrate how data flows between components". The arrow points back to `Review Components`, but Headless List only calls what it was given; it never imports a business component.
+
+Star Rating and Option Picker also render the templates they are given, but they get no arrow back to `Review Components`. Their star and option templates are small render functions inside Review Form, not separate components in T37, so the arrow would only point back to Review Form, which already passes them in. Headless List is different: it renders Review Card and My Review Card, which T37 draws as their own boxes.
 
 Hook inside or passed in: the lecturer's code shows both. `GridTable` keeps its loading hook inside the headless package and receives only the service and the card (`itemLoadApi`, `CardComponent`); `Carousel` receives its hook from outside (`carouselEventHandlers`). T38 follows GridTable, because each unit has one fixed logic (list loading, star value, selection limit) and only the data and the look change.
 

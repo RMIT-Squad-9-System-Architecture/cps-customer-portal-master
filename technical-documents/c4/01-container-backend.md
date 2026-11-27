@@ -6,12 +6,12 @@ status: draft
 # 📦 Container Diagram: Backend (Microservices) — T27
 
 > [!abstract] Summary
-> The backend container diagram of the Customer Portal (ARCH-D01), drawn in Excalidraw with the lecturer's C4 convention as written in `c4-rules/`. It shows the six microservices of split A, the API Gateway, Service Discovery, the PostgreSQL databases and shards, the Redis instances, the Frontend, the Provider Portal, the PMS, PayPal, Google Identity and the email provider. Kafka appears as topic names on the arrows, with no broker box. This is the **draft** for the Milestone 1 Progress Meeting on 27 November 2026: Review Service follows the merged T34 and T35, Search Service and Notification Service follow T25, and the other boxes follow `c4-rules/02` section 2.1 and the bounded-context proposal until T03, T10, T16 and T26 are merged.
+> The backend container diagram of the Customer Portal (ARCH-D01), drawn in Excalidraw with the lecturer's C4 convention as written in `c4-rules/`. It shows the six microservices of split A, the API Gateway, Service Discovery, the PostgreSQL databases and shards, the Redis instances, the Frontend, the Provider Portal, the PMS, PayPal, Google Identity and the email provider. Kafka appears as topic names on the arrows, with no broker box. Identity Service and Review Service run two instances each and are drawn as two stacked boxes (K72). Two reading views split the diagram into its synchronous calls and its Kafka messages and data; they are not a second container diagram. This is the **draft** for the Milestone 1 Progress Meeting on 27 November 2026: Review Service follows the merged T34 and T35, Search Service and Notification Service follow T25, and the other boxes follow `c4-rules/02` section 2.1 and the bounded-context proposal until T03, T10, T16 and T26 are merged.
 
 **Navigation:** ⬆ [[technical-documents/c4/00-index|C4 Architecture]] · Issue: cps-customer-portal-master#28 · Rules: [[c4-rules/02-c4-level-rules|C4 Level Rules]], section 2.1
 
 ## Contents
-1. Diagram
+1. Diagram, with two reading views
 2. Inputs and draft status
 3. Spec: elements
 4. Spec: relationships
@@ -26,6 +26,23 @@ status: draft
 ![[technical-documents/c4/01-container-backend.excalidraw]]
 
 *Source: `01-container-backend.excalidraw.md`, exported as `01-container-backend.excalidraw.svg` for readers outside Obsidian ([SVG](01-container-backend.excalidraw.svg)). The legend is in the lower left corner. Requirement IDs stay in this note, not on the diagram (`c4-rules/02`, section 3).*
+
+### Two reading views
+
+The diagram above is the one backend container diagram that ARCH-D01 asks for: "submit exactly one backend container diagram". With 58 arrows it is hard to read in one piece, so two views split it, as the Provider Portal does with the two views of its service decomposition (D03). The views keep every box, name and text of the diagram and the same column order of the six services. They are reading aids for the Progress Meeting and for this note; the submitted diagram stays the one above.
+
+| View | What it shows | Arrows |
+|---|---|---|
+| View 1: Synchronous Calls | Frontend, API Gateway, Service Discovery, Rate Limit Store, Token Revocation Store and the six services. The gateway routes, registration and heartbeats, token checks, and the REST, OpenID Connect and SMTP calls to Google Identity, the Email Provider, PayPal and the Provider Portal | 22 |
+| View 2: Kafka Messages and Data | The six services, Identity Cache and the databases and caches of each service. The `cp.*` topics between the services, the `rs.*` topics with the Provider Portal and the `pms.*` topics with the PMS | 36 |
+
+Together the two views hold the 58 arrows of the diagram. View 1 has no crossings. View 2 has two, both at right angles: the arrow from Order Service to Notification Service crosses the two lines between Premium Service and the Provider Portal.
+
+![[technical-documents/c4/01-container-backend-view-1-sync.excalidraw]]
+
+![[technical-documents/c4/01-container-backend-view-2-kafka-data.excalidraw]]
+
+*Sources: `01-container-backend-view-1-sync.excalidraw.md` and `01-container-backend-view-2-kafka-data.excalidraw.md`, exported as SVG next to them ([View 1 SVG](01-container-backend-view-1-sync.excalidraw.svg), [View 2 SVG](01-container-backend-view-2-kafka-data.excalidraw.svg)). When a box or an arrow of the diagram changes, the same change goes into the view that shows it.*
 
 ## 2. Inputs and draft status
 
@@ -54,11 +71,11 @@ Boundaries, outer to inner: Customer Portal [Software System], Backend [Software
 | Frontend | `[Software System]` | React web app for customers and admins; calls the backend only through the API Gateway | Top, inside Customer Portal, outside Backend | ARCH-D01 |
 | API Gateway | `[Container: Spring Cloud Gateway]` | Single entry: routes requests to healthy instances and answers 503 when none is available, rate limits, first token check, circuit breaker for login | Backend, top row | BE-U04, BE-U05, BE-U07, BE-U08 |
 | Service Discovery | `[Container: Eureka]` | Where each microservice instance runs; registration needs credentials | Next to the gateway | BE-U06, L2 |
-| Identity Service | `[Container: Spring Boot]` | Registration, local and Google SSO login, JWE issue and revocation, profiles and avatars; 2 instances | Microservices group | CP 2.1 to 2.3, BE-U08 |
+| Identity Service x 2 | `[Container: Spring Boot]` | Registration, local and Google SSO login, JWE issue and revocation, profiles and avatars; 2 instances, two stacked boxes | Microservices group | CP 2.1 to 2.3, BE-U08 |
 | Notification Service | `[Container: Spring Boot]` | Emails and real-time in-app notifications, inbox for offline customers | Microservices group | CP-REG-S03, CP-MONEY-S01, CP-MONEY-M02, CP-EVENT-M03 |
 | Premium Service | `[Container: Spring Boot]` | Premium plan, regional events, event favorites to PP | Microservices group | CP 2.5 |
 | Order Service | `[Container: Spring Boot]` | Quotes and books rooms through PP or the PMS, escrow payment, booking outcomes | Microservices group | CP 2.7 |
-| Review Service | `[Container: Spring Boot]` | Reviews and rating statistics; 2 instances | Microservices group | CP 2.6, CP section 3 |
+| Review Service x 2 | `[Container: Spring Boot]` | Reviews and rating statistics; 2 instances, two stacked boxes | Microservices group | CP 2.6, CP section 3 |
 | Search Service | `[Container: Spring Boot]` | Room search through PP, or the PMS for the partner squad's cities; caches cities and pages | Microservices group | CP 2.4, BE-U09 |
 | Identity Directory Database, Account Shard 1 Database, Account Shard 2 Database | `[Container: PostgreSQL Database]` | Email and phone directory; accounts of each shard, shard key country of residence | Bottom row, inside Customer Portal, outside Backend | CP-REG-S02, CP-REG-U03, CP-LOGIN-U03, CP-LOGIN-U04 |
 | Avatar Storage | `[Container: MinIO]` | Resized avatar images by object key | Bottom row | CP-PROFILE-M01 |
@@ -144,12 +161,12 @@ The Property Management System is shared by Squad 9 and its partner squad, Squad
 | Labels | Section 5 (5, 11), U4 | Every container has `[Container: technology]` and a real description; software systems carry no technology |
 | L2 Service Discovery | `c4-rules/01`, section 3 | One arrow from the group ("Registers on start-up and sends heartbeats"), one from the gateway ("Looks up healthy instances"), the two group sentences in the legend |
 | Database ownership and shards | BE-U03, O4, MI-7 | Each service's database and cache has arrows from its owner only. Rate Limit Store and Token Revocation Store are shared infrastructure stores: the API Gateway reads and writes the Rate Limit Store, Identity Service writes the Token Revocation Store, and the gateway and the Microservices group read it (`c4-rules/02`, section 2.1). One cylinder per shard, shard key in the description |
-| Instances | MI-1 to MI-9 | One box per container; "Runs 2 instances" on Identity Service and Review Service only |
+| Instances | MI-1 to MI-10, K72 | `Identity Service x 2` and `Review Service x 2` are two stacked boxes each, with the text on the top box and every arrow bound to it; their descriptions also say "Runs 2 instances registered with Service Discovery". The other containers run one instance and carry no count (MI-5) |
 | Arrows | Section 5 (12), `c4-rules/03` section 3 | 58 arrows, each with a verb label; REST, WebSocket, Kafka and external lines name the protocol; database and cache lines give the purpose only |
 | Kafka | `c4-rules/03`, section 3 | No broker box; every Kafka arrow lists its topics; request and response are opposite arrows |
 | Connectivity | `c4-rules/01`, section 5 | Every element has at least one relationship; no client bypasses the gateway |
 | Layout | U7 | Callers on top, stores at the bottom, PP and the PMS on the right, external systems at the bottom. No arrow passes through a box. Five crossings, all at right angles: four PMS arrows cross the gateway's route line, and the Order to Notification arrow crosses the premium route |
-| Excalidraw file | `c4-rules/03`, section 1 | `.excalidraw.md` with uncompressed JSON, arrows bound to their boxes, SVG exported next to it, index updated |
+| Excalidraw file | `c4-rules/03`, section 1 | `.excalidraw.md` with uncompressed JSON, arrows bound to their boxes, SVG exported next to it, index updated. Every arrow has at least three points: the Excalidraw plugin re-aims a bound two-point arrow at the centre of its boxes when the file opens, which made the two Frontend arrows slant in the first export |
 | Feature workflow | Section 5 (14), M1-P02 | Section 5 of this note |
 
 ## 8. Design patterns on the diagram

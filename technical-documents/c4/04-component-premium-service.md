@@ -109,6 +109,28 @@ Scope: Show the internal structure of premium-service and its relevant paths to 
 | PayPal Client | PayPal | Creates and captures Premium payments `[REST over HTTPS, JSON]` | CP-SUB-S01 |
 | Expiry Job | Membership Service | Ends expired plans | CP-SUB-S02 |
 
+## 2. Feature workflows (test)
+
+**Favorite an event and receive a Provider Portal suggestion** (CP-EVENT-M01, CP-EVENT-U01, CP-EVENT-U02, CP-EVENT-M03)
+
+1. The API Gateway routes the Premium request under `/api/premium/**` to the Premium Security Filter. The filter re-checks the JWE and token revocation, enforces the CUSTOMER role, and forwards the authenticated request through the Premium Dispatcher to the Event Controller.
+2. The Event Controller calls the Internal Interface. Event Service checks active Premium through Membership Service and loads the event through Event Repository. In the same transaction, it saves the favorite and its outbound message in `event_favorite` and `outbox_message`.
+3. Outbox Relay loads the pending message and sends the favorite to the Provider Portal on `rs.event.favorite`.
+4. The Provider Portal later publishes a suggestion on `rs.event.notification`. Suggestion Listener consumes it and calls the Partner Interface implemented by Event Service.
+5. Event Service checks and records the message ID in `processed_message`; a duplicate is skipped. It then verifies that the favorite still exists and Premium is still active, and saves an eligible suggestion in `event_suggestion_replica`.
+6. For an eligible suggestion, Event Service saves a `cp.notification.requested` message in `outbox_message`. Notification delivery is outside this diagram’s scope and is shown on T27.
+
+**Buy or expire Premium** (CP-SUB-S01, CP-SUB-S02)
+
+1. The API Gateway routes the Premium request to the Premium Security Filter and Dispatcher, which send it to the Membership Controller. The controller calls the Internal Interface, implemented by Membership Service.
+2. Membership Service uses PayPal Client to create and capture the payment through PayPal over REST. After a successful capture, Membership Repository saves the `CAPTURED` purchase in `premium_purchase` and updates `membership`. The service also saves `cp.membership.changed` in `outbox_message` in the same transaction.
+3. Outbox Relay publishes `cp.membership.changed` to Order Service, which receives the membership change for Premium discounts.
+4. Daily, Expiry Job triggers Membership Service to end expired Premium memberships. The service saves the membership change and expiry-notification request; notification delivery remains on T27.
+
+**Refresh supported cities** (PP-API-01)
+
+Event Service triggers City Client’s daily refresh. City Client retrieves supported cities from the Provider Portal over REST; Event Service saves the returned cities through Event Repository in `city_replica`.
+
 ## 🔗 Liên kết kiến thức
 - [[c4-rules/01-c4-modeling-rules|C4 Modeling Rules]]
 - [[c4-rules/02-c4-level-rules|C4 Level Rules]]

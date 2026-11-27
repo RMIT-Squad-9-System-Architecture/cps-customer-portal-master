@@ -17,6 +17,7 @@ aliases: [C4 Architecture Documents]
 | 05 | [[technical-documents/c4/05-component-review-components\|Review Components (T37)]] | Component diagram of the review feature: Provider Reviews, Write Review and My Reviews, each with UI, hook and API component |
 | 06 | [[technical-documents/c4/06-component-headless-components\|Headless Components (T38)]] | Component diagram of the headless units the review feature uses: Headless List with Status View, Star Rating and Option Picker |
 | 07 | [[technical-documents/c4/07-context-customer-portal\|System Context Diagram: Customer Portal (Microservices)]] | C1 của CP vẽ cho slide 11 của Progress Meeting 27/11 (K73), không thuộc sáu diagram nộp ở M1: Frontend, API Gateway, Service Discovery và sáu microservice trong boundary; Customer, Admin, PP, PMS, PayPal, Google Identity và Email Provider bên ngoài; file Excalidraw `07-context-customer-portal.excalidraw.md` |
+| 08 | [[technical-documents/c4/08-sequence-checkout-booking\|Sequence Diagram: Checkout and Booking of a Squad 9 Room (Microservices)]] | Luồng checkout trả tiền trước rồi mới book (K67), vẽ cho slide 14 của Progress Meeting 27/11, không thuộc bộ diagram nộp ở M1: 6 bước quote, pay, book, check, approve, notify và khung `alt` NOT_ENOUGH_ROOMS kết thúc bằng refund; file Excalidraw `08-sequence-checkout-booking.excalidraw.md` |
 
 ## 🔗 Liên kết kiến thức
 - [[knowledge/w1/03-c4-model/00-index|C4 Model Knowledge]]

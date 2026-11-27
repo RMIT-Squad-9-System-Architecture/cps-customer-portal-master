@@ -8,7 +8,7 @@ status: draft
 > [!abstract] Summary
 > Frontend component diagram of the business-domain component chosen at kickoff (ARCH-D03): the customer reviews of a provider (CP SRS 2.6). `Review Components [Container]` is split into three sub-features, each with its own UI, hook and API component: Provider Reviews, My Reviews and Write Review. Following the lecturer's Headless Table example (W3, pages 16 to 18), Provider Review List and My Review List share one headless list and pass it their own loader and card template; Review Form passes its star and option templates to the headless Star Rating and Option Picker. The headless components are drawn in T38.
 
-**Navigation:** ⬆ [[technical-documents/c4/00-index|C4 Architecture]] · Issue: cps-customer-portal-master#38 · Container diagram: T17 (#18) · Headless diagram: T38 (#39) · Endpoints: [[technical-documents/sdd/02-review-service-container|T35]] section 5 · Session handling: [[design-rationales/frontend-design-rationales/02-session-token-in-httponly-cookie|F1 (accepted, K68)]]
+**Navigation:** ⬆ [[technical-documents/c4/00-index|C4 Architecture]] · Issue: cps-customer-portal-master#38 · Container diagram: T17 (#18) · Headless diagram: [[technical-documents/c4/06-component-headless-components|T38]] (#39) · Endpoints: [[technical-documents/sdd/02-review-service-container|T35]] section 5 · Session handling: [[design-rationales/frontend-design-rationales/02-session-token-in-httponly-cookie|F1 (accepted, K68)]]
 
 ![[technical-documents/c4/05-component-review-components.excalidraw]]
 
@@ -166,8 +166,8 @@ The eight endpoints are the official list in T35 section 5 (K58). The gateway ro
 |---|---|---|
 | FE-U01: headless for two common UI elements and two business components that share templates or actions | Common Requirements | Star Rating and Option Picker (common elements); Provider Review List and My Review List share the headless list with their own cards |
 | Mandatory UI to UI relationship in a component diagram | Lab Test 1 | Provider Review List to Rating Statistics and Review Card; My Review List to My Review Card |
-| Level 3: state kept inside the domain component | Lab Test 2 frontend levels | Review state lives in the module's hooks; only the session is global |
-| Level 4: a headless list view and a headless atomic element | Lab Test 2 frontend levels | Headless List and Star Rating (T38) |
+| Modularize the state management in a module whenever state management is used | Lab Test 2 rubric, Specialized Architecture, Good (frontend) | Review state lives in the module's hooks; only the session is global |
+| Headless UI design for one view component and one small UI component, such as a button or a text field | Lab Test 2 rubric, Specialized Architecture, Excellent (frontend) | Headless List (view component) and Star Rating (small UI component), drawn in T38 |
 
 ## 5. State Management holds the session, not review data
 
@@ -205,7 +205,7 @@ Why the hooks ask Security instead of reading State Management: Security is a fa
 |---|---|---|---|
 | 1 | Container names and libraries must match T17 (`Review Components`, `Headless Components`, `HttpUtil [Container: Axios]`, `State Management [Container: Redux]`, `Security [Container: React]`) | Quân (T17) | Open |
 | 2 | T17 shows which two common UI elements and which two business components use headless components (FE-U01); this diagram proposes Star Rating and Option Picker, and Provider Review List and My Review List | Quân (T17) | Open |
-| 3 | The internals of Headless Components (Headless List, Star Rating, Option Picker, Status View) are drawn in T38 | Ngoc (T38) | Open |
+| 3 | The internals of Headless Components (Headless List, Star Rating, Option Picker, Status View) are drawn in [[technical-documents/c4/06-component-headless-components\|T38]] | Ngoc (T38) | Closed (T38, #99) |
 | 4 | Where the browser keeps the token: [[design-rationales/frontend-design-rationales/02-session-token-in-httponly-cookie\|F1]] (HttpOnly cookies, CSRF check at the gateway), accepted on 26/11 (K68). HttpUtil's description now says the browser adds the session cookie | Quân (T16, T17), Lam (T26) | Closed (K68) |
 | 5 | Edit after a reload: the backend has no `GET /reviews/{reviewId}`, so a reload of the edit page returns to My Reviews. K69 keeps the eight endpoints of T35 section 5 for M1, so this is a known limitation, and adds `GET /api/review/reviews/{reviewId}` to T35 at M2 | Ngoc (T35, T37) | Closed (K69) |
 
@@ -225,6 +225,7 @@ Why the hooks ask Security instead of reading State Management: Security is a fa
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]
+- [[technical-documents/c4/06-component-headless-components|Headless Components (T38)]]
 - [[technical-documents/sdd/02-review-service-container|Review Service Container (T35)]]
 - [[technical-documents/sdd/01-review-service-data-model|Review Service Data Model (T34)]]
 - [[c4-rules/02-c4-level-rules|C4 Level Rules]]

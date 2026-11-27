@@ -44,19 +44,22 @@ search-service has no database, so it has no connection string of its own to dec
 | `search:rooms:{providerId}:{criteriaHash}:{cursor}` | One `RoomListingsResponse` page | PP-API-04, `rs.search.rooms.request` | 60 seconds | Availability for the requested stay |
 | `search:room:{roomId}:{stayHash}` | `RoomDetails` | PP-API-05, `rs.search.rooms.request` with `roomId` | 60 seconds | Same |
 | `search:pms:cities` | `CityRef[]` of the partner squad | The PMS; operation named in the PMS contract (T65, open point 1) | 24 hours | Same reason as `search:cities` |
-| `search:pms:providers:{criteriaHash}:{cursor}` | One `ProviderSearchResponse` page | PMS, `pms.search.providers.request` (K64) | 60 seconds | The PMS holds a copy of shared rooms (K37); a withdrawn room disappears within a minute, matching the PMS job that withdraws rooms every minute (PM10) |
-| `search:pms:rooms:{providerId}:{criteriaHash}:{cursor}` | One `RoomListingsResponse` page | PMS, `pms.search.rooms.request` (K64) | 60 seconds | Same |
+| `search:pms:providers:{listingHash}:{cursor}` | One `ProviderSearchResponse` page, searched without dates (section 3) | PMS, `pms.search.providers.request` (K64) | 60 seconds | Not for availability, which the PMS copy does not hold. The PMS holds a copy of shared rooms (K37); a withdrawn room disappears within a minute, matching the PMS job that withdraws rooms every minute (PM10) |
+| `search:pms:rooms:{providerId}:{listingHash}:{cursor}` | One `RoomListingsResponse` page, searched without dates (section 3) | PMS, `pms.search.rooms.request` (K64) | 60 seconds | Same |
 | `search:pms:room:{roomId}` | `RoomDetails` | PMS, `pms.search.rooms.request` with `roomId` | 60 seconds | The PMS copy has no availability (PM6), so the key has no stay part |
 
 | Part of a key | Meaning |
 |---|---|
 | `criteriaHash` | SHA-256 of the normalised request: `cityCode`, `q` trimmed and in lower case, sorted `roomTypes`, `providerCategories` and `amenities`, `matchMode`, `checkIn`, `checkOut`, `rooms`, `limit`. Two customers with the same search share one page |
 | `stayHash` | SHA-256 of `checkIn`, `checkOut` and `rooms` |
+| `listingHash` | `criteriaHash` without `checkIn`, `checkOut` and `rooms`, for the `search:pms:*` keys. PMS searches carry no dates (section 3), so customers with the same criteria but different stays share one page |
 | `cursor` | The opaque cursor of PP or the PMS, or `first` for the first page |
 
 ## 3. Access path and invalidation
 
-**Choosing the source.** The customer picks one city before searching (CP-SEARCH-S01). The country prefix of `cityCode` tells search-service which squad owns the city: `VN-` and `TH-` go to the Provider Portal, and the partner squad's countries, Korea and Japan (K44), go to the PMS. Each search reads one source, so a slow partner squad never slows down a search in Vietnam or Thailand.
+**Choosing the source.** The customer picks one city before searching (CP-SEARCH-S01). search-service looks the `cityCode` up in the two city lists it caches: a city from `search:cities` (PP-API-01) goes to the Provider Portal, and a city from `search:pms:cities` goes to the PMS. Nothing is hard-coded, so a city that either squad adds needs no change in CP; today the lists hold Vietnam and Thailand for Squad 9 and Korea and Japan for the partner squad (K44, K50). Each search reads one source, so a slow partner squad never slows down a search in our own cities.
+
+**Partner-squad searches carry no dates.** The PMS keeps static listings only: base price and total number of rooms, no availability (PM6, section 3 of the PMS plan). search-service therefore sends `pms.search.*` requests without `checkIn`, `checkOut` and `rooms`, even when the customer chose a stay. The contract already defines this case: `availableQuantity` is "the listed quantity when no dates are given", and prices are before any discount. The search page shows "Availability is checked when you book" next to partner-squad results. The real check is the quote: for a partner room the PMS passes it to the owning Provider Portal (PM6), which answers `NOT_ENOUGH_ROOMS` before the customer pays. Example: a search in Tokyo for 24 to 27/12 shows "Sakura Hotel: 10 Double rooms, from 120 USD a night"; if 9 of them are booked for those nights, the quote for 2 rooms fails and the customer has paid nothing. Decided by the lead on 27/11, on Quân's review of PR #93 (point 1).
 
 **Cache-aside.** The Search Controller passes the criteria to the Search Service component, which reads the key first. On a miss it sends the request to PP or the PMS over Kafka (REST for PP-API-01), stores the answer with its expiry and returns it. A resend after the 10-second timeout keeps the same `correlationId` (contract 8.3).
 
@@ -101,6 +104,8 @@ Every cached value is the whole contract object, stored as JSON with the contrac
 | `search:room:*`, `search:pms:room:*` | `RoomDetails` |
 | Key parts `providerId`, `roomId`, `cityCode`, `cursor` | The request fields of the same names |
 
+In `search:pms:*` values, `availableQuantity` is the listed quantity, as the contract defines it for a search without dates (section 3).
+
 ## 7. Requirement walk-through (M1-P01)
 
 | Requirement | Key and field |
@@ -122,7 +127,8 @@ Every cached value is the whole contract object, stored as JSON with the contrac
 |---|---|---|
 | No database, Redis only | Nothing to keep in step with PP; the service stays stateless and any instance can answer | Every cache miss is a Kafka round trip to PP or the PMS |
 | Short expiry instead of change events | No coupling to PP's internal events; a stale page lasts at most 60 seconds | A room can show as available for up to a minute after it filled up; the quote then refuses it |
-| Source chosen by the city's country | One source per search, so the partner squad's latency never reaches a Vietnam or Thailand search | A city must belong to exactly one squad, which holds because each squad serves its own sub-region (K44) |
+| Source chosen by the city list the city comes from | One source per search, so the partner squad's latency never reaches a search in our own cities; no country is hard-coded | A city must belong to exactly one squad, which holds because each squad serves its own sub-region (K44) |
+| PMS searches without dates | The PMS keeps a static copy (PM6) and needs no availability feed from the partner squad; the contract's no-date case covers it, so no type changes | A partner-squad room can look free for nights that are full; the customer learns it at the quote, before paying |
 | Whole contract objects as values | Field names identical to the contract; PMS answers reuse the same types (K64) | Each page is stored whole, so similar searches do not share entries |
 
 ## 9. Open points
@@ -131,6 +137,7 @@ Every cached value is the whole contract object, stored as JSON with the contrac
 |---|---|---|---|
 | 1 | The PMS plan (pms-master PR #3) has no operation that lists the partner squad's cities | The customer must pick a city before searching (CP-SEARCH-S01), so CP needs the Korean and Japanese city codes | T65 adds a city list to the Listing Search part of the PMS contract, shaped like PP-API-01 and cached 24 hours under `search:pms:cities` |
 | 2 | Topic names, keys and creator of the `pms.search.*` topics | Fixed only when Squad 10 agrees (K62, K64) | The keys of this note follow K64 and change with the PMS contract |
+| 3 | The PMS contract must say that Listing Search answers without dates | Squad 10's Customer Portal reads the same answers, so both squads must read `availableQuantity` the same way | T65 copies the rule of section 3 into the Listing Search part of the PMS contract, and section 5 of the PMS plan (pms-master PR #3) states it |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/04-data-model-conventions|Data model conventions of the squad]]

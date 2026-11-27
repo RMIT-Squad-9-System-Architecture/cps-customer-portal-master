@@ -55,7 +55,7 @@ One message for one customer, whatever the channel. In-app rows are the inbox.
 | | `status` | `ENUM(PENDING, SENT, DELIVERED, READ, FAILED, DROPPED)` | State machine in section 7 |
 | | `premium_valid_until` | `DATE NULL` | Only for `EVENT_SUGGESTION`: `premiumValidUntil` of the request, the customer's `validUntil` when premium-service asked for the notification. A suggestion still waiting after that date is dropped (CP-EVENT-U02) |
 | | `created_at` | `TIMESTAMPTZ` | |
-| | `delivered_at` | `TIMESTAMPTZ NULL` | When the email provider accepted the email, or when the in-app notification reached the customer |
+| | `delivered_at` | `TIMESTAMPTZ NULL` | Only `IN_APP` rows: when the push reached the customer's WebSocket session (`DELIVERED`). Null for `EMAIL` rows, which end at `SENT`; the time the email provider accepted an email is `email_delivery.sent_at` |
 | | `read_at` | `TIMESTAMPTZ NULL` | When the customer opened it |
 
 ### 2.2 email_delivery
@@ -96,7 +96,9 @@ notification-service consumes five CP-internal event topics in the consumer grou
 | `cp.account.locked` | identity-service | `customerId` | `customerId`, `email`, `lockedUntil`, `resetUrl` | `EMAIL`, `ACCOUNT_LOCKED`, and one `email_delivery` (C1, CP-LOGIN-M02) |
 | `cp.order.confirmed` | order-service | `orderId` | `orderId`, `bookingId`, `customerId`, `guestEmail`, the stay and the total | `EMAIL`, `BOOKING_CONFIRMED`, and one `email_delivery` (CP-MONEY-S01) |
 | `cp.order.cancelled` | order-service | `orderId` | `orderId`, `bookingId`, `customerId`, `cancelledBy`, `reason`, `funds` | `IN_APP`, `BOOKING_CANCELLED`, pushed in real time (CP-MONEY-M02, CP-MONEY-U02) |
-| `cp.notification.requested` | premium-service | `customerId` | `recipientId`, `type`, `channel`, `email`, `premiumValidUntil`, `title` and `data` (T10). For an event, `data` holds the `EventSuggestion`; for expiry, `email` is the address | `IN_APP`, `EVENT_SUGGESTION` (CP-EVENT-M03, CP-EVENT-U02), or `EMAIL`, `MEMBERSHIP_EXPIRED` with one `email_delivery` (CP-SUB-S02) |
+| `cp.notification.requested` | premium-service | `recipientId` | `recipientId`, `type`, `channel`, `email`, `premiumValidUntil`, `title` and `data` (T10). For an event, `data` holds the `EventSuggestion`; for expiry, `email` is the address | `IN_APP`, `EVENT_SUGGESTION` (CP-EVENT-M03, CP-EVENT-U02), or `EMAIL`, `MEMBERSHIP_EXPIRED` with one `email_delivery` (CP-SUB-S02) |
+
+A Kafka key is a value, not a payload field. For `cp.notification.requested` it is the customer ID, which the payload carries as `recipientId`, so the table names the key after that field; T09 and T10 call the same value `customerId`.
 
 Idempotent consumer: for every message, `(message_id, consumer_group)` is inserted into `processed_message` in the same transaction as the `notification` row, so a redelivered event creates nothing new (conventions, section 7). No `outbox_message`: notification-service publishes no event.
 

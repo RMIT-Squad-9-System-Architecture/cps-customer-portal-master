@@ -135,15 +135,13 @@ The four `pms.rating.*` topics sit on Squad 9's broker on Machine 4, where the P
 
 ## 9. Relationships for the container diagram
 
-![Review service and its neighbours](images/review-service-container.png)
-
-*Preview only, in the team's C4 notation (`c4-rules/03`): Name / `[Kind: Technology]` / description, database cylinders (one per shard, O4), Customer Portal and Backend boundaries, the Microservices container group, one arrow style with `[protocol, topic]` labels, no Kafka broker box, and the lecturer's legend sentences. The submitted backend container diagram is T27, drawn in Excalidraw with all six services. Drawing source: `images/src/review-service-container.html`. Under K65 every C4 diagram is drawn in Excalidraw, so this preview stays only until T27 is merged; T27's PR replaces it with a link.*
+Review Service and its neighbours are drawn on the backend container diagram, [[technical-documents/c4/01-container-backend|Container Diagram: Backend (Microservices)]] (T27, `technical-documents/c4/01-container-backend.excalidraw.md`). Under K65 every C4 diagram is drawn in Excalidraw, so the HTML preview that stood here was removed in T27's PR.
 
 Ready for T27, following `c4-rules/02` section 2.1.
 
 | From | To | Label |
 |---|---|---|
-| API Gateway | Review Service | Routes `/api/review/**` and partner rating calls `[REST, JSON]` |
+| API Gateway | Review Service | Routes `/api/review/**` `[REST, JSON]`. Partner rating calls pass the gateway only at Simplex and Medium (section 5), so the Ultimo diagram does not show them |
 | Review Service | Service Discovery | Registers on start-up and sends heartbeats `[REST, JSON]` (via the Microservices group) |
 | Review Service | Review Routing Database | Reads/writes shard directory, customer index, preset options |
 | Review Service | Review Shard 1/2/3 Database | Reads/writes reviews, archive and outbox |

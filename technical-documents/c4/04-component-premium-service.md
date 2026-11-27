@@ -78,6 +78,11 @@ Scope: Show the internal structure of premium-service and its relevant paths to 
 | Membership Controller | Internal Interface | Calls Internal API | CP-SUB-S01, CP-SUB-S02 |
 | Event Controller | Internal Interface | Calls Internal API | CP-EVENT-S01, CP-EVENT-M01, CP-EVENT-U01 |
 | Event Admin Controller | Internal Interface | Calls Internal API | CP-EVENT-S01 |
+| Event Service | Internal Interface | Implements | CP-EVENT-S01, CP-EVENT-M01, CP-EVENT-U01, CP-EVENT-U02 |
+| Event Service | Internal DTOs | Uses DTOs | CP-EVENT-S01, CP-EVENT-M01, CP-EVENT-U02 |
+| Membership Service | Internal Interface | Implements | CP-SUB-S01, CP-SUB-S02 |
+| Membership Service | Internal DTOs | Uses DTOs | CP-SUB-S01, CP-SUB-S02 |
+| Event Service | Membership Service | Checks active Premium | CP-EVENT-M01, CP-EVENT-U02 |
 
 ## 🔗 Liên kết kiến thức
 - [[c4-rules/01-c4-modeling-rules|C4 Modeling Rules]]

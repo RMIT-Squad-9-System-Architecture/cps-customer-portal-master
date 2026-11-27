@@ -41,6 +41,17 @@ Scope: Show the internal structure of premium-service and its relevant paths to 
 | Internal Interface | `[Component: Java Interface]` | Defines operations called by the controllers | Internal API group | BE-M04, BE-M06 |
 | Internal DTOs | `[Component: Java Record]` | Carries request and response data for membership and event operations | Internal API group | BE-M04, BE-M06 |
 
+### Components inside Premium Service — business and persistence
+
+| Name | Label | Description | Position | Requirements |
+|---|---|---|---|---|
+| Event Service | `[Component: Spring Boot]` | Handles regional events, favorites, suggestions and supported-city data | Inside the `service/` group | CP-EVENT-S01 to CP-EVENT-U02 |
+| Membership Service | `[Component: Spring Boot]` | Handles Premium purchase, activation and expiry | Inside the `service/` group | CP-SUB-S01, CP-SUB-S02 |
+| Event Repository | `[Component: Spring Data JPA]` | Queries and persists `regional_event`, `city_replica`, `event_favorite` and `event_suggestion_replica` | Inside the `service/` group | |
+| Membership Repository | `[Component: Spring Data JPA]` | Queries and persists `membership` and `premium_purchase` | Inside the `service/` group | |
+| Outbox Repository | `[Component: Spring Data JPA]` | Persists outbound messages in `outbox_message` | Inside the `service/` group | |
+| Premium Model | `[Component: Spring Boot]` | Defines object representation for Premium Service domain data | Outside the `service/` group | M1-D01 |
+
 ## 🔗 Liên kết kiến thức
 - [[c4-rules/01-c4-modeling-rules|C4 Modeling Rules]]
 - [[c4-rules/02-c4-level-rules|C4 Level Rules]]

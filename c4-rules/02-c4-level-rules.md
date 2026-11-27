@@ -31,7 +31,7 @@ Vẽ đúng các diagram đề gọi tên, đúng số lượng, còn cách vẽ
 
 | Level | Rule |
 |---|---|
-| **Context** | Không vẽ ở M1 (note 01 mục 7, O1). |
+| **Context** | Không nộp ở M1 (note 01 mục 7, O1). CP có một C1 để trình bày ở Progress Meeting, `07-context-customer-portal`, vẽ theo rule System Context của note 01 (K73). |
 | **Container** | Một diagram cho backend, một cho frontend. Backend cho thấy mọi microservice, mỗi service một container, kèm API Gateway, Service Discovery, nơi lưu dữ liệu, PP và hệ thống ngoài được gọi trực tiếp. Frontend cho thấy các container của kiểu modularized và Headless Components. |
 | **Component** | Đúng hai diagram backend (Order Service, Premium Service) và hai diagram frontend (một business component và headless component nó dùng). Boundary là container đang mở, bên trong là component. Container khác, PP và hệ thống ngoài là hộp không có cấu trúc bên trong. |
 | **Sequence** | Không thuộc bộ diagram phải nộp. Nếu thêm vào report để giải thích luồng thì không tính thay cho diagram C4. |

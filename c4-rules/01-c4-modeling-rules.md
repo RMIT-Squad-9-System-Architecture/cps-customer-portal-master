@@ -110,7 +110,7 @@ M1-P03 yêu cầu **hai ưu điểm và hai hạn chế** cho mỗi thuộc tín
 
 Diagram rules đi kèm phần discussion:
 - Evidence chỉ được lấy từ thứ có trên diagram, trong data model hoặc trong đề. Cơ chế nào được dùng làm evidence thì phải nhìn thấy trên hình.
-- Số instance được ghi trong mô tả của hộp theo note 03 mục 4.
+- Container nhiều instance được vẽ thành chồng hộp và có số instance trong mô tả, theo note 03 mục 4 (K72).
 - Kafka không vẽ thành hộp. Mũi tên mang tên topic.
 
 ## 5. Connectivity

@@ -13,7 +13,7 @@ aliases: [C4 Architecture Documents]
 
 | # | Tài liệu | Nội dung |
 |---|---|---|
-| 01 | [[technical-documents/c4/01-container-backend\|Container Diagram: Backend (Microservices)]] | T27, bản nháp: sáu microservice, API Gateway, Service Discovery, database và shard, Redis, PP, PMS và hệ ngoài; file Excalidraw `01-container-backend.excalidraw.md` |
+| 01 | [[technical-documents/c4/01-container-backend\|Container Diagram: Backend (Microservices)]] | T27, bản nháp: sáu microservice, API Gateway, Service Discovery, database và shard, Redis, PP, PMS và hệ ngoài; file Excalidraw `01-container-backend.excalidraw.md`. Hai view đọc kèm (gọi đồng bộ; Kafka và dữ liệu) nằm trong cùng note, không phải sơ đồ thứ hai |
 | 05 | [[technical-documents/c4/05-component-review-components\|Review Components (T37)]] | Component diagram of the review feature: Provider Reviews, Write Review and My Reviews, each with UI, hook and API component |
 | 06 | [[technical-documents/c4/06-component-headless-components\|Headless Components (T38)]] | Component diagram of the headless units the review feature uses: Headless List with Status View, Star Rating and Option Picker |
 

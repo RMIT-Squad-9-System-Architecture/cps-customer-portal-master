@@ -66,7 +66,7 @@ Mọi thư mục dùng để chứa tài liệu Markdown phải có `00-index.md
 1. Đọc theo thứ tự trước khi vẽ: `c4-rules/01-c4-modeling-rules.md` (ưu tiên cao nhất sau đề bài), `02-c4-level-rules.md`, `03-excalidraw-c4-drawing.md`, `04-c4-review-and-discussion.md`.
 2. Khi xung đột: đề bài, rubric và câu trả lời của thầy thắng trước, rồi tới `c4-rules/01`, rồi các note còn lại. `c4-rules/` thắng `knowledge/`, C4 chuẩn và sơ đồ cũ. Ghi rõ convention đã dùng.
 3. Luôn chạy mandatory checks **L1** (đủ Controller, Service, Repository, Model, Interface và DTO) và **L2** (`Service Discovery` cho microservices) trước khi hoàn thành.
-4. **Container nhiều instance**: vẽ một box và ghi số instance trong mô tả, không vẽ box chồng nhau (chi tiết MI-1 đến MI-9 trong `c4-rules/03-excalidraw-c4-drawing.md`).
+4. **Container nhiều instance**: vẽ đúng N box giống nhau chồng lên nhau, lệch nhẹ sang phải và xuống dưới để thấy là nhiều instance; box trên cùng ghi `<Name> x N` và mô tả vẫn ghi số instance; autoscale vẽ theo số tối thiểu và ghi `Instances: min..max` (K72, theo PP; chi tiết MI-1 đến MI-10 trong `c4-rules/03-excalidraw-c4-drawing.md`).
 5. Lưu file `.excalidraw.md` trong `technical-documents/c4/`, kèm ảnh SVG và note giải thích (spec, requirement, luồng tính năng), rồi cập nhật index.
 
 ## 3b. Quy tắc bắt buộc khi vẽ data model

@@ -27,16 +27,17 @@ status: accepted
 
 ```text
 ┌───────────────────────────────────────────────┐
-│                Review Service                 │  ← name
-│           [Container: Spring Boot]            │  ← kind and technology
-│                                               │
-│  Stores customer reviews and calculates       │  ← responsibility
-│  rating statistics. Runs 2 instances          │  ← instance count (MI-2)
-│  registered with Service Discovery.           │
-└───────────────────────────────────────────────┘
+│              Review Service x 2               │─┐  ← name with the instance count (MI-3)
+│           [Container: Spring Boot]            │ │  ← kind and technology
+│                                               │ │
+│  Stores customer reviews and calculates       │ │  ← responsibility
+│  rating statistics. Runs 2 instances          │ │  ← instance count in words (MI-3)
+│  registered with Service Discovery.           │ │
+└───────────────────────────────────────────────┘ │
+  └───────────────────────────────────────────────┘  ← second instance (MI-1, MI-2)
 ```
 
-One box, not two (multi-instance rule MI-1 to MI-3 in `c4-rules/03`). The Security Filter is a component, so it is not named on the container box. At this level, the arrow "Checks token revocation" to the Token Revocation Store shows that the service checks tokens itself (section 6). The Security Filter is drawn only on the backend component diagrams (T04 order-service, T11 premium-service, K06); review-service uses the same filter.
+Two stacked boxes, one for each instance, with the text on the top box only (multi-instance rules MI-1 to MI-3 and MI-7 in `c4-rules/03`, K72). The Security Filter is a component, so it is not named on the container box. At this level, the arrow "Checks token revocation" to the Token Revocation Store shows that the service checks tokens itself (section 6). The Security Filter is drawn only on the backend component diagrams (T04 order-service, T11 premium-service, K06); review-service uses the same filter.
 
 ## 2. Responsibility
 

@@ -6,7 +6,7 @@ status: draft
 # 📜 Project Charter of Team 18 (Customer Portal) — Milestone 1 draft
 
 > [!abstract] Summary
-> Draft Project Charter of Team 18, following the Canvas template `ProjectCharterTemplate.docx` (T14, issue #15). The charter is submitted with Milestone 1, one per team in that team's folder (K26, Canvas 13/11). Sections 2 to 4 follow the template's section order so they can be pasted straight into the `.docx`. Every field without evidence in the vault is marked `[TO FILL: ...]`; these fields and the five signatures must be settled at the stand-up before the charter becomes final.
+> Draft Project Charter of Team 18, following the Canvas template `ProjectCharterTemplate.docx` (T14, issue #15). The charter is submitted with Milestone 1, one per team in that team's folder (K26, Canvas 13/11). Sections 2 to 4 follow the template's section order so they can be pasted straight into the `.docx`. The team agrees the charter and the five members sign it at stand-up 2 (28–29/11); until then the status stays `draft`.
 
 **Navigation:** ⬆ [[group-contract/00-index|Group Contract]] · ← [[group-contract/01-board-rules-and-definition-of-done|Board Rules and Definition of Done]]
 
@@ -17,20 +17,19 @@ status: draft
 | Template | `ProjectCharterTemplate.docx` / `.pdf` on Canvas (copy in the PP vault: `templates/03-team-charters/`) |
 | Section order | General Project Information → Project Details (Vision, Success Metrics, Risks, Milestones, Team Rules) → Approval Signatures |
 | Owner / reviewer | Quan Le Dam (`damquan1001`) / Lam Dao Duc (`ddl0620`) |
-| Internal deadline | 27/11/2026 (K26) |
+| Internal deadline | 29/11/2026, after stand-up 2 (K26 set 27/11; moved by the lead's decision of 26/11 so the team can sign at stand-up 2) |
 | Sources | [[design-rationales/01-decisions-log\|Decisions Log]], [[group-contract/01-board-rules-and-definition-of-done\|Board Rules and DoD]], [[assignment-requirements/milestone-1/01-milestone-1-overview\|M1 brief]], [[assignment-requirements/milestone-2/01-milestone-2-overview\|M2 brief]], [[assignment-requirements/announcements/00-index\|lecturer announcements]], [[design-rationales/architecture-design-rationales/01-cp-architecture-levels-and-stack\|architecture-level rationale]], [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|integration rationale]], task table on Customer-Portal-Board |
 
 Notes:
 - The template still says "Team Code (Job Applicant or Job Manager)" from an earlier semester; this draft fills in the RoomScanner team code and subsystem.
 - Members are listed in the order of the task table and the board. `assignment-requirements/announcements/` does not copy the names from the Squad Formation page, so the order must be checked against that page on Canvas.
-- Sprints 2 to 4 (Milestone 2) are a proposal based on the lecturer's two-week sprints; no K decision covers them yet, and the team settles them at the stand-up.
 
 ## 2. General Project Information
 
 | Field | Value |
 |---|---|
 | Project name | RoomScanner — Customer Portal subsystem (travel accommodation booking platform) |
-| Squad name | Squad 9 (GitHub organisation `8Knights-Squad-System-Architecture`) |
+| Squad name | Squad 9 (GitHub organisation `RMIT-Squad-9-System-Architecture`) |
 | Team code | Team 18 — Customer Portal (Team 17 builds the Provider Portal) |
 | Project manager (team representative) | Lam Dao Duc (`ddl0620`), team lead |
 | Expected start date | 23/11/2026 (start of Sprint 1, the week the final squad list was published) |
@@ -51,7 +50,7 @@ Notes:
 
 | Stakeholder | Interest |
 |---|---|
-| Tri Huynh, Course Coordinator (GitHub `TriHuynh00`) [TO FILL: lecturer's full name and title exactly as on Canvas] | No client or company is involved, so the lecturer is the stakeholder. Assesses the design, the board and the interviews |
+| Tri Minh Huynh, Course Coordinator (GitHub `TriHuynh00`) | No client or company is involved, so the lecturer is the stakeholder. Assesses the design, the board and the interviews |
 | Team 17 — Provider Portal (Squad 9) | Partner subsystem; shares the API contract, the Kafka broker on machine 4 and the squad data model |
 | Squad 10 (Team 19 and Team 20) | Partner squad for the shared Property Management System (PMS) |
 
@@ -89,7 +88,7 @@ Notes:
 | # | Risk | Mitigation |
 |---|---|---|
 | R1 | Dependency on the Provider Portal: escrow release and refund, the 60-day event timer and Full Text Search are implemented by PP | Design to CP's position, record waiting items in the stand-up "blocks" column, draw bonus flows separately and label them as Milestone 1 bonus |
-| R2 | Open lecturer question on whether the Medium direct-payment flow must also be built (Project Discussion thread 5) | Keep the Medium fields in the contract; add the flow back if the lecturer requires it |
+| R2 | Pay-first booking (K67): a quote does not hold the room, so the last room can be taken while the customer pays. Order-service then refunds automatically, but the bank may return the money only hours or a day later, and the platform loses the PayPal capture fee (3.98 USD on a 100 USD booking) | Automatic refund with a fixed idempotency key per order, and a clear message telling the customer that the room was taken and when the money comes back |
 | R3 | Cross-squad PMS with Squad 10: agreements only become final when Squad 10 confirms, and Squad 10 may be late | One PMS module per team; if Squad 10 is late, Squad 9 adds a minimal version of the missing module to its mock |
 | R4 | A single Kafka broker on machine 4 is a single point of failure for the squad | Important messages are written to an outbox first and sent when the broker is back; the trade-off is stated in the Resilience section |
 | R5 | Inconsistencies between diagrams, data model and contract lower the rubric grade | Staging cross-check on every task, report assembly check before submission, one owner per file |
@@ -110,15 +109,15 @@ Sprints are two weeks long. Milestone 1 is due at 18:00 on 4/12/2026 and Milesto
 - d) Mid-sprint review and retrospective (around 29/11) and the Progress Meeting with the lecturer.
 - e) Write the report sections and the six quality-attribute justifications (2/12); assemble and cross-check the report and rehearse the interview (3/12); complete the Contribution Declaration and this charter; submit by 12:00 on 4/12. End-of-sprint review and retrospective.
 
-**Sprint 2 (W7–W8, 7/12–20/12/2026) — Milestone 2 build** [TO CONFIRM: dates and goals agreed by the team]
+**Sprint 2 (W7–W8, 7/12–20/12/2026) — Milestone 2 build**
 - a) Split feature tasks (SRS 2.1–2.7) with assignee, deadline, estimate and reviewer before they enter the Sprint Backlog.
 - b) Build the microservice skeleton (gateway, discovery, Kafka, shared messaging library) and the Simplex flows of every feature.
 
-**Sprint 3 (W9–W10, 21/12/2026–3/1/2027)** [TO CONFIRM]
+**Sprint 3 (W9–W10, 21/12/2026–3/1/2027)**
 - a) Raise features to Medium and Ultimo, including the three former bonus groups.
 - b) Finalise the Milestone 2 API contract by the internal deadline of 18:00 on 31/12 (official deadline 1/1/2027); connect to the PMS.
 
-**Sprint 4 (W11–W12, 4/1–13/1/2027)** [TO CONFIRM]
+**Sprint 4 (W11–W12, 4/1–13/1/2027)**
 - a) Deploy on the target machines, run integration tests with the Provider Portal and the PMS, and update the final diagrams.
 - b) Rehearse the interview and submit Milestone 2 before 18:00 on 13/1.
 
@@ -127,7 +126,7 @@ Sprints are two weeks long. Milestone 1 is due at 18:00 on 4/12/2026 and Milesto
 **Communication.**
 - At least two stand-ups of about 15 minutes per week. Minutes record what each member did, will do, and what blocks them, and are posted as an issue on the board within 24 hours. The note-taker rotates in roster order and the lead chairs.
 - A review and retrospective in the middle and at the end of every sprint, recorded in the Retrospective Meeting column; one Progress Meeting with the lecturer per sprint.
-- Daily progress is synchronised on [TO FILL: team channel name, e.g. the Microsoft Teams group].
+- Daily progress is synchronised on the Team 18 Microsoft Teams group.
 - Anything the team is waiting for from the Provider Portal, Squad 10 or the lecturer is written in the "blocks" column.
 
 **Project management board.**
@@ -136,7 +135,7 @@ Sprints are two weeks long. Milestone 1 is due at 18:00 on 4/12/2026 and Milesto
 - Each member commits with their own GitHub account. A pull request references its issue with "Refs #n", is reviewed by the peer reviewer, and the owner answers every comment before merge.
 - Board content is written in English.
 
-**Tolerable communication delay.** [TO FILL: agreed response time, e.g. members reply to the team's requests within 24 hours, except non-working days]
+**Tolerable communication delay.** Members reply to the team's requests within 24 hours, except public holidays.
 
 **Countermeasure for missed rules or deadlines.** A member who misses a deadline without a valid reason is given a small task to complete within two business days. If that task is also missed, the team informs the lecturer by email, as the course announcement requires.
 
@@ -147,21 +146,23 @@ By signing below, each member commits to the objectives, rules, and guidelines o
 | Member 1 | Member 2 | Member 3 | Member 4 | Member 5 |
 |---|---|---|---|---|
 | Dat Tran Van | Bach Nguyen | Quan Le Dam | Lam Dao Duc | Ngoc Duong Bao |
-| Tran Van Dat | Nguyen Bach | Le Dam Quan | Dao Duc Lam | Duong Bao Ngoc |
-| 26-11-2026 | 26-11-2026 | 26-11-2026 | 26-11-2026 | 26-11-2026 |
+|  |  |  |  |  |
+|  |  |  |  |  |
+
+Each member signs in the second row and writes the date in the third row at stand-up 2 (28–29/11).
 
 ## 5. Evidence for each section
 
 | Section | Evidence in the vault |
 |---|---|
 | Members, roles | Task table on the board; K20, K35, K38 |
-| Stakeholders | [[assignment-requirements/announcements/09-coordinator-github-username\|Announcement of 20/11]]; K22, K44, K61 |
+| Stakeholders | [[assignment-requirements/announcements/09-coordinator-github-username\|Announcement of 20/11]]; staff name "Tri Minh Huynh" on the Canvas Project Discussion board; K22, K44, K61 |
 | Start and completion dates | [[assignment-requirements/announcements/10-final-squad-formation\|Announcement of 23/11]]; K42; [[assignment-requirements/milestone-2/01-milestone-2-overview\|M2 brief]] |
 | Vision | CP SRS v1.2 section 2; D1 to D3 of the [[design-rationales/architecture-design-rationales/01-cp-architecture-levels-and-stack\|architecture-level rationale]]; K06, K09, K10, K15, K17, K29, K32, K44 |
 | Success Metrics | [[assignment-requirements/milestone-1/01-milestone-1-overview\|M1 rubric]]; TW-S04, TW-S07, TW-U01 to TW-U03, TW-M02; K41 |
-| Risks | I5 of the [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|integration rationale]]; K12, K43, K47, K51, K55, K61; D1 trade-offs; Presentation rubric |
-| Milestones | K42, K43, K30; task deadlines on the board; [[assignment-requirements/announcements/02-welcome-project-process\|Welcome announcement]] (two-week sprints) |
-| Team Rules | [[group-contract/01-board-rules-and-definition-of-done\|Board Rules and DoD]]; K40; [[assignment-requirements/announcements/02-welcome-project-process\|Welcome announcement]] (small task within two business days, then email the lecturer) |
+| Risks | I3 (PayPal fees in the sandbox spike) and I5 of the [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|integration rationale]]; K12, K43, K47, K51, K55, K61, K67; D1 trade-offs; Presentation rubric |
+| Milestones | K42, K43, K30; task deadlines on the board; [[assignment-requirements/announcements/02-welcome-project-process\|Welcome announcement]] (two-week sprints); Sprints 2 to 4 accepted by the lead on 26/11 (review of PR #96) |
+| Team Rules | [[group-contract/01-board-rules-and-definition-of-done\|Board Rules and DoD]]; K40; [[assignment-requirements/announcements/02-welcome-project-process\|Welcome announcement]] (small task within two business days, then email the lecturer); team channel and the 24-hour reply rule agreed by the lead on 26/11 (review of PR #96) |
 
 ## 🔗 Related notes
 - [[group-contract/01-board-rules-and-definition-of-done|Board Rules and Definition of Done]]

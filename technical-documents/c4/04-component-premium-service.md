@@ -83,6 +83,16 @@ Scope: Show the internal structure of premium-service and its relevant paths to 
 | Membership Service | Internal Interface | Implements | CP-SUB-S01, CP-SUB-S02 |
 | Membership Service | Internal DTOs | Uses DTOs | CP-SUB-S01, CP-SUB-S02 |
 | Event Service | Membership Service | Checks active Premium | CP-EVENT-M01, CP-EVENT-U02 |
+| Event Service | Event Repository | Loads and saves event, city, favorite and suggestion data | CP-EVENT-S01, CP-EVENT-M01, CP-EVENT-U02 |
+| Membership Service | Membership Repository | Loads and saves memberships and purchase attempts | CP-SUB-S01, CP-SUB-S02 |
+| Event Service | Premium Cache | Reads and writes the published-events list | BE-M08 |
+| Event Service | Premium Model | Uses the Model | |
+| Membership Service | Premium Model | Uses the Model | |
+| Event Repository | Premium Model | Maps rows | |
+| Membership Repository | Premium Model | Maps rows | |
+| Event Repository | Premium Database | Reads/writes `regional_event`, `city_replica`, `event_favorite` and `event_suggestion_replica` | |
+| Membership Repository | Premium Database | Reads/writes `membership` and `premium_purchase` | |
+| Outbox Repository | Premium Database | Reads/writes `outbox_message` | |
 
 ## 🔗 Liên kết kiến thức
 - [[c4-rules/01-c4-modeling-rules|C4 Modeling Rules]]

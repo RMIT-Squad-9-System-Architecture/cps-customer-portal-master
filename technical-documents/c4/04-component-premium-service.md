@@ -52,6 +52,19 @@ Scope: Show the internal structure of premium-service and its relevant paths to 
 | Outbox Repository | `[Component: Spring Data JPA]` | Persists outbound messages in `outbox_message` | Inside the `service/` group | |
 | Premium Model | `[Component: Spring Boot]` | Defines object representation for Premium Service domain data | Outside the `service/` group | M1-D01 |
 
+### Components inside Premium Service — integrations and jobs
+
+| Name | Label | Description | Position | Requirements |
+|---|---|---|---|---|
+| Partner Interface | `[Component: Java Interface]` | Defines the operations used to communicate with the Provider Portal | Inside the `partner/` group | |
+| Partner DTO In | `[Component: Java Record]` | Represents `EventSuggestion` and `CityRef` received from the Provider Portal | Inside the `partner/` group | CP-EVENT-U02, PP-API-01 |
+| Partner DTO Out | `[Component: Java Record]` | Represents `EventFavorite` sent to the Provider Portal | Inside the `partner/` group | CP-EVENT-U01 |
+| Suggestion Listener | `[Component: Spring Kafka]` | Consumes event suggestions from the Provider Portal on `rs.event.notification` | Inside the `partner/` group | CP-EVENT-U02 |
+| City Client | `[Component: Spring Web]` | Retrieves supported cities from the Provider Portal once every 24 hours | Inside the `partner/` group | PP-API-01 |
+| PayPal Client | `[Component: payment-client library]` | Creates and captures Premium payments through PayPal Orders v2 | Near Membership Service | CP-SUB-S01 |
+| Expiry Job | `[Component: Spring Scheduling]` | Triggers processing of expired Premium memberships daily | Near Membership Service | CP-SUB-S02 |
+| Outbox Relay | `[Component: Spring Kafka]` | Publishes pending transactional-outbox messages to Kafka | Near Outbox Repository | |
+
 ## 🔗 Liên kết kiến thức
 - [[c4-rules/01-c4-modeling-rules|C4 Modeling Rules]]
 - [[c4-rules/02-c4-level-rules|C4 Level Rules]]

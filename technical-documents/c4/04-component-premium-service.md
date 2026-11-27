@@ -29,6 +29,18 @@ Scope: Show the internal structure of premium-service and its relevant paths to 
 | Premium Cache | `[Container: Redis]` | Caches `premium:events:published`, the published-events list, for 5 minutes | Below the Premium Service boundary, beside the database | BE-M08 |
 | Token Revocation Store | `[Container: Redis]` | Stores revoked tokens; Premium Service reads it during token validation | Near the API Gateway | CP-LOGIN-M04 |
 
+### Components inside Premium Service — request entry
+
+| Name | Label | Description | Position | Requirements |
+|---|---|---|---|---|
+| Premium Security Filter | `[Component: Spring Security]` | Re-checks the JWE and token revocation; reads the account ID and role and enforces CUSTOMER or ADMIN access | Top of the Premium Service boundary | O2, CP-SUB-S01, CP-EVENT-S01 |
+| Premium Dispatcher | `[Component: Spring Boot]` | Routes authenticated paths to the relevant controller | Beside the Security Filter | |
+| Membership Controller | `[Component: Spring Boot]` | Handles membership status, Premium purchase initiation and capture | Controller row | CP-SUB-S01, CP-SUB-S02 |
+| Event Controller | `[Component: Spring Boot]` | Lists and reads events and adds or removes customer favorites | Controller row | CP-EVENT-S01, CP-EVENT-M01, CP-EVENT-U01 |
+| Event Admin Controller | `[Component: Spring Boot]` | Lists, creates, edits, archives and restores regional events | Controller row | CP-EVENT-S01 |
+| Internal Interface | `[Component: Java Interface]` | Defines operations called by the controllers | Internal API group | BE-M04, BE-M06 |
+| Internal DTOs | `[Component: Java Record]` | Carries request and response data for membership and event operations | Internal API group | BE-M04, BE-M06 |
+
 ## 🔗 Liên kết kiến thức
 - [[c4-rules/01-c4-modeling-rules|C4 Modeling Rules]]
 - [[c4-rules/02-c4-level-rules|C4 Level Rules]]

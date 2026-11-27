@@ -17,6 +17,11 @@ aliases: [Software Design Description]
 | 02 | [[technical-documents/sdd/02-review-service-container\|Review Service Container]] | T35: container description of review-service, input for the backend container diagram (T27) |
 | 03 | [[technical-documents/sdd/03-scalability\|Scalability]] | T40: two advantages and two limitations of the design for scalability, the Scalability section of the report (M1-P03) |
 | 04 | [[technical-documents/sdd/04-data-model-conventions\|Data Model Conventions]] | Quy ước vẽ data model chung của squad (HO-M1-03 của PP, K45 và K46): ký hiệu, cột khoá, kiểu, đặt tên, stub, bố cục Excalidraw |
+| 05 | [[technical-documents/sdd/05-premium-service-data-model\|Premium Service Data Model]] | T09: membership, purchase, regional event, favorite, PP suggestions, Kafka events |
+| 06 | [[technical-documents/sdd/06-premium-service-container\|Premium Service Container]] | T10: container description of premium-service, input for the backend container diagram (T27) |
+| 07 | [[technical-documents/sdd/07-search-service-data-model\|Search Service Data Model]] | T25: Search Cache keys for PP and PMS answers, expiry, access path |
+| 08 | [[technical-documents/sdd/08-notification-service-data-model\|Notification Service Data Model]] | T25: notification inbox, email deliveries, events consumed, state machines |
+| 09 | [[technical-documents/sdd/09-order-service-data-model\|Order Service Data Model]] | T02: quote, order, payment with escrow, funds movements, outcomes, PMS partner rooms, replicas of Premium and reviews |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

@@ -1,12 +1,12 @@
 ---
 tags: [design-rationale, frontend, security, session, milestone-1, pps]
 aliases: [Session Token in HttpOnly Cookie, F1]
-status: proposed
+status: accepted
 ---
 # 🔐 Session Token in an HttpOnly Cookie — Design Rationale
 
 > [!abstract] Summary
-> Proposal F1: identity-service returns the JWE access token and the refresh token to the browser as `HttpOnly`, `Secure`, `SameSite=Strict` cookies, so no frontend script can read them, and the API Gateway reads the access token from the cookie and checks a CSRF token on state-changing calls. The frontend keeps only the non-secret signed-in customer (id, role, display name) in State Management. Status: **proposed**, waiting for the owners of identity-service (T16), the gateway (T26) and the frontend container diagram (T17).
+> Proposal F1: identity-service returns the JWE access token and the refresh token to the browser as `HttpOnly`, `Secure`, `SameSite=Strict` cookies, so no frontend script can read them, and the API Gateway reads the access token from the cookie and checks a CSRF token on state-changing calls. The frontend keeps only the non-secret signed-in customer (id, role, display name) in State Management. Status: **accepted** by the lead on 26/11 (K68 in the Decisions Log); the owners of identity-service (T16), the gateway (T26) and the frontend container diagram (T17) apply it.
 
 **Navigation:** [[design-rationales/00-index|Design Rationales]] · [[design-rationales/frontend-design-rationales/00-index|Frontend Rationale Index]] · Used by: [[technical-documents/c4/05-component-review-components|T37 Review Components]]
 
@@ -32,9 +32,9 @@ status: proposed
 
 | # | Decision | Status | Proposed by | Date |
 |---|---|---|---|---|
-| F1 | Tokens in `HttpOnly`, `Secure`, `SameSite=Strict` cookies; CSRF token on `POST`, `PUT`, `DELETE`; frontend keeps only the non-secret session | Proposed, waiting for T16 (Quân), T26 (Lam) and T17 (Quân) | Ngoc Duong Bao (ngocbduong) | 2026-11-26 |
+| F1 | Tokens in `HttpOnly`, `Secure`, `SameSite=Strict` cookies; CSRF token on `POST`, `PUT`, `DELETE`; frontend keeps only the non-secret session | Accepted on 26/11 (K68); T16 (Quân), T26 (Lam) and T17 (Quân) apply it | Ngoc Duong Bao (ngocbduong) | 2026-11-26 |
 
-Until F1 is accepted, T37 does not draw the cookie: HttpUtil's description says only that it sends REST requests, and the session handling is an open point of T37.
+Since K68 accepted F1, HttpUtil's description in T37 says that it sends requests with credentials so the browser adds the HttpOnly session cookie, and open point 4 of T37 is closed.
 
 ## 3. Proposal
 
@@ -58,7 +58,7 @@ Until F1 is accepted, T37 does not draw the cookie: HttpUtil's description says 
 |---|---|
 | Cookies are sent automatically, which opens CSRF | `SameSite=Strict` keeps them off requests started by other sites, and the gateway checks a CSRF token on state-changing calls |
 | The gateway changes where it reads the token | One filter change in T26; the Security Filter of each service is unchanged because the gateway forwards the same JWE |
-| The frontend and the backend must share a site for `SameSite=Strict` | Both are served under the CP domain behind the gateway; local development uses the same host with different ports |
+| The frontend and the backend must share a site for `SameSite=Strict` | Both are served under the CP domain behind the gateway; local development uses the same host with different ports. K68 makes this a condition for M2, for example a reverse proxy on Machine 4 |
 
 ## 6. Impact on quality attributes
 
@@ -70,12 +70,12 @@ Until F1 is accepted, T37 does not draw the cookie: HttpUtil's description says 
 
 ## 7. Affected tasks
 
-| Task | Owner | Change if F1 is accepted |
+| Task | Owner | Change now that F1 is accepted (K68) |
 |---|---|---|
 | T16 identity-service container | Quân | Set and clear the cookies; body without tokens |
 | T17 frontend container diagram | Quân | Security and State Management hold the non-secret session; no token store |
 | T26 gateway and infrastructure | Lam | Read the JWE from the cookie; check the CSRF token |
-| T37 Review Components | Ngoc | Add "the browser adds the session cookie" to HttpUtil and close open point 4 |
+| T37 Review Components | Ngoc | Done in PR #92: HttpUtil's description names the session cookie, and open point 4 is closed |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/05-component-review-components|T37 Review Components]]

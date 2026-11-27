@@ -13,7 +13,7 @@ aliases: [System Requirements Specifications]
 
 | # | Tài liệu | Nội dung |
 |---|---|---|
-| 01 | [CustomerPortalSRS_v1.0.pdf](CustomerPortalSRS_v1.0.pdf) | SRS Customer Portal |
+| 01 | [CustomerPortalSRS_v1.2.pdf](CustomerPortalSRS_v1.2.pdf) | SRS Customer Portal |
 
 ## 🔗 Liên kết kiến thức
 - [[assignment-requirements/00-index|Assignment Requirements]]

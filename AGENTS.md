@@ -11,9 +11,17 @@ aliases: [PPS Project Rules, PPS Agent Instructions]
 
 ## 1. Trạng thái dự án
 
+Số liệu lấy lúc 22:56 ngày 26/11/2026 từ board, các PR và xác nhận của lead. Nguồn chính cho từng task là Customer-Portal-Board (org project 4); khi bảng dưới đây khác board thì theo board.
+
 | Hạng mục | Trạng thái hiện tại |
 |---|---|
-| Milestone 1 | Active |
+| Milestone 1 | Active. M1 chạy một sprint (Sprint 1) từ 23/11 đến 04/12, nộp bài lúc 18:00 ngày 04/12/2026 |
+| Board | 60 task của M1 (T01 đến T56, T64 đến T67): 6 Done, 1 Staging, 11 Review, 4 In-Progress, 9 Sprint Backlog, 5 Documentation, 2 Retrospective Meeting, 22 Product Backlog. Sáu task quá hạn: T01, T08, T23 và T33 chờ PP review contract, T42 chưa có biên bản, T52 chờ merge PR #89 |
+| API contract 1.0.0 | CP đã viết xong phần của mình trong PR #3 của contract (T01, T08, T23, T33). Quân request changes 7 điểm ngày 26/11, PP chưa review. Merge khi PP approve (T24) |
+| PMS với Squad 10 | Kế hoạch draft 0.1 nằm ở PR #3 của `pms-master` (T64) và đang review. Squad 10 chưa phản hồi từ 24/11; phương án dự phòng là mock theo mục 9 của kế hoạch. Contract PMS (T65, T66) hạn 28/11 |
+| Data model | review-service (T34) và premium-service (T09) đã merge. search-service và notification-service (T25) đang review ở PR #93. order-service (T02) và identity-service (T15) chưa có bản nháp trên GitHub. Hạn bản hoàn chỉnh là 28/11 |
+| Sơ đồ C4 | Backend container diagram (T27) là bản nháp ở PR #94. Hai component diagram của frontend (T37, T38) đang làm |
+| Lịch gần nhất | Progress Meeting với thầy lúc 17:30 ngày 27/11 (T54). Stand-up 2 của tuần 23–29/11 họp ngày 28–29/11 (T43) |
 | Milestone 2 | N/A |
 | Repository ứng dụng | Chưa clone; `codebase/` đang để trống và được Git ignore |
 | DevOps variable registry | Chưa khai báo biến triển khai; cập nhật tại `technical-documents/devops/` trước khi cấu hình deploy |

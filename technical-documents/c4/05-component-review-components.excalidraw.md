@@ -175,7 +175,8 @@ HttpUtil ^ryXkPOcW
 
 [Container: Axios] ^eUrHwPo0
 
-Send REST requests and store responses from the backend; turns HTTP errors into one error shape ^uGlhJjUe
+Send REST requests and store responses from the backend; turns HTTP errors into one error shape
+Sends requests with credentials so the browser adds the HttpOnly session cookie ^uGlhJjUe
 
 Frontend
 [Software System] ^IBM391VQ
@@ -4296,7 +4297,7 @@ calls elsewhere. ^Dre6g2OZ
 			"x": 938.349609375,
 			"y": 2022,
 			"width": 623.30078125,
-			"height": 17.5,
+			"height": 35,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -4311,15 +4312,15 @@ calls elsewhere. ^Dre6g2OZ
 			"frameId": null,
 			"roundness": null,
 			"seed": 1078424454,
-			"version": 2,
+			"version": 3,
 			"versionNonce": 741237956,
 			"isDeleted": false,
 			"boundElements": [],
 			"updated": 1795710359238,
 			"link": null,
 			"locked": false,
-			"text": "Send REST requests and store responses from the backend; turns HTTP errors into one error shape",
-			"originalText": "Send REST requests and store responses from the backend; turns HTTP errors into one error shape",
+			"text": "Send REST requests and store responses from the backend; turns HTTP errors into one error shape\nSends requests with credentials so the browser adds the HttpOnly session cookie",
+			"originalText": "Send REST requests and store responses from the backend; turns HTTP errors into one error shape\nSends requests with credentials so the browser adds the HttpOnly session cookie",
 			"fontSize": 14,
 			"fontFamily": 2,
 			"textAlign": "center",

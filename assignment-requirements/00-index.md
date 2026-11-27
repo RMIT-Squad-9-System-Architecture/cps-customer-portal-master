@@ -13,9 +13,9 @@ aliases: [Assignment Requirements, Assessment Requirements]
 
 | # | Tài liệu | Nội dung |
 |---|---|---|
-| 01 | [CommonRequirements_v1.0.pdf](CommonRequirements_v1.0.pdf) | Yêu cầu chung của squad |
-| 02 | [CustomerPortalSRS_v1.0.pdf](CustomerPortalSRS_v1.0.pdf) | SRS cho Customer Portal |
-| 03 | [ProviderPortalSRS_v1.0.pdf](ProviderPortalSRS_v1.0.pdf) | SRS cho Provider Portal |
+| 01 | [CommonRequirements_v1.1.pdf](CommonRequirements_v1.1.pdf) | Yêu cầu chung của squad |
+| 02 | [CustomerPortalSRS_v1.2.pdf](CustomerPortalSRS_v1.2.pdf) | SRS cho Customer Portal |
+| 03 | [ProviderPortalSRS_v1.2.pdf](ProviderPortalSRS_v1.2.pdf) | SRS cho Provider Portal |
 | 04 | [[assignment-requirements/milestone-1/00-index\|Milestone 1]] | Yêu cầu, deliverables và rubric Milestone 1 |
 | 05 | [[assignment-requirements/milestone-2/00-index\|Milestone 2]] | Yêu cầu và deliverables Milestone 2 |
 | 06 | [[assignment-requirements/announcements/00-index\|Announcements]] | Thông báo chính thức của lecturer làm thay đổi requirement |

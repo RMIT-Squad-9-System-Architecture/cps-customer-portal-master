@@ -8,7 +8,7 @@ status: draft
 > [!abstract] Summary
 > Frontend component diagram of the business-domain component chosen at kickoff (ARCH-D03): the customer reviews of a provider (CP SRS 2.6). `Review Components [Container]` is split into three sub-features, each with its own UI, hook and API component: Provider Reviews, My Reviews and Write Review. Following the lecturer's Headless Table example (W3, pages 16 to 18), Provider Review List and My Review List share one headless list and pass it their own loader and card template; Review Form passes its star and option templates to the headless Star Rating and Option Picker. The headless components are drawn in T38.
 
-**Navigation:** ⬆ [[technical-documents/c4/00-index|C4 Architecture]] · Issue: cps-customer-portal-master#38 · Container diagram: T17 (#18) · Headless diagram: T38 (#39) · Endpoints: [[technical-documents/sdd/02-review-service-container|T35]] section 5 · Session handling: [[design-rationales/frontend-design-rationales/02-session-token-in-httponly-cookie|F1 (proposed)]]
+**Navigation:** ⬆ [[technical-documents/c4/00-index|C4 Architecture]] · Issue: cps-customer-portal-master#38 · Container diagram: T17 (#18) · Headless diagram: T38 (#39) · Endpoints: [[technical-documents/sdd/02-review-service-container|T35]] section 5 · Session handling: [[design-rationales/frontend-design-rationales/02-session-token-in-httponly-cookie|F1 (accepted, K68)]]
 
 ![[technical-documents/c4/05-component-review-components.excalidraw]]
 
@@ -120,7 +120,7 @@ The eight endpoints are the official list in T35 section 5 (K58). The gateway ro
 5. **Review Submission API** reads the base URL from **URL Config** and sends `POST /api/review/reviews` through **HttpUtil** to **Backend** [REST over HTTPS, JSON].
 6. Backend side: API Gateway, review-service, eligibility from PP through `rs.booking.eligibility.request` (T35, T27). Not drawn here.
 
-**Edit or delete an own review** (CP-RATING-S02, S04): **My Review List** passes its loader and **My Review Card** to the headless list. The headless list gives each card its item and a `reload` function. Delete calls `useMyReviews`, which sends `DELETE`; the card then calls `reload` to refresh the list. Edit opens the edit route with the selected review; **Page** renders **Review Form** with it, and **useReviewForm** saves with `PUT`. The backend has no `GET /reviews/{reviewId}`, so the review travels in the route state: if the customer reloads the edit page, the state is gone and the page returns to My Reviews (open point 5).
+**Edit or delete an own review** (CP-RATING-S02, S04): **My Review List** passes its loader and **My Review Card** to the headless list. The headless list gives each card its item and a `reload` function. Delete calls `useMyReviews`, which sends `DELETE`; the card then calls `reload` to refresh the list. Edit opens the edit route with the selected review; **Page** renders **Review Form** with it, and **useReviewForm** saves with `PUT`. The backend has no `GET /reviews/{reviewId}`, so the review travels in the route state: if the customer reloads the edit page, the state is gone and the page returns to My Reviews. K69 accepts this limitation for M1 and adds `GET /api/review/reviews/{reviewId}` at M2 (open point 5).
 
 ## 4. Design justification
 
@@ -193,7 +193,7 @@ The backend creates the token and makes every security decision. identity-servic
 | Pages of the customer are guarded | Browser Router asks Security | Drawn on the frontend container diagram (T17), not repeated here |
 | A customer edits or deletes only their own reviews | review-service | My Review Card shows Edit and Delete only on the customer's own reviews, but review-service checks ownership from the token's `accountId`; hiding a button is not a security control |
 | Review comments cannot run scripts (XSS) | Review Card, My Review Card | Comments (up to 1,000 words, written by customers) are rendered as React text, never as HTML |
-| Where the browser keeps the token | Proposal F1 | The team has not decided yet. F1 proposes `HttpOnly`, `Secure`, `SameSite=Strict` cookies set by identity-service, so no page script can read the token, with a CSRF check at the gateway. Until F1 is accepted, the drawing does not show the cookie (open point 4) |
+| Where the browser keeps the token | F1, accepted in K68 | identity-service sets the tokens as `HttpOnly`, `Secure`, `SameSite=Strict` cookies, so no page script can read them, and the gateway checks a CSRF token on `POST`, `PUT` and `DELETE`. HttpUtil sends requests with credentials and never reads a token; its description in the drawing says the browser adds the session cookie |
 
 The JWE is encrypted with a key only the backend holds, so the frontend cannot read its claims. The customer's id, role and display name come from the login response and are kept in State Management.
 
@@ -206,8 +206,8 @@ Why the hooks ask Security instead of reading State Management: Security is a fa
 | 1 | Container names and libraries must match T17 (`Review Components`, `Headless Components`, `HttpUtil [Container: Axios]`, `State Management [Container: Redux]`, `Security [Container: React]`) | Quân (T17) | Open |
 | 2 | T17 shows which two common UI elements and which two business components use headless components (FE-U01); this diagram proposes Star Rating and Option Picker, and Provider Review List and My Review List | Quân (T17) | Open |
 | 3 | The internals of Headless Components (Headless List, Star Rating, Option Picker, Status View) are drawn in T38 | Ngoc (T38) | Open |
-| 4 | Where the browser keeps the token: proposal [[design-rationales/frontend-design-rationales/02-session-token-in-httponly-cookie\|F1]] (HttpOnly cookies, CSRF check at the gateway). If accepted, HttpUtil's description adds "the browser adds the session cookie" | Quân (T16, T17), Lam (T26) | Proposed |
-| 5 | Edit after a reload: the backend has no `GET /reviews/{reviewId}`, so a reload of the edit page returns to My Reviews. Adding that endpoint to T35 would let the edit page reload in place | Ngoc (T35, T37) | Open |
+| 4 | Where the browser keeps the token: [[design-rationales/frontend-design-rationales/02-session-token-in-httponly-cookie\|F1]] (HttpOnly cookies, CSRF check at the gateway), accepted on 26/11 (K68). HttpUtil's description now says the browser adds the session cookie | Quân (T16, T17), Lam (T26) | Closed (K68) |
+| 5 | Edit after a reload: the backend has no `GET /reviews/{reviewId}`, so a reload of the edit page returns to My Reviews. K69 keeps the eight endpoints of T35 section 5 for M1, so this is a known limitation, and adds `GET /api/review/reviews/{reviewId}` to T35 at M2 | Ngoc (T35, T37) | Closed (K69) |
 
 ## 9. Consistency check
 

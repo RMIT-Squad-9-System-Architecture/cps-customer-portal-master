@@ -1979,7 +1979,7 @@ components, function calls to hooks. ^bOYVAPJy
 		{
 			"id": "UL8XgvDS",
 			"type": "text",
-			"x": 892,
+			"x": 940,
 			"y": 1080,
 			"width": 122.9580078125,
 			"height": 35,

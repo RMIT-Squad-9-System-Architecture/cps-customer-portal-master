@@ -42,7 +42,7 @@ Boundaries, outer to inner: `Frontend [Software System]`, `Headless Components [
 |---|---|---|---|
 | Review Components | Headless List | Passes a loader and an item template | M03, S02, FE-U01 |
 | Review Components | Status View | Passes the loading state | S01 |
-| Review Components | Star Rating | Passes the star template | M01 |
+| Review Components | Star Rating | Passes the star template | S02, M01 |
 | Review Components | Option Picker | Passes the options, the limit and the option template | M02 |
 | Headless List | Status View | Shows while loading or on error | All |
 | Headless List | Review Components | Renders each item with the passed template (item, reload) | M03, S02, S04 |
@@ -131,7 +131,7 @@ The review rules stay in T37: `useReviewForm` picks the two options of the curre
 |---|---|---|
 | FE-U01: headless for two common UI elements and two business components that share templates or actions | Common Requirements | Star Rating and Option Picker; Headless List shared by Provider Review List and My Review List |
 | Mandatory UI to UI relationship in a component diagram | Lab Test 1 | Headless List to Status View; Option Picker to Option Chip |
-| Level 4: a headless list view and a headless atomic element | Lab Test 2 frontend levels | Headless List and Star Rating |
+| Headless UI design for one view component and one small UI component, such as a button or a text field | Lab Test 2 rubric, Specialized Architecture, Excellent (frontend) | Headless List (view component) and Star Rating (small UI component) |
 
 ### Quality attributes
 

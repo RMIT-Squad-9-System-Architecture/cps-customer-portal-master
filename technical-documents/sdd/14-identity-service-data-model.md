@@ -391,7 +391,7 @@ Differences from PP's account-service, for the squad model (T05): the same count
 | 1 | Shard of countries other than `VN` and `TH` in the `country_shard_map` seed (proposal: alternate in alphabetical order) | Quan, at review |
 | 2 | Avatar standard size: 256 × 256 WebP (proposal, same as PP's logo) | Quan with the frontend owners |
 | 3 | Lifetimes: access token, refresh token 7 days, activation link 24 h, reset link 1 h (proposals) | Quan in T16 |
-| 4 | Stubs named `customer` in the ERDs of T02, T09, T25 and T34 become `customer_account` (T02's is already renamed in #126, bfd4c2b) | Owner of each ERD, after merge |
+| 4 | Stubs named `customer` in the ERDs of T02, T09, T25 and T34 become `customer_account`. Done: T25 in #124, T09 and T34 in #129 (both merged 29/11), T02 in #126 (bfd4c2b) | Closed. Dat copies the renamed ERDs into the squad model (T05) |
 | 5 | Source of premium-service's `membership.contact_email` (T09 open point): identity-service can add the `email` claim to the JWE | Quan and the T09 owner |
 
 ## 🔗 Liên kết kiến thức

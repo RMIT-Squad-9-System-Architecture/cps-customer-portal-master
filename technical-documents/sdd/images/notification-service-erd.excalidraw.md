@@ -14,7 +14,7 @@ aliases: [Notification Service ERD, T25 notification ERD]
 ## Text Elements
 [Data Model - Crow's Foot ERD] Customer Portal - Notification Service ^281b6f5c
 
-Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T25 (notification-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45). ^18cf1240
+Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T25 (notification-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45). ^18cf1240
 
 How to read this diagram ^0c257d00
 
@@ -164,7 +164,7 @@ VARCHAR(500) NULL
 TIMESTAMPTZ NULL
 TIMESTAMPTZ ^34439600
 
-customer ^2c9ca180
+customer_account ^2c9ca180
 
 ref only - Identity Service ^18808000
 
@@ -250,9 +250,9 @@ UUID ^08e15100
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T25 (notification-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
-			"originalText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T25 (notification-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
-			"rawText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T25 (notification-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"text": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T25 (notification-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"originalText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T25 (notification-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"rawText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T25 (notification-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
 			"fontSize": 16,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -2607,7 +2607,7 @@ UUID ^08e15100
 			"type": "text",
 			"x": 34,
 			"y": 1022.5,
-			"width": 75,
+			"width": 150,
 			"height": 20,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -2621,16 +2621,16 @@ UUID ^08e15100
 			"frameId": null,
 			"roundness": null,
 			"seed": 551940992,
-			"version": 1,
-			"versionNonce": 1729748352,
+			"version": 2,
+			"versionNonce": 1929562511,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795600000000,
+			"updated": 1795896662692,
 			"link": null,
 			"locked": false,
-			"text": "customer",
-			"originalText": "customer",
-			"rawText": "customer",
+			"text": "customer_account",
+			"originalText": "customer_account",
+			"rawText": "customer_account",
 			"fontSize": 16,
 			"fontFamily": 3,
 			"textAlign": "left",

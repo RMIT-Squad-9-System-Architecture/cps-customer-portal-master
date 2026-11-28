@@ -32,7 +32,7 @@ The database has its own connection string used only by notification-service (BE
 
 ![Notification service: data model](images/notification-service-erd.excalidraw.svg)
 
-*Source: `images/notification-service-erd.excalidraw.md`. Both tables are tagged `single database`. `customer` (identity-service) is a stub that shows only the key, outside the service boundary; its name follows section 8 of the conventions until the identity-service owner (T15) names the real table. `processed_message` is a common table with the same columns in every CP service, so the diagram names it in the boundary text instead of drawing it (conventions, section 7). The service colour is cyan, different from review-service (brown), the identity-service frame (indigo) and every PP service.*
+*Source: `images/notification-service-erd.excalidraw.md`. Both tables are tagged `single database`. `customer_account` (identity-service) is a stub that shows only the key, outside the service boundary; the name is the one the identity-service owner (T15) posted on #16 on 29/11 and drew in PR #127. `processed_message` is a common table with the same columns in every CP service, so the diagram names it in the boundary text instead of drawing it (conventions, section 7). The service colour is cyan, different from review-service (brown), the identity-service frame (indigo) and every PP service.*
 
 ## 2. Tables
 
@@ -43,7 +43,7 @@ One message for one customer, whatever the channel. In-app rows are the inbox.
 | Key | Column | Type | Rule |
 |---|---|---|---|
 | PK | `notification_id` | `UUID` | |
-| RF | `customer_id` | `UUID` | The customer who receives it (`customerId` of the event, `recipientId` in `cp.notification.requested`); dashed line to the stub `customer` of identity-service. Index `(customer_id, status, created_at DESC)` for the inbox |
+| RF | `customer_id` | `UUID` | The customer who receives it (`customerId` of the event, `recipientId` in `cp.notification.requested`); dashed line to the stub `customer_account` of identity-service. Index `(customer_id, status, created_at DESC)` for the inbox |
 | | `channel` | `ENUM(EMAIL, IN_APP)` | |
 | | `type` | `ENUM(ACCOUNT_ACTIVATION, ACCOUNT_LOCKED, BOOKING_CONFIRMED, BOOKING_CANCELLED, EVENT_SUGGESTION, MEMBERSHIP_EXPIRED)` | One value per kind of message (section 4); a new kind adds a value |
 | | `title` | `VARCHAR(200)` | Text of the bell entry or the email subject |
@@ -177,7 +177,7 @@ The transaction that moves `email_delivery` to `SENT` or `FAILED` also moves its
 | # | Point | Why it matters | Proposed handling |
 |---|---|---|---|
 | 1 | Payload fields of the four `cp.account.*` and `cp.order.*` topics | The producers' owners write the events (T03 order, T16 identity). T10 (PR #91) already gives the fields of `cp.notification.requested`, and section 4 uses its names | The fields in section 4 are what this model needs; the owners of T03 and T16 confirm them, and T36 checks the seams when the five data models are side by side (K56) |
-| 2 | Name of the identity-service table | The stub uses `customer` until T15 names the real table (conventions, section 8) | Rename the stub when T15 is merged |
+| 2 | Name of the identity-service table | The stub is `customer_account`, the name T15 posted on #16 on 29/11 (conventions, section 8) | Check it again when the T15 PR (#127) is merged |
 | 3 | `EVENT_SUGGESTION_WITHDRAWN` is not yet in T10 | premium-service sends it (section 4); T10 lists only `EVENT_SUGGESTION` and `MEMBERSHIP_EXPIRED` | The owner of T09 and T10 (Bach) adds the type to `cp.notification.requested`, with `data.favoriteId`, written to `outbox_message` in the transaction that removes the favorite |
 
 ## 🔗 Liên kết kiến thức

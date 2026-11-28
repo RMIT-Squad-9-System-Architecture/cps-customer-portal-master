@@ -30,7 +30,7 @@ Assumption: premium data is small (one membership row per customer, a few hundre
 
 ![Premium service: data model](images/premium-service-erd.excalidraw.svg)
 
-*Source: `images/premium-service-erd.excalidraw.md`. Every table carries the tag `single database` (`premium_db`, not sharded). `customer` (`identity-service`) is a stub that shows only the key, outside the service boundary. `outbox_message` and `processed_message` are common tables with the same columns in every CP service, so the diagram names them in the boundary text instead of drawing them (conventions, section 7).*
+*Source: `images/premium-service-erd.excalidraw.md`. Every table carries the tag `single database` (`premium_db`, not sharded). `customer_account` (`identity-service`, the name T15 posted on #16 on 29/11) is a stub that shows only the key, outside the service boundary. `outbox_message` and `processed_message` are common tables with the same columns in every CP service, so the diagram names them in the boundary text instead of drawing them (conventions, section 7).*
 
 ## 2. Tables
 

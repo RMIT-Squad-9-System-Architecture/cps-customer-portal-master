@@ -1,0 +1,335 @@
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2960 2210" width="2960" height="2210" class="excalidraw-svg">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#4d4d4d"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="2960" height="2210" fill="#ffffff"/>
+<text x="20" y="48" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="bold" fill="#1a1a1a">Component Diagram: Premium Service (Microservices)</text>
+<text x="20" y="78" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#424949">Customer Portal, Team 18 (T11). Internal components of premium-service and selected dependencies (ARCH-D02). Topic names and routes match T09, T10, T27 and the API contract.</text>
+<rect x="20" y="115" width="2500" height="1595" rx="12" ry="12" fill="none" stroke="#666666" stroke-width="1.2"/>
+<text x="36" y="1682" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#444444">Backend</text>
+<text x="36" y="1700" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#444444">[Software System]</text>
+<rect x="60" y="345" width="2070" height="1310" rx="12" ry="12" fill="none" stroke="#666666" stroke-width="1.2"/>
+<text x="76" y="1627" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#444444">Premium Service</text>
+<text x="76" y="1645" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#444444">[Container]</text>
+<rect x="180" y="755" width="1280" height="175" rx="12" ry="12" fill="none" stroke="#666666" stroke-width="1.5" stroke-dasharray="8 8"/>
+<text x="196" y="902" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#444444">Internal API</text>
+<text x="196" y="920" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#444444">[Component Group]</text>
+<rect x="390" y="975" width="980" height="445" rx="12" ry="12" fill="none" stroke="#666666" stroke-width="1.5" stroke-dasharray="8 8"/>
+<text x="406" y="1392" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#444444">service/</text>
+<text x="406" y="1410" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#444444">[Component Group]</text>
+<rect x="1450" y="975" width="650" height="585" rx="12" ry="12" fill="none" stroke="#666666" stroke-width="1.5" stroke-dasharray="8 8"/>
+<text x="1466" y="1532" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#444444">partner/</text>
+<text x="1466" y="1550" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#444444">[Component Group]</text>
+<rect x="160" y="160" width="290" height="115" rx="12" ry="12" fill="#438DD5" stroke="#3C7FC0" stroke-width="1"/>
+<text x="305.0" y="188" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#ffffff">Token Revocation Store</text>
+<text x="305.0" y="210" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">[Container: Redis]</text>
+<text x="305.0" y="231.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">Stores revoked tokens; Premium</text>
+<text x="305.0" y="247.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">Service reads it during token</text>
+<text x="305.0" y="264.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">validation</text>
+<rect x="710" y="160" width="310" height="115" rx="12" ry="12" fill="#438DD5" stroke="#3C7FC0" stroke-width="1"/>
+<text x="865.0" y="188" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#ffffff">API Gateway</text>
+<text x="865.0" y="210" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">[Container: Spring Cloud Gateway]</text>
+<text x="865.0" y="231.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">Routes requests to healthy service</text>
+<text x="865.0" y="247.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">instances, rate-limits requests and</text>
+<text x="865.0" y="264.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">performs the first token check</text>
+<rect x="2200" y="1470" width="290" height="115" rx="12" ry="12" fill="#438DD5" stroke="#3C7FC0" stroke-width="1"/>
+<text x="2345.0" y="1498" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#ffffff">Order Service</text>
+<text x="2345.0" y="1520" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">[Container: Spring Boot]</text>
+<text x="2345.0" y="1541.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">Quotes and books rooms through PP or</text>
+<text x="2345.0" y="1557.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">PMS; handles booking payments and</text>
+<text x="2345.0" y="1574.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">outcomes</text>
+<rect x="2620" y="1000" width="290" height="460" rx="12" ry="12" fill="#999999" stroke="#8A8A8A" stroke-width="1"/>
+<text x="2765.0" y="1028" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#ffffff">Provider Portal</text>
+<text x="2765.0" y="1050" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">[Partner system]</text>
+<text x="2765.0" y="1071.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">Team 17 subsystem</text>
+<rect x="85" y="1785" width="260" height="110" rx="12" ry="12" fill="#999999" stroke="#8A8A8A" stroke-width="1"/>
+<text x="215.0" y="1813" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#ffffff">PayPal</text>
+<text x="215.0" y="1835" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">[Software System]</text>
+<text x="215.0" y="1856.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">Sandbox payment system</text>
+<ellipse cx="810.0" cy="1897" rx="240.0" ry="13" fill="#438DD5" stroke="#3C7FC0" stroke-width="1"/>
+<rect x="570" y="1778" width="480" height="119" fill="#438DD5" stroke="none"/>
+<line x1="570" y1="1778" x2="570" y2="1897" stroke="#3C7FC0" stroke-width="1"/>
+<line x1="1050" y1="1778" x2="1050" y2="1897" stroke="#3C7FC0" stroke-width="1"/>
+<ellipse cx="810.0" cy="1778" rx="240.0" ry="13" fill="#438DD5" stroke="#3C7FC0" stroke-width="1"/>
+<text x="810.0" y="1809" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#ffffff">Premium Database</text>
+<text x="810.0" y="1831" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">[Container: PostgreSQL Database]</text>
+<text x="810.0" y="1852.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">Stores memberships, purchases, regional events, favorites,</text>
+<text x="810.0" y="1868.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">suggestions, supported-city copy, outbox_message and</text>
+<text x="810.0" y="1885.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">processed_message</text>
+<rect x="1140" y="1785" width="300" height="115" rx="12" ry="12" fill="#438DD5" stroke="#3C7FC0" stroke-width="1"/>
+<text x="1290.0" y="1813" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#ffffff">Premium Cache</text>
+<text x="1290.0" y="1835" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">[Container: Redis]</text>
+<text x="1290.0" y="1856.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">Caches premium:events:published, the</text>
+<text x="1290.0" y="1872.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">published-events list, for 5 minutes</text>
+<rect x="160" y="385" width="300" height="120" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="310.0" y="413" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Premium Security Filter</text>
+<text x="310.0" y="435" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Security]</text>
+<text x="310.0" y="456.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Re-checks the JWE and token</text>
+<text x="310.0" y="472.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">revocation; reads the account ID and</text>
+<text x="310.0" y="489.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">role and enforces CUSTOMER or ADMIN</text>
+<text x="310.0" y="505.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">access</text>
+<rect x="725" y="385" width="280" height="120" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="865.0" y="413" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Premium Dispatcher</text>
+<text x="865.0" y="435" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Boot]</text>
+<text x="865.0" y="456.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Routes authenticated paths to the</text>
+<text x="865.0" y="472.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">relevant controller</text>
+<rect x="210" y="575" width="280" height="115" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="350.0" y="603" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Membership Controller</text>
+<text x="350.0" y="625" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Boot]</text>
+<text x="350.0" y="646.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Handles membership status, Premium</text>
+<text x="350.0" y="662.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">purchase initiation and capture</text>
+<rect x="725" y="575" width="280" height="115" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="865.0" y="603" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Event Controller</text>
+<text x="865.0" y="625" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Boot]</text>
+<text x="865.0" y="646.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Lists and reads events and adds or</text>
+<text x="865.0" y="662.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">removes customer favorites</text>
+<rect x="1140" y="575" width="280" height="115" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="1280.0" y="603" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Event Admin Controller</text>
+<text x="1280.0" y="625" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Boot]</text>
+<text x="1280.0" y="646.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Lists, creates, edits, archives and</text>
+<text x="1280.0" y="662.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">restores regional events</text>
+<rect x="420" y="775" width="280" height="105" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="560.0" y="803" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Internal Interface</text>
+<text x="560.0" y="825" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Java Interface]</text>
+<text x="560.0" y="846.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Defines operations called by the</text>
+<text x="560.0" y="862.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">controllers</text>
+<rect x="920" y="775" width="290" height="105" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="1065.0" y="803" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Internal DTOs</text>
+<text x="1065.0" y="825" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Java Record]</text>
+<text x="1065.0" y="846.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Carries request and response data</text>
+<text x="1065.0" y="862.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">for membership and event operations</text>
+<rect x="420" y="1005" width="280" height="110" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="560.0" y="1033" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Membership Service</text>
+<text x="560.0" y="1055" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Boot]</text>
+<text x="560.0" y="1076.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Handles Premium purchase,</text>
+<text x="560.0" y="1092.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">activation and expiry</text>
+<rect x="920" y="1005" width="290" height="110" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="1065.0" y="1033" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Event Service</text>
+<text x="1065.0" y="1055" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Boot]</text>
+<text x="1065.0" y="1076.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Handles regional events, favorites,</text>
+<text x="1065.0" y="1092.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">suggestions and supported-city data</text>
+<rect x="420" y="1235" width="280" height="120" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="560.0" y="1263" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Membership Repository</text>
+<text x="560.0" y="1285" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Data JPA]</text>
+<text x="560.0" y="1306.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Queries and persists membership and</text>
+<text x="560.0" y="1322.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">premium_purchase</text>
+<rect x="755" y="1225" width="315" height="140" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="912.5" y="1253" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Event Repository</text>
+<text x="912.5" y="1275" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Data JPA]</text>
+<text x="912.5" y="1296.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Queries and persists regional_event,</text>
+<text x="912.5" y="1312.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">city_replica, event_favorite,</text>
+<text x="912.5" y="1329.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">event_suggestion_replica and consumed</text>
+<text x="912.5" y="1345.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">message IDs in processed_message</text>
+<rect x="1110" y="1235" width="240" height="120" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="1230.0" y="1263" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Outbox Repository</text>
+<text x="1230.0" y="1285" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Data JPA]</text>
+<text x="1230.0" y="1306.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Persists outbound messages in</text>
+<text x="1230.0" y="1322.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">outbox_message</text>
+<rect x="580" y="1470" width="290" height="110" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="725.0" y="1498" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Premium Model</text>
+<text x="725.0" y="1520" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Boot]</text>
+<text x="725.0" y="1541.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Defines object representation for</text>
+<text x="725.0" y="1557.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Premium Service domain data</text>
+<rect x="85" y="1005" width="265" height="110" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="217.5" y="1033" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Expiry Job</text>
+<text x="217.5" y="1055" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Scheduling]</text>
+<text x="217.5" y="1076.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Triggers processing of expired</text>
+<text x="217.5" y="1092.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Premium memberships daily</text>
+<rect x="85" y="1235" width="265" height="115" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="217.5" y="1263" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">PayPal Client</text>
+<text x="217.5" y="1285" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: payment-client library]</text>
+<text x="217.5" y="1306.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Creates and captures Premium</text>
+<text x="217.5" y="1322.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">payments through PayPal Orders v2</text>
+<rect x="1125" y="1470" width="270" height="110" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="1260.0" y="1498" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Outbox Relay</text>
+<text x="1260.0" y="1520" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Kafka]</text>
+<text x="1260.0" y="1541.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Publishes pending</text>
+<text x="1260.0" y="1557.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">transactional-outbox messages to</text>
+<text x="1260.0" y="1574.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Kafka</text>
+<rect x="1480" y="1005" width="265" height="110" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="1612.5" y="1033" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Partner Interface</text>
+<text x="1612.5" y="1055" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Java Interface]</text>
+<text x="1612.5" y="1076.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Defines the operations used to</text>
+<text x="1612.5" y="1092.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">communicate with the Provider</text>
+<text x="1612.5" y="1109.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Portal</text>
+<rect x="1810" y="1005" width="265" height="110" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="1942.5" y="1033" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Suggestion Listener</text>
+<text x="1942.5" y="1055" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Kafka]</text>
+<text x="1942.5" y="1076.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Consumes event suggestions from</text>
+<text x="1942.5" y="1092.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">the Provider Portal on</text>
+<text x="1942.5" y="1109.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">rs.event.notification</text>
+<rect x="1480" y="1185" width="265" height="110" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="1612.5" y="1213" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Partner DTO In</text>
+<text x="1612.5" y="1235" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Java Record]</text>
+<text x="1612.5" y="1256.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Represents EventSuggestion and</text>
+<text x="1612.5" y="1272.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">CityRef received from the</text>
+<text x="1612.5" y="1289.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Provider Portal</text>
+<rect x="1480" y="1345" width="265" height="110" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="1612.5" y="1373" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">Partner DTO Out</text>
+<text x="1612.5" y="1395" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Java Record]</text>
+<text x="1612.5" y="1416.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Represents EventFavorite sent to</text>
+<text x="1612.5" y="1432.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">the Provider Portal</text>
+<rect x="1810" y="1345" width="265" height="110" rx="12" ry="12" fill="#85BBF0" stroke="#3C7FC0" stroke-width="1"/>
+<text x="1942.5" y="1373" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1a1a1a">City Client</text>
+<text x="1942.5" y="1395" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">[Component: Spring Web]</text>
+<text x="1942.5" y="1416.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Retrieves supported cities from</text>
+<text x="1942.5" y="1432.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">the Provider Portal once every 24</text>
+<text x="1942.5" y="1449.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">hours</text>
+<polyline points="710,235 560,235 560,415 460,415" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="305,385 305,275" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="460,445 725,445" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="750,505 750,535 350,535 350,575" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="865,505 865,575" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="980,505 980,535 1280,535 1280,575" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="350,690 350,725 480,725 480,775" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="865,690 865,725 610,725 610,775" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1280,690 1280,740 660,740 660,775" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="960,1005 960,955 640,955 640,880" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1090,1005 1090,880" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="530,1005 530,880" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="620,1005 620,938 1010,938 1010,880" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="920,1060 700,1060" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="960,1115 960,1225" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="530,1115 530,1235" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1210,1100 1415,1100 1415,1785" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="920,1100 725,1100 725,1470" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="660,1115 660,1200 710,1200 710,1435 630,1435 630,1470" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="820,1365 820,1470" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="590,1355 590,1470" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="930,1365 930,1765" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="510,1355 510,1685 630,1685 630,1765" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1120,1355 1120,1445 1020,1445 1020,1765" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1210,1035 1480,1035" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1210,1060 1395,1060 1395,1225 1480,1225" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1210,1080 1375,1080 1375,1385 1480,1385" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1810,1060 1745,1060" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="2620,1060 2075,1060" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1210,1090 1360,1090 1360,1318 1860,1318 1860,1345" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="2075,1400 2620,1400" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1185,1115 1185,1235" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="685,1115 685,1140 1135,1140 1135,1235" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1230,1470 1230,1355" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1395,1495 2175,1495 2175,1435 2620,1435" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1395,1545 2200,1545" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="420,1105 370,1105 370,1292 350,1292" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="215,1350 215,1785" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="350,1060 420,1060" fill="none" stroke="#4d4d4d" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="479.2" y="292.0" width="161.6" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="560" y="306" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Routes /api/premium/**</text>
+<text x="560" y="322" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">[REST, JSON]</text>
+<rect x="220.8" y="315.0" width="168.4" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="305" y="329" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Checks token revocation</text>
+<rect x="511.2" y="427.0" width="161.6" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="592" y="441" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Forwards authenticated</text>
+<text x="592" y="457" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">requests</text>
+<rect x="402.6" y="517.0" width="154.79999999999998" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="480" y="531" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Routes membership and</text>
+<text x="480" y="547" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">purchase operations</text>
+<rect x="780.8" y="522.0" width="168.4" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="865" y="536" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Routes customer event</text>
+<text x="865" y="552" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">and favorite operations</text>
+<rect x="1092.8" y="517.0" width="134.39999999999998" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1160" y="531" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Routes admin event</text>
+<text x="1160" y="547" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">operations</text>
+<rect x="282.8" y="715.0" width="134.39999999999998" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="350" y="729" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Calls Internal API</text>
+<rect x="672.8" y="715.0" width="134.39999999999998" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="740" y="729" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Calls Internal API</text>
+<rect x="1032.8" y="730.0" width="134.39999999999998" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1100" y="744" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Calls Internal API</text>
+<rect x="845.0" y="945.0" width="80.0" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="885" y="959" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Implements</text>
+<rect x="1053.4" y="935.0" width="73.19999999999999" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1090" y="949" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Uses DTOs</text>
+<rect x="490.0" y="935.0" width="80.0" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="530" y="949" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Implements</text>
+<rect x="683.4" y="928.0" width="73.19999999999999" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="720" y="942" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Uses DTOs</text>
+<rect x="732.6" y="1050.0" width="154.79999999999998" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="810" y="1064" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Checks active Premium</text>
+<rect x="831.6" y="1159.0" width="256.79999999999995" height="52" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="960" y="1173" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Checks/records consumed message IDs;</text>
+<text x="960" y="1189" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">loads/saves event, city, favorite</text>
+<text x="960" y="1205" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">and suggestion data</text>
+<rect x="422.2" y="1157.0" width="195.6" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="520" y="1171" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Loads and saves memberships</text>
+<text x="520" y="1187" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">and purchase attempts</text>
+<rect x="1337.6" y="1662.0" width="154.79999999999998" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1415" y="1676" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Reads and writes the</text>
+<text x="1415" y="1692" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">published-events list</text>
+<rect x="671.4" y="1180.0" width="107.2" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="725" y="1194" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Uses the Model</text>
+<rect x="591.4" y="1425.0" width="107.2" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="645" y="1439" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Uses the Model</text>
+<rect x="783.4" y="1425.0" width="73.19999999999999" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="820" y="1439" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Maps rows</text>
+<rect x="553.4" y="1405.0" width="73.19999999999999" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="590" y="1419" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Maps rows</text>
+<rect x="825.4" y="1586.0" width="209.2" height="68" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="930" y="1600" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Reads/writes regional_event,</text>
+<text x="930" y="1616" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">city_replica, event_favorite,</text>
+<text x="930" y="1632" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">event_suggestion_replica</text>
+<text x="930" y="1648" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">and processed_message</text>
+<rect x="425.8" y="1622.0" width="168.4" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="510" y="1636" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Reads/writes membership</text>
+<text x="510" y="1652" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">and premium_purchase</text>
+<rect x="966.4" y="1667.0" width="107.2" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1020" y="1681" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Reads/writes</text>
+<text x="1020" y="1697" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">outbox_message</text>
+<rect x="1305.0" y="1025.0" width="80.0" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1345" y="1039" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Implements</text>
+<rect x="1358.4" y="1155.0" width="73.19999999999999" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1395" y="1169" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Uses DTOs</text>
+<rect x="1338.4" y="1310.0" width="73.19999999999999" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1375" y="1324" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Uses DTOs</text>
+<rect x="1741.4" y="1042.0" width="73.19999999999999" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1778" y="1056" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Calls the</text>
+<text x="1778" y="1072" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">interface</text>
+<rect x="2208.0" y="1042.0" width="284.0" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="2350" y="1056" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Publishes event suggestions</text>
+<text x="2350" y="1072" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">[Kafka over SASL, rs.event.notification]</text>
+<rect x="1569.4" y="1300.0" width="141.2" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1640" y="1314" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Refreshes the</text>
+<text x="1640" y="1330" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">supported-city list</text>
+<rect x="2265.8" y="1382.0" width="168.4" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="2350" y="1396" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Gets supported cities</text>
+<text x="2350" y="1412" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">[REST over HTTPS, JSON]</text>
+<rect x="1117.8" y="1149.0" width="134.39999999999998" height="52" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1185" y="1163" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Saves favorite and</text>
+<text x="1185" y="1179" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">event-notification</text>
+<text x="1185" y="1195" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">request messages</text>
+<rect x="666.6" y="1120.0" width="256.79999999999995" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="795" y="1134" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Saves membership-change and</text>
+<text x="795" y="1150" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">expiry-notification request messages</text>
+<rect x="1149.2" y="1395.0" width="161.6" height="20" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1230" y="1409" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Loads pending messages</text>
+<rect x="2231.6" y="1427.0" width="256.79999999999995" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="2360" y="1441" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Sends event favorites</text>
+<text x="2360" y="1457" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">[Kafka over SASL, rs.event.favorite]</text>
+<rect x="1658.0" y="1527.0" width="284.0" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1800" y="1541" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Publishes membership changes</text>
+<text x="1800" y="1557" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">[Kafka over SASL, cp.membership.changed]</text>
+<rect x="296.0" y="1197.0" width="148.0" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="370" y="1211" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Creates and captures</text>
+<text x="370" y="1227" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Premium payments</text>
+<rect x="130.8" y="1564.0" width="168.4" height="52" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="215" y="1578" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Creates and captures</text>
+<text x="215" y="1594" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Premium payments</text>
+<text x="215" y="1610" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">[REST over HTTPS, JSON]</text>
+<rect x="338.2" y="1042.0" width="93.6" height="36" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="385" y="1056" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">Ends expired</text>
+<text x="385" y="1072" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a">plans</text>
+<rect x="20" y="1950" width="1420" height="225" rx="8" fill="#ffffff" stroke="#666666" stroke-width="1"/>
+<text x="36" y="1978" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a">Legend</text>
+<text x="36" y="1998" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Element types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.</text>
+<text x="36" y="2018" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Thin solid frames show boundaries; dashed frames show named groups such as service/, partner/ and Internal API.</text>
+<text x="36" y="2038" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Blue box: neighbouring Container (#438DD5); light blue box: Component (#85BBF0); grey box: Partner / external Software System (#999999).</text>
+<text x="36" y="2058" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">In-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.</text>
+<text x="36" y="2078" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Neighboring containers, partner systems and external systems are abstract; no internals are shown.</text>
+<text x="36" y="2098" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">A Partner system is the subsystem of the other team in the squad.</text>
+<text x="36" y="2118" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">The Kafka broker is not drawn. An arrow labelled [Kafka, &lt;topic&gt;] is a message on that topic.</text>
+<text x="36" y="2138" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">No arrows connect to groups; each relationship points to a specific element.</text>
+<text x="36" y="2158" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a">Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service.</text>
+</svg>

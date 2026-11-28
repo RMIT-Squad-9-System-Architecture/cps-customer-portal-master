@@ -10,6 +10,12 @@ status: draft
 
 **Navigation:** ⬆ [[technical-documents/c4/00-index|C4 Architecture]] · Issue: cps-customer-portal-master#12
 
+## Diagram
+
+![[technical-documents/c4/04-component-premium-service.excalidraw]]
+
+*Source: `04-component-premium-service.excalidraw.md`, exported as `04-component-premium-service.excalidraw.svg` for readers outside Obsidian ([SVG](04-component-premium-service.excalidraw.svg)).*
+
 ## 1. Spec
 
 Title and level: Component Diagram: Premium Service (Microservices)  

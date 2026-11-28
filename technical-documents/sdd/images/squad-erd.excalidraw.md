@@ -583,7 +583,7 @@ option_id ^6460f900
 UUID
 VARCHAR(20) ^70145d00
 
-customer ^31cdbd00
+customer_account ^31cdbd00
 
 ref only - Identity Service ^337e8c00
 
@@ -638,7 +638,7 @@ and processed_message (consumes rs.event.notification, one-way event topic). ^6a
 
 Identity Service ^4ba2adad
 
-customer ^9072d1f0
+customer_account ^9072d1f0
 
 ref only - Identity Service ^c99376a2
 
@@ -942,7 +942,7 @@ VARCHAR(500) NULL
 TIMESTAMPTZ NULL
 TIMESTAMPTZ ^34439600
 
-customer ^2c9ca180
+customer_account ^2c9ca180
 
 ref only - Identity Service ^18808000
 
@@ -1286,11 +1286,11 @@ TIMESTAMPTZ
 TIMESTAMPTZ NULL
 TIMESTAMPTZ NULL ^41872ff4
 
-Customer Portal (Team 18) - owns every table inside this frame. Links to the Provider Portal are references by ID (RF), never foreign keys. ^t5mx0u6arf
+Customer Portal (Team 18) - owns every table inside this frame. Links to the Provider Portal are references by ID (RF), never foreign keys. ^t5mx0v0cpi
 
-[Data Model - Crow's Foot ERD] RoomScanner Squad 9 - Customer Portal and Provider Portal ^t5mx0u6arc
+[Data Model - Crow's Foot ERD] RoomScanner Squad 9 - Customer Portal and Provider Portal ^t5mx0v0cpe
 
-Team 18 (Customer Portal) and Team 17 (Provider Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T05 (squad data model), with PP task S2-04, drawn with the squad ERD conventions (K45, K46). Each service ERD is copied from its own file without redrawing. ^t5mx0u6ard
+Team 18 (Customer Portal) and Team 17 (Provider Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T05 (squad data model), with PP task S2-04, drawn with the squad ERD conventions (K45, K46). Each service ERD is copied from its own file without redrawing. ^t5mx0v0cpg
 
 How to read this diagram ^7dde8383
 
@@ -1347,7 +1347,7 @@ values and expiry. ^6c892991
 	"source": "https://github.com/zsviczian/obsidian-excalidraw-plugin",
 	"elements": [
 		{
-			"id": "r5mx0u6are",
+			"id": "r5mx0v0cph",
 			"type": "rectangle",
 			"x": 0,
 			"y": 860,
@@ -1364,12 +1364,12 @@ values and expiry. ^6c892991
 			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
-			"seed": 1542370205,
+			"seed": 1983195177,
 			"version": 1,
-			"versionNonce": 356948362,
+			"versionNonce": 1480430663,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795896109560,
+			"updated": 1795897511763,
 			"link": null,
 			"locked": false,
 			"index": "a0"
@@ -11771,7 +11771,7 @@ values and expiry. ^6c892991
 			"type": "text",
 			"x": 134,
 			"y": 4235.75,
-			"width": 75.008,
+			"width": 150,
 			"height": 20,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -11787,16 +11787,16 @@ values and expiry. ^6c892991
 			"frameId": null,
 			"roundness": null,
 			"seed": 305113344,
-			"version": 1,
-			"versionNonce": 2043225408,
+			"version": 2,
+			"versionNonce": 475222111,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795600000000,
+			"updated": 1795896894642,
 			"link": null,
 			"locked": false,
-			"text": "customer",
-			"originalText": "customer",
-			"rawText": "customer",
+			"text": "customer_account",
+			"originalText": "customer_account",
+			"rawText": "customer_account",
 			"fontSize": 16,
 			"fontFamily": 3,
 			"textAlign": "left",
@@ -16309,7 +16309,7 @@ values and expiry. ^6c892991
 			"type": "text",
 			"x": 2659,
 			"y": 4381.25,
-			"width": 75,
+			"width": 150,
 			"height": 20,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -16323,17 +16323,17 @@ values and expiry. ^6c892991
 			"frameId": null,
 			"roundness": null,
 			"seed": 1746268544,
-			"version": 1,
-			"versionNonce": 1486461586,
+			"version": 2,
+			"versionNonce": 263172464,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795600000000,
+			"updated": 1795896894692,
 			"link": null,
 			"locked": false,
 			"index": "b5R",
-			"text": "customer",
-			"originalText": "customer",
-			"rawText": "customer",
+			"text": "customer_account",
+			"originalText": "customer_account",
+			"rawText": "customer_account",
 			"fontSize": 16,
 			"fontFamily": 3,
 			"textAlign": "left",
@@ -21597,7 +21597,7 @@ values and expiry. ^6c892991
 			"type": "text",
 			"x": 134,
 			"y": 5783,
-			"width": 75,
+			"width": 150,
 			"height": 20,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -21611,16 +21611,16 @@ values and expiry. ^6c892991
 			"frameId": null,
 			"roundness": null,
 			"seed": 551940992,
-			"version": 1,
-			"versionNonce": 1729748352,
+			"version": 2,
+			"versionNonce": 1929562511,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795600000000,
+			"updated": 1795896662692,
 			"link": null,
 			"locked": false,
-			"text": "customer",
-			"originalText": "customer",
-			"rawText": "customer",
+			"text": "customer_account",
+			"originalText": "customer_account",
+			"rawText": "customer_account",
 			"fontSize": 16,
 			"fontFamily": 3,
 			"textAlign": "left",
@@ -28731,7 +28731,7 @@ values and expiry. ^6c892991
 			"index": "bAe"
 		},
 		{
-			"id": "t5mx0u6arf",
+			"id": "t5mx0v0cpi",
 			"type": "text",
 			"x": 30,
 			"y": 885,
@@ -28748,12 +28748,12 @@ values and expiry. ^6c892991
 			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
-			"seed": 1194877515,
+			"seed": 1863354341,
 			"version": 1,
-			"versionNonce": 1609106019,
+			"versionNonce": 1393961879,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795896109560,
+			"updated": 1795897511763,
 			"link": null,
 			"locked": false,
 			"text": "Customer Portal (Team 18) - owns every table inside this frame. Links to the Provider Portal are references by ID (RF), never foreign keys.",
@@ -28773,7 +28773,7 @@ values and expiry. ^6c892991
 			"index": "bAf"
 		},
 		{
-			"id": "t5mx0u6arc",
+			"id": "t5mx0v0cpe",
 			"type": "text",
 			"x": 0,
 			"y": 0,
@@ -28790,12 +28790,12 @@ values and expiry. ^6c892991
 			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
-			"seed": 583511309,
+			"seed": 544702824,
 			"version": 1,
-			"versionNonce": 1591726127,
+			"versionNonce": 1293339207,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795896109560,
+			"updated": 1795897511763,
 			"link": null,
 			"locked": false,
 			"text": "[Data Model - Crow's Foot ERD] RoomScanner Squad 9 - Customer Portal and Provider Portal",
@@ -28815,7 +28815,7 @@ values and expiry. ^6c892991
 			"index": "bAg"
 		},
 		{
-			"id": "t5mx0u6ard",
+			"id": "t5mx0v0cpg",
 			"type": "text",
 			"x": 0,
 			"y": 50,
@@ -28832,12 +28832,12 @@ values and expiry. ^6c892991
 			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
-			"seed": 1549470527,
+			"seed": 1998279251,
 			"version": 1,
-			"versionNonce": 1762090294,
+			"versionNonce": 2057490079,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795896109560,
+			"updated": 1795897511763,
 			"link": null,
 			"locked": false,
 			"text": "Team 18 (Customer Portal) and Team 17 (Provider Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T05 (squad data model), with PP task S2-04, drawn with the squad ERD conventions (K45, K46). Each service ERD is copied from its own file without redrawing.",

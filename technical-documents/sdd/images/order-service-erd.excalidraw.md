@@ -14,7 +14,7 @@ aliases: [Order Service ERD, T02 ERD]
 ## Text Elements
 [Data Model - Crow's Foot ERD] Customer Portal - Order Service ^a50be38b
 
-Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-26 - Task T02 (order-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45). ^b53cad49
+Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T02 (order-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45). ^b53cad49
 
 How to read this diagram ^7dde8383
 
@@ -211,7 +211,7 @@ quote_id
 customer_id
 provider_id
 booking_id
-pms_booking_ref
+pms_booking_id
 status
 
 
@@ -543,9 +543,9 @@ UUID ^cbb81116
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-26 - Task T02 (order-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
-			"originalText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-26 - Task T02 (order-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
-			"rawText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-26 - Task T02 (order-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"text": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T02 (order-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"originalText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T02 (order-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"rawText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T02 (order-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
 			"fontSize": 16,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -3705,9 +3705,9 @@ UUID ^cbb81116
 			"updated": 1795700000000,
 			"link": null,
 			"locked": false,
-			"text": "order_id\nquote_id\ncustomer_id\nprovider_id\nbooking_id\npms_booking_ref\nstatus\n\n\n\nrejection_code\ncheck_in\ncheck_out\nquantity\nadults\nchildren\nguest\nstay_snapshot\ncancelled_by\ncancellation_reason\nreleased_quantity\nversion\ncreated_at\nupdated_at",
-			"originalText": "order_id\nquote_id\ncustomer_id\nprovider_id\nbooking_id\npms_booking_ref\nstatus\n\n\n\nrejection_code\ncheck_in\ncheck_out\nquantity\nadults\nchildren\nguest\nstay_snapshot\ncancelled_by\ncancellation_reason\nreleased_quantity\nversion\ncreated_at\nupdated_at",
-			"rawText": "order_id\nquote_id\ncustomer_id\nprovider_id\nbooking_id\npms_booking_ref\nstatus\n\n\n\nrejection_code\ncheck_in\ncheck_out\nquantity\nadults\nchildren\nguest\nstay_snapshot\ncancelled_by\ncancellation_reason\nreleased_quantity\nversion\ncreated_at\nupdated_at",
+			"text": "order_id\nquote_id\ncustomer_id\nprovider_id\nbooking_id\npms_booking_id\nstatus\n\n\n\nrejection_code\ncheck_in\ncheck_out\nquantity\nadults\nchildren\nguest\nstay_snapshot\ncancelled_by\ncancellation_reason\nreleased_quantity\nversion\ncreated_at\nupdated_at",
+			"originalText": "order_id\nquote_id\ncustomer_id\nprovider_id\nbooking_id\npms_booking_id\nstatus\n\n\n\nrejection_code\ncheck_in\ncheck_out\nquantity\nadults\nchildren\nguest\nstay_snapshot\ncancelled_by\ncancellation_reason\nreleased_quantity\nversion\ncreated_at\nupdated_at",
+			"rawText": "order_id\nquote_id\ncustomer_id\nprovider_id\nbooking_id\npms_booking_id\nstatus\n\n\n\nrejection_code\ncheck_in\ncheck_out\nquantity\nadults\nchildren\nguest\nstay_snapshot\ncancelled_by\ncancellation_reason\nreleased_quantity\nversion\ncreated_at\nupdated_at",
 			"fontSize": 14,
 			"fontFamily": 3,
 			"textAlign": "left",

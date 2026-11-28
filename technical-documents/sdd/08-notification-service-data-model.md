@@ -32,7 +32,7 @@ The database has its own connection string used only by notification-service (BE
 
 ![Notification service: data model](images/notification-service-erd.excalidraw.svg)
 
-*Source: `images/notification-service-erd.excalidraw.md`. Both tables are tagged `single database`. `customer` (identity-service) is a stub that shows only the key, outside the service boundary; its name follows section 8 of the conventions until the identity-service owner (T15) names the real table. `processed_message` is a common table with the same columns in every CP service, so the diagram names it in the boundary text instead of drawing it (conventions, section 7). The service colour is cyan, different from review-service (brown), the identity-service frame (indigo) and every PP service.*
+*Source: `images/notification-service-erd.excalidraw.md`. Both tables are tagged `single database`. `customer_account` (identity-service) is a stub that shows only the key, outside the service boundary; the name is the one the identity-service owner (T15) posted on #16 on 29/11 and drew in PR #127. `processed_message` is a common table with the same columns in every CP service, so the diagram names it in the boundary text instead of drawing it (conventions, section 7). The service colour is cyan, different from review-service (brown), the identity-service frame (indigo) and every PP service.*
 
 ## 2. Tables
 
@@ -43,13 +43,13 @@ One message for one customer, whatever the channel. In-app rows are the inbox.
 | Key | Column | Type | Rule |
 |---|---|---|---|
 | PK | `notification_id` | `UUID` | |
-| RF | `customer_id` | `UUID` | The customer who receives it (`customerId` of the event, `recipientId` in `cp.notification.requested`); dashed line to the stub `customer` of identity-service. Index `(customer_id, status, created_at DESC)` for the inbox |
+| RF | `customer_id` | `UUID` | The customer who receives it (`customerId` of the event, `recipientId` in `cp.notification.requested`); dashed line to the stub `customer_account` of identity-service. Index `(customer_id, status, created_at DESC)` for the inbox |
 | | `channel` | `ENUM(EMAIL, IN_APP)` | |
 | | `type` | `ENUM(ACCOUNT_ACTIVATION, ACCOUNT_LOCKED, BOOKING_CONFIRMED, BOOKING_CANCELLED, EVENT_SUGGESTION, MEMBERSHIP_EXPIRED)` | One value per kind of message (section 4); a new kind adds a value |
 | | `title` | `VARCHAR(200)` | Text of the bell entry or the email subject |
-| | `body` | `TEXT` | Rendered text |
-| | `payload` | `JSONB` | Snapshot of the event data the frontend shows, with the contract's field names (section 6). IDs inside it are for display only, so they are not `RF` |
-| | `link_url` | `VARCHAR(500) NULL` | Where the notification opens, for example the event's city search |
+| | `body` | `TEXT` | Rendered text. For `ACCOUNT_ACTIVATION` and `ACCOUNT_LOCKED` the stored body has a `{link}` placeholder instead of the link; the email sender puts `link_url` in its place when it sends, so the one-time token is never stored in `body` |
+| | `payload` | `JSONB` | Snapshot of the event data the frontend shows, with the contract's field names (section 6). IDs inside it are for display only, so they are not `RF`. It never holds the activation or reset link |
+| | `link_url` | `VARCHAR(500) NULL` | Where the notification opens, for example the event's city search. For `ACCOUNT_ACTIVATION` and `ACCOUNT_LOCKED` it is the activation or reset link, which carries a one-time token: it is kept only while the email waits to be sent, and set to null in the transaction that moves `email_delivery` to `SENT` or `FAILED` |
 | | `source_topic` | `VARCHAR(120)` | Kafka topic of the event |
 | | `source_message_id` | `UUID` | Envelope `messageId` of the event, for tracing |
 | | `status` | `ENUM(PENDING, SENT, DELIVERED, READ, FAILED, DROPPED)` | State machine in section 7 |
@@ -77,7 +77,7 @@ The address and retry state of one email. Only `EMAIL` rows have one.
 
 **Lines.** Solid: `notification` to `email_delivery`, a foreign key inside `notification_db`. Dashed: `customer_id` to the identity-service stub; the service trusts the `customerId` of the event and PostgreSQL cannot check it.
 
-**Retention.** `email_delivery` rows, which hold email addresses, are deleted after 30 days; `notification` rows after 180 days. Nothing else about the customer is stored here.
+**Retention.** `email_delivery` rows, which hold email addresses, are deleted after 30 days; `notification` rows after 180 days. The activation and reset links are not kept that long: each carries a one-time token, so `link_url` is cleared as soon as its email is `SENT` or `FAILED`, about 36 minutes after the event at the latest with the retries of section 2.2. Nothing else about the customer is stored here.
 
 ## 3. Shard key
 
@@ -118,7 +118,7 @@ notification-service exposes no partner API. The contract matters only where a s
 
 | `type` | `payload` holds | Contract |
 |---|---|---|
-| `EVENT_SUGGESTION` | `event.name`, `event.summary`, `event.city`, `event.startDate`, `event.endDate`, `providers[]` (`providerId`, `providerName`, `branchName`, `category`, `logoUrl`, `pricePerNight`, `overallRating`, `reviewCount`), `searchLink` | `EventSuggestion`, `pp-provided/03-event-suggestions.md`. `logoUrl` does not expire (K49), so a stored suggestion keeps its logos |
+| `EVENT_SUGGESTION` | `favoriteId`, `event.name`, `event.summary`, `event.city`, `event.startDate`, `event.endDate`, `providers[]` (`providerId`, `providerName`, `branchName`, `category`, `logoUrl`, `pricePerNight`, `overallRating`, `reviewCount`), `searchLink` | `EventSuggestion`, `pp-provided/03-event-suggestions.md`. `favoriteId` is what an `EVENT_SUGGESTION_WITHDRAWN` request matches on (section 4, K71). `logoUrl` does not expire (K49), so a stored suggestion keeps its logos |
 | `BOOKING_CANCELLED` | `bookingId`, `orderId`, `status`, `cancelledBy`, `reason`, `funds.movement`, `funds.status`, `funds.amount` | `BookingOutcome`, `cp-provided/02-booking-outcomes.md` |
 | `BOOKING_CONFIRMED` | `bookingId`, `orderId`, the stay and the total as `Money` | `Booking` and `Money`, `01-shared-types.md` |
 
@@ -146,12 +146,14 @@ notification-service exposes no partner API. The contract matters only where a s
 | `QUEUED` | `QUEUED` | An attempt failed; `attempt_count` grows and `next_attempt_at` moves to 1, 5 or 30 minutes later |
 | `QUEUED` | `FAILED` | The attempt after the 30-minute wait failed |
 
+The transaction that moves `email_delivery` to `SENT` or `FAILED` also moves its `notification` row to the same status and, for `ACCOUNT_ACTIVATION` and `ACCOUNT_LOCKED`, sets `notification.link_url` to null.
+
 ## 8. Requirement walk-through (M1-P01)
 
 | Requirement | Entity and field |
 |---|---|
-| CP-REG-S03 activation email | `notification` with `ACCOUNT_ACTIVATION`; `email_delivery.to_email` |
-| CP-LOGIN-M02 documented recovery of a locked account (C1: reset link by email) | `notification` with `ACCOUNT_LOCKED`, `link_url` holds the reset link |
+| CP-REG-S03 activation email | `notification` with `ACCOUNT_ACTIVATION`, `link_url` holds the activation link until the email is sent or fails; `email_delivery.to_email` |
+| CP-LOGIN-M02 documented recovery of a locked account (C1: reset link by email) | `notification` with `ACCOUNT_LOCKED`, `link_url` holds the reset link until the email is sent or fails |
 | CP-MONEY-S01 email when the booking is confirmed | `notification` with `BOOKING_CONFIRMED`; `email_delivery` |
 | CP-MONEY-M02 real-time notification of a cancellation (Medium) and CP-MONEY-U02 cancellation with refund shown to the customer | `notification` with `IN_APP`, `BOOKING_CANCELLED`; `payload.funds` |
 | CP-SUB-S02 evidence: expiry sends the configured email | `notification` with `MEMBERSHIP_EXPIRED`; `email_delivery` |
@@ -167,6 +169,7 @@ notification-service exposes no partner API. The contract matters only where a s
 | `email_delivery` kept apart from `notification` | Email addresses are deleted after 30 days while the notification record stays; the retry job reads a small table | Two writes for every email |
 | Snapshot in `payload` instead of references to other services | The inbox shows what the customer received without calling any service | A later change, such as a renamed provider, does not reach notifications already stored |
 | Inbox in PostgreSQL, sessions in memory | A restart loses no notification; pending rows are sent when the customer reconnects | A restart closes the sessions held by that instance, and those customers reconnect |
+| Activation and reset links cleared once the email is `SENT` or `FAILED` | A database copy or backup taken after the send holds no usable one-time token | The link cannot be read back from `notification_db` afterwards, for example by support when a customer says the email never arrived |
 | Withdrawal on the same topic as the request | Same key and partition as the suggestion, so the two can never arrive in the wrong order; no new topic | One more request type for premium-service to send, and a JSONB filter on `payload` |
 
 ## 10. Open points
@@ -174,7 +177,7 @@ notification-service exposes no partner API. The contract matters only where a s
 | # | Point | Why it matters | Proposed handling |
 |---|---|---|---|
 | 1 | Payload fields of the four `cp.account.*` and `cp.order.*` topics | The producers' owners write the events (T03 order, T16 identity). T10 (PR #91) already gives the fields of `cp.notification.requested`, and section 4 uses its names | The fields in section 4 are what this model needs; the owners of T03 and T16 confirm them, and T36 checks the seams when the five data models are side by side (K56) |
-| 2 | Name of the identity-service table | The stub uses `customer` until T15 names the real table (conventions, section 8) | Rename the stub when T15 is merged |
+| 2 | Name of the identity-service table | The stub is `customer_account`, the name T15 posted on #16 on 29/11 (conventions, section 8) | Check it again when the T15 PR (#127) is merged |
 | 3 | `EVENT_SUGGESTION_WITHDRAWN` is not yet in T10 | premium-service sends it (section 4); T10 lists only `EVENT_SUGGESTION` and `MEMBERSHIP_EXPIRED` | The owner of T09 and T10 (Bach) adds the type to `cp.notification.requested`, with `data.favoriteId`, written to `outbox_message` in the transaction that removes the favorite |
 
 ## 🔗 Liên kết kiến thức

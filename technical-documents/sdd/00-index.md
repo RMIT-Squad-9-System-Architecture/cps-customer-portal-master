@@ -22,6 +22,9 @@ aliases: [Software Design Description]
 | 07 | [[technical-documents/sdd/07-search-service-data-model\|Search Service Data Model]] | T25: Search Cache keys for PP and PMS answers, expiry, access path |
 | 08 | [[technical-documents/sdd/08-notification-service-data-model\|Notification Service Data Model]] | T25: notification inbox, email deliveries, events consumed, state machines |
 | 09 | [[technical-documents/sdd/09-order-service-data-model\|Order Service Data Model]] | T02: quote, order, payment with escrow, funds movements, outcomes, PMS partner rooms, replicas of Premium and reviews |
+| 11 | [[technical-documents/sdd/11-search-service-container\|Search Service Container]] | T26: container description of search-service, input for the backend container diagram (T27) |
+| 12 | [[technical-documents/sdd/12-notification-service-container\|Notification Service Container]] | T26: container description of notification-service, input for the backend container diagram (T27) |
+| 13 | [[technical-documents/sdd/13-backend-infrastructure-container\|Backend Infrastructure Container]] | T26: API Gateway, Service Discovery, the six Redis instances and the Kafka topics of every arrow, input for the backend container diagram (T27) |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

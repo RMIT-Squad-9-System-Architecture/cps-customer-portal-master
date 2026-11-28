@@ -14,7 +14,7 @@ aliases: [Search Service ERD, T25 search ERD]
 ## Text Elements
 [Data Model - Crow's Foot ERD] Customer Portal - Search Service ^40f3b952
 
-Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-27 - Task T25 (search-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45). ^3ca96f78
+Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T25 (search-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45). ^3ca96f78
 
 How to read this diagram ^741e0100
 
@@ -72,8 +72,9 @@ search:providers:{criteriaHash}:{cursor}                ProviderSearchResponse (
 search:provider:{providerId}:{cityCode}                 ProviderDetails (PP-API-03)            60 s
 search:rooms:{providerId}:{criteriaHash}:{cursor}       RoomListingsResponse (PP-API-04)       60 s
 search:room:{roomId}:{stayHash}                         RoomDetails (PP-API-05)                60 s
-search:pms:cities                                       CityRef[] of the partner squad (T65)   24 h
+search:pms:cities                                       CityRef[] from the PMS                 24 h
 search:pms:providers:{listingHash}:{cursor}             ProviderSearchResponse from the PMS    60 s
+search:pms:provider:{providerId}:{cityCode}             ProviderDetails from the PMS           60 s
 search:pms:rooms:{providerId}:{listingHash}:{cursor}    RoomListingsResponse from the PMS      60 s
 search:pms:room:{roomId}                                RoomDetails from the PMS               60 s
 
@@ -157,16 +158,16 @@ Invalidation  expiry only: CP sees no change event from PP or the PMS. The quote
 			"frameId": null,
 			"roundness": null,
 			"seed": 585840128,
-			"version": 2,
-			"versionNonce": 62818830,
+			"version": 3,
+			"versionNonce": 1084153512,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795742252674,
+			"updated": 1795885964002,
 			"link": null,
 			"locked": false,
-			"text": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-27 - Task T25 (search-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
-			"originalText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-27 - Task T25 (search-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
-			"rawText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T25 (search-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"text": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T25 (search-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"originalText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T25 (search-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"rawText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T25 (search-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
 			"fontSize": 16,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -1376,7 +1377,7 @@ Invalidation  expiry only: CP sees no change event from PP or the PMS. The quote
 			"x": 0,
 			"y": 800,
 			"width": 1060,
-			"height": 645,
+			"height": 663,
 			"angle": 0,
 			"strokeColor": "#AD1457",
 			"backgroundColor": "#FCF3F7",
@@ -1389,11 +1390,11 @@ Invalidation  expiry only: CP sees no change event from PP or the PMS. The quote
 			"frameId": null,
 			"roundness": null,
 			"seed": 1139704640,
-			"version": 1,
-			"versionNonce": 1544262144,
+			"version": 2,
+			"versionNonce": 2043798677,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795600000000,
+			"updated": 1795885964002,
 			"link": null,
 			"locked": false,
 			"index": "aV",
@@ -1490,7 +1491,7 @@ Invalidation  expiry only: CP sees no change event from PP or the PMS. The quote
 			"x": 80,
 			"y": 960,
 			"width": 869,
-			"height": 440,
+			"height": 458,
 			"angle": 0,
 			"strokeColor": "#AD1457",
 			"backgroundColor": "#ffffff",
@@ -1505,11 +1506,11 @@ Invalidation  expiry only: CP sees no change event from PP or the PMS. The quote
 				"type": 3
 			},
 			"seed": 893601792,
-			"version": 2,
-			"versionNonce": 1884605566,
+			"version": 3,
+			"versionNonce": 1729993240,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795742252674,
+			"updated": 1795885964002,
 			"link": null,
 			"locked": false,
 			"index": "aY",
@@ -1564,7 +1565,7 @@ Invalidation  expiry only: CP sees no change event from PP or the PMS. The quote
 			"x": 100,
 			"y": 1006,
 			"width": 828.515625,
-			"height": 367.5,
+			"height": 385,
 			"angle": 0,
 			"strokeColor": "#2E4053",
 			"backgroundColor": "transparent",
@@ -1577,16 +1578,16 @@ Invalidation  expiry only: CP sees no change event from PP or the PMS. The quote
 			"frameId": null,
 			"roundness": null,
 			"seed": 924482368,
-			"version": 2,
-			"versionNonce": 880343286,
+			"version": 3,
+			"versionNonce": 1280843168,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795742252674,
+			"updated": 1795885964002,
 			"link": null,
 			"locked": false,
-			"text": "Key                                                     Value                                  Expiry\nsearch:cities                                           CityRef[] of PP-API-01 (REST only)     24 h\nsearch:providers:{criteriaHash}:{cursor}                ProviderSearchResponse (PP-API-02)     60 s\nsearch:provider:{providerId}:{cityCode}                 ProviderDetails (PP-API-03)            60 s\nsearch:rooms:{providerId}:{criteriaHash}:{cursor}       RoomListingsResponse (PP-API-04)       60 s\nsearch:room:{roomId}:{stayHash}                         RoomDetails (PP-API-05)                60 s\nsearch:pms:cities                                       CityRef[] of the partner squad (T65)   24 h\nsearch:pms:providers:{listingHash}:{cursor}             ProviderSearchResponse from the PMS    60 s\nsearch:pms:rooms:{providerId}:{listingHash}:{cursor}    RoomListingsResponse from the PMS      60 s\nsearch:pms:room:{roomId}                                RoomDetails from the PMS               60 s\n\ncriteriaHash  SHA-256 of the normalised criteria: cityCode, q trimmed and in lower case,\n              sorted roomTypes, providerCategories and amenities, matchMode, checkIn,\n              checkOut, rooms, limit. Two customers with the same search share a page.\nstayHash      SHA-256 of checkIn, checkOut and rooms.\nlistingHash   criteriaHash without checkIn, checkOut and rooms, used for the PMS keys:\n              the PMS copy has no availability, so PMS searches carry no dates.\ncursor        the source's opaque cursor, or \"first\" for the first page.\nValues        whole contract objects, field names unchanged (DTOs reused for the PMS, K64).\nInvalidation  expiry only: CP sees no change event from PP or the PMS. The quote and the\n              booking are never cached, so the owning Provider Portal checks the room again.",
-			"originalText": "Key                                                     Value                                  Expiry\nsearch:cities                                           CityRef[] of PP-API-01 (REST only)     24 h\nsearch:providers:{criteriaHash}:{cursor}                ProviderSearchResponse (PP-API-02)     60 s\nsearch:provider:{providerId}:{cityCode}                 ProviderDetails (PP-API-03)            60 s\nsearch:rooms:{providerId}:{criteriaHash}:{cursor}       RoomListingsResponse (PP-API-04)       60 s\nsearch:room:{roomId}:{stayHash}                         RoomDetails (PP-API-05)                60 s\nsearch:pms:cities                                       CityRef[] of the partner squad (T65)   24 h\nsearch:pms:providers:{listingHash}:{cursor}             ProviderSearchResponse from the PMS    60 s\nsearch:pms:rooms:{providerId}:{listingHash}:{cursor}    RoomListingsResponse from the PMS      60 s\nsearch:pms:room:{roomId}                                RoomDetails from the PMS               60 s\n\ncriteriaHash  SHA-256 of the normalised criteria: cityCode, q trimmed and in lower case,\n              sorted roomTypes, providerCategories and amenities, matchMode, checkIn,\n              checkOut, rooms, limit. Two customers with the same search share a page.\nstayHash      SHA-256 of checkIn, checkOut and rooms.\nlistingHash   criteriaHash without checkIn, checkOut and rooms, used for the PMS keys:\n              the PMS copy has no availability, so PMS searches carry no dates.\ncursor        the source's opaque cursor, or \"first\" for the first page.\nValues        whole contract objects, field names unchanged (DTOs reused for the PMS, K64).\nInvalidation  expiry only: CP sees no change event from PP or the PMS. The quote and the\n              booking are never cached, so the owning Provider Portal checks the room again.",
-			"rawText": "Key                                                     Value                                  Expiry\nsearch:cities                                           CityRef[] of PP-API-01 (REST only)     24 h\nsearch:providers:{criteriaHash}:{cursor}                ProviderSearchResponse (PP-API-02)     60 s\nsearch:provider:{providerId}:{cityCode}                 ProviderDetails (PP-API-03)            60 s\nsearch:rooms:{providerId}:{criteriaHash}:{cursor}       RoomListingsResponse (PP-API-04)       60 s\nsearch:room:{roomId}:{stayHash}                         RoomDetails (PP-API-05)                60 s\nsearch:pms:cities                                       CityRef[] of the partner squad (T65)   24 h\nsearch:pms:providers:{criteriaHash}:{cursor}            ProviderSearchResponse from the PMS    60 s\nsearch:pms:rooms:{providerId}:{criteriaHash}:{cursor}   RoomListingsResponse from the PMS      60 s\nsearch:pms:room:{roomId}                                RoomDetails from the PMS               60 s\n\ncriteriaHash  SHA-256 of the normalised criteria: cityCode, q trimmed and in lower case,\n              sorted roomTypes, providerCategories and amenities, matchMode, checkIn,\n              checkOut, rooms, limit. Two customers with the same search share a page.\nstayHash      SHA-256 of checkIn, checkOut and rooms.\ncursor        the source's opaque cursor, or \"first\" for the first page.\nValues        whole contract objects, field names unchanged (DTOs reused for the PMS, K64).\nInvalidation  expiry only: CP sees no change event from PP or the PMS. The quote and the\n              booking are never cached, so the owning Provider Portal checks the room again.",
+			"text": "Key                                                     Value                                  Expiry\nsearch:cities                                           CityRef[] of PP-API-01 (REST only)     24 h\nsearch:providers:{criteriaHash}:{cursor}                ProviderSearchResponse (PP-API-02)     60 s\nsearch:provider:{providerId}:{cityCode}                 ProviderDetails (PP-API-03)            60 s\nsearch:rooms:{providerId}:{criteriaHash}:{cursor}       RoomListingsResponse (PP-API-04)       60 s\nsearch:room:{roomId}:{stayHash}                         RoomDetails (PP-API-05)                60 s\nsearch:pms:cities                                       CityRef[] from the PMS                 24 h\nsearch:pms:providers:{listingHash}:{cursor}             ProviderSearchResponse from the PMS    60 s\nsearch:pms:provider:{providerId}:{cityCode}             ProviderDetails from the PMS           60 s\nsearch:pms:rooms:{providerId}:{listingHash}:{cursor}    RoomListingsResponse from the PMS      60 s\nsearch:pms:room:{roomId}                                RoomDetails from the PMS               60 s\n\ncriteriaHash  SHA-256 of the normalised criteria: cityCode, q trimmed and in lower case,\n              sorted roomTypes, providerCategories and amenities, matchMode, checkIn,\n              checkOut, rooms, limit. Two customers with the same search share a page.\nstayHash      SHA-256 of checkIn, checkOut and rooms.\nlistingHash   criteriaHash without checkIn, checkOut and rooms, used for the PMS keys:\n              the PMS copy has no availability, so PMS searches carry no dates.\ncursor        the source's opaque cursor, or \"first\" for the first page.\nValues        whole contract objects, field names unchanged (DTOs reused for the PMS, K64).\nInvalidation  expiry only: CP sees no change event from PP or the PMS. The quote and the\n              booking are never cached, so the owning Provider Portal checks the room again.",
+			"originalText": "Key                                                     Value                                  Expiry\nsearch:cities                                           CityRef[] of PP-API-01 (REST only)     24 h\nsearch:providers:{criteriaHash}:{cursor}                ProviderSearchResponse (PP-API-02)     60 s\nsearch:provider:{providerId}:{cityCode}                 ProviderDetails (PP-API-03)            60 s\nsearch:rooms:{providerId}:{criteriaHash}:{cursor}       RoomListingsResponse (PP-API-04)       60 s\nsearch:room:{roomId}:{stayHash}                         RoomDetails (PP-API-05)                60 s\nsearch:pms:cities                                       CityRef[] from the PMS                 24 h\nsearch:pms:providers:{listingHash}:{cursor}             ProviderSearchResponse from the PMS    60 s\nsearch:pms:provider:{providerId}:{cityCode}             ProviderDetails from the PMS           60 s\nsearch:pms:rooms:{providerId}:{listingHash}:{cursor}    RoomListingsResponse from the PMS      60 s\nsearch:pms:room:{roomId}                                RoomDetails from the PMS               60 s\n\ncriteriaHash  SHA-256 of the normalised criteria: cityCode, q trimmed and in lower case,\n              sorted roomTypes, providerCategories and amenities, matchMode, checkIn,\n              checkOut, rooms, limit. Two customers with the same search share a page.\nstayHash      SHA-256 of checkIn, checkOut and rooms.\nlistingHash   criteriaHash without checkIn, checkOut and rooms, used for the PMS keys:\n              the PMS copy has no availability, so PMS searches carry no dates.\ncursor        the source's opaque cursor, or \"first\" for the first page.\nValues        whole contract objects, field names unchanged (DTOs reused for the PMS, K64).\nInvalidation  expiry only: CP sees no change event from PP or the PMS. The quote and the\n              booking are never cached, so the owning Provider Portal checks the room again.",
+			"rawText": "Key                                                     Value                                  Expiry\nsearch:cities                                           CityRef[] of PP-API-01 (REST only)     24 h\nsearch:providers:{criteriaHash}:{cursor}                ProviderSearchResponse (PP-API-02)     60 s\nsearch:provider:{providerId}:{cityCode}                 ProviderDetails (PP-API-03)            60 s\nsearch:rooms:{providerId}:{criteriaHash}:{cursor}       RoomListingsResponse (PP-API-04)       60 s\nsearch:room:{roomId}:{stayHash}                         RoomDetails (PP-API-05)                60 s\nsearch:pms:cities                                       CityRef[] from the PMS                 24 h\nsearch:pms:providers:{listingHash}:{cursor}             ProviderSearchResponse from the PMS    60 s\nsearch:pms:provider:{providerId}:{cityCode}             ProviderDetails from the PMS           60 s\nsearch:pms:rooms:{providerId}:{listingHash}:{cursor}    RoomListingsResponse from the PMS      60 s\nsearch:pms:room:{roomId}                                RoomDetails from the PMS               60 s\n\ncriteriaHash  SHA-256 of the normalised criteria: cityCode, q trimmed and in lower case,\n              sorted roomTypes, providerCategories and amenities, matchMode, checkIn,\n              checkOut, rooms, limit. Two customers with the same search share a page.\nstayHash      SHA-256 of checkIn, checkOut and rooms.\nlistingHash   criteriaHash without checkIn, checkOut and rooms, used for the PMS keys:\n              the PMS copy has no availability, so PMS searches carry no dates.\ncursor        the source's opaque cursor, or \"first\" for the first page.\nValues        whole contract objects, field names unchanged (DTOs reused for the PMS, K64).\nInvalidation  expiry only: CP sees no change event from PP or the PMS. The quote and the\n              booking are never cached, so the owning Provider Portal checks the room again.",
 			"fontSize": 14,
 			"fontFamily": 3,
 			"textAlign": "left",

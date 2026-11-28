@@ -49,7 +49,7 @@ Rate Limit Store ^06e0d700
 Request counters of the gateway's rate
 limits. ^58975200
 
-Service Discovery ^555d9910
+Service Discovery x 2 ^555d9910
 
 
 
@@ -57,7 +57,8 @@ Service Discovery ^555d9910
 [Container: Eureka]
 
 Where each microservice instance runs.
-Registration needs credentials. ^7e8a3c00
+Registration needs credentials.
+Runs 2 instances, shared with the Provider Portal. ^7e8a3c00
 
 API Gateway ^3cd7bc40
 
@@ -1277,6 +1278,39 @@ stacked boxes; its description gives the same count. ^5f036700
 			"index": "aG"
 		},
 		{
+			"id": "r1ec3bd701e0",
+			"type": "rectangle",
+			"x": 630,
+			"y": 460,
+			"width": 320,
+			"height": 160,
+			"angle": 0,
+			"strokeColor": "#3C7FC0",
+			"backgroundColor": "#438DD5",
+			"fillStyle": "solid",
+			"strokeWidth": 1.5,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"78dd4a001ec4"
+			],
+			"frameId": null,
+			"roundness": {
+				"type": 3
+			},
+			"seed": 131807560,
+			"version": 1,
+			"versionNonce": 246449386,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1795600000000,
+			"link": null,
+			"locked": false,
+			"_back": true,
+			"index": "aGV"
+		},
+		{
 			"id": "r33fbfa40360",
 			"type": "rectangle",
 			"x": 620,
@@ -1325,9 +1359,9 @@ stacked boxes; its description gives the same count. ^5f036700
 		{
 			"id": "555d9910",
 			"type": "text",
-			"x": 707.991,
+			"x": 693.483,
 			"y": 462,
-			"width": 144.018,
+			"width": 173.034,
 			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -1343,16 +1377,16 @@ stacked boxes; its description gives the same count. ^5f036700
 			"frameId": null,
 			"roundness": null,
 			"seed": 1339898880,
-			"version": 1,
-			"versionNonce": 1366998016,
+			"version": 2,
+			"versionNonce": 1843479638,
 			"isDeleted": false,
 			"boundElements": [],
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Service Discovery",
-			"originalText": "Service Discovery",
-			"rawText": "Service Discovery",
+			"text": "Service Discovery x 2",
+			"originalText": "Service Discovery x 2",
+			"rawText": "Service Discovery x 2",
 			"fontSize": 18,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -1365,10 +1399,10 @@ stacked boxes; its description gives the same count. ^5f036700
 		{
 			"id": "7e8a3c00",
 			"type": "text",
-			"x": 664.4105,
+			"x": 635.856,
 			"y": 455,
-			"width": 231.179,
-			"height": 113.75,
+			"width": 288.288,
+			"height": 130,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1383,16 +1417,16 @@ stacked boxes; its description gives the same count. ^5f036700
 			"frameId": null,
 			"roundness": null,
 			"seed": 1730395136,
-			"version": 1,
-			"versionNonce": 897530880,
+			"version": 2,
+			"versionNonce": 1058910435,
 			"isDeleted": false,
 			"boundElements": [],
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "\n\n\n[Container: Eureka]\n\nWhere each microservice instance runs.\nRegistration needs credentials.",
-			"originalText": "\n\n\n[Container: Eureka]\n\nWhere each microservice instance runs.\nRegistration needs credentials.",
-			"rawText": "\n\n\n[Container: Eureka]\n\nWhere each microservice instance runs.\nRegistration needs credentials.",
+			"text": "\n\n\n[Container: Eureka]\n\nWhere each microservice instance runs.\nRegistration needs credentials.\nRuns 2 instances, shared with the Provider Portal.",
+			"originalText": "\n\n\n[Container: Eureka]\n\nWhere each microservice instance runs.\nRegistration needs credentials.\nRuns 2 instances, shared with the Provider Portal.",
+			"rawText": "\n\n\n[Container: Eureka]\n\nWhere each microservice instance runs.\nRegistration needs credentials.\nRuns 2 instances, shared with the Provider Portal.",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",

@@ -31,7 +31,7 @@ The database has its own connection string, used only by order-service (BE-U03).
 
 ![Order service: data model](images/order-service-erd.excalidraw.svg)
 
-*Source: `images/order-service-erd.excalidraw.md`. Every table carries the tag `single database` (`order_db`, not sharded). Stubs outside the boundary show only the key: `customer` (identity-service), `membership` (premium-service), `review` (review-service) and the four Provider Portal tables `room_listing`, `booking_quote`, `reservation` and `provider_account` (PP data model D04, 24/11). `outbox_message` and `processed_message` are common tables with the same columns in every CP service, so the diagram names them in the boundary text instead of drawing them (conventions, section 7).*
+*Source: `images/order-service-erd.excalidraw.md`. Every table carries the tag `single database` (`order_db`, not sharded). Stubs outside the boundary show only the key: `customer_account` (identity-service), `membership` (premium-service), `review` (review-service) and the four Provider Portal tables `room_listing`, `booking_quote`, `reservation` and `provider_account` (PP data model D04, 24/11). `outbox_message` and `processed_message` are common tables with the same columns in every CP service, so the diagram names them in the boundary text instead of drawing them (conventions, section 7).*
 
 ## 2. Tables
 
@@ -379,9 +379,9 @@ A booking that is still waiting for PP (`PAID`, `PENDING_APPROVAL`, `CANCELLATIO
 | 1 | `room_squad_code`, `pms_booking_id`, `PARTNER_COLLECTED`, `OUTCOME_UNKNOWN`, the results `CREATED` and `FAILED` (K81, K83) and the `pms.booking.*` topic names are provisional | Dat in the PMS contract (T66), with Squad 10 |
 | 2 | `membership_replica` drops old events by `changedAt`, which T10 lists as a proposed field of `cp.membership.changed` | Owner of T09 and T10 |
 | 3 | Payload of `cp.order.confirmed` and `cp.order.cancelled` follows the proposal in T25 | Dat in the container description (T03), Lam (T25) |
-| 4 | The identity-service stub is named `customer` until T15 names the account table | Owner of T15 |
+| 4 | The identity-service stub is `customer_account`, the name T15 posted on #16 on 29/11; check it again when the T15 PR (#127) is merged | Owner of T15 |
 | 5 | The Provider Portal stubs use the table names of PP's D04 data model on 24/11 | Lead, when PP renames a table |
-| 6 | PP's stub for CP's order is named `order`; the real name is `customer_order` | Lead sends the name to PP after merge |
+| 6 | PP's stub for CP's order is named `order`; the real name `customer_order` was sent to PP on #6 on 29/11, and PP renames it in its ERD v03 | Team 17, in the squad data model (T05) |
 | 7 | Thread 5 answer (25/11) and K47: the Decisions Log still lists thread 5 as unanswered | Lead |
 
 ## 🔗 Liên kết kiến thức

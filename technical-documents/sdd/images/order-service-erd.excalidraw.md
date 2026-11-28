@@ -397,7 +397,7 @@ BOOKING_CANCELLED, FUNDS_UPDATED)
 TIMESTAMPTZ
 TIMESTAMPTZ ^51e5b951
 
-customer ^1729e819
+customer_account ^1729e819
 
 ref only - Identity Service ^bad56dc4
 
@@ -5002,7 +5002,7 @@ UUID ^cbb81116
 			"type": "text",
 			"x": 34,
 			"y": 1080,
-			"width": 75.2,
+			"width": 150.4,
 			"height": 20,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -5016,16 +5016,16 @@ UUID ^cbb81116
 			"frameId": null,
 			"roundness": null,
 			"seed": 804770206,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1033809129,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795700000000,
+			"updated": 1795896091306,
 			"link": null,
 			"locked": false,
-			"text": "customer",
-			"originalText": "customer",
-			"rawText": "customer",
+			"text": "customer_account",
+			"originalText": "customer_account",
+			"rawText": "customer_account",
 			"fontSize": 16,
 			"fontFamily": 3,
 			"textAlign": "left",

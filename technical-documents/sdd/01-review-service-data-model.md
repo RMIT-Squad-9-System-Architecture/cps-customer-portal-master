@@ -33,7 +33,7 @@ Assumption: three shards at Milestone 1; the routing table allows more shards wi
 
 ![Review service: data model](images/review-service-erd.excalidraw.svg)
 
-*Source: `images/review-service-erd.excalidraw.md`. Tables tagged `global (not sharded)` are in `review_routing`; tables tagged `shard: 1 | 2 | 3` exist once in every shard. `customer` (identity-service), `provider_account` and `reservation` (Provider Portal) are stubs that show only the key, outside the service boundary. `outbox_message` is a common table with the same columns in every CP service, so the diagram names it in the boundary text instead of drawing it (conventions, section 7).*
+*Source: `images/review-service-erd.excalidraw.md`. Tables tagged `global (not sharded)` are in `review_routing`; tables tagged `shard: 1 | 2 | 3` exist once in every shard. `customer_account` (identity-service, the name T15 posted on #16 on 29/11), `provider_account` and `reservation` (Provider Portal) are stubs that show only the key, outside the service boundary. `outbox_message` is a common table with the same columns in every CP service, so the diagram names it in the boundary text instead of drawing it (conventions, section 7).*
 
 ## 2. Routing database
 

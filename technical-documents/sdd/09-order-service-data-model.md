@@ -76,7 +76,7 @@ One checkout of one quote. The order also stores the guest, the provider and the
 | quantity | SMALLINT | | Same as the quote | `quantity` |
 | adults | SMALLINT | | `CHECK (adults >= 1)` | `adults` |
 | children | SMALLINT | | `CHECK (children >= 0)` and `CHECK (quantity <= adults + children)` (CP-BOOK-S02a) | `children` |
-| guest | JSONB | | `fullName`, `email`, `phone`, `countryCode`, prefilled from the profile and confirmed in the booking form (N2). Never updated afterwards. The only customer fields that leave CP, also through the PMS | `customer.fullName`, `.email`, `.phone`, `.countryCode` |
+| guest | JSONB | | `fullName`, `email`, `phone`, `countryCode`, confirmed in the booking form (N2). The customer types `fullName` there, because registration collects no name (CP-REG-S01) and identity-service stores none (T15); `email`, `phone` and `countryCode` are prefilled from `customer_account`. Never updated afterwards. The only customer fields that leave CP, also through the PMS | `customer.fullName`, `.email`, `.phone`, `.countryCode` |
 | stay_snapshot | JSONB NULL | | `provider` (`providerId`, `name`), `branch` (`BranchRef` with its `city` and `timeZone`), `roomId` and `roomName` copied from the `Booking` response, plus the room's public image URL from the search result (K49, display only). Null until PP accepts | `Booking.provider`, `.branch`, `.roomName` |
 | cancelled_by | ENUM(CUSTOMER, RECEPTIONIST) NULL | | Set when the order is `CANCELLED` | `cancelledBy` |
 | cancellation_reason | VARCHAR(500) NULL | | Shown to the customer | `reason`, `cancellationReason` |
@@ -204,7 +204,7 @@ Duplicates. A message can arrive twice (contract 8.3).
 | `reviewed_provider_replica` | review-service to order-service | Kafka | `cp.review.created`, `cp.review.archived` |
 | `customer_order` status, `funds_movement` | PP (or the PMS) to order-service | Kafka at Ultimo, REST CP-API-04 at Simplex and Medium; PP-API-09 repairs a missed outcome of a Squad 9 room, while for a partner room CP only waits for `pms.booking.outcome` (K82) | `rs.booking.outcome`, `pms.booking.outcome` |
 | `quote_snapshot`, `stay_snapshot` | PP (or the PMS) to order-service | Snapshot taken once from the response | Not updated |
-| `guest` | Booking form, prefilled from the profile | Snapshot (N2) | Not updated |
+| `guest` | Booking form: `fullName` typed by the customer, the other three prefilled from the account | Snapshot (N2) | Not updated |
 
 ## 5. Redis keys
 

@@ -22,6 +22,7 @@ aliases: [Software Design Description]
 | 07 | [[technical-documents/sdd/07-search-service-data-model\|Search Service Data Model]] | T25: Search Cache keys for PP and PMS answers, expiry, access path |
 | 08 | [[technical-documents/sdd/08-notification-service-data-model\|Notification Service Data Model]] | T25: notification inbox, email deliveries, events consumed, state machines |
 | 09 | [[technical-documents/sdd/09-order-service-data-model\|Order Service Data Model]] | T02: quote, order, payment with escrow, funds movements, outcomes, PMS partner rooms, replicas of Premium and reviews |
+| 14 | [[technical-documents/sdd/14-identity-service-data-model\|Identity Service Data Model]] | T15: customer_account sharded by country of residence, directory and login identifiers, lockout, tokens, avatar, shard move |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

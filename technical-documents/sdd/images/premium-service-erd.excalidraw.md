@@ -14,7 +14,7 @@ aliases: [Premium Service ERD, T09 ERD]
 ## Text Elements
 [Data Model - Crow's Foot ERD] Customer Portal - Premium Service ^aaf23206
 
-Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T09 (premium-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45). ^a02c387e
+Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T09 (premium-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45). ^a02c387e
 
 How to read this diagram ^0eba8f26
 
@@ -66,7 +66,7 @@ and processed_message (consumes rs.event.notification, one-way event topic). ^6a
 
 Identity Service ^4ba2adad
 
-customer ^9072d1f0
+customer_account ^9072d1f0
 
 ref only - Identity Service ^c99376a2
 
@@ -341,9 +341,9 @@ Not cached: membership, event description, city_replica. ^60caa9de
 			"link": null,
 			"locked": false,
 			"index": "a01",
-			"text": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T09 (premium-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
-			"originalText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T09 (premium-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
-			"rawText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T09 (premium-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"text": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T09 (premium-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"originalText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T09 (premium-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"rawText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T09 (premium-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
 			"fontSize": 16,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -1797,7 +1797,7 @@ Not cached: membership, event description, city_replica. ^60caa9de
 			"type": "text",
 			"x": 34,
 			"y": 1331,
-			"width": 75,
+			"width": 150,
 			"height": 20,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -1811,17 +1811,17 @@ Not cached: membership, event description, city_replica. ^60caa9de
 			"frameId": null,
 			"roundness": null,
 			"seed": 1746268544,
-			"version": 1,
-			"versionNonce": 1486461586,
+			"version": 2,
+			"versionNonce": 263172464,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795600000000,
+			"updated": 1795896894692,
 			"link": null,
 			"locked": false,
 			"index": "a0c",
-			"text": "customer",
-			"originalText": "customer",
-			"rawText": "customer",
+			"text": "customer_account",
+			"originalText": "customer_account",
+			"rawText": "customer_account",
 			"fontSize": 16,
 			"fontFamily": 3,
 			"textAlign": "left",

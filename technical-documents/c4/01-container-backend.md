@@ -46,16 +46,17 @@ Together the two views hold the 58 arrows of the diagram. View 1 has no crossing
 
 ## 2. Inputs and draft status
 
-| Input | Owner | State on 2026-11-26 | What the draft takes from it |
+| Input | Owner | State on 2026-11-29 | What the draft takes from it |
 |---|---|---|---|
 | T35 review-service container description | Ngoc | Merged | The box, the stores and every Review Service arrow, word for word except the label in open point 1 |
 | T34 review-service data model | Ngoc | Merged | Names of the routing database, the three shards and Review Cache |
-| T25 search-service and notification-service data model | Lam | In review | Search Cache, Notification Database and the five `cp.*` topics notification-service reads |
-| T26 search, notification and infrastructure container description | Lam | Not written | `c4-rules/02` section 2.1: gateway, discovery, Redis names (K59), routes `/api/<service>/**` (K58) |
-| T03 order-service container description | Dat | Not written | Bounded-context proposal (N3, N4, R2-A), contract `02-kafka-topics.md`, K47, K63, K64 |
-| T10 premium-service container description | Bach Nguyen | Not written; the T09 data model is on a branch | T09 draft (Premium Cache, Premium Database content, `cp.notification.requested`), contract CP-API-05 |
+| T25 search-service and notification-service data model | Lam | Merged (#93, follow-up #124) | Search Cache, Notification Database and the five `cp.*` topics notification-service reads |
+| T26 search, notification and infrastructure container description | Lam | In review (#123) | Every box, label and arrow of Search Service, Notification Service, the gateway, Service Discovery, the six Redis boxes and the Kafka topics, word for word. Two changes came from it: the Token Revocation Store is "checked on every signed-in request", and the two PMS arrows of Search Service also carry `pms.search.cities.request` and `.response` |
+| T03 order-service container description | Dat | In review (#106, changes requested) | Bounded-context proposal (N3, N4, R2-A), contract `02-kafka-topics.md`, K47, K63, K64, until #106 is merged |
+| T10 premium-service container description | Bach Nguyen | Merged (#91); the T09 data model is merged (#90) | T09 (Premium Cache, Premium Database content, `cp.notification.requested`), contract CP-API-05; T10 section 3 confirms the Premium Cache |
+| T15 identity-service data model | Quan | Merged (#127) | Section 1 confirms Identity Directory Database, Account Shard 1 and 2 Databases, Identity Cache, Token Revocation Store with identity-service as its only writer, Avatar Storage on MinIO, and two instances |
 | T16 identity-service container description | Quan | Not written | Bounded-context proposal R6, Decisions Log B8 and C1, the kickoff choice of Google SSO and country sharding |
-| T64 to T66 PMS plan and contract | Lam, Dat | Plan in pms-master PR #3; contract parts not written | K57, K61 to K64 |
+| T64 to T66 PMS plan and contract | Lam, Dat | Plan in pms-master PR #3; search part in pms-master PR #5 (T65, draft 0.1); booking part not written (T66) | K57, K61 to K64; the city topics of PMS-API-01 (T65) |
 
 When an owner's description is merged, the box text and arrow labels take the owner's words, and the same names are kept on every diagram (`c4-rules/02`, U1).
 
@@ -190,9 +191,9 @@ Interview question (K41): *Which design patterns does this diagram show, and whe
 | # | Point | Why it matters | Proposed handling |
 |---|---|---|---|
 | 1 | T35 labels the gateway arrow "Routes `/api/review/**` and partner rating calls" | At Ultimo partner calls use Kafka and do not pass the gateway (T35, section 5), and this is the Ultimo diagram | The diagram shows "Routes `/api/review/**`"; the T35 row is changed in the same PR |
-| 2 | Premium Cache | It comes from the T09 draft only | T10 confirms or removes it |
-| 3 | Identity boxes: 2 instances, Identity Directory Database, two account shards, Avatar Storage on MinIO | They come from the bounded-context proposal, B8 and the conventions' object key pattern, not from T15 or T16 | T16 confirms; the shard count follows the country-to-shard table of B8 |
-| 4 | Partner squad's cities | The PMS plan has no operation that lists them (T25, search-service open point 1) | T65 adds it; no new arrow is needed, it travels on the Search Service and PMS arrows |
+| 2 | Premium Cache | It came from the T09 draft only | Closed on 29/11: T10 section 3 (merged in #91) keeps `Premium Cache [Container: Redis]` with the published event list and a 5-minute expiry |
+| 3 | Identity boxes: 2 instances, Identity Directory Database, two account shards, Avatar Storage on MinIO | They came from the bounded-context proposal, B8 and the conventions' object key pattern | T15 section 1 (merged in #127) confirms the databases, the two shards, Avatar Storage and two instances. T16 still confirms the box text and the identity arrows |
+| 4 | Partner squad's cities | The PMS plan had no operation that lists them (T25, search-service open point 1) | Closed on 29/11: T65 adds PMS-API-01 on `pms.search.cities.request` and `.response`, drawn on the two existing PMS arrows of Search Service. Provisional until Squad 10 agrees, like every `pms.*` name |
 | 5 | Order Service REST arrow for PP-API-09 | Proposed here to repair a missing outcome | T03 confirms |
 | 6 | What PMS search returns for availability | The PMS keeps static room data only (PM6), but the `pms.search.*` topics reuse the `rs.search.*` types (K64), whose responses carry `availableQuantity` for the requested stay and `lowestPricePerNight`. Without an answer, CP could show partner rooms as available for dates nobody checked (Quân's review, #93 point 1 and `pms-master` PR #3 point 2) | Closed on 27/11 (K70): search-service sends PMS searches without dates, so `availableQuantity` is the listed quantity and prices are base prices, the contract's no-date case; the quote through the PMS checks the nights before the customer pays. T25 applies it (#93), and the PMS plan (T64) and the PMS contract (T65) state it. The arrows on this diagram do not change |
 

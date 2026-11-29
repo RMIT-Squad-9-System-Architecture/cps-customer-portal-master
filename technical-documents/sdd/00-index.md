@@ -25,6 +25,7 @@ aliases: [Software Design Description]
 | 11 | [[technical-documents/sdd/11-search-service-container\|Search Service Container]] | T26: container description of search-service, input for the backend container diagram (T27) |
 | 12 | [[technical-documents/sdd/12-notification-service-container\|Notification Service Container]] | T26: container description of notification-service, input for the backend container diagram (T27) |
 | 13 | [[technical-documents/sdd/13-backend-infrastructure-container\|Backend Infrastructure Container]] | T26: API Gateway, Service Discovery, the six Redis instances and the Kafka topics of every arrow, input for the backend container diagram (T27) |
+| 14 | [[technical-documents/sdd/14-identity-service-data-model\|Identity Service Data Model]] | T15: customer_account sharded by country of residence, directory and login identifiers, lockout, tokens, avatar, shard move |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

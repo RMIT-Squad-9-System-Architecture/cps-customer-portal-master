@@ -127,7 +127,7 @@ Money that PP moves for a Squad 9 booking and reports in a `BookingOutcome` (CP-
 
 ### 2.5 booking_outcome
 
-Every outcome that was applied to an order. The primary key makes an outcome apply once, whether it arrives by REST (`Idempotency-Key`), by Kafka on `rs.booking.outcome` (envelope `correlationId`) or by the PMS on `pms.booking.outcome`: all of them carry the `outcomeId`. The final result of a partner-room create whose result was unknown, `CREATED` or `FAILED` (K81, K83), also arrives on `pms.booking.outcome`, but it answers the create: it is applied like the create response (section 8.1) and is not a row of this table.
+Every outcome that was applied to an order. The primary key makes an outcome apply once, whether it arrives by REST (`Idempotency-Key`), by Kafka on `rs.booking.outcome` (envelope `correlationId`) or by the PMS on `pms.booking.outcome`: all of them carry the `outcomeId`. Every partner-room create also ends with one `CREATE_RESOLVED` outcome on `pms.booking.outcome`, `CREATED` or `FAILED`, even when the PMS answered the create in time (K81, K83, K88). It answers the create: it is applied like the create response, or ignored when the create response came first (section 8.1), and it is not a row of this table.
 
 | Column | Type | Key | Rule | Contract field |
 |---|---|---|---|---|
@@ -183,7 +183,7 @@ Local copy of "this customer has reviewed this provider" (N4), used to split the
 | Consumes | `rs.booking.cancel.response` | `bookingId` | `Booking` or an error | Sets `CANCELLED`, or returns the order to its status before the request |
 | Consumes | `rs.booking.outcome` (group `cp-order-booking-outcome`) | `bookingId` | `BookingOutcome` | Confirmation, cancellation and escrow release or refund (CP-API-04, CP-MONEY-U02) |
 | Publishes, directly or via `outbox_message` | `pms.booking.quote.request`, `pms.booking.create.request`, `pms.booking.cancel.request` | provisional | Mirror of the three requests above (T66) | Partner room through the PMS (K36, K64); create and cancel go through the outbox as above. The create is resent at most four times as in contract 8.3, and each attempt is valid for 10 seconds from its `sentAt` (K85) |
-| Consumes | `pms.booking.quote.response`, `pms.booking.create.response`, `pms.booking.cancel.response`, `pms.booking.outcome` | provisional | Mirror of `Quote`, `Booking` and `BookingOutcome` (T66) | Same tables as for a Squad 9 room. The create response may also be `OUTCOME_UNKNOWN` (K81); the final result, `CREATED` or `FAILED`, then comes on `pms.booking.outcome` (K83) |
+| Consumes | `pms.booking.quote.response`, `pms.booking.create.response`, `pms.booking.cancel.response`, `pms.booking.outcome` | provisional | Mirror of `Quote`, `Booking` and `BookingOutcome` (T66) | Same tables as for a Squad 9 room. The create response may also be `OUTCOME_UNKNOWN` (K81), and the cancellation response is `CANCELLED` with `booking` null when Squad 10 never made the booking (Team 17 D18-5). Every create also ends with `CREATE_RESOLVED`, `CREATED` or `FAILED`, on `pms.booking.outcome`; CP applies the first of the create response and this outcome (K83, K88, section 8.1) |
 | Publishes, via `outbox_message` | `cp.order.confirmed` | `orderId` | `orderId`, `bookingId`, `customerId`, `guestEmail`, the stay and the total, as in T25 section 4 and T03 section 6 | notification-service emails the confirmation (CP-MONEY-S01) |
 | Publishes, via `outbox_message` | `cp.order.cancelled` | `orderId` | `orderId`, `bookingId`, `customerId`, `status` (always `CANCELLED`, from `customer_order.status`), `cancelledBy`, `reason`, `funds`, as in T25 section 4 and T03 section 6 | notification-service pushes the real-time cancellation notice (CP-MONEY-M02b, CP-MONEY-U02) |
 | Consumes | `cp.membership.changed` | `customerId` | `customerId`, `tier`, `validUntil`, `reason`, `changedAt` | Fills `membership_replica` (N3) |
@@ -302,18 +302,26 @@ Every `status` column has a state table (conventions, section 10). A status with
 | (new) | `PAYMENT_PENDING` | Customer submits the checkout with a quote that has not expired; the `payment` row is created in the same transaction |
 | `PAYMENT_PENDING` | `PAYMENT_FAILED` | Authorize or capture fails, or the customer abandons PayPal; nothing is sent to PP |
 | `PAYMENT_PENDING` | `PAID` | Payment reaches `CAPTURED_HELD`, `CAPTURED` or `SIMULATED_ISSUED`; the booking request is written to `outbox_message` in the same transaction |
-| `PAID` | `PENDING_APPROVAL` | `Booking` response with `PENDING_APPROVAL`, or for a partner room the outcome `CREATED` after `OUTCOME_UNKNOWN` (K81); `booking_id`, `provider_id`, `stay_snapshot` set |
-| `PAID` | `REJECTED` | PP answers `NOT_ENOUGH_ROOMS`, `QUOTE_EXPIRED` or another non-retryable error; `rejection_code` set and CP refunds its capture (K67). `BOOKING_UNAVAILABLE` is retryable: the request is resent with the same `orderId` and the order stays `PAID`. For a partner room, also the outcome `FAILED` (K83) |
+| `PAID` | `PENDING_APPROVAL` | `Booking` response with `PENDING_APPROVAL`, or for a partner room the outcome `CREATE_RESOLVED` with `CREATED` if it comes before the create response (K81, K88); `booking_id`, `provider_id`, `stay_snapshot` set |
+| `PAID` | `REJECTED` | PP answers `NOT_ENOUGH_ROOMS`, `QUOTE_EXPIRED` or another non-retryable error; `rejection_code` set and CP refunds its capture (K67). `BOOKING_UNAVAILABLE` is retryable: the request is resent with the same `orderId` and the order stays `PAID`. For a partner room, also the outcome `CREATE_RESOLVED` with `FAILED`, whatever its `failureCode`, which is kept in `rejection_code` (K83, K88) |
 | `PENDING_APPROVAL` | `CONFIRMED` | Outcome `BOOKING_CONFIRMED`; for a Squad 9 room the escrow stays held |
 | `PENDING_APPROVAL`, `CONFIRMED` | `CANCELLATION_REQUESTED` | Customer cancels while today, in the branch time zone of `stay_snapshot`, is before `check_in`; the cancel request is written to `outbox_message` |
 | `PAID` | `CANCELLATION_REQUESTED` | Partner room whose create result is unknown (K81): the customer cancels, at any time; `pms.booking.cancel.request` is written to `outbox_message` (K84) |
-| `CANCELLATION_REQUESTED` | `CANCELLED` | `Booking` response with `CANCELLED`, or for a partner room the cancellation result on `pms.booking.outcome` (K83, K84) |
+| `CANCELLATION_REQUESTED` | `CANCELLED` | `Booking` response with `CANCELLED`. For a partner room, the first of: the cancellation response `CANCELLED`, also with `booking` null when the booking was never made (Team 17 D18-5); the outcome `BOOKING_CANCELLED`, which carries the final result when that response was `OUTCOME_UNKNOWN`; and, while `booking_id` is null, a create result that says no booking was made (a non-retryable error or `CREATE_RESOLVED` with `FAILED`). `cancelled_by` `CUSTOMER` (K84, K88) |
 | `CANCELLATION_REQUESTED` | `PENDING_APPROVAL` or `CONFIRMED` | PP answers `CHECK_IN_REACHED`; the order returns to `CONFIRMED` if `booking_outcome` holds a `BOOKING_CONFIRMED` for it, otherwise to `PENDING_APPROVAL` |
 | `PENDING_APPROVAL`, `CONFIRMED` | `CANCELLED` | Outcome `BOOKING_CANCELLED` sent by the receptionist |
 
-For a partner room, `CANCELLED` and `REJECTED` also start CP's own refund (K63), because Squad 10 holds no escrow.
+For a partner room, `CANCELLED` and `REJECTED` also start CP's own refund (K63), because Squad 10 holds no escrow. An order enters one of them only once, so CP refunds once per order, on the first message that ends it (PMS contract part 2, section 3, T66). A later message for an order that is already `CANCELLED` or `REJECTED`, whether a cancellation response, `BOOKING_CANCELLED` or `CREATE_RESOLVED`, changes neither the status nor the payment; a `BOOKING_CANCELLED` is still recorded in `booking_outcome`.
 
-**Partner room whose create result is unknown (K81 to K85).** The PMS may answer the create with `OUTCOME_UNKNOWN`, or the four attempts of contract 8.3 may get no answer at all. In both cases the order stays `PAID` and CP does not refund (K83). The final result comes on `pms.booking.outcome`: `CREATED` moves the order to `PENDING_APPROVAL` and `FAILED` moves it to `REJECTED`. CP never cancels by itself (K84). After 30 minutes the order page tells the customer that the owner has not replied yet and offers to keep waiting or to cancel for a refund.
+**Partner room whose create result is unknown (K81 to K85, K88).** The PMS may answer the create with `OUTCOME_UNKNOWN`, or the four attempts of contract 8.3 may get no answer at all. In both cases the order stays `PAID` and CP does not refund (K83). CP never cancels by itself (K84). After 30 minutes the order page tells the customer that the owner has not replied yet and offers to keep waiting or to cancel for a refund.
+
+Every partner create, answered in time or not, ends with one `CREATE_RESOLVED` outcome on `pms.booking.outcome` (K88). order-service applies the first create result it reads, either the create response (`CREATED` or a non-retryable error) or `CREATE_RESOLVED`, and ignores the other. `OUTCOME_UNKNOWN` is not a result. A result is applied only while `booking_id` is null and the order is `PAID` or `CANCELLATION_REQUESTED`, so the second one finds `booking_id` set or the order final and changes nothing. On a `PAID` order, `CREATED` sets `booking_id`, `provider_id` and `stay_snapshot` and moves the order to `PENDING_APPROVAL`; an error or `FAILED`, whatever its `failureCode`, moves it to `REJECTED` with a refund.
+
+If the customer cancelled while the result was unknown (`CANCELLATION_REQUESTED` with `booking_id` null), the create result does not set the status alone:
+- `CREATED`: the booking exists, so its columns are set and the order stays `CANCELLATION_REQUESTED` until Squad 10's Provider Portal has cancelled it.
+- An error or `FAILED`: no booking will ever exist, so the cancellation is complete. The order moves to `CANCELLED`, not `REJECTED`, because the customer asked to cancel, and CP refunds.
+
+Example (Team 17 D18-5): Squad 10's Provider Portal never made the booking and answers the cancellation with `BOOKING_NOT_FOUND`. Up to three messages then end the order: the cancellation response `CANCELLED` with `booking` null, `BOOKING_CANCELLED` with `bookingId` null, and `CREATE_RESOLVED` with `FAILED` (`failureCode` `NOT_CREATED`). Whichever order-service reads first moves the order to `CANCELLED` and starts the refund; the other two change nothing.
 
 **`payment.status`**
 
@@ -325,7 +333,7 @@ For a partner room, `CANCELLED` and `REJECTED` also start CP's own refund (K63),
 | `CREATED`, `AUTHORIZED` | `FAILED` | PayPal declines, or the customer abandons; `failure_code` and `failure_message` set |
 | `AUTHORIZED` | `CAPTURED_HELD` | Squad 9 room (`ESCROW`): captured into the platform account; `captured_at` set |
 | `AUTHORIZED` | `CAPTURED` | Partner room (`PARTNER_COLLECTED`): captured into the platform account; `captured_at` set |
-| `CAPTURED_HELD`, `CAPTURED` | `REFUND_PENDING` | CP refunds its own capture: PP refused the booking (K67), Squad 10 rejected or cancelled a partner room (K63), or the PMS reported `FAILED` (K83) |
+| `CAPTURED_HELD`, `CAPTURED` | `REFUND_PENDING` | CP refunds its own capture: PP refused the booking (K67), or a partner-room order entered `REJECTED` or `CANCELLED` (K63, K83, K88). Only a captured payment moves here, so a second message that ends the same order cannot start a second refund (PMS contract part 2, section 3) |
 | `REFUND_PENDING` | `REFUNDED`, `REFUND_FAILED` | PayPal answers; `refund_id`, `refunded_at` or `refund_failure_reason` set |
 | `REFUND_FAILED` | `REFUND_PENDING` | Retried |
 

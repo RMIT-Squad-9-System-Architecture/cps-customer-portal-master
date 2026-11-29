@@ -30,6 +30,8 @@ aliases: [Software Design Description]
 | 15 | [[technical-documents/sdd/15-cp-data-model\|CP Data Model]] | T36: overall CP data model, the six service ERDs side by side with one legend and the common tables, shard keys, Kafka copies, seams, requirement walk-through |
 | 16 | [[technical-documents/sdd/16-review-service-report\|Review Service Report Section]] | T39: responsibility, entities, and the write-review and rating-statistics workflows, the review-service section of the report (M1-D01, M1-P02) |
 | 18 | [[technical-documents/sdd/18-identity-service-container\|Identity Service Container]] | T16: container description of identity-service, input for the backend container diagram (T27) |
+| 19 | [[technical-documents/sdd/19-identity-service-report\|Identity Service Report Section]] | T18: responsibility, entities, and the registration, sign-in, Google sign-up and profile workflows, the identity-service section of the report (M1-D01, M1-P02) |
+| 20 | [[technical-documents/sdd/20-security\|Security]] | T19: two advantages and two limitations of the design for security, the Security section of the report (M1-P03) |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

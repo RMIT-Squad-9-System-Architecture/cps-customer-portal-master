@@ -87,12 +87,14 @@ A public route lets a request without a session through as a guest. These routes
 | 1 | The JWE access token comes from the `HttpOnly`, `Secure`, `SameSite=Strict` cookie that identity-service sets (K68), never from a header that a script wrote | |
 | 2 | If the cookie is present, the gateway decrypts the JWE, checks its expiry and looks its ID up in `Token Revocation Store` (CP-LOGIN-M03, CP-LOGIN-M04). This happens on public routes too | `401` in the contract's error object; the frontend refreshes the session once and repeats the call (CP-LOGIN-U02) |
 | 3 | If the cookie is missing, a route that needs a session refuses the request; a public route lets it through as a guest | `401` |
-| 4 | On `POST`, `PUT`, `PATCH` and `DELETE`, the `X-XSRF-TOKEN` header must equal the `XSRF-TOKEN` cookie. The gateway sets that cookie on its first answer to a browser, for the CP root domain so the frontend on `app-cp` can read it; it is `Secure` and `SameSite=Strict` and, by design, readable by scripts. The check covers sign-in and sign-up too | `403` |
+| 4 | On `POST`, `PUT`, `PATCH` and `DELETE`, the `X-XSRF-TOKEN` header must equal the `XSRF-TOKEN` cookie. The gateway sets that cookie on its first answer to a browser, for the CP root domain so the frontend on `app-cp` can read it; it is `Secure` and `SameSite=Strict` and, by design, readable by scripts. The check covers sign-in and sign-up too. The frontend calls `GET /api/search/cities` when it starts, before it shows any page, so a browser that opens the sign-in page directly already has the cookie before its first `POST` | `403` |
 | 5 | On a WebSocket upgrade, `Origin` must be the CP frontend, because browsers do not apply CORS to WebSockets | `403` |
 | 6 | The request goes to the service with the same cookie, so the Security Filter of the service checks the JWE again (O2). The gateway adds `X-Request-Id` when the request has none, and both sides log it | |
 | 7 | Partner routes, Simplex and Medium only: `X-Partner-Id` and `X-Api-Key` must match the key CP issued to PP (contract, conventions section 3). No session and no CSRF token | `401` for a missing or unknown key, `403` for an endpoint PP may not use |
 
 If `Token Revocation Store` does not answer within 100 milliseconds, the gateway does not guess. A request with a session gets `503 AUTH_STATE_UNAVAILABLE` with `retryable` true, the same code the Provider Portal's gateway uses. CP-LOGIN-M03 requires rejecting revoked tokens, and without the store the gateway cannot show that a token is not revoked. Guests on public routes are not affected.
+
+**Why a cookie set by a PP page does not pass step 4.** `app-pp` and `api-pp` share the root domain with `api-cp` (K76), so a page on a PP host is same-site with `api-cp`. `SameSite=Strict` therefore lets the session cookie through, and such a page could also set its own `XSRF-TOKEN` cookie on the root domain. It still cannot pass step 4, because the token must arrive in the `X-XSRF-TOKEN` header. A browser adds a custom header to a request for another origin only after a CORS preflight, and the gateway's CORS rule accepts only `https://app-cp.<domain>` (section 2.1). A plain HTML form cannot set a header at all. This holds only while the CORS rule names that one origin exactly, never a wildcard or a pattern on the root domain, so the gateway configuration keeps it that way. Step 4 does not stop a script that runs on `app-cp` itself (cross-site scripting), and a token bound to the session would not stop it either, because that script reads the token the same way the frontend does. Binding the token to the session, for example with an HMAC of the token ID, is therefore not added at M1. It becomes worth adding if another origin ever needs CORS access with credentials.
 
 ### 2.4 Rate limits (BE-U04)
 
@@ -111,7 +113,7 @@ BE-U04 asks for the request scope, the threshold, the time window and the respon
 
 **If the Rate Limit Store is down.** The gateway lets requests through without counting them and logs the failure, so one Redis failure does not stop the portal. The account lock and the revocation check do not use this store, so they still hold.
 
-**Kafka.** At Ultimo, PP's requests reach CP's services through Kafka and never pass the gateway. They are limited by the producer quota of PP's users, 5 MiB per second in total (B6, K75, contract `03-quality-attributes.md` section 4). The PMS user has no quota yet (open point 2).
+**Kafka.** At Ultimo, PP's requests reach CP's services through Kafka and never pass the gateway. They are limited by the producer quota of PP's users, 5 MiB per second in total (B6, K75, contract `03-quality-attributes.md` section 4). The PMS user gets 5 MiB per second on Squad 9's broker (PMS contract section 4.4, T65, draft), until Squad 10 agrees (open point 2).
 
 ### 2.5 Unavailable destinations and the sign-in circuit breaker (BE-U07, BE-U08)
 
@@ -169,7 +171,7 @@ Each instance has its own password. Only the owner gets a user that can write. T
 | On the diagram | No broker box. Each arrow between a producer and a consumer carries the names of its topics (`c4-rules/01`, `c4-rules/03` section 3) |
 | Connection | `SASL_SSL` on port 9093. The broker certificate is signed by PP's internal CA, which CP trusts in its Kafka and Eureka truststore (K78) |
 | Users | One SASL/SCRAM user per CP service. Topic ACLs let it write only the topics its service produces and read only those it consumes (K75, contract conventions section 3). Section 5.3 derives each user's ACLs. The PMS has its own user, limited to `pms.*` topics and to Machine 5's address (K62) |
-| Quotas (BE-U04, B6) | `producer_byte_rate` per user. CP's users together may produce at most 1 MiB per second, and PP's users together at most 5 MiB per second (K75, contract `03-quality-attributes.md` section 4). The PMS user has no quota yet (open point 2) |
+| Quotas (BE-U04, B6) | `producer_byte_rate` per user. CP's users together may produce at most 1 MiB per second, and PP's users together at most 5 MiB per second (K75, contract `03-quality-attributes.md` section 4). The PMS user may produce 5 MiB per second on Squad 9's broker (PMS contract section 4.4, T65, draft; open point 2) |
 | Topics | 3 partitions each. The consumer creates the topic (contract 8.4, K54), except the two event topics, which CP creates (PP-EVENT-U01) |
 | Names | `rs.*` for topics shared with PP, `cp.*` for CP's internal events named after the event, `pms.*` for topics with the PMS (K52, K64). PP's internal `pp.*` topics are closed to CP's users |
 | Messages | The contract envelope. Requests and responses are matched by `correlationId`; a requester waits 10 seconds and resends after 2, 4 and 8 seconds (contract 8.2 and 8.3, INT-U02, INT-U03) |
@@ -182,8 +184,8 @@ This is every Kafka arrow of T27 with its topics, so the diagram shows Kafka thr
 |---|---|---|---|
 | Search Service | Provider Portal | `rs.search.providers.request`, `rs.search.rooms.request` | Search note |
 | Provider Portal | Search Service | `rs.search.providers.response`, `rs.search.rooms.response` | Search note |
-| Search Service | PMS | `pms.search.providers.request`, `pms.search.rooms.request` | Search note, T65 |
-| PMS | Search Service | `pms.search.providers.response`, `pms.search.rooms.response` | Search note, T65 |
+| Search Service | PMS | `pms.search.cities.request`, `pms.search.providers.request`, `pms.search.rooms.request` | Search note, T65 |
+| PMS | Search Service | `pms.search.cities.response`, `pms.search.providers.response`, `pms.search.rooms.response` | Search note, T65 |
 | Order Service | Provider Portal | `rs.booking.quote.request`, `rs.booking.create.request`, `rs.booking.cancel.request` | T03 |
 | Provider Portal | Order Service | `rs.booking.quote.response`, `rs.booking.create.response`, `rs.booking.cancel.response`, `rs.booking.outcome` | T03 |
 | Order Service | PMS | `pms.booking.quote.request`, `pms.booking.create.request`, `pms.booking.cancel.request` | T03, T66 |
@@ -202,7 +204,7 @@ This is every Kafka arrow of T27 with its topics, so the diagram shows Kafka thr
 | Premium Service | Order Service | `cp.membership.changed` | T10, T03 |
 | Review Service | Order Service | `cp.review.created`, `cp.review.archived` | T35, T03 |
 
-The 21 arrows carry 44 topics: 21 `rs.*`, 8 `cp.*` and 15 `pms.*`. `rs.event.favorite.dlt` is written and read only by PP (R-09), so it has no arrow on CP's diagram.
+The 21 arrows carry 46 topics: 21 `rs.*`, 8 `cp.*` and 17 `pms.*`. Two of them, `pms.search.cities.request` and `.response` (PMS-API-01, T65), are not yet on T27; the T27 follow-up adds them to the two existing PMS arrows of search-service. `rs.event.favorite.dlt` is written and read only by PP (R-09), so it has no arrow on CP's diagram.
 
 ### 5.3 ACLs of each CP user
 
@@ -237,7 +239,7 @@ What the T27 follow-up takes from this task:
 | # | Point | Why it matters | Proposed handling |
 |---|---|---|---|
 | 1 | T35 section 6 says the gateway checks a token before routing every review endpoint | T37 section 7 makes the provider's statistics and reviews public, and section 2.2 of this note opens those two `GET` routes to guests | Staging cross-check of T35: one sentence in its section 6 names the two public reads. Owner: Ngoc |
-| 2 | The PMS user has no Kafka quota | BE-U04 covers every request that enters CP, and the PMS sends its rating requests to review-service over Kafka | T65 sets a `producer_byte_rate` for the PMS user in the PMS contract, sized like PP's search answers, because `pms.search.*` reuses the same types (K64) |
+| 2 | The Kafka quota of the PMS user | BE-U04 covers every request that enters CP, and the PMS sends its rating requests to review-service over Kafka | Proposed in T65 section 4.4 (pms-master PR #5, draft 0.1): 5,242,880 bytes per second on Squad 9's broker, the total of PP's users, because `pms.search.*` reuses the types of PP's search answers (K64). Stays open until Squad 10 agrees |
 | 3 | The public paths of identity-service | T16 is not written | T16 lists the sign-up, sign-in, refresh, activation and reset paths, and the gateway opens exactly those |
 | 4 | Thresholds of section 2.4 and the values of section 2.5 | Chosen from the calls each page sends, not measured | Kept as configuration and measured at M2 |
 | 5 | The squad's domain behind `app-cp` and `api-cp` | The certificate, the CORS origin and the cookie domain need it | Waits for the domain owner (PP's PQ-106); K77 already asks for a DNS-01 token or a certificate for `api-cp` |
@@ -250,12 +252,12 @@ What the T27 follow-up takes from this task:
 | CC-02 | L2: one arrow from the group to Service Discovery and one from the gateway, with the lecturer's labels | `c4-rules/01` section 3 | Same |
 | CC-03 | One route `/api/<service>/**` per service, routed with discovered instances | K58, BE-U05, BE-U06 | Same |
 | CC-04 | Session checked by the gateway first and by each service again; cookie and CSRF token | O2, K32, K68 | Same |
-| CC-05 | Scope, threshold, window and response for every rate limit; Kafka quotas for PP | BE-U04, B6, K75, contract `03-quality-attributes.md` section 4 | Same; the PMS quota is open point 2 |
+| CC-05 | Scope, threshold, window and response for every rate limit; Kafka quotas for PP and the PMS | BE-U04, B6, K75, contract `03-quality-attributes.md` section 4, PMS contract section 4.4 | Same; the PMS quota waits for Squad 10 (open point 2) |
 | CC-06 | `503` when no instance is left; a breaker per instance on sign-in that probes and resumes | BE-U07, BE-U08, CP-LOGIN-U06 | Same |
 | CC-07 | Eureka shared with PP, `cp-` names, one user per team, TLS with PP's CA | K76, K78; PP's deployment rationale D15 (V5, V7) records the same | Same |
 | CC-08 | Edge Proxy passes `api-cp` through by SNI; the gateway holds its own certificate | K77; PP's D15 (V7) | Same |
 | CC-09 | One broker, `SASL_SSL`, one user per service, 3 partitions, the consumer creates the topic | K51, K54, K75, K78, contract 8.4 | Same |
-| CC-10 | 21 Kafka arrows and 44 topics, every name in the contract, K52, K57 or K64 | Contract `02-kafka-topics.md`, T03, T10, T35, the search and notification notes | Same; `pms.*` provisional |
+| CC-10 | 21 Kafka arrows and 46 topics, every name in the contract, K52, K57, K64 or the PMS contract (T65) | Contract `02-kafka-topics.md`, T03, T10, T35, T65, the search and notification notes | Same, except the two city topics of T65 that the T27 follow-up adds; `pms.*` provisional |
 | CC-11 | Two shared Redis stores and four owned by one service each | K59, BE-M08, T27 sections 7 and 8 | Same |
 
 ## 🔗 Liên kết kiến thức

@@ -171,7 +171,7 @@ Every row is already on T27 with these words, so T27 needs no change for notific
 
 | # | Point | Why it matters | Proposed handling |
 |---|---|---|---|
-| 1 | Payload of `cp.account.registered` and `cp.account.locked` | identity-service has no data model or container description yet (T15, T16, both in Sprint Backlog) | The fields of T25 section 4 stand until T16 confirms them; T36 checks the seam in Staging (K56) |
+| 1 | Payload of `cp.account.registered` and `cp.account.locked` | identity-service's data model (T15, merged in #127) publishes both events in its section 5 with the fields of section 6 above, keyed by `customerId`. Its container description (T16) is not written yet | T16 repeats the same fields; T36 checks the seam in Staging (K56) |
 | 2 | The four paths and the WebSocket message | Proposed here; the bell has no wireframe yet | The owner of the notification wireframes (T50) and the frontend container diagram (T17) confirm them |
 | 3 | `status` is missing from T25's topic row for `cp.order.cancelled` | T25 section 6 and T03 section 6 both have it (peer review of PR #106, point 5) | Added to T25 section 4 in the T25 follow-up PR |
 | 4 | `EVENT_SUGGESTION_WITHDRAWN` is not yet on `main` in T10 | This note follows T10's open PR #111 | Cross-checked again in Staging after #111 is merged |

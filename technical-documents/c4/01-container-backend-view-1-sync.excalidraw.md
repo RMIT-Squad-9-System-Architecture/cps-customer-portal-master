@@ -49,7 +49,7 @@ Rate Limit Store ^19493e00
 Request counters of the gateway's rate
 limits. ^36335c00
 
-Service Discovery ^48124b40
+Service Discovery x 2 ^48124b40
 
 
 
@@ -57,7 +57,8 @@ Service Discovery ^48124b40
 [Container: Eureka]
 
 Where each microservice instance runs.
-Registration needs credentials. ^2573ea00
+Registration needs credentials.
+Runs 2 instances, shared with the Provider Portal. ^2573ea00
 
 API Gateway ^31627000
 
@@ -78,7 +79,7 @@ Token Revocation Store ^366b0780
 [Container: Redis]
 
 Dedicated store of revoked tokens,
-checked on every request. ^59ea3900
+checked on every signed-in request. ^59ea3900
 
 Identity Service x 2 ^0c2cd800
 
@@ -943,6 +944,39 @@ A container that runs several instances is drawn as that many stacked boxes; its
 			"index": "aG"
 		},
 		{
+			"id": "raf786858858",
+			"type": "rectangle",
+			"x": 630,
+			"y": 460,
+			"width": 320,
+			"height": 160,
+			"angle": 0,
+			"strokeColor": "#3C7FC0",
+			"backgroundColor": "#438DD5",
+			"fillStyle": "solid",
+			"strokeWidth": 1.5,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"21885c406caa"
+			],
+			"frameId": null,
+			"roundness": {
+				"type": 3
+			},
+			"seed": 1852129911,
+			"version": 1,
+			"versionNonce": 756526757,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1795600000000,
+			"link": null,
+			"locked": false,
+			"_back": true,
+			"index": "aGV"
+		},
+		{
 			"id": "r660d5b00676",
 			"type": "rectangle",
 			"x": 620,
@@ -991,9 +1025,9 @@ A container that runs several instances is drawn as that many stacked boxes; its
 		{
 			"id": "48124b40",
 			"type": "text",
-			"x": 707.991,
+			"x": 693.483,
 			"y": 462,
-			"width": 144.018,
+			"width": 173.034,
 			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -1009,16 +1043,16 @@ A container that runs several instances is drawn as that many stacked boxes; its
 			"frameId": null,
 			"roundness": null,
 			"seed": 909621760,
-			"version": 1,
-			"versionNonce": 1818649088,
+			"version": 2,
+			"versionNonce": 1408545718,
 			"isDeleted": false,
 			"boundElements": [],
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Service Discovery",
-			"originalText": "Service Discovery",
-			"rawText": "Service Discovery",
+			"text": "Service Discovery x 2",
+			"originalText": "Service Discovery x 2",
+			"rawText": "Service Discovery x 2",
 			"fontSize": 18,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -1031,10 +1065,10 @@ A container that runs several instances is drawn as that many stacked boxes; its
 		{
 			"id": "2573ea00",
 			"type": "text",
-			"x": 664.4105,
+			"x": 635.856,
 			"y": 455,
-			"width": 231.179,
-			"height": 113.75,
+			"width": 288.288,
+			"height": 130,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1049,16 +1083,16 @@ A container that runs several instances is drawn as that many stacked boxes; its
 			"frameId": null,
 			"roundness": null,
 			"seed": 1067897344,
-			"version": 1,
-			"versionNonce": 1510185472,
+			"version": 2,
+			"versionNonce": 1245876214,
 			"isDeleted": false,
 			"boundElements": [],
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "\n\n\n[Container: Eureka]\n\nWhere each microservice instance runs.\nRegistration needs credentials.",
-			"originalText": "\n\n\n[Container: Eureka]\n\nWhere each microservice instance runs.\nRegistration needs credentials.",
-			"rawText": "\n\n\n[Container: Eureka]\n\nWhere each microservice instance runs.\nRegistration needs credentials.",
+			"text": "\n\n\n[Container: Eureka]\n\nWhere each microservice instance runs.\nRegistration needs credentials.\nRuns 2 instances, shared with the Provider Portal.",
+			"originalText": "\n\n\n[Container: Eureka]\n\nWhere each microservice instance runs.\nRegistration needs credentials.\nRuns 2 instances, shared with the Provider Portal.",
+			"rawText": "\n\n\n[Container: Eureka]\n\nWhere each microservice instance runs.\nRegistration needs credentials.\nRuns 2 instances, shared with the Provider Portal.",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -1327,9 +1361,9 @@ A container that runs several instances is drawn as that many stacked boxes; its
 		{
 			"id": "59ea3900",
 			"type": "text",
-			"x": 69.562,
+			"x": 65.591,
 			"y": 825,
-			"width": 200.876,
+			"width": 208.819,
 			"height": 113.75,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -1345,16 +1379,16 @@ A container that runs several instances is drawn as that many stacked boxes; its
 			"frameId": null,
 			"roundness": null,
 			"seed": 1008235776,
-			"version": 1,
-			"versionNonce": 135266560,
+			"version": 2,
+			"versionNonce": 1660931821,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795600000000,
+			"updated": 1795945412082,
 			"link": null,
 			"locked": false,
-			"text": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every request.",
-			"originalText": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every request.",
-			"rawText": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every request.",
+			"text": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every signed-in request.",
+			"originalText": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every signed-in request.",
+			"rawText": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every signed-in request.",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",

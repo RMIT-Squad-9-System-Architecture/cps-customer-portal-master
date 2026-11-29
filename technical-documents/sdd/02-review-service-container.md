@@ -92,9 +92,11 @@ Partner REST (Simplex, Medium): PP calls `{CP_GATEWAY_URL}/api/v1/partner/provid
 
 | Step | Who | Check |
 |---|---|---|
-| 1 | API Gateway | Decrypts the JWE access token and checks expiry and revocation in `Token Revocation Store` before routing |
+| 1 | API Gateway | Decrypts the JWE access token and checks expiry and revocation in `Token Revocation Store` before routing, whenever the request carries the session cookie |
 | 2 | Security Filter inside review-service | Checks the JWE and revocation again, then reads `accountId`, `role` and `displayName` from the claims (O2, K32) |
 | 3 | Review service logic | Edit and delete only when `review.customer_id` equals the caller's `accountId` |
+
+Two reads are public, because a guest can open the provider page (T37 section 7): `GET /api/review/providers/{providerId}/reviews` and `GET /api/review/providers/{providerId}/rating-statistics`. A request without a session reaches them as a guest. A request with the session cookie is still checked in steps 1 and 2. Every other review endpoint needs a session (T26, `13-backend-infrastructure-container.md` section 2.2).
 
 Partner REST requests carry `X-Api-Key` instead of a customer token; review-service accepts them only on the partner routes.
 

@@ -30,7 +30,7 @@ Assumption: premium data is small (one membership row per customer, a few hundre
 
 ![Premium service: data model](images/premium-service-erd.excalidraw.svg)
 
-*Source: `images/premium-service-erd.excalidraw.md`. Every table carries the tag `single database` (`premium_db`, not sharded). `customer` (`identity-service`) is a stub that shows only the key, outside the service boundary. `outbox_message` and `processed_message` are common tables with the same columns in every CP service, so the diagram names them in the boundary text instead of drawing them (conventions, section 7).*
+*Source: `images/premium-service-erd.excalidraw.md`. Every table carries the tag `single database` (`premium_db`, not sharded). `customer_account` (`identity-service`, the name T15 posted on #16 on 29/11) is a stub that shows only the key, outside the service boundary. `outbox_message` and `processed_message` are common tables with the same columns in every CP service, so the diagram names them in the boundary text instead of drawing them (conventions, section 7).*
 
 ## 2. Tables
 
@@ -138,10 +138,12 @@ Copy of the suggestion PP sent back for one favorite (EXP-PP-11, `EventSuggestio
 |---|---|---|---|---|
 | Publishes, via `outbox_message` | `rs.event.favorite` (created by CP) | `eventId` | `EventFavorite` | Sent with `action` `ADDED` when a Premium customer favorites an event, and `REMOVED` when the customer removes it. Sent again as `ADDED` with the new dates when an admin changes the dates of the event (CP-EVENT-U01, EXP-PP-11) |
 | Consumes | `rs.event.notification` (created by CP) | `eventId` | `EventSuggestion` | PP's suggestion of the two best-rated providers. Read by a dedicated consumer and stored in `event_suggestion_replica` (CP-EVENT-U02) |
-| Publishes, via `outbox_message` | `cp.membership.changed` | `customerId` (proposed) | `customerId`, `tier`, `validUntil` | Sent when Premium is bought or expires. order-service keeps a copy for the Premium discount (N3) |
+| Publishes, via `outbox_message` | `cp.membership.changed` | `customerId` (proposed) | `customerId`, `tier`, `validUntil`, `reason` (`PURCHASED` or `EXPIRED`) and `changedAt` | Sent when Premium is bought or expires. order-service keeps a copy for the Premium discount (N3) |
 | Publishes, via `outbox_message` | `cp.notification.requested` | `customerId` (proposed) | `recipientId`, `type` (`EVENT_SUGGESTION`, `EVENT_SUGGESTION_WITHDRAWN` or `MEMBERSHIP_EXPIRED`), `channel` (`IN_APP` or `EMAIL`), `email`, `premiumValidUntil`, `title` and `data` (T10 section 6) | Requests notification-service to deliver event suggestions and the expiry email (R4-A), or to drop matching waiting suggestions after a favorite is removed (K71). premium-service filters suggestions first; `premiumValidUntil` lets notification-service drop a suggestion if Premium has expired by display time (C6). |
 
 Topic rules. Topics shared with PP start with `rs.`, and CP's internal topics start with `cp.` (K52), so PP's SASL user has no access to them. CP creates both event topics with 3 partitions (contract 8.4). The contract does not fix the keys of the internal topics, so the `customerId` keys are premium-service's proposal.
+
+Payload of `cp.membership.changed`. `reason` and `changedAt` are fixed in answer to open point 2 of the order-service data model (T02), which keeps `membership_replica.source_changed_at`. `changedAt` is the commit time of the `membership` row, so it equals `membership.updated_at` and comes from the database clock, not the application clock. order-service compares it with the stored `source_changed_at` and ignores an event whose `changedAt` is older than or equal to that value, so a replay or an out-of-order record cannot overwrite a newer tier. The reasoning and the alternatives are in [[design-rationales/integration-design-rationales/02-internal-event-payloads|Payload của event nội bộ giữa các service CP]].
 
 Common tables. `outbox_message` and `processed_message` have the same columns in every CP service (conventions, section 7), so this note does not repeat them and the diagram names them in the boundary text. Every message above is first written to `outbox_message` in the same transaction as the business change, then sent to Kafka (K51).
 

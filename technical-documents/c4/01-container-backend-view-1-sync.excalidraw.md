@@ -240,9 +240,9 @@ Premium payments
 
 Authorizes, captures and
 refunds booking payments
-(escrow) [REST over HTTPS, JSON] ^0683a640
+[REST over HTTPS, JSON] ^0683a640
 
-Reads the booking status when
+Reads booking status when
 an outcome is missing
 [REST over HTTPS, JSON] ^1022f040
 
@@ -4869,7 +4869,7 @@ A container that runs several instances is drawn as that many stacked boxes; its
 				"type": "text",
 				"x": 2585,
 				"y": 1172.5,
-				"width": 196.032,
+				"width": 146.7,
 				"height": 45,
 				"angle": 0,
 				"strokeColor": "#1a1a1a",
@@ -4890,9 +4890,9 @@ A container that runs several instances is drawn as that many stacked boxes; its
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Authorizes, captures and\nrefunds booking payments\n(escrow) [REST over HTTPS, JSON]",
-				"originalText": "Authorizes, captures and\nrefunds booking payments\n(escrow) [REST over HTTPS, JSON]",
-				"rawText": "Authorizes, captures and\nrefunds booking payments\n(escrow) [REST over HTTPS, JSON]",
+				"text": "Authorizes, captures and\nrefunds booking payments\n[REST over HTTPS, JSON]",
+				"originalText": "Authorizes, captures and\nrefunds booking payments\n[REST over HTTPS, JSON]",
+				"rawText": "Authorizes, captures and\nrefunds booking payments\n[REST over HTTPS, JSON]",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "left",
@@ -4909,7 +4909,7 @@ A container that runs several instances is drawn as that many stacked boxes; its
 			"type": "text",
 			"x": 2585,
 			"y": 1172.5,
-			"width": 196.032,
+			"width": 146.7,
 			"height": 45,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -4930,9 +4930,9 @@ A container that runs several instances is drawn as that many stacked boxes; its
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Authorizes, captures and\nrefunds booking payments\n(escrow) [REST over HTTPS, JSON]",
-			"originalText": "Authorizes, captures and\nrefunds booking payments\n(escrow) [REST over HTTPS, JSON]",
-			"rawText": "Authorizes, captures and\nrefunds booking payments\n(escrow) [REST over HTTPS, JSON]",
+			"text": "Authorizes, captures and\nrefunds booking payments\n[REST over HTTPS, JSON]",
+			"originalText": "Authorizes, captures and\nrefunds booking payments\n[REST over HTTPS, JSON]",
+			"rawText": "Authorizes, captures and\nrefunds booking payments\n[REST over HTTPS, JSON]",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -5003,7 +5003,7 @@ A container that runs several instances is drawn as that many stacked boxes; its
 				"type": "text",
 				"x": 2890,
 				"y": 1172.5,
-				"width": 167.424,
+				"width": 147.408,
 				"height": 45,
 				"angle": 0,
 				"strokeColor": "#1a1a1a",
@@ -5024,9 +5024,9 @@ A container that runs several instances is drawn as that many stacked boxes; its
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Reads the booking status when\nan outcome is missing\n[REST over HTTPS, JSON]",
-				"originalText": "Reads the booking status when\nan outcome is missing\n[REST over HTTPS, JSON]",
-				"rawText": "Reads the booking status when\nan outcome is missing\n[REST over HTTPS, JSON]",
+				"text": "Reads booking status when\nan outcome is missing\n[REST over HTTPS, JSON]",
+				"originalText": "Reads booking status when\nan outcome is missing\n[REST over HTTPS, JSON]",
+				"rawText": "Reads booking status when\nan outcome is missing\n[REST over HTTPS, JSON]",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "left",
@@ -5043,7 +5043,7 @@ A container that runs several instances is drawn as that many stacked boxes; its
 			"type": "text",
 			"x": 2890,
 			"y": 1172.5,
-			"width": 167.424,
+			"width": 147.408,
 			"height": 45,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -5064,9 +5064,9 @@ A container that runs several instances is drawn as that many stacked boxes; its
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Reads the booking status when\nan outcome is missing\n[REST over HTTPS, JSON]",
-			"originalText": "Reads the booking status when\nan outcome is missing\n[REST over HTTPS, JSON]",
-			"rawText": "Reads the booking status when\nan outcome is missing\n[REST over HTTPS, JSON]",
+			"text": "Reads booking status when\nan outcome is missing\n[REST over HTTPS, JSON]",
+			"originalText": "Reads booking status when\nan outcome is missing\n[REST over HTTPS, JSON]",
+			"rawText": "Reads booking status when\nan outcome is missing\n[REST over HTTPS, JSON]",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "left",

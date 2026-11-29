@@ -219,8 +219,8 @@ If Identity Cache is unavailable, routing falls back to the directory, but login
 
 ### 4.4 Google SSO (CP-REG-U01, U02, CP-LOGIN-U01)
 
-- First sign-in: Google's `sub` is not in `login_identifier`, so its claims wait in `identity:sso:pending:{state}` while the frontend asks for the missing fields (phone, country of residence, birthday, optional passport). Then registration runs as in 4.1 with `account_type SSO`, `password_hash` null, `status ACTIVE` and an `sso_identity` row, plus the `GOOGLE_SUB` identifier. No activation email is sent, so no `cp.account.registered` is published. If the Google email is already registered, the request is rejected; linking two accounts is out of scope.
-- Later sign-ins: `GOOGLE_SUB` → shard → `sso_identity` → account. The application JWE carries the Google claims (`sub`, email, name, under `idp`) with `accountId` and `role` (CP-LOGIN-U01), and a refresh token with `session_type SSO` is issued.
+- First sign-in: Google's `sub` is not in `login_identifier`, so its claims wait in `identity:sso:pending:{state}` while the frontend asks for the missing fields (phone, country of residence, birthday, optional passport). Then registration runs as in 4.1 with `account_type SSO`, `password_hash` null, `status ACTIVE` and an `sso_identity` row, plus the `GOOGLE_SUB` identifier. No activation email is sent, so no `cp.account.registered` is published. If the Google email is already registered, the request is rejected; linking two accounts is out of scope. A completed sign-up signs the customer in at once: a refresh token with `session_type SSO` is inserted and the JWE is issued (T16 section 6).
+- Later sign-ins: `GOOGLE_SUB` → shard → `sso_identity` → account. The application JWE carries the Google claims (`sso_identity.subject` and `linked_email`, under `idp`) with `accountId` and `role` (CP-LOGIN-U01), and a refresh token with `session_type SSO` is issued.
 
 ### 4.5 Profile edit and shard move (CP-PROFILE-S01, U01, U02)
 
@@ -257,7 +257,7 @@ No `processed_message`: identity-service consumes no topic. Replicated data held
 | `identity:route:email:{email}` | `{shardId, customerId}` | 24 hours; deleted when the email changes and on a shard move |
 | `identity:route:phone:{phone}` | `{shardId, customerId}` | 24 hours; deleted when the phone changes and on a shard move |
 | `identity:login:fail:{customerId}` | Sorted set of failure times | Entries older than 60 seconds are removed on each failure; the key expires after 60 seconds and is deleted on success or when the lock starts |
-| `identity:sso:pending:{state}` | Google `sub`, email and name waiting for the missing fields | 15 minutes; deleted when the form is completed |
+| `identity:sso:pending:{state}` | Google `sub` and email waiting for the missing fields | 15 minutes; deleted when the form is completed |
 
 A miss on a route key reads the directory and fills the key again, so a lost cache costs one global query and never a shard scan (BE-M08).
 

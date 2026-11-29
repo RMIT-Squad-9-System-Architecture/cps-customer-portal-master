@@ -95,7 +95,7 @@ Gateway route: `/api/identity/**` (K58). The paths below are proposed for the fr
 | POST | `/api/identity/sessions` | Public, circuit breaker | Sign in with email or phone and password (CP-LOGIN-S01) | RL-1 |
 | GET | `/api/identity/sso/google` | Public | Start Google sign-in: redirect to Google | RL-1 |
 | GET | `/api/identity/sso/google/callback` | Public | Google returns here; sign in, or ask for the missing fields | RL-1 |
-| POST | `/api/identity/sso/google/registrations` | Public, needs the `cp_sso` cookie | Complete the missing fields and create the SSO account (CP-REG-U02) | RL-2 |
+| POST | `/api/identity/sso/google/registrations` | Public, needs the `cp_sso` cookie | Complete the missing fields, create the SSO account and sign the customer in (CP-REG-U02, CP-LOGIN-U01) | RL-2 |
 | POST | `/api/identity/sessions/refresh` | Public, needs the refresh cookie | Rotate the refresh token and issue a new access token (CP-LOGIN-U02) | RL-3 |
 | POST | `/api/identity/password-resets` | Public | Set a new password with the token of the lock email; unlocks the account (C1) | RL-2 |
 | DELETE | `/api/identity/sessions/current` | Session | Logout (CP-LOGIN-M03) | RL-5 |
@@ -137,7 +137,7 @@ The token format, claim names, cookie names and lifetimes are proposals of this 
 | `role` | `CUSTOMER` or `ADMIN` | Services (CP-LOGIN-S02, C5) |
 | `displayName` | Optional; absent when the customer chose none | review-service (N6) |
 | `email` | `customer_account.email` | premium-service, for `membership.contact_email` (open point 2) |
-| `idp` | SSO sessions only: `provider`, and Google's `sub`, `email` and `name` | Evidence of CP-LOGIN-U01 |
+| `idp` | SSO sessions only: `provider`, and Google's `sub` and `email`, read from `sso_identity` (`subject`, `linked_email`), so a refresh can issue them again. Google's `name` is not kept | Evidence of CP-LOGIN-U01 |
 | `sid` | `refresh_token.family_id` of the session | identity-service, on logout |
 | `iat`, `exp` | Issue and expiry time | Gateway and every Security Filter |
 
@@ -145,7 +145,7 @@ The token format, claim names, cookie names and lifetimes are proposals of this 
 |---|---|---|---|
 | `cp_access` | The access JWE | `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`, host `api-cp` only | `Max-Age` 30 seconds shorter than the token, so the browser stops sending it before it expires |
 | `cp_refresh` | Random refresh token and `customerId`; only the hash is stored | `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/api/identity/sessions/refresh` | 7 days |
-| `cp_sso` | Encrypted `state`, `nonce` and PKCE verifier of a Google sign-in | `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/api/identity/sso`. `Lax`, because the browser comes back from Google in a cross-site navigation | 15 minutes |
+| `cp_sso` | Encrypted `state`, `nonce` and PKCE verifier of a Google sign-in | `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/api/identity/sso`. `Lax`, because the browser comes back from Google in a cross-site navigation | 15 minutes. When the callback asks for the missing fields, it sets the cookie again for 15 minutes, so the form and `identity:sso:pending:{state}` expire together |
 
 | Value | Lifetime |
 |---|---|
@@ -155,6 +155,7 @@ The token format, claim names, cookie names and lifetimes are proposals of this 
 | Password reset link | 1 hour |
 
 - After a sign-in or refresh, the response body carries only the account ID, role and display name (K68). After the Google callback the browser is redirected to the frontend, which reads the same three values from `GET /api/identity/me`.
+- A completed Google sign-up signs the customer in at once. After it creates the account, `POST /api/identity/sso/google/registrations` sets `cp_access` and `cp_refresh` (`session_type` `SSO`), clears `cp_sso` and returns the same three values. The `idp` claim comes from the `sso_identity` row just written, and the pending Google data is deleted (T15 section 6). A rejected or unfinished sign-up sets no session cookie; if the account was still created, for example by the clean-up job, the customer signs in with Google.
 - Logout writes `revoked:{jti}` with the token's remaining lifetime, revokes every refresh token of the family `sid` and clears both session cookies. It therefore does not need the refresh cookie, which the browser sends only to the refresh path.
 - A refresh refused with `401` also clears `cp_access` and `cp_refresh` (`Max-Age=0`, each with its own `Path`), because a page script cannot delete an `HttpOnly` cookie. The browser then goes on as a guest on public routes, instead of getting `401` there until the old access cookie expires. A `403`, `429` or `503` answer clears nothing, because it does not say that the session has ended.
 - The activation and reset links open a frontend page that sends `customerId` and the token with a `POST`, so a mail scanner that follows the link does not use up the token.
@@ -248,6 +249,7 @@ These are the identity rows already on T27, unchanged. No Kafka broker box, and 
 | Logout finds the session by the `sid` claim | The refresh cookie goes only to the refresh path | A logout with an expired access token needs one refresh first |
 | A refresh refused with `401` clears both session cookies | A dead session cannot keep public routes, activation or password reset answering `401` | When two tabs send the same refresh token at once, the second is treated as reuse and revokes the family (T15 section 4.3). Its `401` also removes the cookies the first one received, so the customer is signed out at once, not when that access token expires |
 | Google sign-in state in an encrypted cookie | No server session; either instance finishes the sign-in | One more cookie, with `SameSite=Lax` |
+| A completed Google sign-up signs the customer in at once | No second trip to Google, and the first JWE with a user ID is issued as soon as that ID exists (CP-LOGIN-U01) | The session rests on a Google check made before the form was filled in, up to 15 minutes earlier; whoever holds that browser in between can finish the sign-up |
 | Avatar served through identity-service | MinIO stays private and the gateway remains the only entry | Each avatar read costs a service request |
 | Emails requested as events | Registration does not wait for, or fail with, the email provider | The link with its one-time token stays in the Kafka topic until the 24-hour retention removes it, and an email not sent in that time can be lost (open point 5) |
 

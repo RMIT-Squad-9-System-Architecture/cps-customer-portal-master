@@ -6,7 +6,7 @@ status: draft
 # 📜 Project Charter of Team 18 (Customer Portal) — Milestone 1 draft
 
 > [!abstract] Summary
-> Draft Project Charter of Team 18, following the Canvas template `ProjectCharterTemplate.docx` (T14, issue #15). The charter is submitted with Milestone 1, one per team in that team's folder (K26, Canvas 13/11). Sections 2 to 4 follow the template's section order so they can be pasted straight into the `.docx`. The team agrees the charter and the five members sign it at stand-up 2 (28–29/11); until then the status stays `draft`.
+> Draft Project Charter of Team 18, following the Canvas template `ProjectCharterTemplate.docx` (T14, issue #15). The charter is submitted with Milestone 1, one per team in that team's folder (K26, Canvas 13/11). Sections 2 to 4 follow the template's section order so they can be pasted straight into the `.docx`. The minutes of stand-up 2 (28/11, #44) record no agreement and no signature, so both are planned for stand-up 1 of the week of 30/11 (T45, #46, due 1/12); until then the status stays `draft`. The copy to sign is `02-project-charter-milestone-1.docx` in this folder, filled into the Canvas template.
 
 **Navigation:** ⬆ [[group-contract/00-index|Group Contract]] · ← [[group-contract/01-board-rules-and-definition-of-done|Board Rules and Definition of Done]]
 
@@ -17,7 +17,7 @@ status: draft
 | Template | `ProjectCharterTemplate.docx` / `.pdf` on Canvas (copy in the PP vault: `templates/03-team-charters/`) |
 | Section order | General Project Information → Project Details (Vision, Success Metrics, Risks, Milestones, Team Rules) → Approval Signatures |
 | Owner / reviewer | Quan Le Dam (`damquan1001`) / Lam Dao Duc (`ddl0620`) |
-| Internal deadline | 29/11/2026, after stand-up 2 (K26 set 27/11; moved by the lead's decision of 26/11 so the team can sign at stand-up 2) |
+| Internal deadline | 29/11/2026 (K26 set 27/11; moved by the lead's decision of 26/11 so the team could sign at stand-up 2). Agreement and signatures are still open |
 | Sources | [[design-rationales/01-decisions-log\|Decisions Log]], [[group-contract/01-board-rules-and-definition-of-done\|Board Rules and DoD]], [[assignment-requirements/milestone-1/01-milestone-1-overview\|M1 brief]], [[assignment-requirements/milestone-2/01-milestone-2-overview\|M2 brief]], [[assignment-requirements/announcements/00-index\|lecturer announcements]], [[design-rationales/architecture-design-rationales/01-cp-architecture-levels-and-stack\|architecture-level rationale]], [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|integration rationale]], task table on Customer-Portal-Board |
 
 Notes:
@@ -34,7 +34,7 @@ Notes:
 | Project manager (team representative) | Lam Dao Duc (`ddl0620`), team lead |
 | Expected start date | 23/11/2026 (start of Sprint 1, the week the final squad list was published) |
 | Expected date of completion | 13/01/2027, 18:00 (Milestone 2 deadline) |
-| Date of document | 26/11/2026 |
+| Date of document | 29/11/2026 |
 
 **Team members (roster order)**
 
@@ -149,7 +149,7 @@ By signing below, each member commits to the objectives, rules, and guidelines o
 |  |  |  |  |  |
 |  |  |  |  |  |
 
-Each member signs in the second row and writes the date in the third row at stand-up 2 (28–29/11).
+Each member signs in the second row and writes the date in the third row when the team agrees the charter, planned for stand-up 1 of the week of 30/11 (T45, #46).
 
 ## 5. Evidence for each section
 

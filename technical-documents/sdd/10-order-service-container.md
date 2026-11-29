@@ -99,15 +99,15 @@ At Simplex/Medium only, the partner callback `POST {CP}/booking-outcomes` (CP-AP
 | Publishes via outbox | `rs.booking.cancel.request` | `bookingId` | `CancellationRequest` | PP | Request cancellation |
 | Consumes | `rs.booking.cancel.response` | `bookingId` | `Booking` or error | Order Service | Update cancellation result |
 | Consumes | `rs.booking.outcome` | `bookingId` | `BookingOutcome` | Order Service | Confirmation, cancellation and funds updates; group `cp-order-booking-outcome` |
-| Consumes | `cp.membership.changed` | `customerId` | `customerId`, `tier`, `validUntil`; `reason` and `changedAt` pending T10 confirmation | Order Service | Update membership replica |
+| Consumes | `cp.membership.changed` | `customerId` | `customerId`, `tier`, `validUntil`, `reason` (`PURCHASED` or `EXPIRED`), `changedAt` (T09 section 4) | Order Service | Update membership replica; ignore an event whose `changedAt` is older than or equal to `membership_replica.source_changed_at` |
 | Consumes | `cp.review.created` | `customerId` | `reviewId`, `customerId`, `providerId`, `bookingId` | Order Service | Add reviewed-provider replica |
 | Consumes | `cp.review.archived` | `customerId` | `reviewId`, `customerId`, `providerId` | Order Service | Remove archived review reference |
 | Publishes via outbox | `cp.order.confirmed` | `orderId` | `orderId`, `bookingId`, `customerId`, `guestEmail`, `provider`, `branch`, `roomId`, `roomName`, `checkIn`, `checkOut`, `quantity`, `adults`, `children`, `total` (`Money`); see notification payloads below | Notification Service | Confirmation email |
-| Publishes via outbox | `cp.order.cancelled` | `orderId` | `orderId`, `bookingId`, `customerId`, `cancelledBy`, `reason`, `funds.movement`, `funds.status`, `funds.amount`; top-level `status: CANCELLED` proposed for T25 section 6 | Notification Service | Real-time cancellation notice |
+| Publishes via outbox | `cp.order.cancelled` | `orderId` | `orderId`, `bookingId`, `customerId`, `status`, `cancelledBy`, `reason`, `funds.movement`, `funds.status`, `funds.amount`; see notification payloads below | Notification Service | Real-time cancellation notice |
 
 ### Notification event payloads (T25 / PR #93)
 
-The lead's comment on T03 (#4) requests confirmation of the two events consumed by notification-service. Both use key `orderId`, are published by order-service through the transactional outbox, and are created by notification-service with 3 partitions each (K54). notification-service consumes both in group `cp-notification`. The following is the proposed producer definition for owner review and agreement with T25; no external approval is claimed. The fields for the stay are kept at the payload root, with the same names as `Booking` in `pp-provided/02-booking-payment.md`, not an invented `stay` DTO. `Money`, `BranchRef`, `CityRef` and the enumerations follow `01-shared-types.md`.
+The lead's comment on T03 (#4) requests confirmation of the two events consumed by notification-service. Both use key `orderId`, are published by order-service through the transactional outbox, and are created by notification-service with 3 partitions each (K54). notification-service consumes both in group `cp-notification`. The following is the producer definition; T25 checked these fields against this section on 29/11 (T25 open point 1). The fields for the stay are kept at the payload root, with the same names as `Booking` in `pp-provided/02-booking-payment.md`, not an invented `stay` DTO. `Money`, `BranchRef`, `CityRef` and the enumerations follow `01-shared-types.md`.
 
 **`cp.order.confirmed` — payload** (CP-MONEY-S01)
 
@@ -155,7 +155,7 @@ Publish on the authoritative transition to `CONFIRMED`, not merely on payment ca
 | Field | Type | Source in T02 / rule |
 |---|---|---|
 | `orderId`, `bookingId`, `customerId` | string (UUID) | Corresponding `customer_order` identifiers |
-| `status` | `BookingStatus`, fixed `CANCELLED` | `customer_order.status`; explicit addition proposed to match T25 section 6 |
+| `status` | `BookingStatus`, fixed `CANCELLED` | `customer_order.status`; already in T25: the `BOOKING_CANCELLED` payload in section 6 (`08-notification-service-data-model.md:122`) and the `cp.order.cancelled` topic row in section 4 (line 98) |
 | `cancelledBy` | `CancelledBy` | `customer_order.cancelled_by` (`CUSTOMER` or `RECEPTIONIST`) |
 | `reason` | string or null | `customer_order.cancellation_reason`; max 500 characters as in `BookingOutcome` |
 | `funds.movement` | `FundsMovement` | Cancellation outcome / corresponding `funds_movement.movement` |
@@ -249,8 +249,8 @@ Draw the two group-level infrastructure arrows once in T27. No separate Kafka br
 | # | Point | Proposed handling / owner |
 |---|---|---|
 | 1 | Customer endpoint names and checkout approval/capture contract | Confirm with frontend and gateway owners; K58 fixes only the route prefix |
-| 2 | Membership `changedAt` and `reason` | T10 owner to confirm; T02 needs source timestamp for stale-event protection |
-| 3 | Notification payload confirmation | Section 6 now specifies the proposed Booking/Money fields, cancellation funds fields, topic creator, partitions and consumer group in response to the lead comment on #4 (T25 / PR #93). Owner to confirm flat stay fields and explicit cancellation `status` with Lam; cross-check T25 sections 4 and 6 and T02 section 4 after agreement |
+| 2 | Membership `changedAt` and `reason` | Closed on 29/11: T09 section 4 and T10 (PR #107) fix `reason` (`PURCHASED` or `EXPIRED`) and `changedAt`, the commit time of the `membership` row (database clock, equal to `membership.updated_at`). Order Service ignores an event whose `changedAt` is older than or equal to `membership_replica.source_changed_at` (T02). Rationale: [[design-rationales/integration-design-rationales/02-internal-event-payloads\|Internal event payloads]] |
+| 3 | Notification payload confirmation | Closed on 29/11: T25 open point 1 records that the `cp.order.*` fields match section 6, and T02 section 4 lists the same fields. `status` of `cp.order.cancelled` is in T25 section 4 (topic row) and section 6 (`BOOKING_CANCELLED` payload) |
 | 4 | PMS identifiers, keys, creators, payment mode and topics | T66 with Squad 10; K63 is the current squad proposal, not final partner agreement |
 | 5 | Gross/net `funds.amount` and fee bearer | PP and CP to agree; T52 evidence does not establish settlement policy |
 | 6 | Unknown booking result and payment recovery | PP-API-09 repairs missed outcomes for known booking IDs; agree recovery when create response is lost before bookingId is known and when capture succeeds before local recording (T04/contract) |
@@ -258,22 +258,22 @@ Draw the two group-level infrastructure arrows once in T27. No separate Kafka br
 
 ## 11. Consistency check
 
-Desktop document-level check against the snapshot dated 27/11/2026; no implementation or runtime tests are claimed.
+Desktop document-level check against the snapshot dated 27/11/2026, with CC-03 and CC-07 rechecked against main on 29/11/2026; no implementation or runtime tests are claimed.
 
 | ID | Check | Source | Result |
 |---|---|---|---|
 | CC-01 | Order Service name/label, gateway route and relationships | T27 draft, K58 | Matches |
 | CC-02 | One unsharded `order_db`, no own Redis cache | T02 sections 1, 3, 5 | Matches |
-| CC-03 | Membership and review replicas / guest snapshot | N2–N4, T02, T10, T35 | Matches design; membership additions pending |
+| CC-03 | Membership and review replicas / guest snapshot | N2–N4, T02, T09 section 4, T10, T35 | Matches |
 | CC-04 | Booking topic names, directions, keys and DTOs | Contract `02-kafka-topics.md`, `pp-provided/02-booking-payment.md`, `cp-provided/02-booking-outcomes.md` | Matches `rs.*` |
 | CC-05 | Double token check and cookie transport | O2, K32, K68 | Matches |
 | CC-06 | Payment ownership, capture before create, release at check-in | R2-A, K47, K48, K67, T02 | Matches local design |
-| CC-07 | Notification events | Lead comment on #4, T25 sections 4 and 6, T02 sections 2 and 4, Booking / Money / BookingOutcome in contract 1.0.0 | Topic, key, creator, partitions and consumer group match. Proposed payload names and source fields checked against T02/contract; flat stay fields and explicit cancellation status await owner/T25 confirmation |
+| CC-07 | Notification events | Lead comment on #4, T25 sections 4 and 6, T02 sections 2 and 4, Booking / Money / BookingOutcome in contract 1.0.0 | Matches: topic, key, creator, partitions, consumer group and payload fields, including the flat stay fields and `status` of `cp.order.cancelled` (T25 open point 1, T02 section 4) |
 | CC-08 | PMS booking and security | K36, K62–K64, T66 | Provisional; partner agreement pending |
 | CC-09 | Kafka receiver creates topics; outbox and deduplication | K51, K54, contract 8.3–8.4, T02 section 4 | Matches |
 | CC-10 | REST recovery for a known booking | PP-API-09, T02 section 4, T27 draft | Matches; unknown booking ID recovery open |
 
-## 🔗 Related notes
+## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/09-order-service-data-model|Order Service Data Model (T02)]]
 - [[technical-documents/sdd/06-premium-service-container|Premium Service Container (T10)]]
 - [[technical-documents/sdd/02-review-service-container|Review Service Container (T35)]]

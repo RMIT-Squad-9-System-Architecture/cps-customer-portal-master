@@ -88,7 +88,7 @@ The address and retry state of one email. Only `EMAIL` rows have one.
 
 ## 4. Kafka events and replicated data
 
-notification-service consumes five CP-internal event topics in the consumer group `cp-notification`. Under K54 the consumer creates `cp.*` topics, so notification-service creates all five, with 3 partitions each. The payload of `cp.notification.requested` uses the field names of T10 (PR #91). identity-service's data model publishes the two `cp.account.*` topics with these fields (T15 section 5, #127). order-service's data model lists the two `cp.order.*` topics with these fields (T02 section 4), and its container description adds `status` to `cp.order.cancelled` (T03 section 6, PR #106).
+notification-service consumes five CP-internal event topics in the consumer group `cp-notification`. Under K54 the consumer creates `cp.*` topics, so notification-service creates all five, with 3 partitions each. The payload of `cp.notification.requested` uses the field names of T10 (PR #91). identity-service's data model publishes the two `cp.account.*` topics with these fields (T15 section 5, #127). order-service's data model lists the two `cp.order.*` topics with these fields (T02 section 4, `status` added in #136), and so does its container description (T03 section 6, PR #106).
 
 | Topic | Producer | Key | Fields used | Rows created |
 |---|---|---|---|---|
@@ -176,7 +176,7 @@ The transaction that moves `email_delivery` to `SENT` or `FAILED` also moves its
 
 | # | Point | Why it matters | Proposed handling |
 |---|---|---|---|
-| 1 | Payload fields of the four `cp.account.*` and `cp.order.*` topics | The producers' owners write the events. T10 (PR #91) already gives the fields of `cp.notification.requested`, and section 4 uses its names | Checked on 29/11. The `cp.account.*` fields match T15 section 5 (#127). The `cp.order.*` fields match T02 section 4, except `status` of `cp.order.cancelled`, which T03 (PR #106) and section 6 have and T02's row does not yet list (owner: Dat). T36 checks the seams when the six data models are side by side (K56) |
+| 1 | Payload fields of the four `cp.account.*` and `cp.order.*` topics | The producers' owners write the events. T10 (PR #91) already gives the fields of `cp.notification.requested`, and section 4 uses its names | Checked on 29/11. The `cp.account.*` fields match T15 section 5 (#127). The `cp.order.*` fields match T02 section 4 and T03 section 6 (PR #106); T02 lists `status` of `cp.order.cancelled` since #136. T36 checks the seams when the six data models are side by side (K56) |
 | 2 | Name of the identity-service table | The stub is `customer_account`, the name T15 posted on #16 on 29/11 (conventions, section 8) | Closed on 29/11: T15 (#127) names the table `customer_account` with key `customer_id` |
 | 3 | `EVENT_SUGGESTION_WITHDRAWN` is not yet in T10 on `main` | premium-service sends it (section 4); T10 on `main` lists only `EVENT_SUGGESTION` and `MEMBERSHIP_EXPIRED` | The owner of T09 and T10 (Bach) adds the type in PR #111, with `data.favoriteId`, written to `outbox_message` in the transaction that removes the favorite. Checked again when #111 is merged |
 

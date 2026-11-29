@@ -60,7 +60,7 @@ search-service owns the customer side of CP SRS 2.4 and the search part of BE-U0
 | Waiting for Kafka | Request and reply with Spring Kafka `ReplyingKafkaTemplate` (T25 section 1). The controller returns the `CompletableFuture` of the reply, so a search that waits for PP or the PMS holds no request thread |
 | REST client | Spring `RestClient` for PP-API-01, which stays REST at every level (K17), with the partner headers `X-Partner-Id`, `X-Api-Key` and `X-Request-Id` (contract, conventions section 3) |
 | Database | None. search-service owns no data, so it has no connection string to declare under BE-U03 (T25 section 1) |
-| Cache | `Search Cache [Container: Redis]`: `search:cities` and `search:pms:cities` for 24 hours; `search:providers:*`, `search:provider:*`, `search:rooms:*`, `search:room:*` and the three `search:pms:*` page keys for 60 seconds. Keys, values and expiry are those of T25 section 2. Only search-service connects to it |
+| Cache | `Search Cache [Container: Redis]`: `search:cities` and `search:pms:cities` for 24 hours; `search:providers:*`, `search:provider:*`, `search:rooms:*`, `search:room:*` and the four PMS keys `search:pms:providers:*`, `search:pms:provider:*`, `search:pms:rooms:*` and `search:pms:room:*` for 60 seconds. Keys, values and expiry are those of T25 section 2. Only search-service connects to it |
 | Token revocation | Reads `Token Revocation Store [Container: Redis]`, owned by identity-service (K59), when a request carries a session (section 5) |
 | Discovery | Registers with `Service Discovery x 2 [Container: Eureka]` as `cp-search-service` and sends heartbeats (BE-U06, K76) |
 

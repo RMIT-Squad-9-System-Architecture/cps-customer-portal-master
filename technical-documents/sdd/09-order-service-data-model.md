@@ -184,8 +184,8 @@ Local copy of "this customer has reviewed this provider" (N4), used to split the
 | Consumes | `rs.booking.outcome` (group `cp-order-booking-outcome`) | `bookingId` | `BookingOutcome` | Confirmation, cancellation and escrow release or refund (CP-API-04, CP-MONEY-U02) |
 | Publishes, directly or via `outbox_message` | `pms.booking.quote.request`, `pms.booking.create.request`, `pms.booking.cancel.request` | provisional | Mirror of the three requests above (T66) | Partner room through the PMS (K36, K64); create and cancel go through the outbox as above. The create is resent at most four times as in contract 8.3, and each attempt is valid for 10 seconds from its `sentAt` (K85) |
 | Consumes | `pms.booking.quote.response`, `pms.booking.create.response`, `pms.booking.cancel.response`, `pms.booking.outcome` | provisional | Mirror of `Quote`, `Booking` and `BookingOutcome` (T66) | Same tables as for a Squad 9 room. The create response may also be `OUTCOME_UNKNOWN` (K81); the final result, `CREATED` or `FAILED`, then comes on `pms.booking.outcome` (K83) |
-| Publishes, via `outbox_message` | `cp.order.confirmed` | `orderId` | `orderId`, `bookingId`, `customerId`, `guestEmail`, the stay and the total, as T25 proposes | notification-service emails the confirmation (CP-MONEY-S01) |
-| Publishes, via `outbox_message` | `cp.order.cancelled` | `orderId` | `orderId`, `bookingId`, `customerId`, `cancelledBy`, `reason`, `funds`, as T25 proposes | notification-service pushes the real-time cancellation notice (CP-MONEY-M02b, CP-MONEY-U02) |
+| Publishes, via `outbox_message` | `cp.order.confirmed` | `orderId` | `orderId`, `bookingId`, `customerId`, `guestEmail`, the stay and the total, as in T25 section 4 and T03 section 6 | notification-service emails the confirmation (CP-MONEY-S01) |
+| Publishes, via `outbox_message` | `cp.order.cancelled` | `orderId` | `orderId`, `bookingId`, `customerId`, `status` (always `CANCELLED`, from `customer_order.status`), `cancelledBy`, `reason`, `funds`, as in T25 section 4 and T03 section 6 | notification-service pushes the real-time cancellation notice (CP-MONEY-M02b, CP-MONEY-U02) |
 | Consumes | `cp.membership.changed` | `customerId` | `customerId`, `tier`, `validUntil`, `reason`, `changedAt` | Fills `membership_replica` (N3) |
 | Consumes | `cp.review.created`, `cp.review.archived` | `customerId` | `reviewId`, `customerId`, `providerId` (`bookingId` on created) | Fills `reviewed_provider_replica` (N4) |
 
@@ -377,8 +377,8 @@ A booking that is still waiting for PP (`PAID`, `PENDING_APPROVAL`, `CANCELLATIO
 | # | Point | Who confirms |
 |---|---|---|
 | 1 | `room_squad_code`, `pms_booking_ref`, `PARTNER_COLLECTED`, `OUTCOME_UNKNOWN`, the results `CREATED` and `FAILED` (K81, K83) and the `pms.booking.*` topic names are provisional | Dat in the PMS contract (T66), with Squad 10 |
-| 2 | `membership_replica` drops old events by `changedAt`, which T10 lists as a proposed field of `cp.membership.changed` | Owner of T09 and T10 |
-| 3 | Payload of `cp.order.confirmed` and `cp.order.cancelled` follows the proposal in T25 | Dat in the container description (T03), Lam (T25) |
+| 2 | `membership_replica` drops old events by `changedAt`. Closed on 29/11: in the post-merge review of PR #100 (27/11), the owner of T09 and T10 confirmed that `reason` and `changedAt` are in the payload of `cp.membership.changed` (PR #107), with `changedAt` taken from the commit time of the membership row. The column keeps the name `source_changed_at` (TIMESTAMPTZ), in the role of the conventions' `source_version` (section 2.6) | Owner of T09 and T10 |
+| 3 | Payload of `cp.order.confirmed` and `cp.order.cancelled` follows the proposal in T25. Closed on 29/11: section 4 lists the same fields as T25 section 4 and T03 section 6 (PR #106), including `status` of `cp.order.cancelled`, which T25 added in PR #134 | Dat in the container description (T03), Lam (T25) |
 | 4 | The identity-service stub is named `customer` until T15 names the account table | Owner of T15 |
 | 5 | The Provider Portal stubs use the table names of PP's D04 data model on 24/11 | Lead, when PP renames a table |
 | 6 | PP's stub for CP's order is named `order`; the real name is `customer_order` | Lead sends the name to PP after merge |

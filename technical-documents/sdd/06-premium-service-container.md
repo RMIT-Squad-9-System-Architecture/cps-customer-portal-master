@@ -106,7 +106,7 @@ Topic names come from the API contract. Topics shared with PP keep the `rs.` pre
 |---|---|---|---|---|---|
 | Publishes to PP | `rs.event.favorite` | `eventId` | `EventFavorite` with `favoriteId`, `action` (`ADDED` or `REMOVED`), event fields, `favoritedAt` and `searchLink` | premium-service, as agreed for both event topics | CP-EVENT-U01; an admin date change resends `ADDED` with the new dates |
 | Consumes from PP | `rs.event.notification` | `eventId` | `EventSuggestion` with `favoriteId`, `providers` and `generatedAt` | premium-service | CP-EVENT-U02; a dedicated consumer stores the suggestion in `event_suggestion_replica` and requests a notification only when the favorite is still active and Premium is still valid |
-| Publishes to order-service | `cp.membership.changed` | `customerId` | `customerId`, `tier`, `validUntil`, plus `reason` (`PURCHASED` or `EXPIRED`) and `changedAt` as proposed additions | order-service (K54) | N3: order-service keeps `membership_replica` for discounted quotes |
+| Publishes to order-service | `cp.membership.changed` | `customerId` | `customerId`, `tier`, `validUntil`, `reason` (`PURCHASED` or `EXPIRED`) and `changedAt`, as fixed in T09 section 4 | order-service (K54) | N3: order-service keeps `membership_replica` for discounted quotes; `changedAt` lets it drop a stale event |
 | Publishes to notification-service | `cp.notification.requested` | `customerId` | `recipientId`, `type` (`EVENT_SUGGESTION` or `MEMBERSHIP_EXPIRED`), `channel` (`IN_APP` or `EMAIL`), `email`, `premiumValidUntil`, `title` and `data`, as proposed | notification-service (K54) | CP-EVENT-M03 and the expiry email of CP-SUB-S02; `premiumValidUntil` lets notification-service drop a suggestion that is stale when displayed (C6) |
 
 Every published message is first written to `outbox_message` in the same transaction as the business change (K51). The consumer of `rs.event.notification` records each envelope `messageId` in `processed_message`, because delivery is at least once (T09 section 4). PP owns the dead-letter topic `rs.event.favorite.dlt` and reads it (R-09); premium-service does not publish to it or draw an arrow to it.
@@ -160,7 +160,7 @@ No Kafka broker box and no PMS arrow. The two group-level arrows to Service Disc
 | # | Point | Proposed handling |
 |---|---|---|
 | 1 | The endpoint paths in section 5 are not agreed by the team | `/api/premium/**` follows K58. Confirm the paths with Lam (T26) and the frontend owners (T37, T38) before T27 is drawn |
-| 2 | Payload fields of the two internal events | T09 fixes `customerId`, `tier` and `validUntil`; `reason`, `changedAt` and the notification fields are proposals. Cross-check with Dat (T02, T03) and Lam (T25) during Staging |
+| 2 | Payload fields of `cp.notification.requested` | `cp.membership.changed` is settled: `customerId`, `tier` and `validUntil` come from T09, and `reason` and `changedAt` are fixed in answer to open point 2 of T02 (T09 section 4). The fields of `cp.notification.requested` are still proposals; cross-check them with Lam (T25) during Staging |
 | 3 | Source of `membership.contact_email` | T09 left this open with the identity-service owner; the expiry email cannot be sent until it is confirmed |
 | 4 | Instance count | MI-5 says to omit it; add it only if the team agrees to run more than one instance |
 

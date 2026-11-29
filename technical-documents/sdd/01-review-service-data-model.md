@@ -191,7 +191,7 @@ flowchart TB
 | Consumes | `pms.rating.summaries.request`, `pms.rating.reviews.request` | The objects of CP-API-02 and CP-API-03 | The PMS's requests for shared providers; answers go to the matching `.response` topic with the same `correlationId` (K57) |
 | Sends and receives | `rs.booking.eligibility.request` / `.response` | `EligibilityRequest`, `ReviewEligibility` | Asks PP whether the customer may review (PP-API-10, CP-RATING-S01) |
 
-CP's internal topics carry the `cp.` prefix, and PP's SASL user has no access to them (K52; contract `00-conventions.md` section 8.1).
+CP's internal topics carry the `cp.` prefix, and PP's SASL user has no access to them (K52; contract `00-conventions.md` section 8.1). Both `cp.review.*` events are keyed by `customerId`, the key order-service reads them by (T02 section 4), so the created and archived events of one customer stay in order on one partition.
 
 Resent requests from PP or the PMS (contract 8.3, INT-U03): review-service looks up `review:answered:{correlationId}` in Redis first and, when found, sends the stored answer again without recalculating. The key expires after one hour, since resends arrive within seconds. If Redis lost the key, the resend is recalculated: rating requests only read data, so the answer is still valid, though it may include a newer review.
 

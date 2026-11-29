@@ -79,7 +79,7 @@ Token Revocation Store ^366b0780
 [Container: Redis]
 
 Dedicated store of revoked tokens,
-checked on every request. ^59ea3900
+checked on every signed-in request. ^59ea3900
 
 Identity Service x 2 ^0c2cd800
 
@@ -1361,9 +1361,9 @@ A container that runs several instances is drawn as that many stacked boxes; its
 		{
 			"id": "59ea3900",
 			"type": "text",
-			"x": 69.562,
+			"x": 65.591,
 			"y": 825,
-			"width": 200.876,
+			"width": 208.819,
 			"height": 113.75,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -1379,16 +1379,16 @@ A container that runs several instances is drawn as that many stacked boxes; its
 			"frameId": null,
 			"roundness": null,
 			"seed": 1008235776,
-			"version": 1,
-			"versionNonce": 135266560,
+			"version": 2,
+			"versionNonce": 1660931821,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795600000000,
+			"updated": 1795945412082,
 			"link": null,
 			"locked": false,
-			"text": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every request.",
-			"originalText": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every request.",
-			"rawText": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every request.",
+			"text": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every signed-in request.",
+			"originalText": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every signed-in request.",
+			"rawText": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every signed-in request.",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",

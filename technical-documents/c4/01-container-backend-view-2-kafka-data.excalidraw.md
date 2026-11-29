@@ -69,9 +69,9 @@ Premium Service ^3e4a1900
 
 [Container: Spring Boot]
 
-Sells the yearly Premium plan, lets admins manage
-regional events, and sends Premium customers' event
-favorites to the Provider Portal. ^5567fd00
+Sells the annual Premium plan, manages regional events
+and favorites, and forwards event suggestions from the
+Provider Portal. ^5567fd00
 
 Order Service ^557c8800
 
@@ -174,7 +174,7 @@ Premium Cache ^7fdd7700
 
 [Container: Redis]
 
-Published events list, 5
+Published event list, 5
 minutes. ^743bdc00
 
 Premium Database ^672a1d00
@@ -341,18 +341,24 @@ notifications and
 email deliveries ^54980500
 
 Reads/Writes the
-published events list ^6ec82b00
+published event list ^6ec82b00
 
 Reads/Writes
-memberships, events
-and favorites ^797e1c40
+memberships,
+purchases, events,
+favorites, suggestions,
+the city copy
+and the outbox ^797e1c40
 
 Reads/Writes
-orders, payments
-and copies ^69b0df00
+quotes, orders,
+payments, outcomes,
+replicas and
+messaging tables ^69b0df00
 
 Reads/Writes shard
-lookups and statistics ^7ad98200
+lookups and rating
+statistics ^7ad98200
 
 Reads/Writes
 shard directory,
@@ -384,7 +390,7 @@ Requests quotes, bookings and cancellations
 [Kafka over SASL, rs.booking.quote.request,
 rs.booking.create.request, rs.booking.cancel.request] ^29348100
 
-Returns quotes and booking results, and sends booking outcomes
+Returns quotes and booking results, sends outcomes
 [Kafka over SASL, rs.booking.quote.response, rs.booking.create.response,
 rs.booking.cancel.response, rs.booking.outcome] ^44d41400
 
@@ -410,16 +416,16 @@ Returns search results
 [Kafka over SASL, rs.search.providers.response,
 rs.search.rooms.response] ^6581f600
 
-Quotes, books and cancels
-partner-squad rooms
+Requests partner quotes,
+bookings and cancellations
 [Kafka over SASL,
 pms.booking.quote.request,
 pms.booking.create.request,
 pms.booking.cancel.request] ^77e5a900
 
-Returns quotes and booking
-results, and sends booking
-outcomes [Kafka over SASL,
+Returns partner quotes,
+booking results and outcomes
+[Kafka over SASL,
 pms.booking.quote.response,
 pms.booking.create.response,
 pms.booking.cancel.response,
@@ -1416,9 +1422,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 		{
 			"id": "5567fd00",
 			"type": "text",
-			"x": 1943.779,
+			"x": 1935.6215,
 			"y": 865,
-			"width": 312.442,
+			"width": 328.757,
 			"height": 130,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -1441,9 +1447,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "\n\n\n[Container: Spring Boot]\n\nSells the yearly Premium plan, lets admins manage\nregional events, and sends Premium customers' event\nfavorites to the Provider Portal.",
-			"originalText": "\n\n\n[Container: Spring Boot]\n\nSells the yearly Premium plan, lets admins manage\nregional events, and sends Premium customers' event\nfavorites to the Provider Portal.",
-			"rawText": "\n\n\n[Container: Spring Boot]\n\nSells the yearly Premium plan, lets admins manage\nregional events, and sends Premium customers' event\nfavorites to the Provider Portal.",
+			"text": "\n\n\n[Container: Spring Boot]\n\nSells the annual Premium plan, manages regional events\nand favorites, and forwards event suggestions from the\nProvider Portal.",
+			"originalText": "\n\n\n[Container: Spring Boot]\n\nSells the annual Premium plan, manages regional events\nand favorites, and forwards event suggestions from the\nProvider Portal.",
+			"rawText": "\n\n\n[Container: Spring Boot]\n\nSells the annual Premium plan, manages regional events\nand favorites, and forwards event suggestions from the\nProvider Portal.",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -3385,9 +3391,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 		{
 			"id": "743bdc00",
 			"type": "text",
-			"x": 1733.638,
+			"x": 1736.638,
 			"y": 1525,
-			"width": 122.724,
+			"width": 116.724,
 			"height": 105,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -3410,9 +3416,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "\n\n\n[Container: Redis]\n\nPublished events list, 5\nminutes.",
-			"originalText": "\n\n\n[Container: Redis]\n\nPublished events list, 5\nminutes.",
-			"rawText": "\n\n\n[Container: Redis]\n\nPublished events list, 5\nminutes.",
+			"text": "\n\n\n[Container: Redis]\n\nPublished event list, 5\nminutes.",
+			"originalText": "\n\n\n[Container: Redis]\n\nPublished event list, 5\nminutes.",
+			"rawText": "\n\n\n[Container: Redis]\n\nPublished event list, 5\nminutes.",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -6938,7 +6944,7 @@ Each shard is its own cylinder; its description names the shard key. A container
 				"type": "text",
 				"x": 1805,
 				"y": 1285,
-				"width": 108.048,
+				"width": 102.048,
 				"height": 30,
 				"angle": 0,
 				"strokeColor": "#1a1a1a",
@@ -6959,9 +6965,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Reads/Writes the\npublished events list",
-				"originalText": "Reads/Writes the\npublished events list",
-				"rawText": "Reads/Writes the\npublished events list",
+				"text": "Reads/Writes the\npublished event list",
+				"originalText": "Reads/Writes the\npublished event list",
+				"rawText": "Reads/Writes the\npublished event list",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "left",
@@ -6978,7 +6984,7 @@ Each shard is its own cylinder; its description names the shard key. A container
 			"type": "text",
 			"x": 1805,
 			"y": 1285,
-			"width": 108.048,
+			"width": 102.048,
 			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -6999,9 +7005,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Reads/Writes the\npublished events list",
-			"originalText": "Reads/Writes the\npublished events list",
-			"rawText": "Reads/Writes the\npublished events list",
+			"text": "Reads/Writes the\npublished event list",
+			"originalText": "Reads/Writes the\npublished event list",
+			"rawText": "Reads/Writes the\npublished event list",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -7071,9 +7077,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 				"id": "797e1c40",
 				"type": "text",
 				"x": 2115,
-				"y": 1277.5,
-				"width": 114.036,
-				"height": 45,
+				"y": 1255,
+				"width": 119.388,
+				"height": 90,
 				"angle": 0,
 				"strokeColor": "#1a1a1a",
 				"backgroundColor": "transparent",
@@ -7093,9 +7099,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Reads/Writes\nmemberships, events\nand favorites",
-				"originalText": "Reads/Writes\nmemberships, events\nand favorites",
-				"rawText": "Reads/Writes\nmemberships, events\nand favorites",
+				"text": "Reads/Writes\nmemberships,\npurchases, events,\nfavorites, suggestions,\nthe city copy\nand the outbox",
+				"originalText": "Reads/Writes\nmemberships,\npurchases, events,\nfavorites, suggestions,\nthe city copy\nand the outbox",
+				"rawText": "Reads/Writes\nmemberships,\npurchases, events,\nfavorites, suggestions,\nthe city copy\nand the outbox",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "left",
@@ -7111,9 +7117,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 			"id": "797e1c40",
 			"type": "text",
 			"x": 2115,
-			"y": 1277.5,
-			"width": 114.036,
-			"height": 45,
+			"y": 1255,
+			"width": 119.388,
+			"height": 90,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -7133,9 +7139,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Reads/Writes\nmemberships, events\nand favorites",
-			"originalText": "Reads/Writes\nmemberships, events\nand favorites",
-			"rawText": "Reads/Writes\nmemberships, events\nand favorites",
+			"text": "Reads/Writes\nmemberships,\npurchases, events,\nfavorites, suggestions,\nthe city copy\nand the outbox",
+			"originalText": "Reads/Writes\nmemberships,\npurchases, events,\nfavorites, suggestions,\nthe city copy\nand the outbox",
+			"rawText": "Reads/Writes\nmemberships,\npurchases, events,\nfavorites, suggestions,\nthe city copy\nand the outbox",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -7205,9 +7211,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 				"id": "69b0df00",
 				"type": "text",
 				"x": 2725,
-				"y": 1277.5,
-				"width": 92.7,
-				"height": 45,
+				"y": 1262.5,
+				"width": 114.048,
+				"height": 75,
 				"angle": 0,
 				"strokeColor": "#1a1a1a",
 				"backgroundColor": "transparent",
@@ -7227,9 +7233,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Reads/Writes\norders, payments\nand copies",
-				"originalText": "Reads/Writes\norders, payments\nand copies",
-				"rawText": "Reads/Writes\norders, payments\nand copies",
+				"text": "Reads/Writes\nquotes, orders,\npayments, outcomes,\nreplicas and\nmessaging tables",
+				"originalText": "Reads/Writes\nquotes, orders,\npayments, outcomes,\nreplicas and\nmessaging tables",
+				"rawText": "Reads/Writes\nquotes, orders,\npayments, outcomes,\nreplicas and\nmessaging tables",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "left",
@@ -7245,9 +7251,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 			"id": "69b0df00",
 			"type": "text",
 			"x": 2725,
-			"y": 1277.5,
-			"width": 92.7,
-			"height": 45,
+			"y": 1262.5,
+			"width": 114.048,
+			"height": 75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -7267,9 +7273,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Reads/Writes\norders, payments\nand copies",
-			"originalText": "Reads/Writes\norders, payments\nand copies",
-			"rawText": "Reads/Writes\norders, payments\nand copies",
+			"text": "Reads/Writes\nquotes, orders,\npayments, outcomes,\nreplicas and\nmessaging tables",
+			"originalText": "Reads/Writes\nquotes, orders,\npayments, outcomes,\nreplicas and\nmessaging tables",
+			"rawText": "Reads/Writes\nquotes, orders,\npayments, outcomes,\nreplicas and\nmessaging tables",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -7343,9 +7349,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 				"id": "7ad98200",
 				"type": "text",
 				"x": 3045,
-				"y": 1405,
-				"width": 114.048,
-				"height": 30,
+				"y": 1397.5,
+				"width": 105.36,
+				"height": 45,
 				"angle": 0,
 				"strokeColor": "#1a1a1a",
 				"backgroundColor": "transparent",
@@ -7365,9 +7371,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Reads/Writes shard\nlookups and statistics",
-				"originalText": "Reads/Writes shard\nlookups and statistics",
-				"rawText": "Reads/Writes shard\nlookups and statistics",
+				"text": "Reads/Writes shard\nlookups and rating\nstatistics",
+				"originalText": "Reads/Writes shard\nlookups and rating\nstatistics",
+				"rawText": "Reads/Writes shard\nlookups and rating\nstatistics",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "left",
@@ -7383,9 +7389,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 			"id": "7ad98200",
 			"type": "text",
 			"x": 3045,
-			"y": 1405,
-			"width": 114.048,
-			"height": 30,
+			"y": 1397.5,
+			"width": 105.36,
+			"height": 45,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -7405,9 +7411,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Reads/Writes shard\nlookups and statistics",
-			"originalText": "Reads/Writes shard\nlookups and statistics",
-			"rawText": "Reads/Writes shard\nlookups and statistics",
+			"text": "Reads/Writes shard\nlookups and rating\nstatistics",
+			"originalText": "Reads/Writes shard\nlookups and rating\nstatistics",
+			"rawText": "Reads/Writes shard\nlookups and rating\nstatistics",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -8512,9 +8518,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Returns quotes and booking results, and sends booking outcomes\n[Kafka over SASL, rs.booking.quote.response, rs.booking.create.response,\nrs.booking.cancel.response, rs.booking.outcome]",
-			"originalText": "Returns quotes and booking results, and sends booking outcomes\n[Kafka over SASL, rs.booking.quote.response, rs.booking.create.response,\nrs.booking.cancel.response, rs.booking.outcome]",
-			"rawText": "Returns quotes and booking results, and sends booking outcomes\n[Kafka over SASL, rs.booking.quote.response, rs.booking.create.response,\nrs.booking.cancel.response, rs.booking.outcome]",
+			"text": "Returns quotes and booking results, sends outcomes\n[Kafka over SASL, rs.booking.quote.response, rs.booking.create.response,\nrs.booking.cancel.response, rs.booking.outcome]",
+			"originalText": "Returns quotes and booking results, sends outcomes\n[Kafka over SASL, rs.booking.quote.response, rs.booking.create.response,\nrs.booking.cancel.response, rs.booking.outcome]",
+			"rawText": "Returns quotes and booking results, sends outcomes\n[Kafka over SASL, rs.booking.quote.response, rs.booking.create.response,\nrs.booking.cancel.response, rs.booking.outcome]",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -9231,9 +9237,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Quotes, books and cancels\npartner-squad rooms\n[Kafka over SASL,\npms.booking.quote.request,\npms.booking.create.request,\npms.booking.cancel.request]",
-				"originalText": "Quotes, books and cancels\npartner-squad rooms\n[Kafka over SASL,\npms.booking.quote.request,\npms.booking.create.request,\npms.booking.cancel.request]",
-				"rawText": "Quotes, books and cancels\npartner-squad rooms\n[Kafka over SASL,\npms.booking.quote.request,\npms.booking.create.request,\npms.booking.cancel.request]",
+				"text": "Requests partner quotes,\nbookings and cancellations\n[Kafka over SASL,\npms.booking.quote.request,\npms.booking.create.request,\npms.booking.cancel.request]",
+				"originalText": "Requests partner quotes,\nbookings and cancellations\n[Kafka over SASL,\npms.booking.quote.request,\npms.booking.create.request,\npms.booking.cancel.request]",
+				"rawText": "Requests partner quotes,\nbookings and cancellations\n[Kafka over SASL,\npms.booking.quote.request,\npms.booking.create.request,\npms.booking.cancel.request]",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "right",
@@ -9271,9 +9277,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Quotes, books and cancels\npartner-squad rooms\n[Kafka over SASL,\npms.booking.quote.request,\npms.booking.create.request,\npms.booking.cancel.request]",
-			"originalText": "Quotes, books and cancels\npartner-squad rooms\n[Kafka over SASL,\npms.booking.quote.request,\npms.booking.create.request,\npms.booking.cancel.request]",
-			"rawText": "Quotes, books and cancels\npartner-squad rooms\n[Kafka over SASL,\npms.booking.quote.request,\npms.booking.create.request,\npms.booking.cancel.request]",
+			"text": "Requests partner quotes,\nbookings and cancellations\n[Kafka over SASL,\npms.booking.quote.request,\npms.booking.create.request,\npms.booking.cancel.request]",
+			"originalText": "Requests partner quotes,\nbookings and cancellations\n[Kafka over SASL,\npms.booking.quote.request,\npms.booking.create.request,\npms.booking.cancel.request]",
+			"rawText": "Requests partner quotes,\nbookings and cancellations\n[Kafka over SASL,\npms.booking.quote.request,\npms.booking.create.request,\npms.booking.cancel.request]",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "right",
@@ -9365,9 +9371,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Returns quotes and booking\nresults, and sends booking\noutcomes [Kafka over SASL,\npms.booking.quote.response,\npms.booking.create.response,\npms.booking.cancel.response,\npms.booking.outcome]",
-				"originalText": "Returns quotes and booking\nresults, and sends booking\noutcomes [Kafka over SASL,\npms.booking.quote.response,\npms.booking.create.response,\npms.booking.cancel.response,\npms.booking.outcome]",
-				"rawText": "Returns quotes and booking\nresults, and sends booking\noutcomes [Kafka over SASL,\npms.booking.quote.response,\npms.booking.create.response,\npms.booking.cancel.response,\npms.booking.outcome]",
+				"text": "Returns partner quotes,\nbooking results and outcomes\n[Kafka over SASL,\npms.booking.quote.response,\npms.booking.create.response,\npms.booking.cancel.response,\npms.booking.outcome]",
+				"originalText": "Returns partner quotes,\nbooking results and outcomes\n[Kafka over SASL,\npms.booking.quote.response,\npms.booking.create.response,\npms.booking.cancel.response,\npms.booking.outcome]",
+				"rawText": "Returns partner quotes,\nbooking results and outcomes\n[Kafka over SASL,\npms.booking.quote.response,\npms.booking.create.response,\npms.booking.cancel.response,\npms.booking.outcome]",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "left",
@@ -9405,9 +9411,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Returns quotes and booking\nresults, and sends booking\noutcomes [Kafka over SASL,\npms.booking.quote.response,\npms.booking.create.response,\npms.booking.cancel.response,\npms.booking.outcome]",
-			"originalText": "Returns quotes and booking\nresults, and sends booking\noutcomes [Kafka over SASL,\npms.booking.quote.response,\npms.booking.create.response,\npms.booking.cancel.response,\npms.booking.outcome]",
-			"rawText": "Returns quotes and booking\nresults, and sends booking\noutcomes [Kafka over SASL,\npms.booking.quote.response,\npms.booking.create.response,\npms.booking.cancel.response,\npms.booking.outcome]",
+			"text": "Returns partner quotes,\nbooking results and outcomes\n[Kafka over SASL,\npms.booking.quote.response,\npms.booking.create.response,\npms.booking.cancel.response,\npms.booking.outcome]",
+			"originalText": "Returns partner quotes,\nbooking results and outcomes\n[Kafka over SASL,\npms.booking.quote.response,\npms.booking.create.response,\npms.booking.cancel.response,\npms.booking.outcome]",
+			"rawText": "Returns partner quotes,\nbooking results and outcomes\n[Kafka over SASL,\npms.booking.quote.response,\npms.booking.create.response,\npms.booking.cancel.response,\npms.booking.outcome]",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -9745,9 +9751,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 				"id": "28f7bd00",
 				"type": "text",
 				"x": 4088.612,
-				"y": 1822.5,
+				"y": 1815,
 				"width": 161.388,
-				"height": 75,
+				"height": 90,
 				"angle": 0,
 				"strokeColor": "#1a1a1a",
 				"backgroundColor": "transparent",
@@ -9767,9 +9773,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Searches the partner squad's\nproviders and rooms\n[Kafka over SASL,\npms.search.providers.request,\npms.search.rooms.request]",
-				"originalText": "Searches the partner squad's\nproviders and rooms\n[Kafka over SASL,\npms.search.providers.request,\npms.search.rooms.request]",
-				"rawText": "Searches the partner squad's\nproviders and rooms\n[Kafka over SASL,\npms.search.providers.request,\npms.search.rooms.request]",
+				"text": "Searches the partner squad's\nproviders and rooms\n[Kafka over SASL,\npms.search.cities.request,\npms.search.providers.request,\npms.search.rooms.request]",
+				"originalText": "Searches the partner squad's\nproviders and rooms\n[Kafka over SASL,\npms.search.cities.request,\npms.search.providers.request,\npms.search.rooms.request]",
+				"rawText": "Searches the partner squad's\nproviders and rooms\n[Kafka over SASL,\npms.search.cities.request,\npms.search.providers.request,\npms.search.rooms.request]",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "right",
@@ -9879,9 +9885,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 				"id": "7018ba00",
 				"type": "text",
 				"x": 4300,
-				"y": 1830,
+				"y": 1822.5,
 				"width": 176.076,
-				"height": 60,
+				"height": 75,
 				"angle": 0,
 				"strokeColor": "#1a1a1a",
 				"backgroundColor": "transparent",
@@ -9901,9 +9907,9 @@ Each shard is its own cylinder; its description names the shard key. A container
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Returns partner-squad\nsearch results [Kafka over SASL,\npms.search.providers.response,\npms.search.rooms.response]",
-				"originalText": "Returns partner-squad\nsearch results [Kafka over SASL,\npms.search.providers.response,\npms.search.rooms.response]",
-				"rawText": "Returns partner-squad\nsearch results [Kafka over SASL,\npms.search.providers.response,\npms.search.rooms.response]",
+				"text": "Returns partner-squad\nsearch results [Kafka over SASL,\npms.search.cities.response,\npms.search.providers.response,\npms.search.rooms.response]",
+				"originalText": "Returns partner-squad\nsearch results [Kafka over SASL,\npms.search.cities.response,\npms.search.providers.response,\npms.search.rooms.response]",
+				"rawText": "Returns partner-squad\nsearch results [Kafka over SASL,\npms.search.cities.response,\npms.search.providers.response,\npms.search.rooms.response]",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "left",

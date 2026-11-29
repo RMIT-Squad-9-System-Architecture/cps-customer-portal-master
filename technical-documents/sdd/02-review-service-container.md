@@ -27,16 +27,17 @@ status: accepted
 
 ```text
 ┌───────────────────────────────────────────────┐
-│                Review Service                 │  ← name
-│           [Container: Spring Boot]            │  ← kind and technology
-│                                               │
-│  Stores customer reviews and calculates       │  ← responsibility
-│  rating statistics. Runs 2 instances          │  ← instance count (MI-2)
-│  registered with Service Discovery.           │
-└───────────────────────────────────────────────┘
+│              Review Service x 2               │─┐  ← name with the instance count (MI-3)
+│           [Container: Spring Boot]            │ │  ← kind and technology
+│                                               │ │
+│  Stores customer reviews and calculates       │ │  ← responsibility
+│  rating statistics. Runs 2 instances          │ │  ← instance count in words (MI-3)
+│  registered with Service Discovery.           │ │
+└───────────────────────────────────────────────┘ │
+  └───────────────────────────────────────────────┘  ← second instance (MI-1, MI-2)
 ```
 
-One box, not two (multi-instance rule MI-1 to MI-3 in `c4-rules/03`). The Security Filter is a component, so it is not named on the container box. At this level, the arrow "Checks token revocation" to the Token Revocation Store shows that the service checks tokens itself (section 6). The Security Filter is drawn only on the backend component diagrams (T04 order-service, T11 premium-service, K06); review-service uses the same filter.
+Two stacked boxes, one for each instance, with the text on the top box only (multi-instance rules MI-1 to MI-3 and MI-7 in `c4-rules/03`, K72). The Security Filter is a component, so it is not named on the container box. At this level, the arrow "Checks token revocation" to the Token Revocation Store shows that the service checks tokens itself (section 6). The Security Filter is drawn only on the backend component diagrams (T04 order-service, T11 premium-service, K06); review-service uses the same filter.
 
 ## 2. Responsibility
 
@@ -91,9 +92,11 @@ Partner REST (Simplex, Medium): PP calls `{CP_GATEWAY_URL}/api/v1/partner/provid
 
 | Step | Who | Check |
 |---|---|---|
-| 1 | API Gateway | Decrypts the JWE access token and checks expiry and revocation in `Token Revocation Store` before routing |
+| 1 | API Gateway | Decrypts the JWE access token and checks expiry and revocation in `Token Revocation Store` before routing, whenever the request carries the session cookie |
 | 2 | Security Filter inside review-service | Checks the JWE and revocation again, then reads `accountId`, `role` and `displayName` from the claims (O2, K32) |
 | 3 | Review service logic | Edit and delete only when `review.customer_id` equals the caller's `accountId` |
+
+Two reads are public, because a guest can open the provider page (T37 section 7): `GET /api/review/providers/{providerId}/reviews` and `GET /api/review/providers/{providerId}/rating-statistics`. A request without a session reaches them as a guest. A request with the session cookie is still checked in steps 1 and 2. Every other review endpoint needs a session (T26, `13-backend-infrastructure-container.md` section 2.2).
 
 Partner REST requests carry `X-Api-Key` instead of a customer token; review-service accepts them only on the partner routes.
 

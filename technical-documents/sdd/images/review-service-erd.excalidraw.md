@@ -14,7 +14,7 @@ aliases: [Review Service ERD, T34 ERD]
 ## Text Elements
 [Data Model - Crow's Foot ERD] Customer Portal - Review Service ^7339deec
 
-Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45). ^27550d00
+Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45). ^27550d00
 
 How to read this diagram ^0dc7d140
 
@@ -222,7 +222,7 @@ option_id ^6460f900
 UUID
 VARCHAR(20) ^70145d00
 
-customer ^31cdbd00
+customer_account ^31cdbd00
 
 ref only - Identity Service ^337e8c00
 
@@ -341,9 +341,9 @@ consumes request and response topics, handled by correlationId as contract secti
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
-			"originalText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
-			"rawText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-25 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"text": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"originalText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
+			"rawText": "Team 18 (Customer Portal), RoomScanner Squad 9 - Updated 2026-11-29 - Task T34 (review-service data model), drawn with the squad ERD conventions that CP adopted from PP's HO-M1-03 (K45).",
 			"fontSize": 16,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -4264,7 +4264,7 @@ consumes request and response topics, handled by correlationId as contract secti
 			"type": "text",
 			"x": 34,
 			"y": 1185.5,
-			"width": 75.008,
+			"width": 150,
 			"height": 20,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -4280,16 +4280,16 @@ consumes request and response topics, handled by correlationId as contract secti
 			"frameId": null,
 			"roundness": null,
 			"seed": 305113344,
-			"version": 1,
-			"versionNonce": 2043225408,
+			"version": 2,
+			"versionNonce": 475222111,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795600000000,
+			"updated": 1795896894642,
 			"link": null,
 			"locked": false,
-			"text": "customer",
-			"originalText": "customer",
-			"rawText": "customer",
+			"text": "customer_account",
+			"originalText": "customer_account",
+			"rawText": "customer_account",
 			"fontSize": 16,
 			"fontFamily": 3,
 			"textAlign": "left",

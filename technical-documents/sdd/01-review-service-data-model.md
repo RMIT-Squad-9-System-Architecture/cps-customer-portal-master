@@ -33,7 +33,7 @@ Assumption: three shards at Milestone 1; the routing table allows more shards wi
 
 ![Review service: data model](images/review-service-erd.excalidraw.svg)
 
-*Source: `images/review-service-erd.excalidraw.md`. Tables tagged `global (not sharded)` are in `review_routing`; tables tagged `shard: 1 | 2 | 3` exist once in every shard. `customer` (identity-service), `provider_account` and `reservation` (Provider Portal) are stubs that show only the key, outside the service boundary. `outbox_message` is a common table with the same columns in every CP service, so the diagram names it in the boundary text instead of drawing it (conventions, section 7).*
+*Source: `images/review-service-erd.excalidraw.md`. Tables tagged `global (not sharded)` are in `review_routing`; tables tagged `shard: 1 | 2 | 3` exist once in every shard. `customer_account` (identity-service, the name T15 posted on #16 on 29/11), `provider_account` and `reservation` (Provider Portal) are stubs that show only the key, outside the service boundary. `outbox_message` is a common table with the same columns in every CP service, so the diagram names it in the boundary text instead of drawing it (conventions, section 7).*
 
 ## 2. Routing database
 
@@ -191,7 +191,7 @@ flowchart TB
 | Consumes | `pms.rating.summaries.request`, `pms.rating.reviews.request` | The objects of CP-API-02 and CP-API-03 | The PMS's requests for shared providers; answers go to the matching `.response` topic with the same `correlationId` (K57) |
 | Sends and receives | `rs.booking.eligibility.request` / `.response` | `EligibilityRequest`, `ReviewEligibility` | Asks PP whether the customer may review (PP-API-10, CP-RATING-S01) |
 
-CP's internal topics carry the `cp.` prefix, and PP's SASL user has no access to them (K52; contract `00-conventions.md` section 8.1).
+CP's internal topics carry the `cp.` prefix, and PP's SASL user has no access to them (K52; contract `00-conventions.md` section 8.1). Both `cp.review.*` events are keyed by `customerId`, the key order-service reads them by (T02 section 4), so the created and archived events of one customer stay in order on one partition.
 
 Resent requests from PP or the PMS (contract 8.3, INT-U03): review-service looks up `review:answered:{correlationId}` in Redis first and, when found, sends the stored answer again without recalculating. The key expires after one hour, since resends arrive within seconds. If Redis lost the key, the resend is recalculated: rating requests only read data, so the answer is still valid, though it may include a newer review.
 

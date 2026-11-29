@@ -67,7 +67,7 @@ Pages: password reset page and Google sign-up page. Feature box: Auth Components
 | 3 | Password saved, then sign in | CP-LOGIN-S01 | |
 | 4 | A used or expired reset link | CP-LOGIN-M02 | |
 | 5 | The missing fields after a first Google sign-in | CP-REG-U01, U02 | Status View (T38) while the country list loads |
-| 6 | `POST /api/identity/sso/google/registrations`; no local password | CP-REG-U02, U03 | |
+| 6 | `POST /api/identity/sso/google/registrations`; no local password; the customer is then signed in | CP-REG-U02, U03, CP-LOGIN-U01 | |
 | 7 | A taken email or phone number | CP-REG-S02 | |
 | 8 | The Google data expired | CP-REG-U02 | |
 
@@ -100,7 +100,7 @@ Linh lives in Vietnam. Minh uses Google.
 5. Linh opens the link in the lock email, sets a new password (section 3, callouts 1 to 3) and signs in again.
 6. On the profile Linh sets a display name and a photo (section 4, callouts 2 and 3), then changes the country to Thailand, which maps to the other shard, and saves (callouts 4 and 5). A second save during the move asks Linh to wait (callout 7). CP-PROFILE-S01, M01, U01, U02.
 7. Linh signs out from the account menu (callout 1). CP-LOGIN-M03.
-8. Minh chooses Continue with Google, fills the missing fields (section 3, callouts 5 and 6) and later signs in with Google again (section 2, callout 2). CP-REG-U01, U02, CP-LOGIN-U01.
+8. Minh chooses Continue with Google, fills the missing fields (section 3, callouts 5 and 6), is signed in at once and later signs in with Google again (section 2, callout 2). CP-REG-U01, U02, CP-LOGIN-U01.
 9. While identity-service is unavailable, a password sign-in by Linh shows the unavailable message and Linh is not signed in (section 2, callout 7). CP-LOGIN-U06.
 
 ## 6. Design choices
@@ -116,7 +116,7 @@ Linh lives in Vietnam. Minh uses Google.
 
 | # | Point | Owner |
 |---|---|---|
-| 1 | Whether finishing a Google sign-up signs the customer in at once (proposal: yes). T16 section 5 does not say | Quan (T16) |
+| 1 | Closed on 30/11: finishing a Google sign-up signs the customer in at once (T16 sections 5 and 6) | Quan (T16) |
 | 2 | Auth Components and Profile Components are the proposed feature boxes of the frontend container diagram (T17), which is not drawn yet | Quan (T17) |
 | 3 | Endpoints, error codes, link lifetimes and the avatar size come from T16 and T15 and are confirmed at the review of T16 (#140) | Quan |
 | 4 | The account menu and the top bar are shared with T47, T48, T50 and T51 | Owners of the wireframes |

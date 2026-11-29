@@ -84,7 +84,7 @@ Two instances (`Identity Service x 2`). The gateway balances between them and sk
 
 ## 5. HTTP endpoints and token checks
 
-Gateway route: `/api/identity/**` (K58). The paths below are proposed for the frontend and gateway owners. "Public" means the gateway lets the request through without a session (T26 section 2.2); the limit column names the rule of T26 section 2.4.
+Gateway route: `/api/identity/**` (K58). The paths below are proposed for the frontend and gateway owners; on 29/11 the gateway owner accepted to open exactly the paths marked "Public" (open point 1). "Public" means the gateway lets the request through without a session (T26 section 2.2); the limit column names the rule of T26 section 2.4.
 
 | Method | Path | Access | Purpose | Limit |
 |---|---|---|---|---|
@@ -110,6 +110,8 @@ Gateway route: `/api/identity/**` (K58). The paths below are proposed for the fr
 | 2 | Identity Security Filter inside identity-service | Decrypts the JWE again, verifies the signature, expiry and revocation, and reads `accountId` and `role` (O2, K32) |
 | 3 | Identity logic | The `/me` paths act only on the `accountId` of the token; no path takes another account's ID from a signed-in browser |
 
+**Paths that ignore `cp_access`.** On `POST /api/identity/sessions`, the three `/api/identity/sso/google` paths and `POST /api/identity/sessions/refresh`, steps 1 and 2 do not read the access cookie, so an old cookie that no longer decrypts cannot block the request that replaces it. The Security Filter must skip it too, because the gateway forwards the cookie to the service (T26 section 2.3, step 6). The CSRF check and the rate limits still apply.
+
 **Sign-in answers (CP-LOGIN-U06).** Errors use the contract's error object. Invalid credentials and unavailability stay distinct: the gateway's breaker never counts a `4xx` answer as a failure, and counts a `5xx` answer of the service (T26 section 2.5).
 
 | Case | Answer |
@@ -119,6 +121,8 @@ Gateway route: `/api/identity/**` (K58). The paths below are proposed for the fr
 | Account locked | `423 ACCOUNT_LOCKED` with `lockedUntil` |
 | Failed-login counter or the account's database not reachable | `503 SERVICE_UNAVAILABLE`, `retryable` true; no access is granted |
 | No healthy instance, or both breakers open (from the gateway) | `503 LOGIN_UNAVAILABLE`, `retryable` true |
+
+The breaker covers only `POST /api/identity/sessions`. The Google paths keep their rate limits and the rule for an instance that is down (BE-U07), so a slow answer from Google cannot close password sign-in on a healthy instance.
 
 ## 6. Tokens and cookies
 
@@ -152,6 +156,7 @@ The token format, claim names, cookie names and lifetimes are proposals of this 
 
 - After a sign-in or refresh, the response body carries only the account ID, role and display name (K68). After the Google callback the browser is redirected to the frontend, which reads the same three values from `GET /api/identity/me`.
 - Logout writes `revoked:{jti}` with the token's remaining lifetime, revokes every refresh token of the family `sid` and clears both session cookies. It therefore does not need the refresh cookie, which the browser sends only to the refresh path.
+- A refresh refused with `401` also clears `cp_access` and `cp_refresh` (`Max-Age=0`, each with its own `Path`), because a page script cannot delete an `HttpOnly` cookie. The browser then goes on as a guest on public routes, instead of getting `401` there until the old access cookie expires. A `403`, `429` or `503` answer clears nothing, because it does not say that the session has ended.
 - The activation and reset links open a frontend page that sends `customerId` and the token with a `POST`, so a mail scanner that follows the link does not use up the token.
 
 ## 7. Kafka topics
@@ -182,7 +187,7 @@ The token format, claim names, cookie names and lifetimes are proposals of this 
 }
 ```
 
-Each message uses the contract envelope (conventions 8.2). The business change and the `outbox_message` row are committed in one transaction in the account's shard, so a stopped broker delays an email and loses none (K51). notification-service creates both topics with three partitions and reads them in the group `cp-notification` (K54, T25 section 4); it drops a redelivered `messageId` through `processed_message`. identity-service connects with its own SASL/SCRAM user over TLS, whose ACLs let it write these two topics and read none (K75, K78). It has no `processed_message`, because it consumes nothing.
+Each message uses the contract envelope (conventions 8.2). The business change and the `outbox_message` row are committed in one transaction in the account's shard, so a stopped broker delays an email and loses none (K51). notification-service creates both topics with three partitions and 24-hour retention, and reads them in the group `cp-notification` (K54, T25 section 4, open point 5); it drops a redelivered `messageId` through `processed_message`. identity-service connects with its own SASL/SCRAM user over TLS, whose ACLs let it write these two topics and read none (K75, K78). It has no `processed_message`, because it consumes nothing.
 
 ## 8. Connections to PP and external systems
 
@@ -228,6 +233,7 @@ These are the identity rows already on T27, unchanged. No Kafka broker box, and 
 | One account shard | Its accounts cannot sign in or edit; the other shard works |
 | Token Revocation Store | The gateway answers `503 AUTH_STATE_UNAVAILABLE` to signed-in requests, logout included (T26 section 2.3) |
 | Kafka | Registration and lockout still commit; the events wait in `outbox_message` and the emails arrive later |
+| Notification Service for more than 24 hours | Activation and lock emails can leave their topics before they are sent. The customer asks for a new activation link (`POST /api/identity/activations/resends`); a lock ends after 15 minutes anyway |
 | Avatar Storage | Avatar upload and display fail; everything else works |
 | Google Identity | Google sign-in is unavailable; local accounts are not affected |
 
@@ -240,19 +246,20 @@ These are the identity rows already on T27, unchanged. No Kafka broker box, and 
 | Tokens in `HttpOnly` cookies (K68) | Page scripts cannot steal a token | Needs the CSRF check at the gateway; frontend code never holds the JWE, so the evidence of CP-LOGIN-U01 is the `Set-Cookie` header and the decrypted payload |
 | 15-minute access token, revocation by `jti` | A logged-out token is rejected at once, and a stolen one is short-lived | A password reset revokes the refresh tokens, but access tokens issued before it stay valid for up to 15 minutes, because their `jti` is not stored |
 | Logout finds the session by the `sid` claim | The refresh cookie goes only to the refresh path | A logout with an expired access token needs one refresh first |
+| A refresh refused with `401` clears both session cookies | A dead session cannot keep public routes, activation or password reset answering `401` | When two tabs send the same refresh token at once, the second is treated as reuse and revokes the family (T15 section 4.3). Its `401` also removes the cookies the first one received, so the customer is signed out at once, not when that access token expires |
 | Google sign-in state in an encrypted cookie | No server session; either instance finishes the sign-in | One more cookie, with `SameSite=Lax` |
 | Avatar served through identity-service | MinIO stays private and the gateway remains the only entry | Each avatar read costs a service request |
-| Emails requested as events | Registration does not wait for, or fail with, the email provider | The link with its one-time token stays in the Kafka topic until retention removes it (open point 5) |
+| Emails requested as events | Registration does not wait for, or fail with, the email provider | The link with its one-time token stays in the Kafka topic until the 24-hour retention removes it, and an email not sent in that time can be lost (open point 5) |
 
 ## 12. Open points
 
 | # | Point | Proposed handling / owner |
 |---|---|---|
-| 1 | Public paths at the gateway (T26 open point 3) | Section 5 lists them, with `GET /api/identity/countries` added to the groups T26 names. Three more changes to ask of the gateway: (a) verify the token's signature, which T26 section 2.3 step 2 does not mention; (b) ignore `cp_access` on sign-in and refresh, because T26 checks a cookie on public routes too, and after a key change an old cookie would block both; (c) keep the Google paths outside the password sign-in breaker, so that slow answers from Google do not close password sign-in. Lam (T26) |
+| 1 | Public paths at the gateway (T26 open point 3) and three changes to its checks | Closed on 29/11: Lam (T26) accepted all on #140. The gateway opens exactly the paths section 5 marks "Public", `GET /api/identity/countries` included (RL-4); it verifies the token's signature, ignores `cp_access` on sign-in and refresh, and keeps the Google paths outside the password sign-in breaker (section 5). The T26 gateway note takes these words in a follow-up after this note is merged |
 | 2 | `email` claim for `membership.contact_email` (T09, T15 open point 5) | Proposed in section 6; Bach confirms for premium-service |
 | 3 | Lifetimes (T15 open point 3), token algorithms, claim and cookie names | Proposed in section 6; confirmed at the review of this note |
 | 4 | Endpoint paths | Confirm with the frontend (T17, wireframes T49) and the gateway (T26) |
-| 5 | Retention of `cp.account.registered` and `cp.account.locked` | Proposal: 24 hours, the longest link lifetime, set by notification-service, which creates the topics. Lam (T25, T26) |
+| 5 | Retention of `cp.account.registered` and `cp.account.locked` | Closed on 29/11: Lam (T25, T26) accepted 24 hours, the longest link lifetime, on #140. notification-service sets it when it creates the two topics (section 7). The T26 notification note takes it in the same follow-up |
 
 ## 13. Consistency check
 
@@ -264,8 +271,8 @@ Desktop document-level check on 29/11/2026 against `main` at f37c491 and contrac
 | CC-02 | Responsibility of the service and the email and SSO dependencies | Bounded-context proposal, Identity row and R6 | Matches; the email goes through notification-service, as on T27 |
 | CC-03 | No synchronous call between CP services for customer data | N1, N2, N6 | Matches: claims and the booking form |
 | CC-04 | Databases, Redis keys, bucket, shard key | T15 sections 1, 3 and 6, K66 | Matches |
-| CC-05 | Topics, keys, payload fields, creator and group | T15 section 5, T25 section 4, T26 notification note section 6, K52, K54 | Matches |
-| CC-06 | Route, public paths, cookies, CSRF, rate limits, circuit breaker | T26 sections 2.2 to 2.5, K58, K68 | Matches, apart from the changes asked in open point 1 |
+| CC-05 | Topics, keys, payload fields, creator and group | T15 section 5, T25 section 4, T26 notification note section 6, K52, K54 | Matches; the retention of open point 5 reaches the notification note in the T26 follow-up |
+| CC-06 | Route, public paths, cookies, CSRF, rate limits, circuit breaker | T26 sections 2.2 to 2.5, K58, K68 | Matches, apart from the changes accepted in open point 1, which reach the gateway note in the T26 follow-up |
 | CC-07 | Claims `accountId`, `role`, `displayName` | T03, T10 and T35 token checks, T26 rule RL-5, N1 | Matches. T15 called the claim `customerId`; it is changed in the same pull request |
 | CC-08 | No identity API or topic with PP; customer fields of a booking | Contract `02-kafka-topics.md`, PP-API-07 `customer.*`, conventions section 9 | Matches: UUID `customerId`, E.164 phone, ISO country code; an SSO email may contain a dot (EXP-PP-06) |
 

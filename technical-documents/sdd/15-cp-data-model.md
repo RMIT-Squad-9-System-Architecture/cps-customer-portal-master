@@ -89,9 +89,9 @@ K56 makes T36 check where the service models meet. Each event is compared on bot
 |---|---|---|---|
 | `cp.account.registered`, `cp.account.locked` | T15 section 5: `customerId`, `email`, `activationUrl` or `lockedUntil` and `resetUrl`, `expiresAt`; key `customerId` | T25 section 4: same fields and key | Same |
 | `cp.review.created`, `cp.review.archived` | T34 section 5: `reviewId`, `customerId`, `providerId`, plus `bookingId` on created | T02 section 4: same fields, key `customerId` | Same fields. T34 did not name the key; fixed in this PR (section 5 of T34 now says `customerId`) |
-| `cp.membership.changed` | T09 section 4: `customerId`, `tier`, `validUntil` | T02 section 4: adds `reason` and `changedAt`; T10 section 6 lists both as proposed | **Gap 1**: T09 lacks `reason` and `changedAt`, which `membership_replica` needs to drop old events (T02 open point 2) |
+| `cp.membership.changed` | T09 section 4 and T10 section 6: `customerId`, `tier`, `validUntil`, `reason`, `changedAt` (#107) | T02 section 4: same fields, key `customerId` | Same. T02 drops an event whose `changedAt` is not newer than `source_changed_at` |
 | `cp.notification.requested` | T09, T10: `recipientId`, `type`, `channel`, `email`, `premiumValidUntil`, `title`, `data` | T25 section 4: same | Same. Key is the customer ID, named `recipientId` in the payload |
-| `cp.order.confirmed`, `cp.order.cancelled` | T02 section 4: fields "as T25 proposes" | T25 section 4 | Same. T03 (PR #106) proposes a top-level `status` on `cp.order.cancelled`: **gap 2**, open until #106 merges |
+| `cp.order.confirmed`, `cp.order.cancelled` | T02 section 4 (`status` added in #136); T03 section 6 (PR #106) | T25 section 4 (`status` added in #134) | Same, including the top-level `status` of `cp.order.cancelled` |
 | Customer ID | `customer_account.customer_id UUID` | Stubs named `customer_account` in T02, T09, T25, T34 | Same after #124, #126 and #129 |
 | Provider, booking, room IDs | PP's `provider_account.provider_id`, `reservation.booking_id`, `room_listing.room_id` | `review.provider_id`, `review.booking_id`, `customer_order.provider_id`, `booking_id`, `quote_snapshot.room_id` | Same names on both sides |
 | PMS booking reference | K81: `pms_booking_id` | `customer_order.pms_booking_id` | Same after #126 (renamed from `pms_booking_ref`) |
@@ -212,9 +212,9 @@ Patterns (K41): Database per Service, Sharding with a directory, Cache-aside (Re
 
 | # | Point | Owner |
 |---|---|---|
-| 1 | Gap 1 (section 6): add `reason` and `changedAt` to `cp.membership.changed` in T09 section 4, as T10 and T02 already use | Bach (T09) |
-| 2 | Gap 2 (section 6): the top-level `status` of `cp.order.cancelled` proposed in T03; T25 and T02 follow when #106 merges | Dat (T03), Lam (T25) |
-| 3 | This file depends on #126 for `pms_booking_id` and the `customer_account` stub of T02; merge after #126 | Ngoc |
+| 1 | Closed on 29/11: T09 section 4 and T10 section 6 list `reason` and `changedAt` of `cp.membership.changed` (#107) | Bach (T09) |
+| 2 | Closed on 29/11: T25 section 4 (#134) and T02 section 4 (#136) list `status` of `cp.order.cancelled`, as T03 (#106) does | Dat (T03), Lam (T25) |
+| 3 | This file already uses T02's two renames from #126: `pms_booking_id` (K81) and the `customer_account` stub (T15). Until #126 is merged, T02's own note and ERD on `main` still say `pms_booking_ref` and draw the stub `customer` | Dat (T05, #126) |
 | 4 | After this merges, an owner who changes a service ERD copies that service again into this file and into the squad file, in the same PR (K55) | Every owner |
 | 5 | The text ids of the three title texts in #126 have 10 characters (B6 asks for 8); this file uses `cpt36ttl`, `cpt36sub`, `cpt36frm` | Dat (T05) |
 

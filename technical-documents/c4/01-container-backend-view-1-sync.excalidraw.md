@@ -110,9 +110,9 @@ Premium Service ^4e4d0840
 
 [Container: Spring Boot]
 
-Sells the yearly Premium plan, lets admins manage
-regional events, and sends Premium customers' event
-favorites to the Provider Portal. ^78c78b00
+Sells the annual Premium plan, manages regional events
+and favorites, and forwards event suggestions from the
+Provider Portal. ^78c78b00
 
 Order Service ^0359f100
 
@@ -1784,9 +1784,9 @@ A container that runs several instances is drawn as that many stacked boxes; its
 		{
 			"id": "78c78b00",
 			"type": "text",
-			"x": 1943.779,
+			"x": 1935.6215,
 			"y": 865,
-			"width": 312.442,
+			"width": 328.757,
 			"height": 130,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -1809,9 +1809,9 @@ A container that runs several instances is drawn as that many stacked boxes; its
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "\n\n\n[Container: Spring Boot]\n\nSells the yearly Premium plan, lets admins manage\nregional events, and sends Premium customers' event\nfavorites to the Provider Portal.",
-			"originalText": "\n\n\n[Container: Spring Boot]\n\nSells the yearly Premium plan, lets admins manage\nregional events, and sends Premium customers' event\nfavorites to the Provider Portal.",
-			"rawText": "\n\n\n[Container: Spring Boot]\n\nSells the yearly Premium plan, lets admins manage\nregional events, and sends Premium customers' event\nfavorites to the Provider Portal.",
+			"text": "\n\n\n[Container: Spring Boot]\n\nSells the annual Premium plan, manages regional events\nand favorites, and forwards event suggestions from the\nProvider Portal.",
+			"originalText": "\n\n\n[Container: Spring Boot]\n\nSells the annual Premium plan, manages regional events\nand favorites, and forwards event suggestions from the\nProvider Portal.",
+			"rawText": "\n\n\n[Container: Spring Boot]\n\nSells the annual Premium plan, manages regional events\nand favorites, and forwards event suggestions from the\nProvider Portal.",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",

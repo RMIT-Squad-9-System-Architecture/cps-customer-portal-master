@@ -376,7 +376,7 @@ A booking that is still waiting for PP (`PAID`, `PENDING_APPROVAL`, `CANCELLATIO
 
 | # | Point | Who confirms |
 |---|---|---|
-| 1 | `room_squad_code`, `pms_booking_id`, `PARTNER_COLLECTED`, `OUTCOME_UNKNOWN`, the results `CREATED` and `FAILED` (K81, K83) and the `pms.booking.*` topic names are provisional | Dat in the PMS contract (T66), with Squad 10 |
+| 1 | `room_squad_code`, `pms_booking_id`, `PARTNER_COLLECTED`, `OUTCOME_UNKNOWN`, the outcome `CREATE_RESOLVED` with its results `CREATED` and `FAILED` and their `failureCode` (K81, K83, K88) and the `pms.booking.*` topic names are provisional | Dat in the PMS contract (T66), with Squad 10 |
 | 2 | `membership_replica` drops old events by `changedAt`. Closed on 29/11: in the post-merge review of PR #100 (27/11), the owner of T09 and T10 confirmed that `reason` and `changedAt` are in the payload of `cp.membership.changed` (PR #107), with `changedAt` taken from the commit time of the membership row. The column keeps the name `source_changed_at` (TIMESTAMPTZ), in the role of the conventions' `source_version` (section 2.6) | Owner of T09 and T10 |
 | 3 | Payload of `cp.order.confirmed` and `cp.order.cancelled` follows the proposal in T25. Closed on 29/11: section 4 lists the same fields as T25 section 4 and T03 section 6 (PR #106), including `status` of `cp.order.cancelled`, which T25 added in PR #134 | Dat in the container description (T03), Lam (T25) |
 | 4 | The identity-service stub is `customer_account`, the name T15 posted on #16 on 29/11; check it again when the T15 PR (#127) is merged | Owner of T15 |

@@ -36,7 +36,7 @@ Every piece of evidence must be visible in a submitted diagram, the data model, 
 | ID | Evidence | Where it must appear | Status |
 |---|---|---|---|
 | EV-01 | Three Review Shard databases and one Review Routing Database | T27 backend container diagram (one cylinder per shard, O4) | In the T35 relationships table for T27; check when T27 is drawn |
-| EV-02 | "Runs 2 instances registered with Service Discovery" | T27, Review Service box (MI-2) | In the T35 box text; check when T27 is drawn |
+| EV-02 | "Runs 2 instances registered with Service Discovery" | T27, `Review Service x 2` stack of two boxes, sentence in the top box (MI-1, MI-3) | In the T35 box text; check when T27 is drawn |
 | EV-03 | API Gateway → Service Discovery "Looks up healthy instances" | T27 (`c4-rules/02`, L2 Discovery mandatory) | Mandatory arrow; check when T27 is drawn |
 | EV-04 | Review Cache (Redis) with shard lookups and rating statistics | T27 | In the T35 relationships table |
 | EV-05 | `provider_directory` (PK `provider_id`), `shard_load`, `customer_review`; shard key `provider_id` carried by every PP rating request | T36 CP data model, review-service boundary | On `main` in T34, sections 2 and 4; T36 copies it |

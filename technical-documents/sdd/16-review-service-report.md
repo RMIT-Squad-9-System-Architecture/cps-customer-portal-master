@@ -1,7 +1,7 @@
 ---
 tags: [sdd, report, review-service, milestone-1, pps]
 aliases: [Review Service Report Section, T39]
-status: draft
+status: in-review
 source: "T39 (#40); M1-D01, M1-P02; K41"
 ---
 # Review Service: report section (T39)
@@ -53,7 +53,7 @@ The Review Cache (Redis) keeps the shard of each provider, the calculated statis
 | CP-RATING-M03 statistics, counts and option percentages | Workflow 1.5, step 4; Rating Statistics in Review Components |
 | CP-RATING-U01 answer PP on the correlated response topic | Workflow 1.5 |
 | CP-RATING-U02 read only the relevant shard | `provider_directory`; workflow 1.4, step 5 and workflow 1.5, step 4 |
-| CP-BOOK-S02 "Not Reviewed" and "Past" booking groups | Workflow 1.4, step 6 |
+| CP-BOOK-S02b "Not Reviewed" and "Past" booking groups | Workflow 1.4, step 6 |
 
 ### 1.4 Workflow: a customer writes a review
 
@@ -62,9 +62,9 @@ Steps 1 and 4 follow "Component Diagram: Review Components (Headless)" and "Comp
 1. On the provider page, or under "Not Reviewed" on the Bookings page, Page renders Review Form. useReviewEligibility checks with Security that the customer is signed in. It then calls Review Submission API, which calls the eligibility endpoint through HttpUtil to the API Gateway (Make API Calls, REST over HTTPS). The browser adds the HttpOnly session cookie, so no page script handles the token.
 2. The API Gateway checks the JWE token and the Token Revocation Store. It looks up a healthy Review Service instance in Service Discovery and routes `/api/review/**` to it. Review Service checks the token again and reads the customer's ID and display name from it.
 3. Review Service asks the Provider Portal whether this customer may review this provider, on `rs.booking.eligibility.request`. The answer arrives on `rs.booking.eligibility.response` with the same `correlationId`. The form opens only when the stay has started (CP-RATING-S01).
-4. useReviewForm loads the preset options and keeps the two of each subcategory's star group. Review Form passes the star and option templates to the headless Star Rating and Option Picker. The customer scores, selects options, writes a comment, and submits. Review Submission API calls the create endpoint.
+4. useReviewForm loads the preset options and keeps the two of each subcategory's star group. Review Form passes the star and option templates to the headless Star Rating and Option Picker. The customer scores, selects options, writes a comment, and submits. Review Submission API calls the create endpoint, with the `X-XSRF-TOKEN` header that the API Gateway checks on every `POST` (K68).
 5. Review Service checks eligibility again and finds the provider's shard: first in the Review Cache, then in `provider_directory`. A provider with no row yet goes to the shard with the lowest count in `shard_load`. In one transaction on that Review Shard Database, it writes `review`, the `review_selected_option` rows and an `outbox_message` for `cp.review.created`. It then adds the `customer_review` row and updates `shard_load` in the Review Routing Database, and deletes the provider's statistics from the Review Cache.
-6. The outbox relay publishes `cp.review.created` to Order Service. Order Service adds the provider to `reviewed_provider_replica`, so the booking moves from "Not Reviewed" to "Past" (CP-BOOK-S02).
+6. The outbox relay publishes `cp.review.created` to Order Service. Order Service adds the provider to `reviewed_provider_replica`, so the booking moves from "Not Reviewed" to "Past" (CP-BOOK-S02b).
 
 Patterns. The frontend follows the lecturer's layered and headless style: the UI never calls the backend, and the hook asks an API component. Security is a Facade: the hooks ask it whether the customer is signed in and never read where the session is kept. Star Rating and Option Picker are headless components, a Bridge between logic in their hooks and the look in the templates Review Form passes in, so the shared widgets hold no review rules. In the same way, the two review lists pass a loader to the Headless List (Strategy) and an item template, and the list fixes the steps of loading and rendering (Template Method). The API Gateway pattern and the Service Discovery pattern give one entry point and a healthy instance. Directory-based sharding sends the write to one shard. The Transactional Outbox pattern makes the review and its event commit together, so Order Service never misses a review even if Kafka is down at that moment.
 
@@ -99,7 +99,7 @@ Every name used in section 1 and where it appears.
 | `provider_directory`, `shard_load`, `customer_review`, `preset_option`, `review`, `review_selected_option`, `archived_review`, `archived_review_selected_option`, `outbox_message` | T34 ERD (T36 copies it) |
 | `review:shard:*`, `review:stats:*`, `review:answered:*` | T34 section 6; T27 Review Cache description ("Shard lookups, rating statistics and answers already sent") |
 | `reviewed_provider_replica` | Order-service data model (T02), section on review events |
-| HttpOnly session cookie | K68; T37 HttpUtil description |
+| HttpOnly session cookie, `X-XSRF-TOKEN` | K68; T37 HttpUtil description; T26 infrastructure note, section 2.3 |
 
 ## 3. Patterns and where they appear
 
@@ -121,8 +121,6 @@ Every name used in section 1 and where it appears.
 | # | Point | Owner | Action |
 |---|---|---|---|
 | 1 | Frontend container names (Page, Security, HttpUtil, State Management) come from T37 until T17 is merged | Quân (T17) | Recheck section 2 when T17 merges |
-| 2 | Gateway checks (JWE, revocation, CSRF under K68) follow T35 and K68 until T26 is merged | Lam (T26) | Recheck step 2 of 1.3 when T26 merges |
-| 3 | T27 is a draft; its follow-up PR aligns the boxes with the owners' descriptions | Lam (T27) | Recheck the T27 names in section 2 after that PR |
 
 ## 🔗 Related notes
 - [[technical-documents/sdd/01-review-service-data-model|Review service data model (T34)]]

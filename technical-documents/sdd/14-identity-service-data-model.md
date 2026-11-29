@@ -95,7 +95,7 @@ The account aggregate. Every other CP service refers to it by `customer_id`, and
 
 | Key | Column | Type | Rule |
 |---|---|---|---|
-| PK | `customer_id` | `UUID` | `customerId` in the contract and in every JWE |
+| PK | `customer_id` | `UUID` | `customerId` in the contract and in Kafka events. The JWE claim `accountId` carries the same value (T16) |
 | SK,RF | `country_code` | `CHAR(2)` | Country of residence, chosen from `country_shard_map` (dashed line; it is in the global database). Contract `customer.countryCode`. Not the phone's calling code and not the accommodation's country (CP-REG-S04) |
 | | `email` | `VARCHAR(254)` | Lower case. Under 255 characters (CP-REG-M02). Unique through `login_identifier` |
 | | `phone` | `VARCHAR(16)` | E.164: `+`, calling code and fewer than 13 digits (CP-REG-M03). Same form for phone login (CP-LOGIN-S01) |
@@ -186,7 +186,7 @@ Long-lived refresh tokens for local and SSO sessions (CP-LOGIN-U02). The access 
 | Shard key | `customer_account.country_code`, the country of residence, mapped to a shard by `country_shard_map` | Kickoff decision 4 (K66, B8). Changing country can change the shard, which demonstrates the account move of CP-PROFILE-U02. A customer may live in any country (CP-REG-S04), so a table groups all countries into the two shards |
 | Shards | Two: `VN` in shard 1, `TH` in shard 2 | The two countries of Squad 9 (K44); the T27 container diagram draws two account shards |
 | Login routing, email and phone | Redis `identity:route:email:*` or `identity:route:phone:*` → `{shardId, customerId}`; on a miss, one query of `login_identifier` joined with `customer_directory`, then the cache is filled | Both identifiers reach the right shard without probing shards, including on a cache miss (CP-LOGIN-U03, U04). The mapping only selects the shard; the password is checked in the shard |
-| Routing for a request that already has a token | Redis `identity:shard:{customerId}`; on a miss, `customer_directory` by PK | Profile reads, refresh and logout carry `customerId` (JWE claim or refresh cookie) but not the shard, because the shard can change |
+| Routing for a request that already has a token | Redis `identity:shard:{customerId}`; on a miss, `customer_directory` by PK | Profile reads, refresh and logout carry the ID (`accountId` claim, or `customerId` in the refresh cookie) but not the shard, because the shard can change |
 | SSO login | `login_identifier` with `GOOGLE_SUB` | Google's `sub` never changes, unlike the email |
 | Never | Scanning both shards to find an account | CP-LOGIN-U03 |
 
@@ -215,12 +215,12 @@ If Identity Cache is unavailable, routing falls back to the directory, but login
 ### 4.3 Refresh and logout (CP-LOGIN-M03, M04, U02)
 
 - Refresh: find `refresh_token` by `token_hash` in the account's shard. If it is valid, set `rotated_at` and insert a new token in the same family. If it was already rotated or revoked, revoke the whole family and require a new login.
-- Logout: write `revoked:{jti}` to the Token Revocation Store with the access token's remaining lifetime as TTL, set `revoked_at` on the refresh token and clear the cookies (K68). The gateway and the services reject a token whose `jti` is in the store, and an expired token by its `exp` claim.
+- Logout: write `revoked:{jti}` to the Token Revocation Store with the access token's remaining lifetime as TTL, set `revoked_at` on the refresh tokens of the session, found by the `sid` claim (T16), and clear the cookies (K68). The gateway and the services reject a token whose `jti` is in the store, and an expired token by its `exp` claim.
 
 ### 4.4 Google SSO (CP-REG-U01, U02, CP-LOGIN-U01)
 
 - First sign-in: Google's `sub` is not in `login_identifier`, so its claims wait in `identity:sso:pending:{state}` while the frontend asks for the missing fields (phone, country of residence, birthday, optional passport). Then registration runs as in 4.1 with `account_type SSO`, `password_hash` null, `status ACTIVE` and an `sso_identity` row, plus the `GOOGLE_SUB` identifier. No activation email is sent, so no `cp.account.registered` is published. If the Google email is already registered, the request is rejected; linking two accounts is out of scope.
-- Later sign-ins: `GOOGLE_SUB` → shard → `sso_identity` → account. The application JWE carries the Google claims (`sub`, email, name) with `customerId` and `role` (CP-LOGIN-U01), and a refresh token with `session_type SSO` is issued.
+- Later sign-ins: `GOOGLE_SUB` → shard → `sso_identity` → account. The application JWE carries the Google claims (`sub`, email, name, under `idp`) with `accountId` and `role` (CP-LOGIN-U01), and a refresh token with `session_type SSO` is issued.
 
 ### 4.5 Profile edit and shard move (CP-PROFILE-S01, U01, U02)
 
@@ -245,7 +245,7 @@ Until step 3, login and profile reads still use the source shard, so they keep w
 | Publishes, via `outbox_message` in the shard | `cp.account.locked` | `customerId` | `customerId`, `email`, `lockedUntil`, `resetUrl` | notification-service emails the lock notice with the reset link (C1, CP-LOGIN-M02) |
 | Consumes | none | | | |
 
-No `processed_message`: identity-service consumes no topic. Replicated data held by identity-service: none. What other services take from identity-service travels in the JWE claims (`customerId`, `role`, display name; N1, N6) or is typed by the customer in the booking form (N2), so no other service keeps a copy of the account table.
+No `processed_message`: identity-service consumes no topic. Replicated data held by identity-service: none. What other services take from identity-service travels in the JWE claims (`accountId`, `role`, display name; N1, N6) or is typed by the customer in the booking form (N2), so no other service keeps a copy of the account table.
 
 ## 6. Redis keys and object storage
 
@@ -390,9 +390,9 @@ Differences from PP's account-service, for the squad model (T05): the same count
 |---|---|---|
 | 1 | Shard of countries other than `VN` and `TH` in the `country_shard_map` seed (proposal: alternate in alphabetical order) | Quan, at review |
 | 2 | Avatar standard size: 256 × 256 WebP (proposal, same as PP's logo) | Quan with the frontend owners |
-| 3 | Lifetimes: access token, refresh token 7 days, activation link 24 h, reset link 1 h (proposals) | Quan in T16 |
+| 3 | Lifetimes: access token, refresh token 7 days, activation link 24 h, reset link 1 h (proposals) | Set in T16 section 6, with a 15-minute access token; confirmed at the T16 review |
 | 4 | Stubs named `customer` in the ERDs of T02, T09, T25 and T34 become `customer_account`. Done: T25 in #124, T09 and T34 in #129 (both merged 29/11), T02 in #126 (bfd4c2b) | Closed. Dat copies the renamed ERDs into the squad model (T05) |
-| 5 | Source of premium-service's `membership.contact_email` (T09 open point): identity-service can add the `email` claim to the JWE | Quan and the T09 owner |
+| 5 | Source of premium-service's `membership.contact_email` (T09 open point): identity-service can add the `email` claim to the JWE | Proposed in T16 section 6; Bach confirms for T09 |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/04-data-model-conventions|Data model conventions of the squad]]

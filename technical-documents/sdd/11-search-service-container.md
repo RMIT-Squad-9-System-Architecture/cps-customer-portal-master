@@ -100,7 +100,7 @@ The filter is a component of search-service, not a separate container on T27. Si
 
 ## 6. Kafka topics
 
-Topic names come from the API contract (`02-kafka-topics.md`) and K64. Under contract rule 8.4 the consumer creates a topic, so search-service creates the two `rs.search.*.response` topics with 3 partitions, and PP creates the two request topics. The `pms.search.*` rows follow section 4.2 of the PMS contract (T65, pms-master PR #5, draft 0.1), which applies the same rule: the PMS creates the request topics, and search-service creates the response topics on Squad 9's broker, 3 partitions each. They stay provisional until Squad 10 agrees.
+Topic names come from the API contract (`02-kafka-topics.md`) and K64. Under contract rule 8.4 the consumer creates a topic, so search-service creates the two `rs.search.*.response` topics with 3 partitions, and PP creates the two request topics. The `pms.search.*` rows follow section 4.2 of the PMS contract (T65, draft 0.1, merged in pms-master on 30/11, [[technical-documents/external-systems/01-pms-contract-search-operations|copy in External Systems]]), which applies the same rule: the PMS creates the request topics, and search-service creates the response topics on Squad 9's broker, 3 partitions each. They stay provisional until Squad 10 agrees.
 
 | Direction | Topic | Key | Payload | Created by | Purpose |
 |---|---|---|---|---|---|
@@ -128,7 +128,7 @@ Topic names come from the API contract (`02-kafka-topics.md`) and K64. Under con
 | Provider Portal | Search providers and rooms of Squad 9 | `[Kafka over SASL, rs.search.providers.request, rs.search.rooms.request]` out; `[Kafka over SASL, rs.search.providers.response, rs.search.rooms.response]` in | `[REST over HTTPS, JSON]` to `GET {PP}/providers`, `/providers/{providerId}`, `/providers/{providerId}/rooms` and `/rooms/{roomId}`; a PP mock is allowed at Simplex (INT-S02) |
 | Provider Portal | Supported cities | `[REST over HTTPS, JSON]` to `GET {PP}/locations/cities`, at most once a day because of the 24-hour cache | Same: PP-API-01 is REST only (K17). If PP answers `503 LOCATIONS_UNAVAILABLE` (K74), search-service returns the error and asks again on the next request |
 | Provider Portal | Security and limits | Own SASL/SCRAM user over TLS with topic ACLs; CP's users together may produce at most 1 MiB per second (K75, contract `03-quality-attributes.md` section 4) | Partner key in `X-Api-Key`; PP's gateway allows CP 50 search calls per second (R-12) |
-| PMS | Cities, providers and rooms of Squad 10 | `[Kafka over SASL, pms.search.cities.request, pms.search.providers.request, pms.search.rooms.request]` out; `[Kafka over SASL, pms.search.cities.response, pms.search.providers.response, pms.search.rooms.response]` in. Names are provisional until the PMS contract (T65) is merged | None: the PMS belongs to Ultimo (BE-U09) |
+| PMS | Cities, providers and rooms of Squad 10 | `[Kafka over SASL, pms.search.cities.request, pms.search.providers.request, pms.search.rooms.request]` out; `[Kafka over SASL, pms.search.cities.response, pms.search.providers.response, pms.search.rooms.response]` in. Names are provisional until Squad 10 agrees to the PMS contract (T65) | None: the PMS belongs to Ultimo (BE-U09) |
 | External systems | None | | |
 
 ## 8. Behaviour per integration level
@@ -152,16 +152,16 @@ The container diagram shows Ultimo, so the REST search calls of Simplex and Medi
 | Search Service | Provider Portal | Searches providers and rooms `[Kafka over SASL, rs.search.providers.request, rs.search.rooms.request]` | Same |
 | Provider Portal | Search Service | Returns search results `[Kafka over SASL, rs.search.providers.response, rs.search.rooms.response]` | Same |
 | Search Service | Provider Portal | Gets supported cities `[REST over HTTPS, JSON]` | Same |
-| Search Service | PMS | Searches the partner squad's providers and rooms `[Kafka over SASL, pms.search.cities.request, pms.search.providers.request, pms.search.rooms.request]` | Same, without `pms.search.cities.request` |
-| PMS | Search Service | Returns partner-squad search results `[Kafka over SASL, pms.search.cities.response, pms.search.providers.response, pms.search.rooms.response]` | Same, without `pms.search.cities.response` |
+| Search Service | PMS | Searches the partner squad's providers and rooms `[Kafka over SASL, pms.search.cities.request, pms.search.providers.request, pms.search.rooms.request]` | Same |
+| PMS | Search Service | Returns partner-squad search results `[Kafka over SASL, pms.search.cities.response, pms.search.providers.response, pms.search.rooms.response]` | Same |
 
-Every row is already on T27 with these words, except that the two PMS arrows do not yet carry the city topics of PMS-API-01 (T65). The T27 follow-up adds them; the city list travels on the existing arrows, so no arrow is added. There is no database box for search-service and no Kafka broker box.
+Every row is on T27 with these words. The T27 follow-up (#132) added the city topics of PMS-API-01 (T65) to the two existing PMS arrows; the city list travels on those arrows, so no arrow was added. There is no database box for search-service and no Kafka broker box.
 
 ## 10. Open points
 
 | # | Point | Why it matters | Proposed handling |
 |---|---|---|---|
-| 1 | The PMS has no operation that lists Squad 10's cities | `GET /api/search/cities` needs them, and the customer picks a city before searching (CP-SEARCH-S01) | Answered by T65 (pms-master PR #5, draft 0.1): PMS-API-01 on `pms.search.cities.request` and `.response`, shaped like PP-API-01, on the existing PMS arrows (section 6). Stays open until Squad 10 agrees |
+| 1 | The PMS has no operation that lists Squad 10's cities | `GET /api/search/cities` needs them, and the customer picks a city before searching (CP-SEARCH-S01) | Answered by T65 (draft 0.1, merged in pms-master on 30/11, [[technical-documents/external-systems/01-pms-contract-search-operations\|copy in External Systems]]): PMS-API-01 on `pms.search.cities.request` and `.response`, shaped like PP-API-01, on the existing PMS arrows (section 6). Stays open until Squad 10 agrees |
 | 2 | The five paths and the `partnerSquad` field | Proposed here; the search pages have no wireframe yet | The owner of the search wireframes (T50) confirms them, and the M2 feature (T60) builds them |
 | 3 | Keys and creators of the six `pms.search.*` topics | Fixed only with Squad 10 (K62, K64) | Proposed in T65 section 4.2 and copied into section 6; Squad 10 confirms them (T65 open point 1) |
 
@@ -175,7 +175,7 @@ Every row is already on T27 with these words, except that the two PMS arrows do 
 | CC-04 | The four `rs.search.*` topics: names, keys, payloads, producer, consumer and creator | Contract `02-kafka-topics.md` rows 1 to 4, rule 8.4 | Same |
 | CC-05 | PP-API-01 by REST only, with the 503 code of K74 | Contract PP-API-01, K17, K74 | Same |
 | CC-06 | PP-API-03 and PP-API-05 reuse the two request topics with `providerId` and `roomId` | Contract `pp-provided/01-search-catalogue.md` | Same; the room path carries `providerId` for this reason |
-| CC-07 | PMS searches without dates on `pms.search.*`; the city list, keys and creators of PMS-API-01 to PMS-API-05 | K64, K70, PMS plan section 5, PMS contract sections 4.2 and 6 (T65) | T27 lacks the two city topics on its PMS arrows (section 9); names provisional |
+| CC-07 | PMS searches without dates on `pms.search.*`; the city list, keys and creators of PMS-API-01 to PMS-API-05 | K64, K70, PMS plan section 5, PMS contract sections 4.2 and 6 (T65) | Same since the T27 follow-up (#132); names provisional until Squad 10 agrees |
 | CC-08 | Gateway route `/api/search/**` | K58 | Same |
 | CC-09 | Gateway checks a session first and the Security Filter checks it again; guests allowed on `GET` | O2, K32, K68, T37 section 7 | Same |
 | CC-10 | Resend rule, own Kafka user over TLS, CP quota | Contract 8.3, INT-U03, K75, K78 | Same |

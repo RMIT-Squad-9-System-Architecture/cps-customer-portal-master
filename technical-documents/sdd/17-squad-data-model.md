@@ -99,9 +99,11 @@ T05 DoD: "Data copied from the other subsystem, such as booking snapshots or rat
 | `city_replica` | CP premium-service | PP-API-01 cities, REST | Replaced every 24 hours |
 | `event_suggestion_replica` | CP premium-service | PP-API-12 `EventSuggestion`, `rs.event.notification` | One row per favorite |
 | Search Cache (Redis) | CP search-service | PP-API-01 to PP-API-05 answers | Expiry per key (T25) |
-| `reservation_guest` | PP Booking | PP-API-07 `BookingRequest.customer` from CP | Snapshot at booking time |
+| `reservation_guest` | PP Booking | PP-API-07 `BookingRequest.customer` and `BookingRequest.membership` from CP | Snapshot at booking time |
+| `booking_quote.membership_tier`, `booking_quote.membership_valid_until` | PP Booking | PP-API-06 `QuoteRequest.membership` | Snapshot at quote time |
 | `event_favorite_schedule` | PP Event Notification | CP-API-05 `EventFavorite`, `rs.event.favorite` | Updated by a resent `ADDED` |
 | `rating_stats_result`, `review_snapshot`, `provider_rating_summary` | PP Rating | CP-API-01 to CP-API-03, `rs.rating.*` | Per answered request |
+| `rating_summary_snapshot` | PP Search | CP rating summaries, forwarded by PP Rating on `pp.rating.summary-updated` | Refreshed when PP Rating sends a new summary |
 
 In each case the team that publishes the data owns it; the copy is never written back.
 
@@ -112,7 +114,7 @@ Agreed with Team 17 on #6 (29/11). The names come from the PMS contract draft (p
 | Item | Customer Portal | Provider Portal | PMS contract |
 |---|---|---|---|
 | PMS booking reference | `customer_order.pms_booking_id VARCHAR(64) NULL`, `UK` | `reservation.pms_booking_id VARCHAR(64) NULL`, `RF,UK`; `pms_forwarded_booking.pms_booking_id`, `PK` | `pmsBookingId`, at most 64 characters, issued by Booking Relay |
-| Squad code | `quote_snapshot.room_squad_code VARCHAR(10)`: the squad that owns the room | `pms_forwarded_booking.partner_squad_code`, `partner_rating_snapshot.partner_squad_code VARCHAR(10)`: the squad that sent the request | `squadCode`, values `SQUAD-<n>`: the payload names the room's squad and the envelope names the requesting squad |
+| Squad code | `quote_snapshot.room_squad_code VARCHAR(10)`: the squad that owns the room | `pms_forwarded_booking.partner_squad_code`: the requesting squad. `partner_rating_snapshot.partner_squad_code VARCHAR(10)`: the partner squad whose customers wrote the reviews | `squadCode`, values `SQUAD-<n>`: the payload names the room's squad and the envelope names the requesting squad |
 | Payment collected by the partner squad | `payment.mode` value `PARTNER_COLLECTED` | `reservation.payment_mode` value `PARTNER_COLLECTED` | Not in `PaymentMode` of contract 1.0.0 (`SIMULATED`, `DIRECT`, `ESCROW`) |
 
 The two squad-code columns keep different names because they mean different things (#6).

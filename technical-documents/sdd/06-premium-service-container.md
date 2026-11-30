@@ -49,7 +49,7 @@ premium-service owns the Premium and Event block of CP SRS section 2.5. It:
 | Own bookings, payments for bookings or escrow | order-service (R2-A) |
 | Own reviews or rating statistics | review-service; PMS rating sharing is also review-service (K57) |
 | Own email delivery or the WebSocket connection to the browser | notification-service |
-| Store customer profiles or issue tokens | identity-service; `accountId` and `role` arrive as JWE claims (N1) |
+| Store customer profiles or issue tokens | identity-service; `accountId`, `role` and `email` arrive as JWE claims (N1, T16 section 6) |
 | Connect to the PMS | K36, K57 and K61 name search-service and order-service for CP |
 
 ## 3. Technology and data stores
@@ -93,7 +93,7 @@ Token check, following O2 in `c4-rules/01` and K32:
 | Step | Who | Check |
 |---|---|---|
 | 1 | API Gateway | Decrypts the JWE, checks expiry and revocation in `Token Revocation Store`, then routes `/api/premium/**` |
-| 2 | Premium Security Filter inside premium-service | Checks the JWE and revocation again, then reads `accountId` and `role` from the claims. Role `ADMIN` for `/api/premium/admin/**`, role `CUSTOMER` for the other paths |
+| 2 | Premium Security Filter inside premium-service | Checks the JWE and revocation again, then reads `accountId` and `role` from the claims, and `email` to keep `membership.contact_email` current (T16 section 6). Role `ADMIN` for `/api/premium/admin/**`, role `CUSTOMER` for the other paths |
 | 3 | Event logic | For `/api/premium/events/**` and `/api/premium/favorites`, reads the active-Premium state from `Premium Database` in the same request. A favorite is accepted only while Premium is active (CP-EVENT-M01) |
 
 The filter is a component on T11, not a separate container on T27. Requests authenticated with a partner API key do not reach premium-service: the Provider Portal enters CP through the gateway's partner route (`/api/v1/partner`) at Simplex and Medium, and the event flow at Ultimo runs over Kafka, as section 8 describes.
@@ -163,7 +163,7 @@ No Kafka broker box and no PMS arrow. The two group-level arrows to Service Disc
 |---|---|---|
 | 1 | The endpoint paths in section 5 are not agreed by the team | `/api/premium/**` follows K58. Confirm the paths with Lam (T26) and the frontend owners (T37, T38) before T27 is drawn |
 | 2 | Payload fields of `cp.notification.requested` | `cp.membership.changed` is settled: `customerId`, `tier` and `validUntil` come from T09, and `reason` and `changedAt` are fixed in answer to open point 2 of T02 (T09 section 4). K71 fixes `data.favoriteId` only; T10 proposes `channel = IN_APP` and omits `premiumValidUntil`, `title` and `email`. Other notification payload fields remain proposals; cross-check them with Lam (T25) during Staging |
-| 3 | Source of `membership.contact_email` | T09 left this open with the identity-service owner; the expiry email cannot be sent until it is confirmed |
+| 3 | Source of `membership.contact_email` | Closed on 30/11: Bach accepted the `email` claim proposed in T16 section 6 (#140). The filter of section 5 copies it into `membership.contact_email` on each authenticated call, so the daily expiry job reads the stored address and no lookup to identity-service is needed (CC-03) |
 | 4 | Instance count | MI-5 says to omit it; add it only if the team agrees to run more than one instance |
 
 ## 11. Consistency check
@@ -181,6 +181,7 @@ No Kafka broker box and no PMS arrow. The two group-level arrows to Service Disc
 | CC-09 | Single gateway prefix `/api/premium/**` | K58 | Same |
 | CC-10 | Database name, tables, cache key and topic key match the data model | [[technical-documents/sdd/05-premium-service-data-model\|T09]] | Same |
 | CC-11 | The withdrawal is ordered after the suggestion it cancels: the `rs.event.notification` consumer locks the favorite row, and the relay publishes `outbox_message` in `created_at` order | K71, T09 section 4 | Same |
+| CC-12 | The `email` claim exists for `membership.contact_email`, a profile edit reissues it, and other sessions lag at most 15 minutes | T16 sections 6 and 11, T03, T35 section 6 | Same; the lag is the accepted limitation of T16 section 11 |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/05-premium-service-data-model|Premium service data model (T09)]]

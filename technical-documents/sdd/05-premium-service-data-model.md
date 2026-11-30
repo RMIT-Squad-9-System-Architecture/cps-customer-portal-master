@@ -44,7 +44,7 @@ The current Premium state of one customer.
 | tier | ENUM(STANDARD, PREMIUM) | | Enum `MembershipTier`. Premium is active on a date when `tier` is `PREMIUM` and the date is not after `valid_until` | `MembershipInfo.tier` |
 | valid_from | DATE NULL | | Null while the customer is Standard | |
 | valid_until | DATE NULL | | Last day of Premium; null while Standard | `MembershipInfo.validUntil` |
-| contact_email | VARCHAR(254) | | Recipient of the expiry email. Source to be confirmed with the identity-service owner: the `email` claim of the access token, refreshed on each customer call (assumption) | |
+| contact_email | VARCHAR(254) | | Recipient of the expiry email. Source: the `email` claim of the access token, copied on each authenticated call to premium-service (T16 section 6, confirmed 30/11 on #140) | |
 | updated_at | TIMESTAMPTZ | | | |
 | version | INT | | Optimistic lock, so the expiry job and a purchase cannot overwrite each other | |
 
@@ -286,7 +286,7 @@ The row is written once with its final status, so there is no later move.
 | No second purchase while Premium is active (C4) | One simple period per customer | A customer cannot renew early |
 | `city_replica` as a table, refreshed every 24 hours | An event can only use a city PP supports, checked by a foreign key | A new PP city can take up to 24 hours to appear |
 | `providers` stored as JSONB | Same field names as the contract, no mapping | Cannot be queried by provider without a later migration |
-| `contact_email` kept in `membership` | The daily expiry job can send an email without a token | May be out of date; its source is still to be confirmed with the identity-service owner |
+| `contact_email` kept in `membership` | The daily expiry job can send an email without a token | Can lag behind a profile edit until the customer's next call to premium-service; the expiry email then goes to the last address seen. Accepted: identity-service reissues the claim after an edit (T16 section 6), and a lookup on each job run would need a token or a synchronous call (CC-03) |
 | Events list cached in Redis for 5 minutes | Repeated reads skip the database | A copy can be old until the next admin change or expiry |
 
 ## 🔗 Liên kết kiến thức

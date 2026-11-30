@@ -208,7 +208,7 @@ This is every Kafka arrow of T27 with its topics, so the diagram shows Kafka thr
 | Premium Service | Order Service | `cp.membership.changed` | T10, T03 |
 | Review Service | Order Service | `cp.review.created`, `cp.review.archived` | T35, T03 |
 
-The 21 arrows carry 46 topics: 21 `rs.*`, 8 `cp.*` and 17 `pms.*`. Two of them, `pms.search.cities.request` and `.response` (PMS-API-01, T65), are not yet on T27; the T27 follow-up adds them to the two existing PMS arrows of search-service. `rs.event.favorite.dlt` is written and read only by PP (R-09), so it has no arrow on CP's diagram.
+The 21 arrows carry 46 topics: 21 `rs.*`, 8 `cp.*` and 17 `pms.*`. Two of them, `pms.search.cities.request` and `.response` (PMS-API-01, T65), were added to the two existing PMS arrows of search-service by the T27 follow-up (#132). `rs.event.favorite.dlt` is written and read only by PP (R-09), so it has no arrow on CP's diagram.
 
 ### 5.3 ACLs of each CP user
 
@@ -243,7 +243,7 @@ What the T27 follow-up takes from this task:
 | # | Point | Why it matters | Proposed handling |
 |---|---|---|---|
 | 1 | T35 section 6 says the gateway checks a token before routing every review endpoint | T37 section 7 makes the provider's statistics and reviews public, and section 2.2 of this note opens those two `GET` routes to guests | Closed on 29/11: T35 section 6 names the two public reads (#130) |
-| 2 | The Kafka quota of the PMS user | BE-U04 covers every request that enters CP, and the PMS sends its rating requests to review-service over Kafka | Proposed in T65 section 4.4 (pms-master PR #5, draft 0.1): 5,242,880 bytes per second on Squad 9's broker, the total of PP's users, because `pms.search.*` reuses the types of PP's search answers (K64). Stays open until Squad 10 agrees |
+| 2 | The Kafka quota of the PMS user | BE-U04 covers every request that enters CP, and the PMS sends its rating requests to review-service over Kafka | Proposed in T65 section 4.4 (draft 0.1, merged in pms-master on 30/11, [[technical-documents/external-systems/01-pms-contract-search-operations\|copy in External Systems]]): 5,242,880 bytes per second on Squad 9's broker, the total of PP's users, because `pms.search.*` reuses the types of PP's search answers (K64). Stays open until Squad 10 agrees |
 | 3 | The public paths of identity-service | T16 is not written | Closed on 30/11: T16 section 5 (#140) marks ten paths "Public", and section 2.2 opens exactly those. The three changes to the checks that T16 asked for on #140 are in sections 2.3 and 2.5: the signature check, the five paths that ignore `cp_access`, and the breaker on password sign-in only |
 | 4 | Thresholds of section 2.4 and the values of section 2.5 | Chosen from the calls each page sends, not measured | Kept as configuration and measured at M2 |
 | 5 | The squad's domain behind `app-cp` and `api-cp` | The certificate, the CORS origin and the cookie domain need it | Waits for the domain owner (PP's PQ-106); K77 already asks for a DNS-01 token or a certificate for `api-cp` |
@@ -261,7 +261,7 @@ What the T27 follow-up takes from this task:
 | CC-07 | Eureka shared with PP, `cp-` names, one user per team, TLS with PP's CA | K76, K78; PP's deployment rationale D15 (V5, V7) records the same | Same |
 | CC-08 | Edge Proxy passes `api-cp` through by SNI; the gateway holds its own certificate | K77; PP's D15 (V7) | Same |
 | CC-09 | One broker, `SASL_SSL`, one user per service, 3 partitions, the consumer creates the topic | K51, K54, K75, K78, contract 8.4 | Same |
-| CC-10 | 21 Kafka arrows and 46 topics, every name in the contract, K52, K57, K64 or the PMS contract (T65) | Contract `02-kafka-topics.md`, T03, T10, T35, T65, the search and notification notes | Same, except the two city topics of T65 that the T27 follow-up adds; `pms.*` provisional |
+| CC-10 | 21 Kafka arrows and 46 topics, every name in the contract, K52, K57, K64 or the PMS contract (T65) | Contract `02-kafka-topics.md`, T03, T10, T35, T65, the search and notification notes | Same since the T27 follow-up (#132); `pms.*` provisional until Squad 10 agrees |
 | CC-11 | Two shared Redis stores and four owned by one service each | K59, BE-M08, T27 sections 7 and 8 | Same |
 | CC-12 | The public paths of identity-service and their rate limits, the signature check, the five paths that ignore `cp_access`, the breaker on password sign-in only | T16 sections 5 and 6 (#140) | Same |
 

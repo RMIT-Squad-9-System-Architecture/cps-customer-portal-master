@@ -160,7 +160,7 @@ The style is headless components (D2): modularized components plus a shared head
 | 3 | Rooms of the partner squad's cities carry image URLs in the partner squad's storage (PMS contract, T65). The drawing shows only Team 17's Provider Portal | Lam (T27, T65) |
 | 4 | Which container clears State Management when the one refresh fails. Proposal: Auth Components register a handler that HttpUtil calls, so HttpUtil does not know the store | Quan |
 | 5 | Names of Search, Booking, Premium and Notification Components are new here; the wireframes and report sections of those features use the same names | Lam (T28, T50), Dat (T06, T47), Bach (T12, T48) |
-| 6 | T37 sections 4 and 5 say only the sign-in feature writes the session. Here Auth Components save it, and Profile Components update and clear it (display name, sign-out). T37's wording should name both | Ngoc (T37), Quan |
+| 6 | Closed (#152): T37 sections 4, 5 and 7 now name Auth Components (save the session at sign-in) and Profile Components (update the display name, clear it at sign-out), and say the session comes back from `GET /api/identity/me` after a reload | Ngoc (T37), Quan |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

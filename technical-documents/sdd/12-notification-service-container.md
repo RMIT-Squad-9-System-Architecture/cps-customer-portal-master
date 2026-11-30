@@ -68,7 +68,7 @@ notification-service delivers what other services decide to send. It:
 
 One instance, so the box carries no count (MI-5). WebSocket sessions live in the memory of the instance (T25 section 5), so with one instance every push finds its session.
 
-If notification-service stops, no notification is lost. Events stay in Kafka, because the consumer commits an offset only after the row is written (contract 8.3). Open WebSockets close; the frontend reconnects through the gateway, which answers `503` while no instance is registered, and on the next connection every `PENDING` row is sent (T25 section 4). Notifications arrive late, not never.
+If notification-service stops, no notification is lost. Events stay in Kafka, because the consumer commits an offset only after the row is written (contract 8.3). Open WebSockets close; the frontend reconnects through the gateway, which answers `503` while no instance is registered, and on the next connection every `PENDING` row is sent (T25 section 4). Notifications arrive late, not never. The one exception is a stop of more than 24 hours: activation and lock emails written in that time can leave their topics before they are sent (section 6).
 
 A second instance would need a way to send a push to the instance that holds the customer's session. M1 does not design it, so this is a known limitation of the single instance.
 
@@ -112,7 +112,7 @@ Token check, following O2 in `c4-rules/01`, K32 and K68:
 
 | Step | Who | Check |
 |---|---|---|
-| 1 | API Gateway | Reads the JWE from the session cookie, decrypts it and checks expiry and revocation in `Token Revocation Store`. On `POST` it also checks the CSRF token. On the WebSocket upgrade it also checks that `Origin` is the CP frontend, because browsers do not apply CORS to WebSockets. Then it routes `/api/notification/**`, and the upgrade to `lb:ws://cp-notification-service` (infrastructure note, section 2.3) |
+| 1 | API Gateway | Reads the JWE from the session cookie, decrypts it, verifies its signature and checks expiry and revocation in `Token Revocation Store`. On `POST` it also checks the CSRF token. On the WebSocket upgrade it also checks that `Origin` is the CP frontend, because browsers do not apply CORS to WebSockets. Then it routes `/api/notification/**`, and the upgrade to `lb:ws://cp-notification-service` (infrastructure note, section 2.3) |
 | 2 | Notification Security Filter inside notification-service | Checks the JWE and its revocation again and requires role `CUSTOMER`. On the upgrade it binds the WebSocket session to the token's `accountId`, and it closes the session when that token expires; the frontend refreshes the session and reconnects, and anything that arrived meanwhile waits as `PENDING` (CP-LOGIN-M03, CP-LOGIN-U02) |
 | 3 | Notification logic | Reads, counts and marks only rows whose `customer_id` equals the caller's `accountId` |
 
@@ -132,7 +132,9 @@ notification-service consumes five CP-internal topics in the consumer group `cp-
 
 **Event names.** Each `cp.*` topic carries one event and is named after it (O3, K52): account registered, account locked, order confirmed, order cancelled. `cp.notification.requested` carries three request types in `type`: `EVENT_SUGGESTION`, `MEMBERSHIP_EXPIRED` and `EVENT_SUGGESTION_WITHDRAWN`.
 
-**Where the fields come from.** The order events follow T03 section 6 (PR #106); its peer review found them equal to T25 field for field. `cp.notification.requested` follows T10 section 6, and the withdrawal follows T10's PR #111: `recipientId` and `data.favoriteId`, no `title` and no `email`. The two account events follow T25 section 4 until the identity-service owner writes T15 and T16 (open point 1).
+**Where the fields come from.** The order events follow T03 section 6 (PR #106); its peer review found them equal to T25 field for field. `cp.notification.requested` follows T10 section 6, and the withdrawal follows T10's PR #111: `recipientId` and `data.favoriteId`, no `title` and no `email`. The two account events follow T15 section 5 and T16 section 7 (#140), which publish the same four fields each, keyed by `customerId`.
+
+**Retention of the two account topics.** notification-service creates `cp.account.registered` and `cp.account.locked` with `retention.ms` of 24 hours, the lifetime of the activation link. The reset link of the lock email lasts only 1 hour (T16 section 6), so an older message carries only dead tokens. One-time tokens then stay in as few places as possible, as with `link_url`, which T25 clears once the email is sent (T25 section 2.2). Kafka deletes whole log segments, and a segment goes only when its newest message is past the retention. With the default `segment.ms` of 7 days, a link could stay in the topic for a week, so both topics also get `segment.ms` of 1 hour. A message is then deleted about 25 hours after it was written, when its link has already expired. If notification-service is down for longer than that, these emails are not sent. The customer asks for a new activation link (`POST /api/identity/activations/resends`), and a lock ends after 15 minutes anyway (T16 section 10). The other three topics keep the broker's retention.
 
 **Delivery rules.** Before handling a message, the consumer inserts `(message_id, consumer_group)` into `processed_message` in the same transaction as the `notification` row, so a redelivered event creates nothing new (T25 section 4). There is no `outbox_message`, because the service publishes nothing. A suggestion and its withdrawal have the same key on the same topic, so they reach the same partition in the order premium-service wrote them, and a withdrawal never overtakes the suggestion it cancels (K71).
 
@@ -171,8 +173,8 @@ Every row is already on T27 with these words, so T27 needs no change for notific
 
 | # | Point | Why it matters | Proposed handling |
 |---|---|---|---|
-| 1 | Payload of `cp.account.registered` and `cp.account.locked` | identity-service's data model (T15, merged in #127) publishes both events in its section 5 with the fields of section 6 above, keyed by `customerId`. Its container description (T16) is not written yet | T16 repeats the same fields; T36 checks the seam in Staging (K56) |
-| 2 | The four paths and the WebSocket message | Proposed here; the bell has no wireframe yet | The owner of the notification wireframes (T50) and the frontend container diagram (T17) confirm them |
+| 1 | Payload of `cp.account.registered` and `cp.account.locked` | identity-service's data model (T15, merged in #127) publishes both events in its section 5 with the fields of section 6 above, keyed by `customerId`. Its container description (T16) is not written yet | Closed on 30/11: T16 section 7 (#140) publishes both events with the same four fields and the key `customerId`, and sets the 24-hour retention of section 6. T36 still checks the seam in Staging (K56) |
+| 2 | The four paths and the WebSocket message | Proposed here; the bell has no wireframe yet | Closed on 30/11: T50 section 4 (#150) uses the four paths and the WebSocket message as written here, and T17 (#145) draws the bell as Notification Components with its own WebSocket |
 | 3 | `status` is missing from T25's topic row for `cp.order.cancelled` | T25 section 6 and T03 section 6 both have it (peer review of PR #106, point 5) | Closed on 29/11: T25 section 4 lists `status` (#134), and so does T02 section 4 (#136) |
 | 4 | `EVENT_SUGGESTION_WITHDRAWN` is not yet on `main` in T10 | This note follows T10's open PR #111 | Cross-checked again in Staging after #111 is merged |
 
@@ -184,7 +186,7 @@ Every row is already on T27 with these words, so T27 needs no change for notific
 | CC-02 | One notification-service for every channel; the frontend opens one WebSocket | Bounded-context proposal R4-A | Same |
 | CC-03 | Every field arrives in the event; no call to another service | N7, T25 section 2.2 | Same |
 | CC-04 | Own database `notification_db`, not sharded, no Redis | T25 sections 1, 3 and 5, BE-U03 | Same |
-| CC-05 | Five topics with their producers, keys, consumer group, creator and 3 partitions | T25 section 4, T03 section 6, T10 section 6, K52, K54 | Same; the account events wait for T16 |
+| CC-05 | Five topics with their producers, keys, consumer group, creator and 3 partitions; 24-hour retention on the two account topics | T25 section 4, T03 section 6, T10 section 6, T15 section 5, T16 section 7, K52, K54 | Same |
 | CC-06 | Withdrawal on the same topic and key as the suggestion | K71, T10 PR #111 | Same |
 | CC-07 | Inbox for offline customers; a suggestion is dropped when Premium has ended | C6, CP-EVENT-U02, T25 section 4 | Same |
 | CC-08 | Gateway route and the WebSocket arrows | K58, `c4-rules/02` section 2.1 | Same |

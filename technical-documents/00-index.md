@@ -19,6 +19,7 @@ aliases: [Technical Documents, Technical Updates]
 | 04 | [[technical-documents/devops/00-index\|DevOps]] | Registry biến/cấu hình kiểm soát build và deploy |
 | 05 | [[technical-documents/external-systems/00-index\|External Systems]] | Tích hợp và phụ thuộc hệ thống bên ngoài |
 | 06 | [[technical-documents/sdd/00-index\|SDD]] | Software Design Description và tài liệu thiết kế |
+| 07 | [[technical-documents/wireframes/00-index\|Wireframes]] | Wireframe low-fidelity của các màn hình CP (T47 đến T51) |
 
 ## 🔗 Liên kết kiến thức
 - [[design-rationales/00-index|Design Rationales]]

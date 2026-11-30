@@ -31,9 +31,9 @@ Scope (ARCH-D02, K92): Show the internal structure of premium-service and every 
 | API Gateway | `[Container: Spring Cloud Gateway]` | Single entry: routes requests to healthy instances and answers 503 when none is available, rate limits, first token check, circuit breaker for login | Above the Premium Service boundary | BE-U05 |
 | Order Service | `[Container: Spring Boot]` | Quotes and books rooms through the Provider Portal or the PMS, pays them into escrow and tracks booking outcomes | Right of the Premium Service boundary | N3 |
 | Notification Service | `[Container: Spring Boot]` | Sends emails and real-time in-app notifications, and keeps them in an inbox for customers who are offline | Below the Premium Service boundary, under Outbox Relay | CP-EVENT-U02, CP-SUB-S02 |
-| Provider Portal | `[Partner system]` | Team 17 subsystem | Right, outside Backend | CP-EVENT-U01, CP-EVENT-M02, CP-EVENT-U02, PP-API-01 |
-| PayPal | `[Software System]` | Sandbox payment system | Bottom row, outside Backend | CP-SUB-S01 |
-| Premium Database | `[Container: PostgreSQL Database]` | Stores memberships, purchases, regional events, favorites, suggestions, supported-city copy, `outbox_message` and `processed_message` | Bottom row, outside Backend | BE-U03, CP SRS 2.5 |
+| Provider Portal | `[Partner system]` | Team 17 subsystem: providers, rooms, availability, bookings, escrow release and refund, event suggestions. | Right, outside Backend | CP-EVENT-U01, CP-EVENT-M02, CP-EVENT-U02, PP-API-01 |
+| PayPal | `[Software System]` | Sandbox payments: Premium purchases and escrow booking payments. | Bottom row, outside Backend | CP-SUB-S01 |
+| Premium Database | `[Container: PostgreSQL Database]` | Memberships, Premium purchases, regional events, favorites, suggestions. | Bottom row, outside Backend | BE-U03, CP SRS 2.5 |
 | Premium Cache | `[Container: Redis]` | Published event list, 5 minutes | Bottom row, next to Premium Database | BE-M08 |
 | Token Revocation Store | `[Container: Redis]` | Dedicated store of revoked tokens, checked on every signed-in request | Left column, outside Backend, as on T27 | CP-LOGIN-M04 |
 
@@ -94,13 +94,10 @@ Scope (ARCH-D02, K92): Show the internal structure of premium-service and every 
 | Event Service | Event Repository | Checks/records consumed message IDs; loads/saves event, city, favorite and suggestion data | CP-EVENT-S01, CP-EVENT-M01, CP-EVENT-U02 |
 | Membership Service | Membership Repository | Loads and saves memberships and purchase attempts | CP-SUB-S01, CP-SUB-S02 |
 | Event Service | Premium Cache | Reads/Writes the published event list | BE-M08 |
-| Event Service | Premium Model | Uses the Model | M1-D01 |
-| Membership Service | Premium Model | Uses the Model | M1-D01 |
-| Event Repository | Premium Model | Maps rows | M1-D01, BE-M02 |
-| Membership Repository | Premium Model | Maps rows | M1-D01, BE-M02 |
-| Event Repository | Premium Database | Reads/writes `regional_event`, `city_replica`, `event_favorite`, `event_suggestion_replica` and `processed_message` | BE-U03, CP-EVENT-S01, CP-EVENT-U02 |
-| Membership Repository | Premium Database | Reads/writes `membership` and `premium_purchase` | BE-U03, CP-SUB-S01, CP-SUB-S02 |
-| Outbox Repository | Premium Database | Reads/writes `outbox_message` | BE-U03, CP-EVENT-U01, N3 |
+| `service/` group | Premium Model | Uses the Model, maps rows | M1-D01, BE-M02 |
+| Event Repository | Premium Database | Reads/Writes `regional_event`, `city_replica`, `event_favorite`, `event_suggestion_replica` and `processed_message` | BE-U03, CP-EVENT-S01, CP-EVENT-U02 |
+| Membership Repository | Premium Database | Reads/Writes `membership` and `premium_purchase` | BE-U03, CP-SUB-S01, CP-SUB-S02 |
+| Outbox Repository | Premium Database | Reads/Writes `outbox_message` | BE-U03, CP-EVENT-U01, N3 |
 | Event Service | Partner Interface | Implements | CP-EVENT-U01, CP-EVENT-U02 |
 | Event Service | Partner DTO In | Uses DTOs | CP-EVENT-U02, PP-API-01 |
 | Event Service | Partner DTO Out | Uses DTOs | CP-EVENT-U01, CP-EVENT-M02 |
@@ -118,7 +115,7 @@ Scope (ARCH-D02, K92): Show the internal structure of premium-service and every 
 | PayPal Client | PayPal | Creates and captures Premium payments `[REST over HTTPS, JSON]` | CP-SUB-S01 |
 | Expiry Job | Membership Service | Ends expired plans | CP-SUB-S02 |
 
-The four arrows from Event Service and Membership Service to the `Internal API` group follow the backend component template (`c4-rules/02`, section 2.2): one "Implements" arrow and one "Uses DTOs" arrow per service. The `partner/` group keeps arrows to its single elements, because the group also holds Suggestion Listener and City Client.
+The four arrows from Event Service and Membership Service to the `Internal API` group follow the backend component template (`c4-rules/02`, section 2.2): one "Implements" arrow and one "Uses DTOs" arrow per service. One group arrow from `service/` to Premium Model, "Uses the Model, maps rows", replaces four arrows, as on T04: the services use the Model and the repositories map rows to it, and the lecturer's group sentences in the legend say how to read it. The neighbour boxes use the T27 text word for word, and the table names are on the three repository arrows to Premium Database. The `partner/` group keeps arrows to its single elements, because the group also holds Suggestion Listener and City Client.
 
 The `partner/` group sits inside `External API [Component Group]`, the part of the API that other services and the partner use, apart from the Internal API that only the frontend uses. The parent `API` group of the lecturer's template is not drawn (K92). The three arrows of Outbox Relay leave from its bottom edge and run under both group labels.
 

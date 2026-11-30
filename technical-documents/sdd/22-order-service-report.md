@@ -9,7 +9,7 @@ source: "T06 (#7); M1-D01, M1-P02; K36, K41, K63, K67"
 > [!abstract] Scope
 > The order-service section of the Milestone 1 report: checkout and booking. It gives the service's responsibility and main entities (M1-D01), then traces the checkout and booking of a Squad 9 room across the frontend, the API Gateway, Order Service, the Order Database, PayPal and the Provider Portal (M1-P02). Two shorter workflows follow: a Squad 10 room booked through the PMS (K36, K63), and the booking list with a cancellation. Each workflow names the patterns it applies (K41). Every name in the text is taken from a diagram or the data model; section 2 shows where.
 
-**Navigation:** ⬆ [[technical-documents/sdd/00-index|SDD]] · Issue: cps-customer-portal-master#7 · Sources: [[technical-documents/sdd/09-order-service-data-model|T02]] · [[technical-documents/sdd/10-order-service-container|T03]] · [[technical-documents/c4/01-container-backend|T27]] · T04 (#142) · T17 (#145)
+**Navigation:** ⬆ [[technical-documents/sdd/00-index|SDD]] · Issue: cps-customer-portal-master#7 · Sources: [[technical-documents/sdd/09-order-service-data-model|T02]] · [[technical-documents/sdd/10-order-service-container|T03]] · [[technical-documents/c4/01-container-backend|T27]] · T04 (#142) · [[technical-documents/c4/02-container-frontend|T17]]
 
 ## Contents
 1. Report text (responsibility, entities, feature coverage, three workflows)
@@ -73,16 +73,16 @@ Order Service books a room of the partner squad with the same components as in 1
 
 1. The customer picks a city of the partner squad, and Search Service finds its rooms through the PMS. For the quote, Booking Saga sees `room_squad_code` `SQUAD-10` and has Partner Requester send `pms.booking.quote.request` to the PMS. The quote carries no Premium discount, because the PMS has none.
 2. Checkout and payment run as in 1.4, steps 4 and 5, but the payment mode is `PARTNER_COLLECTED`: Order Service captures the money into Squad 9's platform account and keeps it there (`CAPTURED`), with no escrow.
-3. Outbox Relay sends `pms.booking.create.request` to the PMS, which relays it to Squad 10's Provider Portal. The answer arrives on `pms.booking.create.response`, and the order becomes `PENDING_APPROVAL`. If Squad 10 does not answer in time, the PMS answers `OUTCOME_UNKNOWN`: Booking Saga keeps the order `PAID` and neither resends nor refunds. Every create ends with one `CREATE_RESOLVED` outcome on `pms.booking.outcome`, `CREATED` or `FAILED`, and Booking Saga applies whichever of the answer and the outcome comes first.
+3. Outbox Relay sends `pms.booking.create.request` to the PMS, which relays it to Squad 10's Provider Portal. The answer arrives on `pms.booking.create.response`, and the order becomes `PENDING_APPROVAL`. If Squad 10's Provider Portal does not answer within 7 seconds, the PMS answers `OUTCOME_UNKNOWN`: Booking Saga keeps the order `PAID` and neither resends nor refunds. Every create ends with one `CREATE_RESOLVED` outcome on `pms.booking.outcome`, `CREATED` or `FAILED`, and Booking Saga applies the first definitive result, from the answer or the outcome; `OUTCOME_UNKNOWN` is not one.
 4. Squad 10's receptionist approves, and the PMS sends `BOOKING_CONFIRMED` on `pms.booking.outcome`; the order becomes `CONFIRMED` and the email goes out as in 1.4, step 7.
-5. If Squad 10 rejects or cancels the booking, or the result is `FAILED`, Booking Saga refunds the payment through PayPal Client itself, because Squad 10 holds no escrow. There is no status lookup through the PMS, so Booking Status Client is not used; Order Service waits for `pms.booking.outcome`. Squad 10's provider is paid by the two squads outside the system.
+5. If Squad 10 rejects or cancels the booking, or the result is `FAILED`, Booking Saga refunds the payment through PayPal Client itself, because Squad 10 holds no escrow. A cancellation response, `BOOKING_CANCELLED` and `CREATE_RESOLVED` with `FAILED` can all arrive for the same order: Booking Saga refunds on the first message that ends the order and keeps that terminal state, so it issues at most one refund per order (K83, K88). There is no status lookup through the PMS, so Booking Status Client is not used; Order Service waits for `pms.booking.outcome`. Squad 10's provider is paid by the two squads outside the system.
 
-Patterns. The same Saga, Transactional Outbox and request and reply over Kafka as in 1.4. Booking Saga routes each message by the content of the quote, `room_squad_code` (a content-based router), so one `partner/` group of components serves the Provider Portal and the PMS. Applying the first of the create answer and `CREATE_RESOLVED` and ignoring the other is the idempotent consumer pattern again.
+Patterns. The same Saga, Transactional Outbox and request and reply over Kafka as in 1.4. Booking Saga routes each message by the content of the quote, `room_squad_code` (a content-based router), so one `partner/` group of components serves the Provider Portal and the PMS. Applying the first of the create answer and `CREATE_RESOLVED` and ignoring the other is the idempotent consumer pattern again, and so is the one refund per order in step 5: a later message finds the order already `CANCELLED` or `REJECTED` and changes neither the status nor the payment.
 
 ### 1.6 Workflow: booking list and cancellation
 
-1. On the Bookings page, Booking Components call `GET /api/order/orders`; Order Dispatcher routes it to Booking Controller, and Booking Service reads the customer's orders through Order Repository. Booking Service splits them with `customer_order.status`, `check_out` and `reviewed_provider_replica`: Pending and Active (`PAID`, `PENDING_APPROVAL`, `CANCELLATION_REQUESTED`, or `CONFIRMED` until check-out), Not Reviewed and Past (`CONFIRMED` after check-out, without and with a review), and cancelled or rejected orders in their own tab (CP-BOOK-S02b).
-2. The customer cancels a booking before its check-in day: Booking Components call `POST /api/order/orders/{orderId}/cancellation`. Booking Saga sets `CANCELLATION_REQUESTED` and saves `rs.booking.cancel.request` through Outbox Repository; Outbox Relay sends it. The Provider Portal cancels the booking and refunds the escrow, and reports the result on `rs.booking.cancel.response` and `rs.booking.outcome`, where the refund arrives as `ESCROW_REFUND` in `funds_movement`.
+1. On the Bookings page, Booking Components call `GET /api/order/orders`; Order Dispatcher routes it to Booking Controller, and Booking Service reads the customer's orders through Order Repository. Booking Service splits them with `customer_order.status`, `check_out` and `reviewed_provider_replica`: Pending and Active (`PAID`, `PENDING_APPROVAL`, `CANCELLATION_REQUESTED`, or `CONFIRMED` until check-out), Not Reviewed and Past (`CONFIRMED` after check-out, without and with a review), and Cancelled (separate tab) for `CANCELLED` and `REJECTED` orders (CP-BOOK-S02b; T02 section 8.3).
+2. The customer cancels a booking before its check-in day: Booking Components call `POST /api/order/orders/{orderId}/cancellation`. Booking Saga sets `CANCELLATION_REQUESTED` and saves `rs.booking.cancel.request` through Outbox Repository; Outbox Relay sends it. The Provider Portal cancels the booking and refunds the escrow, and reports the result on `rs.booking.cancel.response` and `rs.booking.outcome`, where the refund arrives as `ESCROW_REFUND` in `funds_movement`. For a Squad 10 room Booking Saga saves `pms.booking.cancel.request` instead; the result arrives on `pms.booking.cancel.response` or `pms.booking.outcome`, and Booking Saga refunds its own capture through PayPal Client, at most once, as in 1.5, step 5.
 3. A cancellation by the receptionist arrives as `BOOKING_CANCELLED` on `rs.booking.outcome`. Booking Saga sets `CANCELLED` and saves `cp.order.cancelled`; Notification Service pushes it over the WebSocket that Notification Components opened, so the customer sees it at once (CP-MONEY-M02b).
 
 Patterns. The booking list reads only local tables: the review copy (`reviewed_provider_replica`) is event-carried state transfer, so the list works while Review Service is down. The cancellation uses the Transactional Outbox, and the receptionist's cancellation reaches the browser through publish and subscribe on `cp.order.cancelled`.
@@ -93,18 +93,18 @@ Every name used in section 1 and where it appears.
 
 | Name | Where it appears |
 |---|---|
-| Search Components, Booking Components, Notification Components, Page, Browser Router, Security, State Management, HttpUtil, Backend, PayPal; Make API Calls (REST over HTTPS); "Redirects the browser to approve payments" | T17 frontend container diagram (#145) |
+| Search Components, Booking Components, Notification Components, Page, Browser Router, Security, State Management, HttpUtil, Backend, PayPal; Make API Calls (REST over HTTPS); "Redirects the browser to approve payments" | T17 frontend container diagram (merged in #145) |
 | API Gateway, Service Discovery, Token Revocation Store, Order Service, Order Database, Search Service, Notification Service, Email Provider, Provider Portal, PMS, PayPal; "Authorizes, captures and refunds booking payments"; Routes `/api/order/**` | T27 boxes and arrows |
 | Order Security Filter, Order Dispatcher, Checkout Controller, Booking Controller, Internal Interface, Partner Interface, Partner Requester, Partner Listener, Booking Status Client, PayPal Client, Booking Service, Booking Saga, Order Repository, Outbox Repository, Outbox Relay; `partner/` | T04 component diagram (#142) |
 | `rs.booking.quote.request` and `.response`, `rs.booking.create.request` and `.response`, `rs.booking.cancel.request` and `.response`, `rs.booking.outcome`, `cp.order.confirmed`, `cp.order.cancelled`, `cp.membership.changed`, `cp.review.created`, `cp.review.archived` | T27 and T04 arrow labels; T02 section 4; contract `02-kafka-topics.md` |
-| `pms.booking.quote.request`, `pms.booking.create.request` and `.response`, `pms.booking.outcome` | T27 and T04 PMS arrows (provisional, T66) |
+| `pms.booking.quote.request`, `pms.booking.create.request` and `.response`, `pms.booking.cancel.request` and `.response`, `pms.booking.outcome` | T27 and T04 PMS arrows (provisional, T66) |
 | `quote_snapshot`, `customer_order`, `payment`, `funds_movement`, `booking_outcome`, `membership_replica`, `reviewed_provider_replica`, `outbox_message`, `processed_message`, and the columns `quote_id`, `room_squad_code`, `membership_tier`, `booking_id`, `pms_booking_ref`, `check_out`, `failure_message`, `outcome_id` | T02 ERD and section 2 |
 | `PAYMENT_PENDING`, `PAYMENT_FAILED`, `PAID`, `PENDING_APPROVAL`, `CONFIRMED`, `CANCELLATION_REQUESTED`, `CANCELLED`, `REJECTED`; `CAPTURED_HELD`, `CAPTURED`; `ESCROW`, `PARTNER_COLLECTED`; `ESCROW_RELEASE`, `ESCROW_REFUND` | T02 enums (section 2) and state machines (section 8.1) |
 | `NOT_ENOUGH_ROOMS`, `BOOKING_CONFIRMED`, `BOOKING_CANCELLED`, `FUNDS_UPDATED` | Contract 1.0.0 (`pp-provided/02-booking-payment.md`, `01-shared-types.md`); T02 `booking_outcome.type` |
-| `OUTCOME_UNKNOWN`, `CREATE_RESOLVED`, `CREATED`, `FAILED` | T02 section 8.1 (PR #146 for `CREATE_RESOLVED`); PMS contract part 2 (T66, `pms-master` PR #6) |
+| `OUTCOME_UNKNOWN`, `CREATE_RESOLVED`, `CREATED`, `FAILED` | T02 section 8.1 (`CREATE_RESOLVED` merged in #146); PMS contract part 2 (T66, `pms-master` PR #6) |
 | `POST /api/order/quotes`, `POST /api/order/orders`, `POST /api/order/orders/{orderId}/capture`, `GET /api/order/orders`, `POST /api/order/orders/{orderId}/cancellation` | T03 section 5; T04 Dispatcher labels |
 | `GET {PP}/bookings/{bookingId}` | Contract PP-API-09; T04 Booking Status Client arrow |
-| Pending and Active, Not Reviewed, Past | CP-BOOK-S02b; T02 section 8.3 |
+| Pending and Active, Not Reviewed, Past, Cancelled (separate tab) | CP-BOOK-S02b; T02 section 8.3 |
 | HttpOnly session cookie, CSRF header | T17 HttpUtil description; K68 |
 
 ## 3. Patterns and where they appear
@@ -115,9 +115,9 @@ Every name used in section 1 and where it appears.
 | API Gateway, Service Discovery | 1.4, step 2 | T27 |
 | Layered backend with dependency inversion | 1.4, steps 2 and 6 | T04 (controllers → Internal Interface; Partner Listener → Partner Interface) |
 | Request and reply over Kafka with correlation ID | 1.4, step 3; 1.5, step 1 | T04 Partner Requester; T27 Kafka arrows |
-| Saga with a compensating refund | 1.4, steps 5 and 6; 1.5, step 5 | T04 Booking Saga and PayPal Client; T02 state machines |
+| Saga with a compensating refund | 1.4, steps 5 and 6; 1.5, step 5; 1.6, step 2 | T04 Booking Saga and PayPal Client; T02 state machines |
 | Transactional Outbox | 1.4, steps 5 to 7; 1.6, step 2 | T04 Outbox Repository and Outbox Relay; T02 `outbox_message`; T27 Order Database |
-| Idempotency key and idempotent consumer | 1.4, steps 6 and 7; 1.5, step 3 | T02 `customer_order.order_id`, `booking_outcome.outcome_id`, `processed_message` |
+| Idempotency key and idempotent consumer | 1.4, steps 6 and 7; 1.5, steps 3 and 5 | T02 `customer_order.order_id`, `booking_outcome.outcome_id`, `processed_message` |
 | Event-carried state transfer | 1.4, step 3; 1.6, step 1 | T02 `membership_replica`, `reviewed_provider_replica`; T27 `cp.membership.changed`, `cp.review.*` |
 | Gateway client | 1.4, steps 5 and 8 | T04 PayPal Client, Booking Status Client |
 | Content-based router | 1.5, step 1 | T04 one `partner/` group for PP and PMS; T02 `room_squad_code` |
@@ -129,10 +129,11 @@ Every name used in section 1 and where it appears.
 | # | Point | Owner | Action |
 |---|---|---|---|
 | 1 | Component names come from T04, which is in review (#142) | Dat, reviewer Bach | If the review renames a component, rename it here and in section 2 |
-| 2 | Frontend names come from T17, which is in review (#145) | Quân (T17) | Recheck step 1 of 1.4 and section 2 when T17 merges |
+| 2 | Frontend names come from T17, which is in review (#145) | Quân (T17) | Closed on 1/12: T17 merged in #145, and every T17 name in 1.4 step 1 and section 2 is on the merged diagram (Bach's review on #148) |
 | 3 | `pms.*` topics, `PARTNER_COLLECTED`, `OUTCOME_UNKNOWN` and `CREATE_RESOLVED` are provisional | Dat (T66), with Squad 10 | Recheck 1.5 when the PMS contract is merged |
 | 4 | Customer endpoint paths are proposed in T03 section 5, not yet agreed with the frontend | Dat, Quân | Recheck the paths in 1.4 and 1.6 when the frontend calls are fixed (T03 open point 1) |
 | 5 | Contract 1.0.0 is not merged (contract PR #3) | Lam (T24) | Recheck topic and error names when it merges |
+| 6 | `CREATE_RESOLVED` (1.5, steps 3 and 5) is in T02 only through PR #146 | Dat (T02) | Closed on 30/11: #146 merged, and T02 section 8.1 on `main` names `CREATE_RESOLVED` and the one refund per order |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/09-order-service-data-model|Order service data model (T02)]]
@@ -140,4 +141,4 @@ Every name used in section 1 and where it appears.
 - [[technical-documents/c4/01-container-backend|Backend container diagram (T27)]]
 - [[technical-documents/sdd/16-review-service-report|Review service report section (T39), the model for this note]]
 - [[technical-documents/c4/08-sequence-checkout-booking|Sequence diagram: checkout and booking]]
-- [[design-rationales/01-decisions-log|Decisions Log (K36, K41, K47, K48, K63, K67, K81, K88)]]
+- [[design-rationales/01-decisions-log|Decisions Log (K36, K41, K47, K48, K63, K67, K81, K83, K88)]]

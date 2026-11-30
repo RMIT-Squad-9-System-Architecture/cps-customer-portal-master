@@ -46,40 +46,40 @@ One PostgreSQL database, `Premium Database`, holds every table, because Premium 
 
 | Requirement | Where it is covered |
 |---|---|
-| CP-SUB-S01 purchase through the sandbox, Premium only after payment | Workflow 1.4, steps 1 to 6; `premium_purchase.status`; `membership.tier` changes only in the capture transaction |
-| CP-SUB-S02 annual period that ends at expiry | Workflow 1.4, step 7; `membership.valid_from`, `valid_until`; `Expiry Job`; `cp.notification.requested` with `MEMBERSHIP_EXPIRED` |
-| CP-EVENT-S01 admin manages events, content only for Premium | Section 1.5, last paragraph; `regional_event`; `Event Admin Controller`; `city_replica` |
+| CP-SUB-S01 purchase through the sandbox, Premium only after payment | Workflow 1.4, steps 1 to 5; `premium_purchase.status`; `membership.tier` changes only in the capture transaction |
+| CP-SUB-S02 annual period that ends at expiry | Workflow 1.4, step 6; `membership.valid_from`, `valid_until`; `Expiry Job`; `cp.notification.requested` with `MEMBERSHIP_EXPIRED` |
+| CP-EVENT-S01 admin manages events, content only for Premium | Section 1.5, "Admin event management"; `regional_event`; `Event Admin Controller`; `city_replica` |
 | CP-EVENT-M01 favorite individual events, saved | Workflow 1.5, steps 1 and 2; `event_favorite`, partial unique index |
 | CP-EVENT-M02 event and city to PP, two providers back | Workflow 1.5, steps 3 to 5; `rs.event.favorite`, `rs.event.notification`; `event_suggestion_replica.providers` |
 | CP-EVENT-M03 real-time notification with the event, its city, the providers and the search link | Workflow 1.5, step 6; `cp.notification.requested`; `Notification Components` |
-| CP-EVENT-U01 Kafka message on a favorite, Kafka answer from PP | Workflow 1.5, steps 3 and 4, and the date-change resend in the last paragraph |
+| CP-EVENT-U01 Kafka message on a favorite, Kafka answer from PP | Workflow 1.5, steps 3 and 4, and the date-change resend in "Admin event management" |
 | CP-EVENT-U02 dedicated consumer, only eligible active Premium customers who favorited | Workflow 1.5, step 5; `Suggestion Listener`; `processed_message`; `DROPPED` |
 | CP-EVENT-U03 immediate or 60-day notification (bonus in Milestone 1) | Workflow 1.5, step 4 |
 
 ### 1.4 Workflow: buying Premium
 
-Steps 1 and 5 follow the frontend container diagram and the backend container diagram. Steps 2 to 4 and 6 to 7 follow the Premium Service component diagram and the data model.
+Steps 1 and 4 follow the frontend container diagram and the backend container diagram. Steps 2, 3, 5 and 6 follow the Premium Service component diagram and the data model.
 
 1. The customer opens the Premium page. `Page` renders `Premium Components`, which read the session through `Security` and `State Management` and send every request through `HttpUtil`. The token stays in an HttpOnly cookie, so no page script handles it.
 2. `HttpUtil` calls `POST /api/premium/purchases` on the backend. The API Gateway decrypts the JWE, checks expiry and revocation in the `Token Revocation Store`, and finds a healthy instance through `Service Discovery` before it routes `/api/premium/**` (API Gateway pattern). `Premium Security Filter` checks the same token again and enforces the `CUSTOMER` role; `Premium Dispatcher` routes the call through `Membership Controller` and `Internal Interface` to `Membership Service`.
 3. Membership Service refuses a second purchase while the current plan is still active. Otherwise `PayPal Client`, an Adapter over PayPal Orders v2 from the shared `payment-client` library, creates a PayPal order for USD 100.00, and Membership Service writes a `premium_purchase` row in `CREATED`.
-4. `Premium Components` redirect the browser to `PayPal`, where the customer approves the payment. The app then calls `POST /api/premium/purchases/{purchaseId}/capture`. If PayPal declines, the row becomes `FAILED` with PayPal's message in `failure_message`, and `membership` is not touched (CP-SUB-S01).
-5. When the capture succeeds, one transaction on `Premium Database` marks the purchase `CAPTURED` with its period, sets `membership` to `PREMIUM` with `valid_until` as the last day of that period, and writes `cp.membership.changed` to `outbox_message` (Transactional Outbox). `Outbox Relay` publishes it; Order Service stores it in `membership_replica`, and its next quote copies the tier and `validUntil` into `quote_snapshot`, so the Provider Portal applies the Premium discount.
+4. `Premium Components` redirect the browser to `PayPal`, where the customer approves the payment, and the purchase becomes `APPROVED`. The app then calls `POST /api/premium/purchases/{purchaseId}/capture`. If the capture fails, the row becomes `FAILED` with PayPal's message in `failure_message`, and `membership` is not touched (CP-SUB-S01).
+5. When the capture succeeds, one transaction on `Premium Database` marks the purchase `CAPTURED` with its period, sets `membership` to `PREMIUM` with `valid_until` as the last day of that period, and writes `cp.membership.changed` to `outbox_message` (Transactional Outbox). `Outbox Relay` publishes it; Order Service stores it in `membership_replica`, and its next quote request sends the tier and `validUntil` to the Provider Portal, which applies the Premium discount; `quote_snapshot` keeps them.
 6. Every day, `Expiry Job` asks Membership Service to end the plans whose period has passed. The service changes the membership and writes `cp.membership.changed` with reason `EXPIRED` and a `cp.notification.requested` of type `MEMBERSHIP_EXPIRED` on channel `EMAIL` to the same outbox table, in the same transaction (CP-SUB-S02). Notification Service sends the email.
 
 ### 1.5 Workflow: favoriting an event and receiving the suggestion
 
-Steps 1 follow the frontend container diagram, the backend container diagram and the Premium Service component diagram. Step 2 follows the component diagram and the data model. Steps 3 to 6 follow the Kafka arrows between the Provider Portal and Premium Service, the transaction that consumes the suggestion, and the Premium Cache.
+Step 1 follows the frontend container diagram, the backend container diagram, the Premium Service component diagram and the Premium Cache. Step 2 follows the component diagram and the data model. Steps 3 to 6 follow the Kafka arrows between the Provider Portal and Premium Service and the transaction that consumes the suggestion. Step 7 follows the K71 row of the Decisions Log and section 5 of the backend container diagram note. `EVENT_SUGGESTION_WITHDRAWN` and the row lock in step 5 come from PR #111 (T10 K71 withdrawal), which is still open (open point 5).
 
 1. An active Premium customer opens the events page. `Page` renders `Premium Components`; `HttpUtil` calls `GET /api/premium/events` through the API Gateway. `Premium Security Filter` checks the token, and `Event Controller` asks Event Service. The list is read cache-aside: `Premium Cache` first and `regional_event` only on a miss, and it holds published events for 5 minutes.
 2. The customer clicks the heart of Hung King's Temple Festival, held in Viet Tri, whose city is `VN-PTO` in `city_replica`. Event Service asks `Membership Service` whether Premium is active, loads the event through `Event Repository`, and in one transaction saves the `event_favorite` as `ACTIVE` with `favorited_at` and an `EventFavorite` message in `outbox_message` (CP-EVENT-M01). A partial unique index allows only one `ACTIVE` favorite per customer and event.
 3. `Outbox Relay` publishes the message on `rs.event.favorite`, keyed by `eventId`, with the envelope `correlationId` equal to the opaque `favoriteId` (CP-EVENT-U01). It carries the event, its city and the search link, never the customer's identity.
 4. The Provider Portal stores the favorite and generates the suggestion: immediately if the event is ongoing or starts within 60 days, otherwise at the 60-day mark before the start date, in the event city's time zone (CP-EVENT-U03, a bonus in Milestone 1; PP owns the schedule). It publishes `EventSuggestion` on `rs.event.notification`.
-5. `Suggestion Listener`, the dedicated consumer of `rs.event.notification`, records the envelope `messageId` in `processed_message` so a repeat is skipped, locks the favorite row and calls `Partner Interface`, which Event Service implements. Event Service checks again that the favorite is `ACTIVE` and Premium is still active (CP-EVENT-U02). If both hold, it saves the suggestion in `event_suggestion_replica` as `FORWARDED` and writes `cp.notification.requested` of type `EVENT_SUGGESTION` on `IN_APP`, with the up-to-two providers, the city search link and `premiumValidUntil`. If not, it saves the row as `DROPPED` and sends nothing.
+5. `Suggestion Listener`, the dedicated consumer of `rs.event.notification`, calls `Partner Interface`, which Event Service implements. Event Service records the envelope `messageId` in `processed_message` through `Event Repository`, so a repeat is skipped, reads the favorite with a row lock, and checks again that the favorite is `ACTIVE` and Premium is still active (CP-EVENT-U02). If both hold, it saves the suggestion in `event_suggestion_replica` as `FORWARDED` and writes `cp.notification.requested` of type `EVENT_SUGGESTION` on `IN_APP`, with the up-to-two providers, the city search link and `premiumValidUntil`. If not, it saves the row as `DROPPED` and sends nothing.
 6. `Outbox Relay` publishes the request. Notification Service pushes the notification over the WebSocket `Notification Components` opened through the gateway, or keeps it in the inbox until the customer connects, and shows the event, its city, the two providers and the link to the city search (CP-EVENT-M03). `premiumValidUntil` lets it drop a suggestion whose Premium has expired by display time.
 7. If the customer removes the favorite while the suggestion waits, `DELETE /api/premium/events/{eventId}/favorite` marks `event_favorite` as `REMOVED` and writes two messages in the same transaction: `rs.event.favorite` with action `REMOVED`, and `cp.notification.requested` of type `EVENT_SUGGESTION_WITHDRAWN`. Notification Service drops the matching waiting suggestion, and a suggestion that arrives after the removal is saved as `DROPPED` (K71).
 
-Admins use a separate area of the frontend. `Event Admin Controller` takes the requests under `/api/premium/admin/**` after `Premium Security Filter` has checked the `ADMIN` role, and Event Service saves `regional_event` through `Event Repository`. The city must exist in `city_replica`, which `City Client` refreshes from `GET {PP}/locations/cities` once every 24 hours, so an event can only use a city the Provider Portal supports. Creating, editing, archiving or restoring an event deletes `premium:events:published`, and changing an event's dates writes `ADDED` again on `rs.event.favorite` for every active favorite, so PP recomputes the publication time.
+**Admin event management.** Admins use a separate area of the frontend. `Event Admin Controller` takes the requests under `/api/premium/admin/**` after `Premium Security Filter` has checked the `ADMIN` role, and Event Service saves `regional_event` through `Event Repository`. The city must exist in `city_replica`, which `City Client` refreshes from `GET {PP}/locations/cities` once every 24 hours, so an event can only use a city the Provider Portal supports. Creating, editing, archiving or restoring an event deletes `premium:events:published`, and changing an event's dates writes `ADDED` again on `rs.event.favorite` for every active favorite, so PP recomputes the publication time.
 
 **Integration levels.** The backend container diagram draws the designed level, Ultimo, where the favorite and the suggestion travel on `rs.event.favorite` and `rs.event.notification`. At Simplex the favorite is `POST {PP}/event-suggestions` over REST and the suggestion comes back in the `200` response. At Medium the call is answered with `202 Accepted` and the suggestion arrives as a STOMP message matched by `favoriteId`; a missed one is fetched with `GET {PP}/event-suggestions/{favoriteId}`, which returns `SUGGESTION_NOT_READY` until PP has generated it.
 
@@ -96,10 +96,13 @@ Every name used in section 1 and where it appears.
 | `membership`, `premium_purchase`, `regional_event`, `city_replica`, `event_favorite`, `event_suggestion_replica`, `outbox_message`, `processed_message`; every column named above | T09 ERD and section 2 |
 | `premium:events:published` | T09 section 5; T27 Premium Cache box |
 | `rs.event.favorite`, `rs.event.notification`, `cp.membership.changed`, `cp.notification.requested` | T27 arrow labels; T09 section 4; T10 section 6 |
+| Values of the columns and payloads above: `CREATED`, `APPROVED`, `CAPTURED`, `FAILED`, `ACTIVE`, `REMOVED`, `FORWARDED`, `DROPPED`, `EXPIRED`, `EVENT_SUGGESTION`, `MEMBERSHIP_EXPIRED`, `IN_APP`, `EMAIL` | T09 sections 2, 4 and 8.1 |
+| `payment-client`, `PayPal Orders v2` | T10 section 3; label of `PayPal Client` on T11 |
+| `GET {PP}/locations/cities` | T09 section 2.4; T10 section 7 |
+| `POST {PP}/event-suggestions`, `GET {PP}/event-suggestions/{favoriteId}` | T10 section 8 |
 | `EventFavorite`, `EventSuggestion`, `favoriteId`, `premiumValidUntil`, `SUGGESTION_NOT_READY`, `202 Accepted` | Contract 1.0.0, as mapped in T09 section 6 and described in T10 section 8 |
 | `membership_replica`, `quote_snapshot` | Order Service data model (T02), sections 2.6 and 4 |
-| Load-balancing and routing words "API Gateway", "Service Discovery" | T27, group arrows |
-| K71 withdrawal | T27 section 5; T09 section 4 |
+| K71 withdrawal, `EVENT_SUGGESTION_WITHDRAWN`, row lock on `event_favorite` | K71 row of the Decisions Log; T27 section 5; PR #111 (open) for `EVENT_SUGGESTION_WITHDRAWN` and the lock; see open point 5 |
 
 ## 3. Patterns and where they appear
 
@@ -125,6 +128,7 @@ Every name used in section 1 and where it appears.
 | 2 | The `/api/premium/**` paths are still proposals | T10 open point 1 | Confirm with the gateway owner and the frontend owners before the report is assembled |
 | 3 | Figure and section numbers | Lam (T30) | Renumber when the report is assembled; this note cites diagrams by name |
 | 4 | No instance count on the Premium Service box (MI-5) | Team | If the team runs two instances, add the competing-consumer wording to section 3 |
+| 5 | `EVENT_SUGGESTION_WITHDRAWN` and the row lock come from PR #111, which is not merged | Bach (T10) | Recheck step 5 and step 7 of 1.5 after #111 merges |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/05-premium-service-data-model|Premium service data model (T09)]]

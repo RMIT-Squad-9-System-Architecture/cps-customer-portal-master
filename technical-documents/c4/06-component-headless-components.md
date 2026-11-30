@@ -148,8 +148,8 @@ The review rules stay in T37: `useReviewForm` picks the two options of the curre
 
 | # | Point | Owner | Status |
 |---|---|---|---|
-| 1 | T17 shows which two common UI elements and which two business components use headless components (FE-U01); T37 and T38 propose Star Rating and Option Picker, and the two review lists sharing Headless List | Quân (T17) | Open |
-| 2 | Container names `Headless Components`, `Review Components` and `Reusable` must match T17 | Quân (T17) | Open |
+| 1 | T17 shows which two common UI elements and which two business components use headless components (FE-U01); T37 and T38 propose Star Rating and Option Picker, and the two review lists sharing Headless List | Quân (T17) | Closed (T17 section 3 takes this pair) |
+| 2 | Container names `Headless Components`, `Review Components` and `Reusable` must match T17 | Quân (T17) | Closed (T17 uses the same names) |
 
 ## 6. Consistency check
 

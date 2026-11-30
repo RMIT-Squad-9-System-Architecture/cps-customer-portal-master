@@ -145,7 +145,7 @@ The eight endpoints are the official list in T35 section 5 (K58). The gateway ro
 | Review Module to Headless Components | Data coupling | Loaders, templates, options and limits are passed in |
 | API components to HttpUtil and URL Config | Data coupling | |
 | Page to Review Form | Control coupling, mild (accepted) | Passing a review or not decides whether the form edits or creates, so the parameter acts as a flag. Accepted to keep one form for both (DRY): `useReviewForm` sends `PUT` when the review has a `reviewId` and `POST` otherwise, and the UI only changes the button text |
-| Security to State Management | Common coupling (accepted, contained) | The signed-in session is one global structure. Only Security reads it in this diagram and only the sign-in feature (outside this diagram) writes it, so no review component depends on its shape |
+| Security to State Management | Common coupling (accepted, contained) | The signed-in session is one global structure. Only Security reads it in this diagram. Outside this diagram, Auth Components save it at sign-in and Profile Components update the display name and clear it at sign-out (T17), so no review component depends on its shape |
 | Inside each chain | Sequential cohesion | The output of the UI is the input of the hook, and the output of the hook is the input of the API component |
 | Write Review (two hooks, one API component) | Sequential and procedural cohesion | Eligibility opens the form and the form saves the review: the steps of one task |
 | Provider Reviews | Communicational cohesion | All its parts work on the review data of one `providerId` |
@@ -179,7 +179,7 @@ The lecturer's template links feature hooks to `State Management` when they shar
 - Review data in the store would add common coupling between Write Review and My Reviews: two modules changing one global structure, so a change in one can break the other.
 - A store entry with nothing to share goes against YAGNI and KISS.
 
-`State Management` is still common coupling for the session: one global structure that several features read. The design accepts it, because the whole frontend needs the same signed-in customer, and contains it: the sign-in feature (outside this diagram) is the only writer, Security is the only reader here, and the review hooks reach the session only through Security. How the session survives a reload belongs to the frontend container diagram (T17), so this diagram does not draw a storage box.
+`State Management` is still common coupling for the session: one global structure that several features read. The design accepts it, because the whole frontend needs the same signed-in customer, and contains it: only Auth Components (sign-in) and Profile Components (display name, sign-out) write it, both outside this diagram (T17); Security is the only reader here, and the review hooks reach the session only through Security. How the session survives a reload belongs to the frontend container diagram (T17), so this diagram does not draw a storage box.
 
 ## 6. Error handling
 
@@ -197,7 +197,7 @@ The backend creates the token and makes every security decision. identity-servic
 | Review comments cannot run scripts (XSS) | Review Card, My Review Card | Comments (up to 1,000 words, written by customers) are rendered as React text, never as HTML |
 | Where the browser keeps the token | F1, accepted in K68 | identity-service sets the tokens as `HttpOnly`, `Secure`, `SameSite=Strict` cookies, so no page script can read them, and the gateway checks a CSRF token on `POST`, `PUT` and `DELETE`. HttpUtil sends requests with credentials and never reads a token; its description in the drawing says the browser adds the session cookie |
 
-The JWE is encrypted with a key only the backend holds, so the frontend cannot read its claims. The customer's id, role and display name come from the login response and are kept in State Management.
+The JWE is encrypted with a key only the backend holds, so the frontend cannot read its claims. The customer's id, role and display name come from the login response, or from `GET /api/identity/me` after a reload (T17), and are kept in State Management.
 
 Why the hooks ask Security instead of reading State Management: Security is a facade over the signed-in session. If the session data moves, only Security changes; the review hooks do not (dependency inversion, low coupling).
 

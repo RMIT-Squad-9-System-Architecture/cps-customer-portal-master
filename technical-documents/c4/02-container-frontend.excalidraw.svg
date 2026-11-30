@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2260 2111" width="2260" height="2111">
+<rect x="0" y="0" width="2260" height="2111" fill="#ffffff"/>
+<ellipse cx="355" cy="95" rx="35" ry="35" fill="#08427b" stroke="#073b6f" stroke-width="1.5"/>
+<rect x="230" y="128" width="250" height="124.5" rx="31.13" fill="#08427b" stroke="#073b6f" stroke-width="1.5"/>
+<ellipse cx="865" cy="95" rx="35" ry="35" fill="#08427b" stroke="#073b6f" stroke-width="1.5"/>
+<rect x="740" y="128" width="250" height="107" rx="26.75" fill="#08427b" stroke="#073b6f" stroke-width="1.5"/>
+<rect x="10" y="390" width="2240" height="1450" rx="32" fill="none" stroke="#666666" stroke-width="1"/>
+<rect x="490" y="480" width="240" height="110" rx="27.5" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="950" y="480" width="240" height="110" rx="27.5" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="1630" y="480" width="260" height="110" rx="27.5" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="90" y="720" width="230" height="130" rx="32" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="510" y="720" width="260" height="130" rx="32" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="930" y="720" width="270" height="130" rx="32" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="50" y="970" width="2160" height="320" rx="32" fill="none" stroke="#666666" stroke-width="1" stroke-dasharray="8 9"/>
+<rect x="130" y="1010" width="240" height="175" rx="32" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="430" y="1010" width="240" height="175" rx="32" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="730" y="1010" width="240" height="175" rx="32" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="1030" y="1010" width="260" height="175" rx="32" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="1350" y="1010" width="240" height="175" rx="32" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="1650" y="1010" width="240" height="175" rx="32" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="1930" y="1010" width="240" height="175" rx="32" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="90" y="1440" width="360" height="175" rx="32" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="1110" y="1440" width="280" height="220" rx="32" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="1770" y="1440" width="240" height="120" rx="30" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="40" y="1670" width="190" height="90" rx="22.5" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="370" y="1670" width="240" height="110" rx="27.5" fill="#438dd5" stroke="#3c7fc0" stroke-width="1"/>
+<rect x="970" y="1910" width="340" height="120" rx="30" fill="#1168bd" stroke="#0b4884" stroke-width="1"/>
+<rect x="1430" y="1910" width="320" height="120" rx="30" fill="#1168bd" stroke="#0b4884" stroke-width="1"/>
+<rect x="1900" y="1910" width="300" height="120" rx="30" fill="#999999" stroke="#8a8a8a" stroke-width="1"/>
+<rect x="10" y="1880" width="600" height="220.5" rx="32" fill="none" stroke="#999999" stroke-width="1"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#1e1e1e" text-anchor="start"><tspan x="10" y="37.16">Container Diagram: Frontend (Headless)</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="355" y="157.4">Customer</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="355" y="178.58">[Person]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="355" y="203.58">Searches, books and pays for</tspan><tspan x="355" y="221.08">rooms, writes reviews, buys</tspan><tspan x="355" y="238.58">Premium</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="865" y="157.4">Admin</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="865" y="178.58">[Person]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="865" y="203.58">Admin staff who create and manage</tspan><tspan x="865" y="221.08">regional events</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#444444" text-anchor="start"><tspan x="22" y="1808.58">Frontend</tspan><tspan x="22" y="1826.08">[Software System]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="610" y="509.4">Main</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="610" y="530.58">[Container: React]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="610" y="555.58">Root component of the app</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="1070" y="509.4">Browser Router</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1070" y="530.58">[Container: React Router]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1070" y="555.58">Routes and authorizes page</tspan><tspan x="1070" y="573.08">access</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="1760" y="509.4">Page</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1760" y="530.58">[Container: React]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1760" y="555.58">Pages that compose feature</tspan><tspan x="1760" y="573.08">components</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="205" y="749.4">Security</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="205" y="770.58">[Container: React]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="205" y="795.58">Guards pages by sign-in and</tspan><tspan x="205" y="813.08">role; tells who is signed in</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="640" y="749.4">State Management</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="640" y="770.58">[Container: Redux]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="640" y="795.58">Holds the signed-in session:</tspan><tspan x="640" y="813.08">customer ID, role and display name</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="1065" y="749.4">Layout</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1065" y="770.58">[Container: React]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1065" y="795.58">Page templates, navbar and footer</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#444444" text-anchor="start"><tspan x="62" y="1258.58">Components</tspan><tspan x="62" y="1276.08">[Container Group]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="250" y="1039.4">Review Components</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="250" y="1060.58">[Container: React]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="250" y="1085.58">Provider reviews, review form and</tspan><tspan x="250" y="1103.08">my reviews; its two review lists</tspan><tspan x="250" y="1120.58">share headless logic</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="550" y="1039.4">Auth Components</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="550" y="1060.58">[Container: React]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="550" y="1085.58">Sign-up, activation, local and</tspan><tspan x="550" y="1103.08">Google sign-in, password reset;</tspan><tspan x="550" y="1120.58">restores the session</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="850" y="1039.4">Profile Components</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="850" y="1060.58">[Container: React]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="850" y="1085.58">Own profile, avatar, account menu</tspan><tspan x="850" y="1103.08">and sign-out</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="1160" y="1039.4">Notification Components</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1160" y="1060.58">[Container: React]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1160" y="1085.58">Notification bell and inbox; shows</tspan><tspan x="1160" y="1103.08">real-time pushes and reconnects</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="1470" y="1039.4">Booking Components</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1470" y="1060.58">[Container: React]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1470" y="1085.58">Checkout, payment approval,</tspan><tspan x="1470" y="1103.08">booking list and cancellation</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="1770" y="1039.4">Premium Components</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1770" y="1060.58">[Container: React]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1770" y="1085.58">Premium purchase, events and</tspan><tspan x="1770" y="1103.08">favorites; event management for</tspan><tspan x="1770" y="1120.58">admins</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="2050" y="1039.4">Search Components</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="2050" y="1060.58">[Container: React]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="2050" y="1085.58">Room search, filters, results and</tspan><tspan x="2050" y="1103.08">room details</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="270" y="1469.4">Headless Components</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="270" y="1490.58">[Container: React]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="270" y="1515.58">Shared logic and templates with no business</tspan><tspan x="270" y="1533.08">concepts. Headless List serves Provider Review List</tspan><tspan x="270" y="1550.58">and My Review List; Star Rating and Option Picker</tspan><tspan x="270" y="1568.08">serve Review Form; Status View shows loading and</tspan><tspan x="270" y="1585.58">errors</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="1250" y="1469.4">HttpUtil</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1250" y="1490.58">[Container: Axios]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1250" y="1515.58">Send REST requests and store</tspan><tspan x="1250" y="1533.08">responses from the backend, with the</tspan><tspan x="1250" y="1550.58">HttpOnly session cookie and the CSRF</tspan><tspan x="1250" y="1568.08">header; gets the CSRF cookie at</tspan><tspan x="1250" y="1585.58">start-up; refreshes an expired session</tspan><tspan x="1250" y="1603.08">once; turns HTTP errors into one error</tspan><tspan x="1250" y="1620.58">shape</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="1890" y="1469.4">URL Config</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1890" y="1490.58">[Container: React]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1890" y="1515.58">Global Configuration of Backend</tspan><tspan x="1890" y="1533.08">URL</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="135" y="1699.4">Assets</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="135" y="1720.58">[Container: Static Files]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="135" y="1745.58">Images, icons, fonts</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="490" y="1699.4">Reusable</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="490" y="1720.58">[Container: React]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="490" y="1745.58">Atomic UI elements used by</tspan><tspan x="490" y="1763.08">components of pages</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="1140" y="1939.4">Backend</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1140" y="1960.58">[Software System]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1140" y="1985.58">Customer Portal microservices behind the API</tspan><tspan x="1140" y="2003.08">Gateway</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="1590" y="1939.4">PayPal</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1590" y="1960.58">[Software System]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="1590" y="1985.58">Sandbox page where the customer approves a</tspan><tspan x="1590" y="2003.08">payment</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="2050" y="1939.4">Provider Portal</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="2050" y="1960.58">[Partner system]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="2050" y="1985.58">Team 17 subsystem; its object storage</tspan><tspan x="2050" y="2003.08">serves the public room images</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e1e1e" text-anchor="start"><tspan x="26" y="1907.58">Legend</tspan><tspan x="26" y="1925.08">Dark blue figure: Person.</tspan><tspan x="26" y="1942.58">Blue box: Container, a part of the React frontend; its technology is in brackets.</tspan><tspan x="26" y="1960.08">Dark blue box: Software System. Grey box: Partner system.</tspan><tspan x="26" y="1977.58">A Partner system is the subsystem of the other team in the squad.</tspan><tspan x="26" y="1995.08">Solid frame: Software System boundary. Dashed frame: group.</tspan><tspan x="26" y="2012.58">Arrows without a protocol are in-process: React rendering, props and function calls.</tspan><tspan x="26" y="2030.08">When we draw an arrow connects to a group, the 'from' container has a relationship to</tspan><tspan x="26" y="2047.58">ALL inner group elements.</tspan><tspan x="26" y="2065.08">When we draw an arrow connects a group to an element, ALL elements in the group has</tspan><tspan x="26" y="2082.58">a relationship the connected element.</tspan></text>
+<polyline points="440,252.5 440,340 550,340 550,480" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="556.68,463.28 550,480 543.32,463.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="790,235 790,340 670,340 670,480" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="676.68,463.28 670,480 663.32,463.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="730,535 950,535" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="933.28,528.32 950,535 933.28,541.68" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="700,480 700,435 1760,435 1760,480" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1766.68,463.28 1760,480 1753.32,463.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1000,590 1000,660 205,660 205,720" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="211.68,703.28 205,720 198.32,703.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1110,590 1110,720" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1116.68,703.28 1110,720 1103.32,703.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="320,785 510,785" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="493.28,778.32 510,785 493.28,791.68" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="210,1010 210,850" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="203.32,866.72 210,850 216.68,866.72" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="490,535 465,535 465,650 45,650 45,935 460,935 460,1010" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="466.68,993.28 460,1010 453.32,993.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="595,1010 595,850" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="588.32,866.72 595,850 601.68,866.72" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="750,1010 750,850" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="743.32,866.72 750,850 756.68,866.72" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="945,850 945,1010" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="951.68,993.28 945,1010 938.32,993.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1160,850 1160,1010" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1166.68,993.28 1160,1010 1153.32,993.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1760,590 1760,970" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1766.68,953.28 1760,970 1753.32,953.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="195,1185 195,1440" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="201.68,1423.28 195,1440 188.32,1423.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="320,1440 320,1185" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="313.32,1201.72 320,1185 326.68,1201.72" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="410,1615 410,1670" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="416.68,1653.28 410,1670 403.32,1653.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="550,1290 550,1670" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="556.68,1653.28 550,1670 543.32,1653.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="370,1720 230,1720" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="246.72,1726.68 230,1720 246.72,1713.32" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="650,1185 650,1970 970,1970" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="953.28,1963.32 970,1970 953.28,1976.68" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1290,1290 1290,1440" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1296.68,1423.28 1290,1440 1283.32,1423.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1890,1290 1890,1440" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1896.68,1423.28 1890,1440 1883.32,1423.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1070,1185 1070,1910" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1076.68,1893.28 1070,1910 1063.32,1893.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1240,1660 1240,1910" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1246.68,1893.28 1240,1910 1233.32,1893.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1485,1185 1485,1910" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1491.68,1893.28 1485,1910 1478.32,1893.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1670,1185 1670,1910" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="1676.68,1893.28 1670,1910 1663.32,1893.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="2090,1185 2090,1910" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="2096.68,1893.28 2090,1910 2083.32,1893.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<rect x="370" y="277.75" width="140" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="440" y="291.36">Searches, books, pays</tspan><tspan x="440" y="307.61">and reviews [HTTPS]</tspan></text>
+<rect x="715" y="277.75" width="150" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="790" y="291.36">Creates and manages</tspan><tspan x="790" y="307.61">regional events [HTTPS]</tspan></text>
+<rect x="792" y="525.88" width="96" height="18.25" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="840" y="539.49">Sets up routing</tspan></text>
+<rect x="1372" y="425.88" width="156" height="18.25" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1450" y="439.49">Renders the current page</tspan></text>
+<rect x="286" y="650.88" width="128" height="18.25" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="350" y="664.49">Checks page access</tspan></text>
+<rect x="1030.5" y="645.88" width="159" height="18.25" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1110" y="659.49">Wraps pages in the layout</tspan></text>
+<rect x="360.5" y="767.75" width="109" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="415" y="781.36">Reads the</tspan><tspan x="415" y="797.61">signed-in session</tspan></text>
+<rect x="144.5" y="870.75" width="131" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="210" y="884.36">Checks that the</tspan><tspan x="210" y="900.61">customer is signed in</tspan></text>
+<rect x="275" y="917.75" width="130" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="340" y="931.36">Restores the session</tspan><tspan x="340" y="947.61">at start-up</tspan></text>
+<rect x="540.5" y="872.75" width="109" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="595" y="886.36">Saves the</tspan><tspan x="595" y="902.61">signed-in session</tspan></text>
+<rect x="693.5" y="912.75" width="113" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="750" y="926.36">Updates and</tspan><tspan x="750" y="942.61">clears the session</tspan></text>
+<rect x="900" y="877.75" width="90" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="945" y="891.36">Renders the</tspan><tspan x="945" y="907.61">account menu</tspan></text>
+<rect x="1113" y="877.75" width="94" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1160" y="891.36">Renders the</tspan><tspan x="1160" y="907.61">notification bell</tspan></text>
+<rect x="1672" y="780.88" width="176" height="18.25" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1760" y="794.49">Renders feature components</tspan></text>
+<rect x="144.5" y="1309.63" width="101" height="50.75" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="195" y="1323.24">Passes loaders,</tspan><tspan x="195" y="1339.49">templates</tspan><tspan x="195" y="1355.74">and options</tspan></text>
+<rect x="261" y="1369.63" width="118" height="50.75" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="320" y="1383.24">Renders each item</tspan><tspan x="320" y="1399.49">with the passed</tspan><tspan x="320" y="1415.74">template</tspan></text>
+<rect x="333.5" y="1632.88" width="153" height="18.25" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="410" y="1646.49">Uses atomic UI elements</tspan></text>
+<rect x="510" y="1372.75" width="80" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="550" y="1386.36">Uses atomic</tspan><tspan x="550" y="1402.61">UI elements</tspan></text>
+<rect x="255.5" y="1702.75" width="89" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="300" y="1716.36">Loads images</tspan><tspan x="300" y="1732.61">and icons</tspan></text>
+<rect x="600" y="1512.75" width="100" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="650" y="1526.36">Starts Google</tspan><tspan x="650" y="1542.61">sign-in [HTTPS]</tspan></text>
+<rect x="1248" y="1347.75" width="84" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1290" y="1361.36">Sends REST</tspan><tspan x="1290" y="1377.61">requests</tspan></text>
+<rect x="1826" y="1355.88" width="128" height="18.25" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1890" y="1369.49">Reads backend URL</tspan></text>
+<rect x="1003" y="1744.63" width="134" height="50.75" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1070" y="1758.24">Opens the notification</tspan><tspan x="1070" y="1774.49">channel</tspan><tspan x="1070" y="1790.74">[WebSocket, JSON]</tspan></text>
+<rect x="1191.5" y="1714.63" width="97" height="50.75" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1240" y="1728.24">Make API Calls</tspan><tspan x="1240" y="1744.49">[REST over</tspan><tspan x="1240" y="1760.74">HTTPS, JSON]</tspan></text>
+<rect x="1427.5" y="1556.5" width="115" height="67" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1485" y="1570.11">Redirects the</tspan><tspan x="1485" y="1586.36">browser to</tspan><tspan x="1485" y="1602.61">approve payments</tspan><tspan x="1485" y="1618.86">[HTTPS]</tspan></text>
+<rect x="1612.5" y="1656.5" width="115" height="67" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1670" y="1670.11">Redirects the</tspan><tspan x="1670" y="1686.36">browser to</tspan><tspan x="1670" y="1702.61">approve payments</tspan><tspan x="1670" y="1718.86">[HTTPS]</tspan></text>
+<rect x="2038" y="1702.75" width="104" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="2090" y="1716.36">Loads room</tspan><tspan x="2090" y="1732.61">images [HTTPS]</tspan></text>
+</svg>

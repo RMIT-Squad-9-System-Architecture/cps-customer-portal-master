@@ -13,9 +13,10 @@ aliases: [Wireframes]
 
 | # | Tài liệu | Nội dung |
 |---|---|---|
+| 03 | [[technical-documents/wireframes/03-identity-wireframes\|Registration, sign-in and profile]] | T49: đăng ký và kích hoạt, đăng nhập và các trạng thái lỗi, đặt lại mật khẩu, hoàn tất đăng ký Google, profile |
 | 05 | [[technical-documents/wireframes/05-reviews-wireframes\|Reviews]] | T51: viết review, My reviews và xoá review, review của một provider |
 
-Số 01 đến 04 dành cho T47 (checkout và booking list), T48 (Premium và events), T49 (registration, login, profile), T50 (search, provider page, notifications).
+Số 01, 02 và 04 dành cho T47 (checkout và booking list), T48 (Premium và events), T50 (search, provider page, notifications).
 
 ## 🔗 Liên kết kiến thức
 - [[design-rationales/frontend-design-rationales/01-ui-styles-rationale|UI style rationale]]

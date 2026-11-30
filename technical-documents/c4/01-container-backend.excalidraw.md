@@ -79,7 +79,7 @@ Token Revocation Store ^5e361f00
 [Container: Redis]
 
 Dedicated store of revoked tokens,
-checked on every request. ^1b43d600
+checked on every signed-in request. ^1b43d600
 
 Identity Cache ^66448340
 
@@ -120,9 +120,9 @@ Premium Service ^24d685c0
 
 [Container: Spring Boot]
 
-Sells the yearly Premium plan, lets admins manage
-regional events, and sends Premium customers' event
-favorites to the Provider Portal. ^38f47b00
+Sells the annual Premium plan, manages regional events
+and favorites, and forwards event suggestions from the
+Provider Portal. ^38f47b00
 
 Order Service ^05dd3800
 
@@ -225,7 +225,7 @@ Premium Cache ^3746e300
 
 [Container: Redis]
 
-Published events list, 5
+Published event list, 5
 minutes. ^267acf00
 
 Premium Database ^5250b900
@@ -466,18 +466,24 @@ notifications and
 email deliveries ^52392e00
 
 Reads/Writes the
-published events list ^46c92600
+published event list ^46c92600
 
 Reads/Writes
-memberships, events
-and favorites ^7c274e40
+memberships,
+purchases, events,
+favorites, suggestions,
+the city copy
+and the outbox ^7c274e40
 
 Reads/Writes
-orders, payments
-and copies ^047abf00
+quotes, orders,
+payments, outcomes,
+replicas and
+messaging tables ^047abf00
 
 Reads/Writes shard
-lookups and statistics ^12c3fe38
+lookups and rating
+statistics ^12c3fe38
 
 Reads/Writes
 shard directory,
@@ -511,14 +517,13 @@ Premium payments
 
 Authorizes, captures and
 refunds booking payments
-(escrow)
 [REST over HTTPS, JSON] ^0b768400
 
-Quotes, books and cancels partner-squad rooms
+Requests partner quotes, bookings and cancellations
 [Kafka over SASL, pms.booking.quote.request,
 pms.booking.create.request, pms.booking.cancel.request] ^0ede2700
 
-Returns quotes and booking results, and sends booking outcomes
+Returns partner quotes, booking results and outcomes
 [Kafka over SASL, pms.booking.quote.response, pms.booking.create.response,
 pms.booking.cancel.response, pms.booking.outcome] ^0f2ade00
 
@@ -530,13 +535,13 @@ Returns rating summaries and reviews
 [Kafka over SASL, pms.rating.summaries.response,
 pms.rating.reviews.response] ^6b0d9b00
 
-Searches the partner squad's
-providers and rooms [Kafka over SASL,
+Searches the partner squad's providers and rooms
+[Kafka over SASL, pms.search.cities.request,
 pms.search.providers.request, pms.search.rooms.request] ^031ee240
 
 Returns partner-squad search results
-[Kafka over SASL, pms.search.providers.response,
-pms.search.rooms.response] ^5261cb40
+[Kafka over SASL, pms.search.cities.response,
+pms.search.providers.response, pms.search.rooms.response] ^5261cb40
 
 Searches providers and rooms
 [Kafka over SASL, rs.search.providers.request,
@@ -567,11 +572,11 @@ Requests quotes, bookings and cancellations
 [Kafka over SASL, rs.booking.quote.request,
 rs.booking.create.request, rs.booking.cancel.request] ^1d1ee800
 
-Returns quotes and booking results, and sends booking outcomes
+Returns quotes and booking results, sends outcomes
 [Kafka over SASL, rs.booking.quote.response, rs.booking.create.response,
 rs.booking.cancel.response, rs.booking.outcome] ^327e0700
 
-Reads the booking status when an outcome is missing
+Reads booking status when an outcome is missing
 [REST over HTTPS, JSON] ^50a2b300
 
 Sends event favorites
@@ -1695,9 +1700,9 @@ stacked boxes; its description gives the same count. ^5f036700
 		{
 			"id": "1b43d600",
 			"type": "text",
-			"x": 69.562,
+			"x": 65.591,
 			"y": 825,
-			"width": 200.876,
+			"width": 208.819,
 			"height": 113.75,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -1713,16 +1718,16 @@ stacked boxes; its description gives the same count. ^5f036700
 			"frameId": null,
 			"roundness": null,
 			"seed": 1259753024,
-			"version": 1,
-			"versionNonce": 165085440,
+			"version": 2,
+			"versionNonce": 609448062,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795600000000,
+			"updated": 1795945412019,
 			"link": null,
 			"locked": false,
-			"text": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every request.",
-			"originalText": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every request.",
-			"rawText": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every request.",
+			"text": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every signed-in request.",
+			"originalText": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every signed-in request.",
+			"rawText": "\n\n\n[Container: Redis]\n\nDedicated store of revoked tokens,\nchecked on every signed-in request.",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -2304,9 +2309,9 @@ stacked boxes; its description gives the same count. ^5f036700
 		{
 			"id": "38f47b00",
 			"type": "text",
-			"x": 1943.779,
+			"x": 1935.6215,
 			"y": 865,
-			"width": 312.442,
+			"width": 328.757,
 			"height": 130,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -2329,9 +2334,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "\n\n\n[Container: Spring Boot]\n\nSells the yearly Premium plan, lets admins manage\nregional events, and sends Premium customers' event\nfavorites to the Provider Portal.",
-			"originalText": "\n\n\n[Container: Spring Boot]\n\nSells the yearly Premium plan, lets admins manage\nregional events, and sends Premium customers' event\nfavorites to the Provider Portal.",
-			"rawText": "\n\n\n[Container: Spring Boot]\n\nSells the yearly Premium plan, lets admins manage\nregional events, and sends Premium customers' event\nfavorites to the Provider Portal.",
+			"text": "\n\n\n[Container: Spring Boot]\n\nSells the annual Premium plan, manages regional events\nand favorites, and forwards event suggestions from the\nProvider Portal.",
+			"originalText": "\n\n\n[Container: Spring Boot]\n\nSells the annual Premium plan, manages regional events\nand favorites, and forwards event suggestions from the\nProvider Portal.",
+			"rawText": "\n\n\n[Container: Spring Boot]\n\nSells the annual Premium plan, manages regional events\nand favorites, and forwards event suggestions from the\nProvider Portal.",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -4297,9 +4302,9 @@ stacked boxes; its description gives the same count. ^5f036700
 		{
 			"id": "267acf00",
 			"type": "text",
-			"x": 1733.638,
+			"x": 1736.638,
 			"y": 1525,
-			"width": 122.724,
+			"width": 116.724,
 			"height": 105,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -4322,9 +4327,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "\n\n\n[Container: Redis]\n\nPublished events list, 5\nminutes.",
-			"originalText": "\n\n\n[Container: Redis]\n\nPublished events list, 5\nminutes.",
-			"rawText": "\n\n\n[Container: Redis]\n\nPublished events list, 5\nminutes.",
+			"text": "\n\n\n[Container: Redis]\n\nPublished event list, 5\nminutes.",
+			"originalText": "\n\n\n[Container: Redis]\n\nPublished event list, 5\nminutes.",
+			"rawText": "\n\n\n[Container: Redis]\n\nPublished event list, 5\nminutes.",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -9907,7 +9912,7 @@ stacked boxes; its description gives the same count. ^5f036700
 				"type": "text",
 				"x": 1805,
 				"y": 1285,
-				"width": 108.048,
+				"width": 102.048,
 				"height": 30,
 				"angle": 0,
 				"strokeColor": "#1a1a1a",
@@ -9928,9 +9933,9 @@ stacked boxes; its description gives the same count. ^5f036700
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Reads/Writes the\npublished events list",
-				"originalText": "Reads/Writes the\npublished events list",
-				"rawText": "Reads/Writes the\npublished events list",
+				"text": "Reads/Writes the\npublished event list",
+				"originalText": "Reads/Writes the\npublished event list",
+				"rawText": "Reads/Writes the\npublished event list",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "left",
@@ -9947,7 +9952,7 @@ stacked boxes; its description gives the same count. ^5f036700
 			"type": "text",
 			"x": 1805,
 			"y": 1285,
-			"width": 108.048,
+			"width": 102.048,
 			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -9968,9 +9973,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Reads/Writes the\npublished events list",
-			"originalText": "Reads/Writes the\npublished events list",
-			"rawText": "Reads/Writes the\npublished events list",
+			"text": "Reads/Writes the\npublished event list",
+			"originalText": "Reads/Writes the\npublished event list",
+			"rawText": "Reads/Writes the\npublished event list",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -10040,9 +10045,9 @@ stacked boxes; its description gives the same count. ^5f036700
 				"id": "7c274e40",
 				"type": "text",
 				"x": 2115,
-				"y": 1277.5,
-				"width": 114.036,
-				"height": 45,
+				"y": 1255,
+				"width": 119.388,
+				"height": 90,
 				"angle": 0,
 				"strokeColor": "#1a1a1a",
 				"backgroundColor": "transparent",
@@ -10062,9 +10067,9 @@ stacked boxes; its description gives the same count. ^5f036700
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Reads/Writes\nmemberships, events\nand favorites",
-				"originalText": "Reads/Writes\nmemberships, events\nand favorites",
-				"rawText": "Reads/Writes\nmemberships, events\nand favorites",
+				"text": "Reads/Writes\nmemberships,\npurchases, events,\nfavorites, suggestions,\nthe city copy\nand the outbox",
+				"originalText": "Reads/Writes\nmemberships,\npurchases, events,\nfavorites, suggestions,\nthe city copy\nand the outbox",
+				"rawText": "Reads/Writes\nmemberships,\npurchases, events,\nfavorites, suggestions,\nthe city copy\nand the outbox",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "left",
@@ -10080,9 +10085,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"id": "7c274e40",
 			"type": "text",
 			"x": 2115,
-			"y": 1277.5,
-			"width": 114.036,
-			"height": 45,
+			"y": 1255,
+			"width": 119.388,
+			"height": 90,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -10102,9 +10107,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Reads/Writes\nmemberships, events\nand favorites",
-			"originalText": "Reads/Writes\nmemberships, events\nand favorites",
-			"rawText": "Reads/Writes\nmemberships, events\nand favorites",
+			"text": "Reads/Writes\nmemberships,\npurchases, events,\nfavorites, suggestions,\nthe city copy\nand the outbox",
+			"originalText": "Reads/Writes\nmemberships,\npurchases, events,\nfavorites, suggestions,\nthe city copy\nand the outbox",
+			"rawText": "Reads/Writes\nmemberships,\npurchases, events,\nfavorites, suggestions,\nthe city copy\nand the outbox",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -10174,9 +10179,9 @@ stacked boxes; its description gives the same count. ^5f036700
 				"id": "047abf00",
 				"type": "text",
 				"x": 2725,
-				"y": 1277.5,
-				"width": 92.7,
-				"height": 45,
+				"y": 1262.5,
+				"width": 114.048,
+				"height": 75,
 				"angle": 0,
 				"strokeColor": "#1a1a1a",
 				"backgroundColor": "transparent",
@@ -10196,9 +10201,9 @@ stacked boxes; its description gives the same count. ^5f036700
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Reads/Writes\norders, payments\nand copies",
-				"originalText": "Reads/Writes\norders, payments\nand copies",
-				"rawText": "Reads/Writes\norders, payments\nand copies",
+				"text": "Reads/Writes\nquotes, orders,\npayments, outcomes,\nreplicas and\nmessaging tables",
+				"originalText": "Reads/Writes\nquotes, orders,\npayments, outcomes,\nreplicas and\nmessaging tables",
+				"rawText": "Reads/Writes\nquotes, orders,\npayments, outcomes,\nreplicas and\nmessaging tables",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "left",
@@ -10214,9 +10219,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"id": "047abf00",
 			"type": "text",
 			"x": 2725,
-			"y": 1277.5,
-			"width": 92.7,
-			"height": 45,
+			"y": 1262.5,
+			"width": 114.048,
+			"height": 75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -10236,9 +10241,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Reads/Writes\norders, payments\nand copies",
-			"originalText": "Reads/Writes\norders, payments\nand copies",
-			"rawText": "Reads/Writes\norders, payments\nand copies",
+			"text": "Reads/Writes\nquotes, orders,\npayments, outcomes,\nreplicas and\nmessaging tables",
+			"originalText": "Reads/Writes\nquotes, orders,\npayments, outcomes,\nreplicas and\nmessaging tables",
+			"rawText": "Reads/Writes\nquotes, orders,\npayments, outcomes,\nreplicas and\nmessaging tables",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -10312,9 +10317,9 @@ stacked boxes; its description gives the same count. ^5f036700
 				"id": "12c3fe38",
 				"type": "text",
 				"x": 3045,
-				"y": 1405,
-				"width": 114.048,
-				"height": 30,
+				"y": 1397.5,
+				"width": 105.36,
+				"height": 45,
 				"angle": 0,
 				"strokeColor": "#1a1a1a",
 				"backgroundColor": "transparent",
@@ -10334,9 +10339,9 @@ stacked boxes; its description gives the same count. ^5f036700
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Reads/Writes shard\nlookups and statistics",
-				"originalText": "Reads/Writes shard\nlookups and statistics",
-				"rawText": "Reads/Writes shard\nlookups and statistics",
+				"text": "Reads/Writes shard\nlookups and rating\nstatistics",
+				"originalText": "Reads/Writes shard\nlookups and rating\nstatistics",
+				"rawText": "Reads/Writes shard\nlookups and rating\nstatistics",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "left",
@@ -10352,9 +10357,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"id": "12c3fe38",
 			"type": "text",
 			"x": 3045,
-			"y": 1405,
-			"width": 114.048,
-			"height": 30,
+			"y": 1397.5,
+			"width": 105.36,
+			"height": 45,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -10374,9 +10379,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Reads/Writes shard\nlookups and statistics",
-			"originalText": "Reads/Writes shard\nlookups and statistics",
-			"rawText": "Reads/Writes shard\nlookups and statistics",
+			"text": "Reads/Writes shard\nlookups and rating\nstatistics",
+			"originalText": "Reads/Writes shard\nlookups and rating\nstatistics",
+			"rawText": "Reads/Writes shard\nlookups and rating\nstatistics",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -11526,9 +11531,9 @@ stacked boxes; its description gives the same count. ^5f036700
 				"id": "0b768400",
 				"type": "text",
 				"x": 2585,
-				"y": 1840,
+				"y": 1848,
 				"width": 146.7,
-				"height": 60,
+				"height": 45,
 				"angle": 0,
 				"strokeColor": "#1a1a1a",
 				"backgroundColor": "transparent",
@@ -11548,9 +11553,9 @@ stacked boxes; its description gives the same count. ^5f036700
 				"updated": 1795600000000,
 				"link": null,
 				"locked": false,
-				"text": "Authorizes, captures and\nrefunds booking payments\n(escrow)\n[REST over HTTPS, JSON]",
-				"originalText": "Authorizes, captures and\nrefunds booking payments\n(escrow)\n[REST over HTTPS, JSON]",
-				"rawText": "Authorizes, captures and\nrefunds booking payments\n(escrow)\n[REST over HTTPS, JSON]",
+				"text": "Authorizes, captures and\nrefunds booking payments\n[REST over HTTPS, JSON]",
+				"originalText": "Authorizes, captures and\nrefunds booking payments\n[REST over HTTPS, JSON]",
+				"rawText": "Authorizes, captures and\nrefunds booking payments\n[REST over HTTPS, JSON]",
 				"fontSize": 12,
 				"fontFamily": 2,
 				"textAlign": "left",
@@ -11566,9 +11571,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"id": "0b768400",
 			"type": "text",
 			"x": 2585,
-			"y": 1840,
+			"y": 1848,
 			"width": 146.7,
-			"height": 60,
+			"height": 45,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -11588,9 +11593,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Authorizes, captures and\nrefunds booking payments\n(escrow)\n[REST over HTTPS, JSON]",
-			"originalText": "Authorizes, captures and\nrefunds booking payments\n(escrow)\n[REST over HTTPS, JSON]",
-			"rawText": "Authorizes, captures and\nrefunds booking payments\n(escrow)\n[REST over HTTPS, JSON]",
+			"text": "Authorizes, captures and\nrefunds booking payments\n[REST over HTTPS, JSON]",
+			"originalText": "Authorizes, captures and\nrefunds booking payments\n[REST over HTTPS, JSON]",
+			"rawText": "Authorizes, captures and\nrefunds booking payments\n[REST over HTTPS, JSON]",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -11696,9 +11701,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Quotes, books and cancels partner-squad rooms\n[Kafka over SASL, pms.booking.quote.request,\npms.booking.create.request, pms.booking.cancel.request]",
-			"originalText": "Quotes, books and cancels partner-squad rooms\n[Kafka over SASL, pms.booking.quote.request,\npms.booking.create.request, pms.booking.cancel.request]",
-			"rawText": "Quotes, books and cancels partner-squad rooms\n[Kafka over SASL, pms.booking.quote.request,\npms.booking.create.request, pms.booking.cancel.request]",
+			"text": "Requests partner quotes, bookings and cancellations\n[Kafka over SASL, pms.booking.quote.request,\npms.booking.create.request, pms.booking.cancel.request]",
+			"originalText": "Requests partner quotes, bookings and cancellations\n[Kafka over SASL, pms.booking.quote.request,\npms.booking.create.request, pms.booking.cancel.request]",
+			"rawText": "Requests partner quotes, bookings and cancellations\n[Kafka over SASL, pms.booking.quote.request,\npms.booking.create.request, pms.booking.cancel.request]",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -11803,9 +11808,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Returns quotes and booking results, and sends booking outcomes\n[Kafka over SASL, pms.booking.quote.response, pms.booking.create.response,\npms.booking.cancel.response, pms.booking.outcome]",
-			"originalText": "Returns quotes and booking results, and sends booking outcomes\n[Kafka over SASL, pms.booking.quote.response, pms.booking.create.response,\npms.booking.cancel.response, pms.booking.outcome]",
-			"rawText": "Returns quotes and booking results, and sends booking outcomes\n[Kafka over SASL, pms.booking.quote.response, pms.booking.create.response,\npms.booking.cancel.response, pms.booking.outcome]",
+			"text": "Returns partner quotes, booking results and outcomes\n[Kafka over SASL, pms.booking.quote.response, pms.booking.create.response,\npms.booking.cancel.response, pms.booking.outcome]",
+			"originalText": "Returns partner quotes, booking results and outcomes\n[Kafka over SASL, pms.booking.quote.response, pms.booking.create.response,\npms.booking.cancel.response, pms.booking.outcome]",
+			"rawText": "Returns partner quotes, booking results and outcomes\n[Kafka over SASL, pms.booking.quote.response, pms.booking.create.response,\npms.booking.cancel.response, pms.booking.outcome]",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -12117,16 +12122,16 @@ stacked boxes; its description gives the same count. ^5f036700
 			"frameId": null,
 			"roundness": null,
 			"seed": 2056652152,
-			"version": 1,
-			"versionNonce": 442176512,
+			"version": 2,
+			"versionNonce": 297906587,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795600000000,
+			"updated": 1795945412019,
 			"link": null,
 			"locked": false,
-			"text": "Searches the partner squad's\nproviders and rooms [Kafka over SASL,\npms.search.providers.request, pms.search.rooms.request]",
-			"originalText": "Searches the partner squad's\nproviders and rooms [Kafka over SASL,\npms.search.providers.request, pms.search.rooms.request]",
-			"rawText": "Searches the partner squad's\nproviders and rooms [Kafka over SASL,\npms.search.providers.request, pms.search.rooms.request]",
+			"text": "Searches the partner squad's providers and rooms\n[Kafka over SASL, pms.search.cities.request,\npms.search.providers.request, pms.search.rooms.request]",
+			"originalText": "Searches the partner squad's providers and rooms\n[Kafka over SASL, pms.search.cities.request,\npms.search.providers.request, pms.search.rooms.request]",
+			"rawText": "Searches the partner squad's providers and rooms\n[Kafka over SASL, pms.search.cities.request,\npms.search.providers.request, pms.search.rooms.request]",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -12208,9 +12213,9 @@ stacked boxes; its description gives the same count. ^5f036700
 		{
 			"id": "5261cb40",
 			"type": "text",
-			"x": 4588.944,
+			"x": 4560.612,
 			"y": 457.5,
-			"width": 272.112,
+			"width": 328.776,
 			"height": 45,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -12224,16 +12229,16 @@ stacked boxes; its description gives the same count. ^5f036700
 			"frameId": null,
 			"roundness": null,
 			"seed": 1393637888,
-			"version": 1,
-			"versionNonce": 2046943744,
+			"version": 2,
+			"versionNonce": 430573352,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795600000000,
+			"updated": 1795945412019,
 			"link": null,
 			"locked": false,
-			"text": "Returns partner-squad search results\n[Kafka over SASL, pms.search.providers.response,\npms.search.rooms.response]",
-			"originalText": "Returns partner-squad search results\n[Kafka over SASL, pms.search.providers.response,\npms.search.rooms.response]",
-			"rawText": "Returns partner-squad search results\n[Kafka over SASL, pms.search.providers.response,\npms.search.rooms.response]",
+			"text": "Returns partner-squad search results\n[Kafka over SASL, pms.search.cities.response,\npms.search.providers.response, pms.search.rooms.response]",
+			"originalText": "Returns partner-squad search results\n[Kafka over SASL, pms.search.cities.response,\npms.search.providers.response, pms.search.rooms.response]",
+			"rawText": "Returns partner-squad search results\n[Kafka over SASL, pms.search.cities.response,\npms.search.providers.response, pms.search.rooms.response]",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -13170,9 +13175,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Returns quotes and booking results, and sends booking outcomes\n[Kafka over SASL, rs.booking.quote.response, rs.booking.create.response,\nrs.booking.cancel.response, rs.booking.outcome]",
-			"originalText": "Returns quotes and booking results, and sends booking outcomes\n[Kafka over SASL, rs.booking.quote.response, rs.booking.create.response,\nrs.booking.cancel.response, rs.booking.outcome]",
-			"rawText": "Returns quotes and booking results, and sends booking outcomes\n[Kafka over SASL, rs.booking.quote.response, rs.booking.create.response,\nrs.booking.cancel.response, rs.booking.outcome]",
+			"text": "Returns quotes and booking results, sends outcomes\n[Kafka over SASL, rs.booking.quote.response, rs.booking.create.response,\nrs.booking.cancel.response, rs.booking.outcome]",
+			"originalText": "Returns quotes and booking results, sends outcomes\n[Kafka over SASL, rs.booking.quote.response, rs.booking.create.response,\nrs.booking.cancel.response, rs.booking.outcome]",
+			"rawText": "Returns quotes and booking results, sends outcomes\n[Kafka over SASL, rs.booking.quote.response, rs.booking.create.response,\nrs.booking.cancel.response, rs.booking.outcome]",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -13254,9 +13259,9 @@ stacked boxes; its description gives the same count. ^5f036700
 		{
 			"id": "50a2b300",
 			"type": "text",
-			"x": 3555.268,
+			"x": 3565.276,
 			"y": 2155,
-			"width": 289.464,
+			"width": 269.448,
 			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -13277,9 +13282,9 @@ stacked boxes; its description gives the same count. ^5f036700
 			"updated": 1795600000000,
 			"link": null,
 			"locked": false,
-			"text": "Reads the booking status when an outcome is missing\n[REST over HTTPS, JSON]",
-			"originalText": "Reads the booking status when an outcome is missing\n[REST over HTTPS, JSON]",
-			"rawText": "Reads the booking status when an outcome is missing\n[REST over HTTPS, JSON]",
+			"text": "Reads booking status when an outcome is missing\n[REST over HTTPS, JSON]",
+			"originalText": "Reads booking status when an outcome is missing\n[REST over HTTPS, JSON]",
+			"rawText": "Reads booking status when an outcome is missing\n[REST over HTTPS, JSON]",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",

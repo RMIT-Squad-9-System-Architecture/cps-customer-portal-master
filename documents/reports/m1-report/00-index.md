@@ -31,7 +31,7 @@ aliases: [M1 Report LaTeX, M1 Report]
 - Phần chưa có trên `main` ghi `\blocked{...}` (chữ đỏ). Phần có nguồn nhưng chưa viết ghi `\tofill{...}`. Hình chưa có file hiện khung `[FIGURE PENDING]`, nên report luôn build được.
 - PNG trong `figures/` chụp từ file SVG đã commit cạnh mỗi `.excalidraw.md`, ở kích thước gốc (tối đa 6200 px chiều ngang) để zoom được trong PDF. Owner sửa sơ đồ thì chụp lại hình tương ứng.
 
-## 📊 Trạng thái các phần (01/12/2026, `main` tại dd26565)
+## 📊 Trạng thái các phần (01/12/2026, `main` tại 185a328)
 
 | Phần trong report | Task | Note nguồn | Trạng thái |
 |---|---|---|---|

@@ -8,7 +8,7 @@ status: in-review
 > [!abstract] Summary
 > Low-fidelity wireframes of the identity features (CP SRS 2.1 to 2.3): sign-up and activation, sign-in with its messages, password reset after a lock, Google sign-up completion, and the profile. Black and white, primary buttons filled, as in the UI style rationale (Flat Design). Each screen has numbered callouts; the table under each image says which requirement each callout serves and which headless component of T38 it reuses. Endpoints and sign-in error codes are those of T16 section 5; the rate limit answer is from T26 section 2.4.
 
-**Navigation:** ⬆ [[technical-documents/wireframes/00-index|Wireframes]] · Issue: cps-customer-portal-master#50 · Endpoints: [[technical-documents/sdd/18-identity-service-container|Identity container (T16)]] · Workflows: [[technical-documents/sdd/19-identity-service-report|Identity report section (T18)]]
+**Navigation:** ⬆ [[technical-documents/wireframes/00-index|Wireframes]] · Issue: cps-customer-portal-master#50 · Endpoints: [[technical-documents/sdd/18-identity-service-container|Identity container (T16)]] · Feature boxes: [[technical-documents/c4/02-container-frontend|Frontend container (T17)]] · Workflows: [[technical-documents/sdd/19-identity-service-report|Identity report section (T18)]]
 
 ## Contents
 1. Sign up and activate
@@ -117,7 +117,7 @@ Linh lives in Vietnam. Minh uses Google.
 | # | Point | Owner |
 |---|---|---|
 | 1 | Closed on 30/11: finishing a Google sign-up signs the customer in at once (T16 sections 5 and 6) | Quan (T16) |
-| 2 | Auth Components and Profile Components are the proposed feature boxes of the frontend container diagram (T17), which is not drawn yet | Quan (T17) |
+| 2 | The frontend container diagram (T17, #145) draws Auth Components and Profile Components with the names used here, and its open point 2 records that these screens reuse Status View. Recheck when #145 merges | Quan (T17) |
 | 3 | Endpoints, error codes, link lifetimes and the avatar size come from T16 and T15 and are confirmed at the review of T16 (#140) | Quan |
 | 4 | The account menu and the top bar are shared with T47, T48, T50 and T51 | Owners of the wireframes |
 | 5 | Mobile layouts are not drawn. M1 does not ask for wireframes; the M2 UX/UI rubric asks for responsive design on mobile and desktop at Good and Excellent | Quan, M2 |
@@ -128,3 +128,4 @@ Linh lives in Vietnam. Minh uses Google.
 - [[technical-documents/sdd/18-identity-service-container|Identity service container (T16), endpoints]]
 - [[technical-documents/sdd/14-identity-service-data-model|Identity service data model (T15)]]
 - [[technical-documents/sdd/19-identity-service-report|Identity report section (T18)]]
+- [[technical-documents/c4/02-container-frontend|Frontend container diagram (T17), feature boxes]]

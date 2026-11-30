@@ -80,7 +80,7 @@ Theo template mở rộng của thầy cho thiết kế dùng Kafka. `<X>` là t
 | Security Filter | `<X> Security Filter [Component: Spring Security]`, "Checks every token itself" | Trên cùng, nếu service có HTTP endpoint |
 | Dispatcher | `<X> Dispatcher [Component: Spring Boot]`, "Routes a path to a controller" | Cạnh Security Filter |
 | Controller | `<C> Controller [Component: Spring Boot]`, "Define the endpoints interaction" | Mỗi capability có HTTP endpoint một hộp |
-| Internal API | `Internal Interface [Component: Java Interface]`, `Internal DTOs [Component: Java Record]` | Group `Internal API`, trong group `API` |
+| Internal API | `Internal Interface [Component: Java Interface]`, `Internal DTOs [Component: Java Record]` | Group `Internal API`. Không vẽ group cha `API` (K92) |
 | External API | `Interface [Component: Java Interface]`, `DTO In`, `DTO Out` `[Component: Java Record]`, `Kafka Listener` (bên nhận) hoặc `Kafka Requester` (bên gửi) `[Component: Spring Kafka]` | Một group cho mỗi bên giao tiếp, ví dụ `partner/`, trong group `External API` |
 | Service | `<C> Service [Component: Spring Boot]`, "Handle Business Logic" | Group `service/` |
 | Repository | `<C> Repository [Component: Spring Data JPA]`, "Define and Execute Queries" | Group `service/` |
@@ -94,7 +94,7 @@ Theo template mở rộng của thầy cho thiết kế dùng Kafka. `<X>` là t
 | Security Filter | Dispatcher | Forward Authenticated Requests |
 | Dispatcher | Controller | Route của controller |
 | Controller | Internal Interface | Calls Internal API |
-| Service | Group API | Implements, và một mũi tên Uses DTOs |
+| Service | Interface và DTO mà nó cài đặt, hoặc cả group `Internal API` | Implements, và một mũi tên Uses DTOs |
 | Kafka Listener | Interface cùng group | Calls the interface |
 | Service | Kafka Requester | Calls kafka/request |
 | Service | Repository | Load / save |

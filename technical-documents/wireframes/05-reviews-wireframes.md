@@ -69,7 +69,7 @@ Page: provider page (T50 draws the whole page; this is its reviews block). Compo
 
 ## 4. Walk-through of the feature
 
-Linh stays at Sunrise Residence Riverside from 24 to 27 December 2026, the stay that T47 books.
+Linh stays at the Riverside branch of Sunrise Residence from 24 to 27 December 2026, the stay that T47 books. Reviews belong to the provider, so the screens name Sunrise Residence, as the provider header of T50 does.
 
 1. On 23 December the provider page shows no Write a review yet, and the address of the form shows that it opens on 24 December (section 1, callout 5). CP-RATING-S01.
 2. On 25 December the booking is in Pending and Active; Not Reviewed starts only after check-out (T02 section 8.3). Its card offers Write a review (T47 section 3, callout 4). The eligibility check passes and the form opens (callout 1).

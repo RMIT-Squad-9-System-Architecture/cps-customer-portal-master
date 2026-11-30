@@ -145,7 +145,7 @@ The style is headless components (D2): modularized components plus a shared head
 | T38 neighbours: Review Components, Reusable | Same names; `Uses atomic UI elements` and the render-back arrow match (see open point 2) |
 | T27 frontend arrows | `Make API Calls [REST over HTTPS, JSON]` and `Opens the notification channel [WebSocket, JSON]` match. `Starts Google sign-in [HTTPS]` is a page navigation that T27 does not draw as a separate arrow |
 | K68 and T26 section 2.3 | Cookies, CSRF header, cities call at start-up, one refresh on `401` |
-| T16 section 5 (identity paths) | Used as proposed (pull request #140, not merged yet) |
+| T16 section 5 (identity paths) | Match, merged in #140: `POST /api/identity/sessions`, `GET /api/identity/sso/google`, `GET /api/identity/me`, `DELETE /api/identity/sessions/current` and the refresh path. T16 closes its open point 4 (endpoint paths) against this diagram in #162 |
 | T12 section 5 (notification paths) and T03, T10 (order and premium paths) | Used as proposed |
 | T49 feature boxes | Auth Components and Profile Components, same names |
 | Every element has at least one relationship | Yes; feature containers also through the group arrows |

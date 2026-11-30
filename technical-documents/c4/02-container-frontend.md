@@ -147,7 +147,7 @@ The style is headless components (D2): modularized components plus a shared head
 | T37 neighbours and labels: Page, Headless Components, Reusable, Security, State Management, URL Config, HttpUtil, Backend | All present with the same names; `Reads backend URL`, `Sends REST requests`, `Make API Calls`, `Reads the signed-in session` and `Checks that the customer is signed in` are word for word. The three arrows from T37's UI components to Headless Components are one arrow here |
 | T38 neighbours: Review Components, Reusable | Same names; `Uses atomic UI elements` and the render-back arrow match (see open point 2) |
 | T27 frontend arrows | `Make API Calls [REST over HTTPS, JSON]` and `Opens the notification channel [WebSocket, JSON]` match. `Starts Google sign-in [HTTPS]` is a page navigation that T27 does not draw as a separate arrow |
-| PMS contract, search part (T65), `imageUrls` and `logoUrl` | Public URLs in the owning squad's storage that do not expire, so the browser loads Squad 10's images itself. T27 has no Squad 10 Provider Portal box because no backend service calls it |
+| PMS contract, search part (T65), `imageUrls` and `logoUrl` | Public URLs in the owning squad's storage that do not expire, so the browser loads Squad 10's images itself. `[HTTPS]` follows draft 0.2 (pms-master#7, section 3, open point 8; Group 20 accepted it for images), not merged yet. T27 has no Squad 10 Provider Portal box because no backend service calls it |
 | K68 and T26 section 2.3 | Cookies, CSRF header, cities call at start-up, one refresh on `401` |
 | T16 section 5 (identity paths) | Used as proposed (pull request #140, not merged yet) |
 | T12 section 5 (notification paths) and T03, T10 (order and premium paths) | Used as proposed |

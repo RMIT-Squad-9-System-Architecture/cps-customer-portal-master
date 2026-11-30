@@ -1,0 +1,79 @@
+---
+tags: [moc, documents, reports, report, milestone-1, latex, pps]
+aliases: [M1 Report LaTeX, M1 Report]
+---
+# M1 Report (LaTeX) — Mục lục
+
+> [!abstract] Phạm vi
+> Bộ LaTeX của report Milestone 1 của Customer Portal (T30, #31). Format chép từ report của Team 17 (`documents/reports/m1-report` trong vault PP): cùng preamble, trang bìa, Declaration, Abstract, TOC/LOF/LOT, 10 chương theo cùng thứ tự, bảng booktabs, hình kèm "Explanatory note", Pre-submission Checklist, Appendix và References. Nội dung chỉ lấy từ note và sơ đồ đã merge vào `main`. Build: `latexmk` trong thư mục này.
+
+**Điều hướng:** ⬆ [[documents/reports/00-index|Reports]]
+
+## 📚 Danh sách
+
+| File / thư mục | Nội dung |
+|---|---|
+| `main.tex` | File gốc, gọi các phần theo thứ tự của report Team 17 |
+| `preamble.tex` | Package, format, macro `\tofill`, `\blocked`, `\reportfigure`. Chép nguyên từ Team 17, không sửa |
+| `metadata.tex` | Tên môn, team, squad, campus |
+| `frontmatter/` | `titlepage.tex`, `declaration.tex`, `abstract.tex` |
+| `chapters/` | `01-interpretation` đến `10-teamwork`, mỗi chương một file, mỗi khối có dòng `% SRC:` ghi note nguồn |
+| `sections/` | Phần "Report text" (mục 1) của các note sdd, chép nguyên chữ sang LaTeX; chương 5 và 9 gọi các file này |
+| `backmatter/` | `rubric-checklist.tex`, `appendix.tex`, `references.tex` |
+| `figures/` | PNG của sơ đồ, theo sổ hình bên dưới |
+| `media/` | Logo RMIT |
+| `.latexmkrc`, `.gitignore` | Cấu hình XeLaTeX, bỏ qua `build/` |
+| `export/` | PDF chốt để nộp |
+
+## 🔁 Quy tắc đồng bộ
+
+- Chữ trong `sections/` là bản chép của mục 1 trong note. Muốn sửa thì sửa note, merge, rồi chép lại vào report; không sửa thẳng trong `sections/`. Caption và label của bảng do bước chép thêm vào.
+- Phần chưa có trên `main` ghi `\blocked{...}` (chữ đỏ). Phần có nguồn nhưng chưa viết ghi `\tofill{...}`. Hình chưa có file hiện khung `[FIGURE PENDING]`, nên report luôn build được.
+- PNG trong `figures/` chụp từ file SVG đã commit cạnh mỗi `.excalidraw.md`, ở kích thước gốc (tối đa 6200 px chiều ngang) để zoom được trong PDF. Owner sửa sơ đồ thì chụp lại hình tương ứng.
+
+## 📊 Trạng thái các phần (01/12/2026, `main` tại dd26565)
+
+| Phần trong report | Task | Note nguồn | Trạng thái |
+|---|---|---|---|
+| 5.3 Identity Service | T18 | `technical-documents/sdd/19-identity-service-report` | Đã chép (825bfd0) |
+| 5.4 Search, Notifications and the Entry Point | T28 | `technical-documents/sdd/23-search-notification-gateway-report` | Đã chép (cc4bc8a) |
+| 5.5 Premium Service | T12 | `technical-documents/sdd/25-premium-service-report` | Đã chép (2995ae8, PR #158) |
+| 5.6 Review Service | T39 | `technical-documents/sdd/16-review-service-report` | Đã chép (4f7d41d) |
+| 5.7 Order Service | T06 | PR #148, chưa merge | `\blocked` |
+| 9.1 Maintainability, 9.2 Extensibility | T13 | Bach Nguyen đang viết | `\blocked` |
+| 9.3 Resilience | T07 | PR #147 (note 21), chưa merge | `\blocked` |
+| 9.4 Scalability | T40 | `technical-documents/sdd/03-scalability` | Đã chép (e891177) |
+| 9.5 Security | T19 | `technical-documents/sdd/20-security` | Đã chép (88142a8) |
+| 9.6 Performance | T29 | `technical-documents/sdd/24-performance` | Đã chép (4139b48) |
+| 4.4 Squad Data Model, integration deadline | T05 | #6, chưa merge | `\blocked` |
+| Các explanatory note, chương 1, 2, 3.2, 4.1 đến 4.3, 7, 8, 10, Abstract, Checklist, Appendix | T30 | Note ghi ở dòng `% SRC:` của từng khối | `\tofill` |
+
+## 🖼️ Sổ hình
+
+| Hình | File trong `figures/` | Nguồn | Task |
+|---|---|---|---|
+| F01 | `c4-07-context.png` | `technical-documents/c4/07-context-customer-portal.excalidraw.svg` | K73 |
+| F02 | `erd-cp-all-services.png` | `technical-documents/sdd/images/cp-erd-all-services.excalidraw.svg` | T36 |
+| F03 | `erd-squad-merged.png` | Chưa có | T05 |
+| F04 | `c4-01-container-backend.png` | `technical-documents/c4/01-container-backend.excalidraw.svg` | T27 |
+| F04-1 | `c4-01-container-backend-view-1-sync.png` | `technical-documents/c4/01-container-backend-view-1-sync.excalidraw.svg` | T27 |
+| F04-2 | `c4-01-container-backend-view-2-kafka-data.png` | `technical-documents/c4/01-container-backend-view-2-kafka-data.excalidraw.svg` | T27 |
+| F05 | `c4-03-component-order-service.png` | `technical-documents/c4/03-component-order-service.excalidraw.svg` | T04 |
+| F06 | `c4-04-component-premium-service.png` | `technical-documents/c4/04-component-premium-service.excalidraw.svg` | T11 |
+| F07 | `c4-02-container-frontend.png` | `technical-documents/c4/02-container-frontend.excalidraw.svg` | T17 |
+| F08 | `c4-05-component-review-components.png` | `technical-documents/c4/05-component-review-components.excalidraw.svg` | T37 |
+| F09 | `c4-06-component-headless-components.png` | `technical-documents/c4/06-component-headless-components.excalidraw.svg` | T38 |
+| F10 | `c4-deployment.png` | Chưa có sơ đồ deployment của CP | — |
+
+## ✅ Kiểm tra trước khi xuất PDF
+
+1. Không còn `[TO FILL` và `[BLOCKED` trong PDF (`pdftotext build/main.pdf - | grep -c "TO FILL\|BLOCKED"` ra 0).
+2. Không còn `[FIGURE PENDING]`.
+3. Log không có `Overfull \hbox` và không có reference undefined.
+4. Chép `build/main.pdf` sang `export/` với tên file nộp bài.
+
+## 🔗 Liên kết kiến thức
+- [[documents/reports/00-index|Reports]]
+- [[technical-documents/sdd/00-index|Software Design Description]]
+- [[technical-documents/c4/00-index|C4 Architecture]]
+- [[assignment-requirements/milestone-1/01-milestone-1-overview|Milestone 1 Overview and Rubric]]

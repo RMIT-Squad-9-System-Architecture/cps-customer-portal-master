@@ -1,0 +1,96 @@
+% =============================================================================
+% SYNCED TEXT. Source: technical-documents/sdd/16-review-service-report.md section 1 (T39, commit 4f7d41d)
+% Do not edit here: change the note in the vault, get it merged, then re-sync
+% this file from the note. Table captions and labels are added by the sync.
+% =============================================================================
+{\sloppy
+\subsubsection{Responsibility}
+\label{sec:rev-1-1}
+
+Review Service stores customer reviews of accommodation providers and calculates every rating statistic of the Customer Portal (CP SRS 2.6). A customer who has stayed with a provider can write one review of it, with an Overall score, scores for Service, Friendliness and Room, up to two preset options per subcategory and a comment of up to 1,000 words. The customer can later edit or delete the review; a deleted review is moved to an archive. The same data answers the Provider Portal and the shared PMS, which show CP's ratings next to their rooms. Review Service does not decide who may review: the Provider Portal owns the booking evidence and answers an eligibility request. It does not track bookings either: Order Service learns from review events which bookings are ``Not Reviewed''. On the backend container diagram it is one box that runs 2 instances registered with Service Discovery.
+
+\subsubsection{Main entities and relationships}
+\label{sec:rev-1-2}
+
+The entities are drawn in the Review Service data model (``[Data Model - Crow's Foot ERD] Customer Portal - Review Service''). Reviews are sharded by \texttt{provider\_\allowbreak{}id} across three databases (Review Shard 1, 2 and 3 Database). A small Review Routing Database, which is not sharded, holds the lookups that sit above the shards.
+
+\begin{table}[H]
+\centering
+\caption{Review Service: main entities and relationships.}
+\label{tab:rev-main-entities-and-relationships}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=0.48\hsize}X >{\raggedright\arraybackslash\hsize=0.61\hsize}X >{\raggedright\arraybackslash\hsize=1.21\hsize}X >{\raggedright\arraybackslash\hsize=1.70\hsize}X@{}}
+\toprule
+\textbf{Database} & \textbf{Entity} & \textbf{What it holds} & \textbf{Relationships} \\
+\midrule
+Review Routing Database & \texttt{provider\_\allowbreak{}directory} & The shard of each provider & One row per provider, so a provider lives in exactly one shard \\
+ & \texttt{shard\_\allowbreak{}load} & Active reviews per shard & Used to place a new provider on the least-loaded shard \\
+ & \texttt{customer\_\allowbreak{}review} & Index from a customer and provider to the review & Composite key: one review per customer per provider; points to the review in its shard \\
+ & \texttt{preset\_\allowbreak{}option} & The 18 preset options (3 subcategories, 3 star groups, 2 each) & Referenced by the options a review selects \\
+Each Review Shard Database & \texttt{review} & One active review: scores, comment, reviewer name, booking ID & Refers to the customer (identity-service), the provider and the booking (Provider Portal) by ID \\
+ & \texttt{review\_\allowbreak{}selected\_\allowbreak{}option} & The preset options a review selected & Belongs to one review; refers to one preset option \\
+ & \texttt{archived\_\allowbreak{}review}, \texttt{archived\_\allowbreak{}review\_\allowbreak{}selected\_\allowbreak{}option} & Deleted reviews, with the same ID & Never read by statistics \\
+ & \texttt{outbox\_\allowbreak{}message} & Review events waiting for Kafka & Written in the same transaction as the review \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Review Cache (Redis) keeps the shard of each provider, the calculated statistics for 5 minutes, and each answer already sent to the Provider Portal or the PMS for one hour.
+
+\subsubsection{Feature coverage}
+\label{sec:rev-1-3}
+
+\begin{table}[H]
+\centering
+\caption{Review Service: feature coverage.}
+\label{tab:rev-feature-coverage}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.06\hsize}X >{\raggedright\arraybackslash\hsize=0.94\hsize}X@{}}
+\toprule
+\textbf{Requirement} & \textbf{Where it is covered} \\
+\midrule
+CP-RATING-S01 review from the first day of the stay, eligibility from PP & Workflow \ref{sec:rev-1-4}, steps 1 and 3; \texttt{review.\allowbreak{}booking\_\allowbreak{}id} \\
+CP-RATING-S02 list, view and edit own reviews; Overall 1 to 5 & \texttt{customer\_\allowbreak{}review}; \texttt{review.\allowbreak{}overall\_\allowbreak{}score}; My Reviews in Review Components \\
+CP-RATING-S03 comment up to 1,000 words & \texttt{review.\allowbreak{}comment}; Review Form \\
+CP-RATING-S04 delete by moving to an archive & \texttt{archived\_\allowbreak{}review}, \texttt{archived\_\allowbreak{}review\_\allowbreak{}selected\_\allowbreak{}option} \\
+CP-RATING-M01 Service, Friendliness and Room scores & \texttt{review} score columns; Star Rating \\
+CP-RATING-M02 two preset options per star group & \texttt{preset\_\allowbreak{}option}, \texttt{review\_\allowbreak{}selected\_\allowbreak{}option}; Option Picker \\
+CP-RATING-M03 statistics, counts and option percentages & Workflow \ref{sec:rev-1-5}, step 4; Rating Statistics in Review Components \\
+CP-RATING-U01 answer PP on the correlated response topic & Workflow \ref{sec:rev-1-5} \\
+CP-RATING-U02 read only the relevant shard & \texttt{provider\_\allowbreak{}directory}; workflow \ref{sec:rev-1-4}, step 5 and workflow \ref{sec:rev-1-5}, step 4 \\
+CP-BOOK-S02b ``Not Reviewed'' and ``Past'' booking groups & Workflow \ref{sec:rev-1-4}, step 6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Workflow: a customer writes a review}
+\label{sec:rev-1-4}
+
+Steps 1 and 4 follow ``Component Diagram: Review Components (Headless)'' and ``Component Diagram: Headless Components (Headless)''. Steps 2, 3, 5 and 6 follow ``Container Diagram: Backend (Microservices)'' and the Review Service data model.
+
+\begin{enumerate}
+\item On the provider page, or under ``Not Reviewed'' on the Bookings page, Page renders Review Form. useReviewEligibility checks with Security that the customer is signed in. It then calls Review Submission API, which calls the eligibility endpoint through HttpUtil to the API Gateway (Make API Calls, REST over HTTPS). The browser adds the HttpOnly session cookie, so no page script handles the token.
+\item The API Gateway checks the JWE token and the Token Revocation Store. It looks up a healthy Review Service instance in Service Discovery and routes \texttt{/\allowbreak{}api/\allowbreak{}review/\allowbreak{}**} to it. Review Service checks the token again and reads the customer's ID and display name from it.
+\item Review Service asks the Provider Portal whether this customer may review this provider, on \texttt{rs.\allowbreak{}booking.\allowbreak{}eligibility.\allowbreak{}request}. The answer arrives on \texttt{rs.\allowbreak{}booking.\allowbreak{}eligibility.\allowbreak{}response} with the same \texttt{correlationId}. The form opens only when the stay has started (CP-RATING-S01).
+\item useReviewForm loads the preset options and keeps the two of each subcategory's star group. Review Form passes the star and option templates to the headless Star Rating and Option Picker. The customer scores, selects options, writes a comment, and submits. Review Submission API calls the create endpoint, with the \texttt{X-\allowbreak{}XSRF-\allowbreak{}TOKEN} header that the API Gateway checks on every \texttt{POST} (K68).
+\item Review Service checks eligibility again and finds the provider's shard: first in the Review Cache, then in \texttt{provider\_\allowbreak{}directory}. A provider with no row yet goes to the shard with the lowest count in \texttt{shard\_\allowbreak{}load}. In one transaction on that Review Shard Database, it writes \texttt{review}, the \texttt{review\_\allowbreak{}selected\_\allowbreak{}option} rows and an \texttt{outbox\_\allowbreak{}message} for \texttt{cp.\allowbreak{}review.\allowbreak{}created}. It then adds the \texttt{customer\_\allowbreak{}review} row and updates \texttt{shard\_\allowbreak{}load} in the Review Routing Database, and deletes the provider's statistics from the Review Cache.
+\item The outbox relay publishes \texttt{cp.\allowbreak{}review.\allowbreak{}created} to Order Service. Order Service adds the provider to \texttt{reviewed\_\allowbreak{}provider\_\allowbreak{}replica}, so the booking moves from ``Not Reviewed'' to ``Past'' (CP-BOOK-S02b).
+\end{enumerate}
+
+Patterns. The frontend follows the lecturer's layered and headless style: the UI never calls the backend, and the hook asks an API component. Security is a Facade: the hooks ask it whether the customer is signed in and never read where the session is kept. Star Rating and Option Picker are headless components, a Bridge between logic in their hooks and the look in the templates Review Form passes in, so the shared widgets hold no review rules. In the same way, the two review lists pass a loader to the Headless List (Strategy) and an item template, and the list fixes the steps of loading and rendering (Template Method). The API Gateway pattern and the Service Discovery pattern give one entry point and a healthy instance. Directory-based sharding sends the write to one shard. The Transactional Outbox pattern makes the review and its event commit together, so Order Service never misses a review even if Kafka is down at that moment.
+
+\subsubsection{Workflow: the Provider Portal asks for rating statistics}
+\label{sec:rev-1-5}
+
+This workflow follows the Kafka arrows between Provider Portal and Review Service on ``Container Diagram: Backend (Microservices)'', and the Review Cache keys and tables of the Review Service data model.
+
+\begin{enumerate}
+\item When the Provider Portal needs a provider's ratings, for example for its search results, it sends a statistics request on \texttt{rs.\allowbreak{}rating.\allowbreak{}statistics.\allowbreak{}request}. The Kafka key is \texttt{providerId}, and the envelope carries a \texttt{correlationId} (CP-RATING-U01).
+\item Both Review Service instances read the request topics in one consumer group, so one of them takes the message.
+\item If \texttt{review:\allowbreak{}answered:\allowbreak{}\{correlation\allowbreak{}Id\}} is already in the Review Cache, the request is a resend, and the stored answer is sent again unchanged (contract 8.3).
+\item Otherwise the instance reads \texttt{review:\allowbreak{}stats:\allowbreak{}\{provider\allowbreak{}Id\}\allowbreak{}:\allowbreak{}\{scope\}}. On a miss, it finds the shard (\texttt{review:\allowbreak{}shard:\allowbreak{}\{provider\allowbreak{}Id\}}, then \texttt{provider\_\allowbreak{}directory}) and calculates the statistics from \texttt{review} and \texttt{review\_\allowbreak{}selected\_\allowbreak{}option} in that one Review Shard Database (CP-RATING-U02). It then caches the result for 5 minutes. A provider without a directory row has no reviews, so the answer is zero counts and no shard is read.
+\item The instance stores the answer under \texttt{review:\allowbreak{}answered:\allowbreak{}\{correlation\allowbreak{}Id\}} for one hour and publishes \texttt{Rating\allowbreak{}Statistics} on \texttt{rs.\allowbreak{}rating.\allowbreak{}statistics.\allowbreak{}response} with the same \texttt{correlationId}. The PMS asks for summaries and reviews of shared providers in the same way, on \texttt{pms.\allowbreak{}rating.\allowbreak{}*}.
+\end{enumerate}
+
+Patterns. Request and reply over Kafka matched by correlation ID, with an idempotent responder, so a resend never gets different numbers. Competing consumers share the requests between the two instances, and one takes over if the other fails (CP SRS section 3). Cache-aside keeps repeated requests off the shards. Directory-based sharding keeps each calculation on one database.
+\par}

@@ -1,0 +1,65 @@
+% =============================================================================
+% Chapter 5 -- Backend Architecture
+% SOURCES:
+%   technical-documents/c4/01-container-backend (T27)             FIG F04, F04-1, F04-2
+%   technical-documents/c4/03-component-order-service (T04)       FIG F05
+%   technical-documents/c4/04-component-premium-service (T11)     FIG F06
+%   design-rationales/architecture-design-rationales/03-be-component-diagram-selection (ARCH-D02)
+%   Service sections (M1-D01, M1-P02), each synced word for word into sections/:
+%     T18 sdd/19-identity-service-report               -> sections/05-identity-service
+%     T28 sdd/23-search-notification-gateway-report    -> sections/05-search-notification-gateway
+%     T12 sdd/25-premium-service-report                -> sections/05-premium-service
+%     T39 sdd/16-review-service-report                 -> sections/05-review-service
+%     T06 order-service report section (PR #148)       -> not on main on 2026-12-01: BLOCKED
+%   Order of the service sections follows the CP SRS (2.1 to 2.7) and T36 section 8.
+% =============================================================================
+\section{Backend Architecture}
+\label{sec:backend}
+\subsection{C4 Container Diagram}
+% FIG F04: technical-documents/c4/01-container-backend.excalidraw.svg (T27)
+\reportfigure{c4-01-container-backend.png}{\textwidth}{C4 Container diagram of the Customer Portal backend.}{fig:container}
+% FIG F04-1, F04-2: the two views read with the container diagram (same note, not a second diagram)
+\reportfigure{c4-01-container-backend-view-1-sync.png}{\textwidth}{C4 Container diagram of the Customer Portal backend, view of the synchronous calls.}{fig:container-view-1}
+\reportfigure{c4-01-container-backend-view-2-kafka-data.png}{\textwidth}{C4 Container diagram of the Customer Portal backend, view of Kafka and the data stores.}{fig:container-view-2}
+% SRC: c4/01-container-backend (T27)
+\noindent\textbf{Explanatory note.} \tofill{Trace representative feature flows across layers, services and stores (M1-P02).}
+
+\subsection{C4 Component Diagrams}
+\label{sec:components}
+% SRC: be-component-diagram-selection (why order-service and premium-service, ARCH-D02)
+\tofill{One sentence on why these two services were chosen (ARCH-D02: internal components, the partner subsystem and an external system, each by direct communication).}
+
+% FIG F05: technical-documents/c4/03-component-order-service.excalidraw.svg (T04)
+\reportfigure{c4-03-component-order-service.png}{\textwidth}{C4 Component diagram -- Order Service.}{fig:component-order}
+% SRC: c4/03-component-order-service (T04)
+\noindent\textbf{Explanatory note.} \tofill{Controller $\rightarrow$ Service $\rightarrow$ Domain Model $\leftarrow$ Repository $\rightarrow$ database.}
+
+% FIG F06: technical-documents/c4/04-component-premium-service.excalidraw.svg (T11)
+\reportfigure{c4-04-component-premium-service.png}{\textwidth}{C4 Component diagram -- Premium Service.}{fig:component-premium}
+% SRC: c4/04-component-premium-service (T11)
+\noindent\textbf{Explanatory note.} \tofill{Controller $\rightarrow$ Service $\rightarrow$ Domain Model $\leftarrow$ Repository $\rightarrow$ database.}
+
+\subsection{Identity Service}
+\label{sec:svc-identity}
+% SRC: sdd/19-identity-service-report section 1 (T18)
+\input{sections/05-identity-service}
+
+\subsection{Search, Notifications and the Entry Point}
+\label{sec:svc-search}
+% SRC: sdd/23-search-notification-gateway-report section 1 (T28)
+\input{sections/05-search-notification-gateway}
+
+\subsection{Premium Service}
+\label{sec:svc-premium}
+% SRC: sdd/25-premium-service-report section 1 (T12)
+\input{sections/05-premium-service}
+
+\subsection{Review Service}
+\label{sec:svc-review}
+% SRC: sdd/16-review-service-report section 1 (T39)
+\input{sections/05-review-service}
+
+\subsection{Order Service}
+\label{sec:svc-order}
+% SRC: T06 (#7), PR #148 feature/dat-t06-order-report, open on 2026-12-01
+\blocked{T06 (PR \#148, owner Dat Tran Van) is not merged. After it merges, sync section 1 of its note into sections/05-order-service.tex: responsibility, main entities and relationships, feature coverage, and the checkout and booking workflows.}

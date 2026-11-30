@@ -1,0 +1,26 @@
+% =============================================================================
+% Chapter 6 -- Frontend Architecture
+% SOURCES:
+%   technical-documents/c4/02-container-frontend (T17)              FIG F07
+%   technical-documents/c4/05-component-review-components (T37)     FIG F08
+%   technical-documents/c4/06-component-headless-components (T38)   FIG F09
+%   design-rationales/frontend-design-rationales/ (session token in an HttpOnly cookie)
+% =============================================================================
+\section{Frontend Architecture}
+\label{sec:frontend}
+\subsection{Frontend Container}
+% FIG F07: technical-documents/c4/02-container-frontend.excalidraw.svg (T17)
+\reportfigure{c4-02-container-frontend.png}{\textwidth}{C4 Container diagram of the Customer Portal frontend.}{fig:frontend-container}
+% SRC: c4/02-container-frontend (T17); frontend-design-rationales/02-session-token-in-httponly-cookie
+\noindent\textbf{Explanatory note.} \tofill{Layers UI / hook / service / state and where the token is kept.}
+
+\subsection{Frontend Component Diagrams}
+% FIG F08: technical-documents/c4/05-component-review-components.excalidraw.svg (T37)
+\reportfigure{c4-05-component-review-components.png}{\textwidth}{Frontend component diagram -- review components.}{fig:frontend-review}
+% SRC: c4/05-component-review-components (T37)
+\noindent\textbf{Explanatory note.} \tofill{Business components and layer responsibilities.}
+
+% FIG F09: technical-documents/c4/06-component-headless-components.excalidraw.svg (T38)
+\reportfigure{c4-06-component-headless-components.png}{\textwidth}{Frontend component diagram -- headless components (UI / hook / service / state).}{fig:frontend-headless}
+% SRC: c4/06-component-headless-components (T38)
+\noindent\textbf{Explanatory note.} \tofill{Headless units the review feature uses (Headless List with Status View, Star Rating, Option Picker) and how templates are passed in.}

@@ -1,0 +1,122 @@
+% =============================================================================
+% SYNCED TEXT. Source: technical-documents/sdd/19-identity-service-report.md section 1 (T18, commit 825bfd0)
+% Do not edit here: change the note in the vault, get it merged, then re-sync
+% this file from the note. Table captions and labels are added by the sync.
+% =============================================================================
+{\sloppy
+\subsubsection{Responsibility}
+\label{sec:idn-1-1}
+
+Identity Service owns the customer and admin accounts of the Customer Portal (CP SRS 2.1 to 2.3). It registers customers with an activation email or with Google, signs them in with an email address or a phone number, issues and revokes their session tokens, locks an account after repeated failed sign-ins, and keeps profiles and avatars. It places every account in the shard of the customer's country of residence, and it is the only service that reads passwords and account tables. Other services do not call it for customer data: they read the account ID, role and display name from the token. It consumes no Kafka topic and has no connection to the Provider Portal or the PMS. Admin accounts are seeded, so there is no admin registration form. On the backend container diagram it is one box that runs 2 instances registered with Service Discovery.
+
+\subsubsection{Main entities and relationships}
+\label{sec:idn-1-2}
+
+The entities are drawn in the Identity Service data model (``[Data Model - Crow's Foot ERD] Customer Portal - Identity Service''). Accounts are sharded by \texttt{country\_\allowbreak{}code}, the country of residence, across Account Shard 1 Database and Account Shard 2 Database. The Identity Directory Database, which is not sharded, holds the lookups that sit above the shards.
+
+\begin{table}[H]
+\centering
+\caption{Identity Service: main entities and relationships.}
+\label{tab:idn-main-entities-and-relationships}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=0.53\hsize}X >{\raggedright\arraybackslash\hsize=0.57\hsize}X >{\raggedright\arraybackslash\hsize=1.66\hsize}X >{\raggedright\arraybackslash\hsize=1.24\hsize}X@{}}
+\toprule
+\textbf{Database} & \textbf{Entity} & \textbf{What it holds} & \textbf{Relationships} \\
+\midrule
+Identity Directory Database & \texttt{customer\_\allowbreak{}directory} & The shard of each account, and whether a registration or a move is in progress & One row per account (\texttt{customer\_\allowbreak{}id}), so an account lives in exactly one shard \\
+ & \texttt{login\_\allowbreak{}identifier} & Every email address, phone number and Google identity & Several rows per account; the composite primary key makes each identifier unique across both shards \\
+ & \texttt{country\_\allowbreak{}shard\_\allowbreak{}map} & The shard of each country, also used as the country list of the forms & \texttt{customer\_\allowbreak{}account.\allowbreak{}country\_\allowbreak{}code} refers to it \\
+ & \texttt{shard\_\allowbreak{}migration} & Each move of an account to the other shard & Many per account over time \\
+Each Account Shard Database & \texttt{customer\_\allowbreak{}account} & Email, phone, password hash, account type (local or SSO), role and status & The account that a \texttt{customer\_\allowbreak{}directory} row points to \\
+ & \texttt{customer\_\allowbreak{}profile} & Birthday, optional passport number, display name and avatar key & Exactly one per account \\
+ & \texttt{sso\_\allowbreak{}identity} & The Google identity of an SSO account & At most one per account \\
+ & \texttt{email\_\allowbreak{}link\_\allowbreak{}token} & Hashes of activation and password reset links & Many per account \\
+ & \texttt{account\_\allowbreak{}lock} & Each lockout: when it started, when it ends and how it ended & Many per account \\
+ & \texttt{refresh\_\allowbreak{}token} & Hashes of refresh tokens, grouped by sign-in session & Many per account \\
+ & \texttt{outbox\_\allowbreak{}message} & Account events waiting for Kafka & Written in the same transaction as the account change \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Identity Cache (Redis) keeps the routes from an account ID, email address or phone number to its shard, the count of failed sign-ins, and Google sign-ups that still miss some fields. The Token Revocation Store, a dedicated Redis instance, keeps the IDs of revoked tokens. Avatar Storage (MinIO) keeps the resized avatar images.
+
+\subsubsection{Feature coverage}
+\label{sec:idn-1-3}
+
+\begin{table}[H]
+\centering
+\caption{Identity Service: feature coverage.}
+\label{tab:idn-feature-coverage}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.11\hsize}X >{\raggedright\arraybackslash\hsize=0.89\hsize}X@{}}
+\toprule
+\textbf{Requirement} & \textbf{Where it is covered} \\
+\midrule
+CP-REG-S01 local registration with the permitted fields only & Workflow \ref{sec:idn-1-4}, steps 1, 3 and 4; \texttt{customer\_\allowbreak{}account}, \texttt{customer\_\allowbreak{}profile} \\
+CP-REG-S02 reject a duplicate email & Workflow \ref{sec:idn-1-4}, step 3; primary key of \texttt{login\_\allowbreak{}identifier} \\
+CP-REG-S03 activation email, password sign-in only after activation & Workflow \ref{sec:idn-1-4}, steps 4 and 5; \texttt{email\_\allowbreak{}link\_\allowbreak{}token} \\
+CP-REG-S04 country of residence from a list & Workflow \ref{sec:idn-1-4}, steps 1 and 3; \texttt{country\_\allowbreak{}shard\_\allowbreak{}map} \\
+CP-REG-M01 to M04 validation in frontend and backend & Workflow \ref{sec:idn-1-4}, steps 1 and 3 \\
+CP-REG-U01, U02 Google sign-up & Section \ref{sec:idn-1-6}; \texttt{sso\_\allowbreak{}identity}, \texttt{identity:\allowbreak{}sso:\allowbreak{}pending:\allowbreak{}\{state\}} \\
+CP-REG-U03 shard key and placement & Workflow \ref{sec:idn-1-4}, steps 3 and 4; \texttt{customer\_\allowbreak{}directory}, \texttt{country\_\allowbreak{}shard\_\allowbreak{}map} \\
+CP-LOGIN-S01 sign in by email or phone & Workflow \ref{sec:idn-1-5}, steps 1 to 3 \\
+CP-LOGIN-S02, M01 signed, then encrypted token with user ID and role & Workflow \ref{sec:idn-1-5}, step 5 \\
+CP-LOGIN-M02 lock after 5 failures in 60 seconds & Workflow \ref{sec:idn-1-5}, step 4; \texttt{identity:\allowbreak{}login:\allowbreak{}fail:\allowbreak{}\{customer\allowbreak{}Id\}}, \texttt{account\_\allowbreak{}lock} \\
+CP-LOGIN-M03, M04 revocation in a dedicated Redis & Workflow \ref{sec:idn-1-5}, steps 6 and 7; Token Revocation Store \\
+CP-LOGIN-U01 application JWE after Google sign-in & Section \ref{sec:idn-1-6} \\
+CP-LOGIN-U02 short access token, longer refresh token & Workflow \ref{sec:idn-1-5}, steps 5 and 6; \texttt{refresh\_\allowbreak{}token} \\
+CP-LOGIN-U03, U04 route to the right shard through Redis & Workflow \ref{sec:idn-1-5}, step 3 \\
+CP-LOGIN-U06 circuit breaker, unavailability apart from wrong credentials & Section \ref{sec:idn-1-5}, last paragraph \\
+CP-PROFILE-S01, U01 view, edit and persist the profile & Section \ref{sec:idn-1-7} \\
+CP-PROFILE-M01 avatar resized and compressed & Section \ref{sec:idn-1-7}; Avatar Storage \\
+CP-PROFILE-U02 move the account when the shard key changes & Section \ref{sec:idn-1-7}; \texttt{shard\_\allowbreak{}migration} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Workflow: a customer registers and activates the account}
+\label{sec:idn-1-4}
+
+The steps follow ``Container Diagram: Backend (Microservices)'', the Identity Service data model and the frontend container diagram.
+
+\begin{enumerate}
+\item On the registration page, Page renders Auth Components. The form loads the country list, which comes from \texttt{country\_\allowbreak{}shard\_\allowbreak{}map}, and checks the email address, phone number and password before it sends anything (CP-REG-S04, M01 to M04). HttpUtil sends the registration to the API Gateway (Make API Calls, REST over HTTPS) with the CSRF token header.
+\item The API Gateway checks the CSRF token and counts the request in the Rate Limit Store against the limit for sign-up from one IP address, 5 requests in 60 seconds. It looks up a healthy Identity Service instance in Service Discovery and routes \texttt{/\allowbreak{}api/\allowbreak{}identity/\allowbreak{}**} to it. No session is needed for this request.
+\item Identity Service validates every field again, so a request that skips the frontend gets the same errors (CP-REG-M04). In one transaction on the Identity Directory Database it reserves the account: a \texttt{customer\_\allowbreak{}directory} row with status \texttt{PENDING}, whose shard comes from \texttt{country\_\allowbreak{}shard\_\allowbreak{}map}, and one \texttt{login\_\allowbreak{}identifier} row each for the email address and the phone number. A taken email address or phone number breaks the primary key, and the registration is rejected (CP-REG-S02, U03).
+\item In one transaction on the chosen Account Shard Database it writes \texttt{customer\_\allowbreak{}account} with status \texttt{PENDING\_\allowbreak{}ACTIVATION}, \texttt{customer\_\allowbreak{}profile}, an activation \texttt{email\_\allowbreak{}link\_\allowbreak{}token} and an \texttt{outbox\_\allowbreak{}message} for \texttt{cp.\allowbreak{}account.\allowbreak{}registered}. It then marks the directory row \texttt{ACTIVE}. If the instance stops between these steps, a clean-up job completes or removes the reservation.
+\item The outbox relay publishes \texttt{cp.\allowbreak{}account.\allowbreak{}registered} to Notification Service, which sends the activation email through the Email Provider. When the customer opens the link, the frontend sends the token back, and Identity Service marks it used and sets the account \texttt{ACTIVE}. Until then a password sign-in is refused (CP-REG-S03).
+\end{enumerate}
+
+Patterns. The API Gateway pattern and the Service Discovery pattern give one entry point and a healthy instance. Directory-based sharding chooses the shard from the country of residence and keeps identifiers unique across shards. The Transactional Outbox pattern commits the account and its event together, so the activation request is not lost when Kafka is down.
+
+\subsubsection{Workflow: sign in with a phone number, use the session, sign out}
+\label{sec:idn-1-5}
+
+\begin{enumerate}
+\item Auth Components send the phone number, with its international calling code, and the password through HttpUtil.
+\item The API Gateway checks the CSRF token, applies the sign-in limit for one IP address, 20 requests in 60 seconds, and routes the request to an Identity Service instance whose sign-in circuit is not open.
+\item Identity Service reads \texttt{identity:\allowbreak{}route:\allowbreak{}phone:\allowbreak{}\{phone\}} from the Identity Cache to get the shard and the customer ID. On a miss it reads \texttt{login\_\allowbreak{}identifier} with \texttt{customer\_\allowbreak{}directory} and fills the key again. It then reads \texttt{customer\_\allowbreak{}account} in that shard only, without probing the other shard (CP-LOGIN-U03, U04). Email sign-in works in the same way with \texttt{identity:\allowbreak{}route:\allowbreak{}email:\allowbreak{}\{email\}}. An account that is not yet activated, or that was created with Google, cannot sign in with a password.
+\item If the password is wrong, Identity Service adds the failure to \texttt{identity:\allowbreak{}login:\allowbreak{}fail:\allowbreak{}\{customer\allowbreak{}Id\}}, which counts email and phone attempts together. The fifth failure within 60 seconds sets the account \texttt{LOCKED} and writes an \texttt{account\_\allowbreak{}lock} of 15 minutes, a password reset \texttt{email\_\allowbreak{}link\_\allowbreak{}token} and an \texttt{outbox\_\allowbreak{}message} for \texttt{cp.\allowbreak{}account.\allowbreak{}locked}. Notification Service emails the reset link. A customer who uses the link sets a new password, ends the lock early and revokes the account's refresh tokens (CP-LOGIN-M02).
+\item If the password is right, Identity Service clears the counter, stores a \texttt{refresh\_\allowbreak{}token} and issues two tokens: an access token that lasts 15 minutes, signed by Identity Service and then encrypted as a JWE that carries \texttt{accountId}, the role and the display name, and a refresh token that lasts 7 days. Both reach the browser as HttpOnly cookies. The response body holds only the account ID, role and display name, which Auth Components put in State Management and Security reads to guard pages (CP-LOGIN-S02, M01, U02).
+\item The browser adds the access token to every later request. The API Gateway decrypts it, verifies the signature and the expiry, and looks its ID up in the Token Revocation Store; the Security Filter of the receiving service checks the token again. When the access token has expired, HttpUtil asks Identity Service once for a new one with the refresh token. Each refresh token works once, and using an old one again ends the whole session (CP-LOGIN-U02).
+\item On sign-out, Identity Service writes \texttt{revoked:\allowbreak{}\{jti\}} to the Token Revocation Store for the rest of the token's lifetime, revokes the refresh tokens of the session and clears the cookies, so a copy of the token is refused everywhere (CP-LOGIN-M03, M04).
+\end{enumerate}
+
+When sign-in is unavailable. The API Gateway keeps one circuit breaker for each Identity Service instance. It skips an instance whose circuit is open and sends trial requests to it after 10 seconds. When no instance can take the request, the gateway answers 503 and the page says that sign-in is unavailable for the moment, which differs from the message for a wrong password. If the Identity Cache is down, Identity Service also answers 503, because it cannot check the count of failed sign-ins. Nobody is signed in without a password check or Google's confirmation (CP-LOGIN-U06).
+
+Patterns. The Identity Cache is filled by cache-aside. The account lock and the gateway's rate limit slow down password guessing. The Token Revocation Store is a token deny-list, and checking it at the gateway and again in each service is defence in depth. The Circuit Breaker pattern fails fast on a broken instance and lets it come back. In the frontend, Security is a Facade over the signed-in session.
+
+\subsubsection{Sign up and sign in with Google}
+\label{sec:idn-1-6}
+
+Auth Components send the browser to Identity Service, which redirects it to Google Identity (OpenID Connect over HTTPS). When the customer returns, Identity Service verifies Google's answer and looks the Google identity up in \texttt{login\_\allowbreak{}identifier}. For a known identity, it reads the account in its shard and issues the same two cookies; the access token also carries Google's identity data in the \texttt{idp} claim, together with \texttt{accountId} and the role (CP-LOGIN-U01, U02). For a new identity, the Google data waits in \texttt{identity:\allowbreak{}sso:\allowbreak{}pending:\allowbreak{}\{state\}} while the frontend asks for the phone number, country of residence, birthday and optional passport number. Identity Service then creates the account as in section \ref{sec:idn-1-4}, with account type SSO, no password, no activation email and an \texttt{sso\_\allowbreak{}identity} row (CP-REG-U01, U02), and signs the customer in at once with the same two cookies, so the customer does not go back to Google. If the Google email address or the phone number already belongs to an account, the sign-up is rejected and no session is created.
+
+Patterns. One \texttt{login\_\allowbreak{}identifier} table lets the same directory-based sharding route Google, email and phone sign-ins.
+
+\subsubsection{Profile, avatar and moving an account}
+\label{sec:idn-1-7}
+
+Profile Components read and save the customer's own account through the API Gateway; Identity Service acts only on the \texttt{accountId} in the token. An edit that keeps the shard updates \texttt{customer\_\allowbreak{}account} and \texttt{customer\_\allowbreak{}profile} in place, with a version check, and returns the saved account (CP-PROFILE-S01, U01). A new email address or phone number first replaces its \texttt{login\_\allowbreak{}identifier} row, so a duplicate is rejected before anything else changes. An uploaded avatar is resized and compressed, stored in Avatar Storage and referenced by \texttt{customer\_\allowbreak{}profile.\allowbreak{}avatar\_\allowbreak{}object\_\allowbreak{}key} (CP-PROFILE-M01). A new country of residence that maps to the other shard moves the account. Identity Service marks the \texttt{customer\_\allowbreak{}directory} row \texttt{MIGRATING}, copies the account's rows to the target shard, points the directory at it and deletes the routing keys, then removes the old rows, recording each step in \texttt{shard\_\allowbreak{}migration}. Profile reads and sign-in keep using the old shard until the switch, and edits are refused during the few seconds of the move (CP-PROFILE-U02).
+
+Patterns. Because directory-based sharding keeps the location of an account in one directory row, moving the account changes that row and not the way other services identify the customer. Database per Service keeps all of these tables private to Identity Service.
+\par}

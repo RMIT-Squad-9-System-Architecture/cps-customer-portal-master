@@ -1,0 +1,38 @@
+% =============================================================================
+% Chapter 4 -- Data Model
+% SOURCES:
+%   technical-documents/sdd/04-data-model-conventions (squad ERD conventions, K45, K46)
+%   technical-documents/sdd/15-cp-data-model (T36): diagram, services, shard keys,
+%       Kafka copies, common tables, seams, requirement walk-through (M1-P01)
+%   technical-documents/sdd/images/cp-erd-all-services.excalidraw.svg   FIG F02
+%   per-service notes: sdd/01 (T34), 05 (T09), 07 and 08 (T25), 09 (T02), 14 (T15)
+%   T05 (#6) squad data model -> not on main on 2026-12-01: BLOCKED
+%   Canvas thread 9 (integration deadline), K24, K46, K55
+% =============================================================================
+\section{Data Model}
+\label{sec:datamodel}
+\subsection{Notation and Conventions}
+% SRC: sdd/04-data-model-conventions sections 3 to 8; K45
+\tofill{Single ERD notation agreed with the Provider Portal team (crow's foot; solid line for a foreign key inside one database, dashed line for a reference by ID; key columns PK, FK, UK, SK, RF; tables of other services drawn as grey stubs outside the boundary), used consistently \cite{forum}.}
+
+\subsection{Customer Portal Data Model (per Service Boundary)}
+% FIG F02: technical-documents/sdd/images/cp-erd-all-services.excalidraw.svg (T36)
+\reportfigure{erd-cp-all-services.png}{\textwidth}{Customer Portal ERD grouped by microservice (database per service).}{fig:erd-cp}
+% SRC: sdd/15-cp-data-model sections 2, 4, 5, 6 and 8 (T36)
+\noindent\textbf{Explanatory note.} \tofill{Entities, relationships, how each mandatory feature is supported (M1-D01, M1-P01).}
+
+\subsection{Storage and Sharding Strategy}
+\label{sec:storage}
+% SRC: sdd/15-cp-data-model section 3 (shard keys) and section 9 (design decisions); per-service data model notes
+\tofill{Database engine per service, the sharded databases (accounts by country of residence, reviews by provider), Redis caches and stores; only decisions recorded on main.}
+
+\subsection{Squad Data Model (Merged CP + PP)}
+% SRC: T05 (#6), K24, K46, K55; Canvas thread 9
+\blocked{T05 (\#6, owner Dat Tran Van) is not merged. Write only after the merged CP + PP model is on main. The image must be identical to the one in the Provider Portal report. If too large, place the image in the submission folder and add a hyperlink here \cite{forum}.}
+% FIG F03: T05 merged squad ERD (not on main yet)
+\reportfigure{erd-squad-merged.png}{\textwidth}{Squad data model (Customer Portal + Provider Portal).}{fig:erd-squad}
+\noindent\textbf{Explanatory note.} \blocked{shared identifiers and ownership, from T05.}
+
+\paragraph{Integration deadline.}
+% SRC: T05 (#6); stand-up minutes in the Documentation column before and on that date; Canvas thread 9
+\blocked{Record the data-model integration deadline given to the Provider Portal team and the stand-up minutes that note any blockage (Canvas thread 9). Source: T05.}

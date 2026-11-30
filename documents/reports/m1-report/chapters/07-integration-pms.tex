@@ -1,0 +1,33 @@
+% =============================================================================
+% Chapter 7 -- Integration and PMS
+% SOURCES:
+%   squad-9-room-scanner-api-contract (main, and 1.0.0 in contract PR #3)
+%   design-rationales/integration-design-rationales/ (R-01 to R-12, internal event payloads)
+%   technical-documents/sdd/13-backend-infrastructure-container (T26, Kafka topics of every arrow)
+%   pms-master: PMS plan (T64), PMS search contract (T65), PMS booking contract (T66)
+%   technical-documents/external-systems/01-pms-contract-search-operations (CP copy of T65)
+% =============================================================================
+\section{Integration and PMS}
+\label{sec:integration}
+% SRC: API contract 00-conventions (sections 8.3, 8.4); integration rationale
+\tofill{Kafka topics, request/response correlation, resend (INT-U01--INT-U03).}
+
+% SRC: API contract; sdd/13-backend-infrastructure-container (T26)
+\begin{table}[H]
+\centering
+\caption{Integration messages.}
+\label{tab:messages}
+\small
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}L{3.0cm}X@{}}
+\toprule
+\textbf{Topic / endpoint} & \textbf{Producer $\rightarrow$ Consumer} & \textbf{Purpose} \\
+\midrule
+\tofill{topic} & \tofill{A $\rightarrow$ B} & \tofill{purpose} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Property Management System (PMS)}
+\label{sec:pms}
+% SRC: pms-master PMS plan (T64), PMS search contract (T65), PMS booking contract (T66); external-systems/01 (CP copy)
+\tofill{PMS shared with Squad 10 (Teams 19 and 20): CP connects through search and order (K36), the PMS keeps a copy (K37); search contract PMS-API-01 to PMS-API-05; booking relay and unknown outcomes; mock partner plan if Squad 10 is late \cite{forum}.}

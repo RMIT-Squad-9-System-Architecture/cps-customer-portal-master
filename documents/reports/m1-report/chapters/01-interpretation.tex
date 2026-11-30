@@ -1,0 +1,49 @@
+% =============================================================================
+% Chapter 1 -- Interpretation of the Problem
+% SOURCES:
+%   assignment-requirements/milestone-1/01-milestone-1-overview (brief, rubric)
+%   design-rationales/architecture-design-rationales/01-cp-architecture-levels-and-stack (D1, D2)
+%   group-contract/02-project-charter-milestone-1 (T14), section on scope and levels
+%   assignment-requirements/lecturer-answers/ ; design-rationales/01-decisions-log (K rows)
+% =============================================================================
+\section{Interpretation of the Problem}
+\label{sec:interp}
+% SRC: M1 brief; CP SRS v1.2 section 1; charter (T14)
+\tofill{Restate the Customer Portal problem in the team's words, citing the official brief \cite{common,cpsrs} and lecturer clarifications \cite{forum}.}
+
+\subsection{Grade Target and Scope}
+% SRC: architecture-level rationale D1, D2; charter (T14) levels paragraph; Canvas thread 13 (the M1 design covers every feature built in M2)
+We target the Ultimo level in every area.
+\begin{table}[H]
+\centering
+\caption{Target level per area.}
+\label{tab:scope}
+\small
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}X L{3.0cm}@{}}
+\toprule
+\textbf{Area} & \textbf{Ultimo target} & \textbf{Requirement IDs} \\
+\midrule
+Backend & \tofill{six microservices with Kafka, database per service, sharded accounts and reviews, API Gateway, Service Discovery, rate limit, circuit breaker} & BE-U01--BE-U09 \\
+Frontend & \tofill{headless components; UI / hook / service / state layers} & FE-U01, FE-U02 \\
+Integration & \tofill{Kafka request/response with the Provider Portal, correlation, resend; PMS shared with Squad 10} & INT-U01--INT-U03 \\
+Teamwork & \tofill{checkbox DoD, board discipline, JSON contract examples} & TW-U01--TW-U06 \\
+Deployment (M2 plan) & \tofill{five-machine allocation, Docker} & DEP-U01--DEP-U06 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Deviations from the Brief, and Rationale}
+% SRC: design-rationales/01-decisions-log (K rows decided on a lecturer answer); assignment-requirements/lecturer-answers/
+\begin{table}[H]
+\centering
+\caption{Deviations and agreed interpretations with rationale.}
+\label{tab:deviation}
+\small
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}L{3.4cm}X@{}}
+\toprule
+\textbf{Decision} & \textbf{Deviation / interpretation} & \textbf{Rationale / source} \\
+\midrule
+\tofill{decision} & \tofill{what differs} & \tofill{lecturer reply / forum thread / K row} \\
+\bottomrule
+\end{tabularx}
+\end{table}

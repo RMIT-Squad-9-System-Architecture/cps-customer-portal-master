@@ -1,0 +1,99 @@
+% =============================================================================
+% SYNCED TEXT. Source: technical-documents/sdd/25-premium-service-report.md section 1 (T12, commit 2995ae8)
+% Do not edit here: change the note in the vault, get it merged, then re-sync
+% this file from the note. Table captions and labels are added by the sync.
+% =============================================================================
+{\sloppy
+\subsubsection{Responsibility}
+\label{sec:prm-1-1}
+
+Premium Service owns the Premium and Event block of CP SRS section 2.5. It sells the USD 100 annual Premium plan through PayPal and activates it only after a successful capture (CP-SUB-S01), ends the plan at annual expiry (CP-SUB-S02), lets admins create, edit, archive and restore regional events (CP-EVENT-S01), and lets active Premium customers favorite events and receive the two best-rated providers in the event city from the Provider Portal (CP-EVENT-M01 to CP-EVENT-M03). Membership and events are one service because every event rule depends on the Premium state: who may read an event, who may favorite it and who may be notified.
+
+Premium Service does not own bookings or the payments for them (Order Service), reviews and rating statistics (Review Service), email delivery or the WebSocket to the browser (Notification Service), or customer profiles and tokens (Identity Service), and it has no connection to the PMS. On the backend container diagram it is one box, \texttt{Premium Service [Container:\allowbreak{} Spring Boot]}, with no fixed number of instances: it registers with Service Discovery, and the API Gateway looks up a healthy instance before routing.
+
+\subsubsection{Main entities and relationships}
+\label{sec:prm-1-2}
+
+The entities are drawn in the premium-service part of the CP data model.
+
+\begin{table}[H]
+\centering
+\caption{Premium Service: main entities and relationships.}
+\label{tab:prm-main-entities-and-relationships}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=0.66\hsize}X >{\raggedright\arraybackslash\hsize=0.57\hsize}X >{\raggedright\arraybackslash\hsize=1.47\hsize}X >{\raggedright\arraybackslash\hsize=1.30\hsize}X@{}}
+\toprule
+\textbf{Store} & \textbf{Entity} & \textbf{What it holds} & \textbf{Relationships} \\
+\midrule
+Premium Database (PostgreSQL, one database, not sharded) & \texttt{membership} & One row per customer: \texttt{tier} (\texttt{STANDARD} or \texttt{PREMIUM}), \texttt{valid\_\allowbreak{}from}, \texttt{valid\_\allowbreak{}until}, \texttt{contact\_\allowbreak{}email}, and \texttt{version} for optimistic locking & Refers to the customer by \texttt{customer\_\allowbreak{}id} (\texttt{customer\_\allowbreak{}account}, owned by Identity Service); every event rule reads it \\
+ & \texttt{premium\_\allowbreak{}purchase} & One row per attempt to buy Premium: \texttt{paypal\_\allowbreak{}order\_\allowbreak{}id}, \texttt{status}, \texttt{amount\_\allowbreak{}value}, \texttt{currency}, \texttt{failure\_\allowbreak{}message}, and the period once \texttt{CAPTURED} & Belongs to one customer; a failed attempt is kept and never changes \texttt{membership} \\
+ & \texttt{regional\_\allowbreak{}event} & An event created by an admin: \texttt{name}, \texttt{summary}, \texttt{description}, \texttt{start\_\allowbreak{}date}, \texttt{end\_\allowbreak{}date}, \texttt{status} & Belongs to one city in \texttt{city\_\allowbreak{}replica} through \texttt{city\_\allowbreak{}code}; \texttt{description} is read only after the active-Premium check \\
+ & \texttt{city\_\allowbreak{}replica} & The cities the Provider Portal supports: \texttt{city\_\allowbreak{}code}, \texttt{name}, \texttt{country\_\allowbreak{}code}, \texttt{time\_\allowbreak{}zone}, \texttt{refreshed\_\allowbreak{}at} & Refreshed from \texttt{GET \{PP\}\allowbreak{}/\allowbreak{}locations/\allowbreak{}cities} every 24 hours; limits which city an event can use \\
+ & \texttt{event\_\allowbreak{}favorite} & One customer's favorite of one event: \texttt{favorite\_\allowbreak{}id}, \texttt{status}, \texttt{favorited\_\allowbreak{}at}, \texttt{removed\_\allowbreak{}at} & Refers to one \texttt{regional\_\allowbreak{}event} and one customer; a partial unique index allows only one \texttt{ACTIVE} favorite per customer and event \\
+ & \texttt{event\_\allowbreak{}suggestion\_\allowbreak{}replica} & The suggestion PP sent back: \texttt{providers} (JSONB, up to two, best first), \texttt{display\_\allowbreak{}status}, \texttt{generated\_\allowbreak{}at}, \texttt{received\_\allowbreak{}at} & Exactly one row per \texttt{favorite\_\allowbreak{}id}; \texttt{FORWARDED} or \texttt{DROPPED} \\
+ & \texttt{outbox\_\allowbreak{}message}, \texttt{processed\_\allowbreak{}message} & The two common tables every CP service has: messages waiting for Kafka, and the IDs of messages already handled & Written in the same transaction as the business change; \texttt{processed\_\allowbreak{}message} makes the consumer idempotent \\
+Premium Cache (Redis) & \texttt{premium:\allowbreak{}events:\allowbreak{}published} & JSON list of the published events, with a 5-minute expiry & Deleted when an admin creates, edits, archives or restores an event \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+One PostgreSQL database, \texttt{Premium Database}, holds every table, because Premium data is small and is not the Primary Resource that BE-M07 shards. \texttt{outbox\_\allowbreak{}message} and \texttt{processed\_\allowbreak{}message} have the same columns in every CP service, so the data model names them in the boundary text instead of drawing them.
+
+\subsubsection{Feature coverage}
+\label{sec:prm-1-3}
+
+\begin{table}[H]
+\centering
+\caption{Premium Service: feature coverage.}
+\label{tab:prm-feature-coverage}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=0.86\hsize}X >{\raggedright\arraybackslash\hsize=1.14\hsize}X@{}}
+\toprule
+\textbf{Requirement} & \textbf{Where it is covered} \\
+\midrule
+CP-SUB-S01 purchase through the sandbox, Premium only after payment & Workflow \ref{sec:prm-1-4}, steps 1 to 5; \texttt{premium\_\allowbreak{}purchase.\allowbreak{}status}; \texttt{membership.\allowbreak{}tier} changes only in the capture transaction \\
+CP-SUB-S02 annual period that ends at expiry & Workflow \ref{sec:prm-1-4}, step 6; \texttt{membership.\allowbreak{}valid\_\allowbreak{}from}, \texttt{valid\_\allowbreak{}until}; \texttt{Expiry Job}; \texttt{cp.\allowbreak{}notification.\allowbreak{}requested} with \texttt{MEMBERSHIP\_\allowbreak{}EXPIRED} \\
+CP-EVENT-S01 admin manages events, content only for Premium & Section \ref{sec:prm-1-5}, ``Admin event management''; \texttt{regional\_\allowbreak{}event}; \texttt{Event Admin Controller}; \texttt{city\_\allowbreak{}replica} \\
+CP-EVENT-M01 favorite individual events, saved & Workflow \ref{sec:prm-1-5}, steps 1 and 2; \texttt{event\_\allowbreak{}favorite}, partial unique index \\
+CP-EVENT-M02 event and city to PP, two providers back & Workflow \ref{sec:prm-1-5}, steps 3 to 5; \texttt{rs.\allowbreak{}event.\allowbreak{}favorite}, \texttt{rs.\allowbreak{}event.\allowbreak{}notification}; \texttt{event\_\allowbreak{}suggestion\_\allowbreak{}replica.\allowbreak{}providers} \\
+CP-EVENT-M03 real-time notification with the event, its city, the providers and the search link & Workflow \ref{sec:prm-1-5}, step 6; \texttt{cp.\allowbreak{}notification.\allowbreak{}requested}; \texttt{Notification Components} \\
+CP-EVENT-U01 Kafka message on a favorite, Kafka answer from PP & Workflow \ref{sec:prm-1-5}, steps 3 and 4, and the date-change resend in ``Admin event management'' \\
+CP-EVENT-U02 dedicated consumer, only eligible active Premium customers who favorited & Workflow \ref{sec:prm-1-5}, step 5; \texttt{Suggestion Listener}; \texttt{processed\_\allowbreak{}message}; \texttt{DROPPED} \\
+CP-EVENT-U03 immediate or 60-day notification (bonus in Milestone 1) & Workflow \ref{sec:prm-1-5}, step 4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Workflow: buying Premium}
+\label{sec:prm-1-4}
+
+Steps 1 and 4 follow the frontend container diagram and the backend container diagram. Steps 2, 3, 5 and 6 follow the Premium Service component diagram and the data model.
+
+\begin{enumerate}
+\item The customer opens the Premium page. \texttt{Page} renders \texttt{Premium Components}, which read the session through \texttt{Security} and \texttt{State Management} and send every request through \texttt{HttpUtil}. The token stays in an HttpOnly cookie, so no page script handles it.
+\item \texttt{HttpUtil} calls \texttt{POST /\allowbreak{}api/\allowbreak{}premium/\allowbreak{}purchases} on the backend. The API Gateway decrypts the JWE, checks expiry and revocation in the \texttt{Token Revocation Store}, and finds a healthy instance through \texttt{Service Discovery} before it routes \texttt{/\allowbreak{}api/\allowbreak{}premium/\allowbreak{}**} (API Gateway pattern). \texttt{Premium Security Filter} checks the same token again and enforces the \texttt{CUSTOMER} role; \texttt{Premium Dispatcher} routes the call through \texttt{Membership Controller} and \texttt{Internal Interface} to \texttt{Membership Service}.
+\item Membership Service refuses a second purchase while the current plan is still active. Otherwise \texttt{PayPal Client}, an Adapter over PayPal Orders v2 from the shared \texttt{payment-\allowbreak{}client} library, creates a PayPal order for USD 100.00, and Membership Service writes a \texttt{premium\_\allowbreak{}purchase} row in \texttt{CREATED}.
+\item \texttt{Premium Components} redirect the browser to \texttt{PayPal}, where the customer approves the payment, and the purchase becomes \texttt{APPROVED}. The app then calls \texttt{POST /\allowbreak{}api/\allowbreak{}premium/\allowbreak{}purchases/\allowbreak{}\{purchase\allowbreak{}Id\}\allowbreak{}/\allowbreak{}capture}. If the capture fails, the row becomes \texttt{FAILED} with PayPal's message in \texttt{failure\_\allowbreak{}message}, and \texttt{membership} is not touched (CP-SUB-S01).
+\item When the capture succeeds, one transaction on \texttt{Premium Database} marks the purchase \texttt{CAPTURED} with its period, sets \texttt{membership} to \texttt{PREMIUM} with \texttt{valid\_\allowbreak{}until} as the last day of that period, and writes \texttt{cp.\allowbreak{}membership.\allowbreak{}changed} to \texttt{outbox\_\allowbreak{}message} (Transactional Outbox). \texttt{Outbox Relay} publishes it; Order Service stores it in \texttt{membership\_\allowbreak{}replica}, and its next quote request sends the tier and \texttt{validUntil} to the Provider Portal, which applies the Premium discount; \texttt{quote\_\allowbreak{}snapshot} keeps them.
+\item Every day, \texttt{Expiry Job} asks Membership Service to end the plans whose period has passed. The service changes the membership and writes \texttt{cp.\allowbreak{}membership.\allowbreak{}changed} with reason \texttt{EXPIRED} and a \texttt{cp.\allowbreak{}notification.\allowbreak{}requested} of type \texttt{MEMBERSHIP\_\allowbreak{}EXPIRED} on channel \texttt{EMAIL} to the same outbox table, in the same transaction (CP-SUB-S02). Notification Service sends the email.
+\end{enumerate}
+
+\subsubsection{Workflow: favoriting an event and receiving the suggestion}
+\label{sec:prm-1-5}
+
+Step 1 follows the frontend container diagram, the backend container diagram, the Premium Service component diagram and the Premium Cache. Step 2 follows the component diagram and the data model. Steps 3 to 6 follow the Kafka arrows between the Provider Portal and Premium Service and the transaction that consumes the suggestion. Step 7 follows the K71 row of the Decisions Log and section 5 of the backend container diagram note. \texttt{EVENT\_\allowbreak{}SUGGESTION\_\allowbreak{}WITHDRAWN} and the row lock in step 5 come from PR \#111 (T10 K71 withdrawal), which is still open (open point 5).
+
+\begin{enumerate}
+\item An active Premium customer opens the events page. \texttt{Page} renders \texttt{Premium Components}; \texttt{HttpUtil} calls \texttt{GET /\allowbreak{}api/\allowbreak{}premium/\allowbreak{}events} through the API Gateway. \texttt{Premium Security Filter} checks the token, and \texttt{Event Controller} asks Event Service. The list is read cache-aside: \texttt{Premium Cache} first and \texttt{regional\_\allowbreak{}event} only on a miss, and it holds published events for 5 minutes.
+\item The customer clicks the heart of Hung King's Temple Festival, held in Viet Tri, whose city is \texttt{VN-\allowbreak{}PTO} in \texttt{city\_\allowbreak{}replica}. Event Service asks \texttt{Membership Service} whether Premium is active, loads the event through \texttt{Event Repository}, and in one transaction saves the \texttt{event\_\allowbreak{}favorite} as \texttt{ACTIVE} with \texttt{favorited\_\allowbreak{}at} and an \texttt{EventFavorite} message in \texttt{outbox\_\allowbreak{}message} (CP-EVENT-M01). A partial unique index allows only one \texttt{ACTIVE} favorite per customer and event.
+\item \texttt{Outbox Relay} publishes the message on \texttt{rs.\allowbreak{}event.\allowbreak{}favorite}, keyed by \texttt{eventId}, with the envelope \texttt{correlationId} equal to the opaque \texttt{favoriteId} (CP-EVENT-U01). It carries the event, its city and the search link, never the customer's identity.
+\item The Provider Portal stores the favorite and generates the suggestion: immediately if the event is ongoing or starts within 60 days, otherwise at the 60-day mark before the start date, in the event city's time zone (CP-EVENT-U03, a bonus in Milestone 1; PP owns the schedule). It publishes \texttt{Event\allowbreak{}Suggestion} on \texttt{rs.\allowbreak{}event.\allowbreak{}notification}.
+\item \texttt{Suggestion Listener}, the dedicated consumer of \texttt{rs.\allowbreak{}event.\allowbreak{}notification}, calls \texttt{Partner Interface}, which Event Service implements. Event Service records the envelope \texttt{messageId} in \texttt{processed\_\allowbreak{}message} through \texttt{Event Repository}, so a repeat is skipped, reads the favorite with a row lock, and checks again that the favorite is \texttt{ACTIVE} and Premium is still active (CP-EVENT-U02). If both hold, it saves the suggestion in \texttt{event\_\allowbreak{}suggestion\_\allowbreak{}replica} as \texttt{FORWARDED} and writes \texttt{cp.\allowbreak{}notification.\allowbreak{}requested} of type \texttt{EVENT\_\allowbreak{}SUGGESTION} on \texttt{IN\_\allowbreak{}APP}, with the up-to-two providers, the city search link and \texttt{premium\allowbreak{}Valid\allowbreak{}Until}. If not, it saves the row as \texttt{DROPPED} and sends nothing.
+\item \texttt{Outbox Relay} publishes the request. Notification Service pushes the notification over the WebSocket \texttt{Notification Components} opened through the gateway, or keeps it in the inbox until the customer connects, and shows the event, its city, the two providers and the link to the city search (CP-EVENT-M03). \texttt{premium\allowbreak{}Valid\allowbreak{}Until} lets it drop a suggestion whose Premium has expired by display time.
+\item If the customer removes the favorite while the suggestion waits, \texttt{DELETE /\allowbreak{}api/\allowbreak{}premium/\allowbreak{}events/\allowbreak{}\{event\allowbreak{}Id\}\allowbreak{}/\allowbreak{}favorite} marks \texttt{event\_\allowbreak{}favorite} as \texttt{REMOVED} and writes two messages in the same transaction: \texttt{rs.\allowbreak{}event.\allowbreak{}favorite} with action \texttt{REMOVED}, and \texttt{cp.\allowbreak{}notification.\allowbreak{}requested} of type \texttt{EVENT\_\allowbreak{}SUGGESTION\_\allowbreak{}WITHDRAWN}. Notification Service drops the matching waiting suggestion, and a suggestion that arrives after the removal is saved as \texttt{DROPPED} (K71).
+\end{enumerate}
+
+\textbf{Admin event management.} Admins use a separate area of the frontend. \texttt{Event Admin Controller} takes the requests under \texttt{/\allowbreak{}api/\allowbreak{}premium/\allowbreak{}admin/\allowbreak{}**} after \texttt{Premium Security Filter} has checked the \texttt{ADMIN} role, and Event Service saves \texttt{regional\_\allowbreak{}event} through \texttt{Event Repository}. The city must exist in \texttt{city\_\allowbreak{}replica}, which \texttt{City Client} refreshes from \texttt{GET \{PP\}\allowbreak{}/\allowbreak{}locations/\allowbreak{}cities} once every 24 hours, so an event can only use a city the Provider Portal supports. Creating, editing, archiving or restoring an event deletes \texttt{premium:\allowbreak{}events:\allowbreak{}published}, and changing an event's dates writes \texttt{ADDED} again on \texttt{rs.\allowbreak{}event.\allowbreak{}favorite} for every active favorite, so PP recomputes the publication time.
+
+\textbf{Integration levels.} The backend container diagram draws the designed level, Ultimo, where the favorite and the suggestion travel on \texttt{rs.\allowbreak{}event.\allowbreak{}favorite} and \texttt{rs.\allowbreak{}event.\allowbreak{}notification}. At Simplex the favorite is \texttt{POST \{PP\}\allowbreak{}/\allowbreak{}event-\allowbreak{}suggestions} over REST and the suggestion comes back in the \texttt{200} response. At Medium the call is answered with \texttt{202 Accepted} and the suggestion arrives as a STOMP message matched by \texttt{favoriteId}; a missed one is fetched with \texttt{GET \{PP\}\allowbreak{}/\allowbreak{}event-\allowbreak{}suggestions/\allowbreak{}\{favorite\allowbreak{}Id\}}, which returns \texttt{SUGGESTION\_\allowbreak{}NOT\_\allowbreak{}READY} until PP has generated it.
+\par}

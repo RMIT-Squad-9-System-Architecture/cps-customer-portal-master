@@ -9,7 +9,7 @@ source: "T06 (#7); M1-D01, M1-P02; K36, K41, K63, K67"
 > [!abstract] Scope
 > The order-service section of the Milestone 1 report: checkout and booking. It gives the service's responsibility and main entities (M1-D01), then traces the checkout and booking of a Squad 9 room across the frontend, the API Gateway, Order Service, the Order Database, PayPal and the Provider Portal (M1-P02). Two shorter workflows follow: a Squad 10 room booked through the PMS (K36, K63), and the booking list with a cancellation. Each workflow names the patterns it applies (K41). Every name in the text is taken from a diagram or the data model; section 2 shows where.
 
-**Navigation:** ⬆ [[technical-documents/sdd/00-index|SDD]] · Issue: cps-customer-portal-master#7 · Sources: [[technical-documents/sdd/09-order-service-data-model|T02]] · [[technical-documents/sdd/10-order-service-container|T03]] · [[technical-documents/c4/01-container-backend|T27]] · T04 (#142) · [[technical-documents/c4/02-container-frontend|T17]]
+**Navigation:** ⬆ [[technical-documents/sdd/00-index|SDD]] · Issue: cps-customer-portal-master#7 · Sources: [[technical-documents/sdd/09-order-service-data-model|T02]] · [[technical-documents/sdd/10-order-service-container|T03]] · [[technical-documents/c4/01-container-backend|T27]] · [[technical-documents/c4/03-component-order-service|T04]] · [[technical-documents/c4/02-container-frontend|T17]]
 
 ## Contents
 1. Report text (responsibility, entities, feature coverage, three workflows)
@@ -95,7 +95,7 @@ Every name used in section 1 and where it appears.
 |---|---|
 | Search Components, Booking Components, Notification Components, Page, Browser Router, Security, State Management, HttpUtil, Backend, PayPal; Make API Calls (REST over HTTPS); "Redirects the browser to approve payments" | T17 frontend container diagram (merged in #145) |
 | API Gateway, Service Discovery, Token Revocation Store, Order Service, Order Database, Search Service, Notification Service, Email Provider, Provider Portal, PMS, PayPal; "Authorizes, captures and refunds booking payments"; Routes `/api/order/**` | T27 boxes and arrows |
-| Order Security Filter, Order Dispatcher, Checkout Controller, Booking Controller, Internal Interface, Partner Interface, Partner Requester, Partner Listener, Booking Status Client, PayPal Client, Booking Service, Booking Saga, Order Repository, Outbox Repository, Outbox Relay; `partner/` | T04 component diagram (#142) |
+| Order Security Filter, Order Dispatcher, Checkout Controller, Booking Controller, Internal Interface, Partner Interface, Partner Requester, Partner Listener, Booking Status Client, PayPal Client, Booking Service, Booking Saga, Order Repository, Outbox Repository, Outbox Relay; `partner/` | T04 component diagram (merged in #142) |
 | `rs.booking.quote.request` and `.response`, `rs.booking.create.request` and `.response`, `rs.booking.cancel.request` and `.response`, `rs.booking.outcome`, `cp.order.confirmed`, `cp.order.cancelled`, `cp.membership.changed`, `cp.review.created`, `cp.review.archived` | T27 and T04 arrow labels; T02 section 4; contract `02-kafka-topics.md` |
 | `pms.booking.quote.request`, `pms.booking.create.request` and `.response`, `pms.booking.cancel.request` and `.response`, `pms.booking.outcome` | T27 and T04 PMS arrows (provisional, T66) |
 | `quote_snapshot`, `customer_order`, `payment`, `funds_movement`, `booking_outcome`, `membership_replica`, `reviewed_provider_replica`, `outbox_message`, `processed_message`, and the columns `quote_id`, `room_squad_code`, `membership_tier`, `booking_id`, `pms_booking_ref`, `check_out`, `failure_message`, `outcome_id` | T02 ERD and section 2 |
@@ -128,7 +128,7 @@ Every name used in section 1 and where it appears.
 
 | # | Point | Owner | Action |
 |---|---|---|---|
-| 1 | Component names come from T04, which is in review (#142) | Dat, reviewer Bach | If the review renames a component, rename it here and in section 2 |
+| 1 | Component names come from T04, which is in review (#142) | Dat, reviewer Bach | Closed on 1/12: T04 merged in #142 with no component renamed, and every T04 name in section 2 and section 3 is on the merged diagram |
 | 2 | Frontend names come from T17, which is in review (#145) | Quân (T17) | Closed on 1/12: T17 merged in #145, and every T17 name in 1.4 step 1 and section 2 is on the merged diagram (Bach's review on #148) |
 | 3 | `pms.*` topics, `PARTNER_COLLECTED`, `OUTCOME_UNKNOWN` and `CREATE_RESOLVED` are provisional | Dat (T66), with Squad 10 | Recheck 1.5 when the PMS contract is merged |
 | 4 | Customer endpoint paths are proposed in T03 section 5, not yet agreed with the frontend | Dat, Quân | Recheck the paths in 1.4 and 1.6 when the frontend calls are fixed (T03 open point 1) |

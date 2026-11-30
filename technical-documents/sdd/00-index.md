@@ -33,6 +33,7 @@ aliases: [Software Design Description]
 | 19 | [[technical-documents/sdd/19-identity-service-report\|Identity Service Report Section]] | T18: responsibility, entities, and the registration, sign-in, Google sign-up and profile workflows, the identity-service section of the report (M1-D01, M1-P02) |
 | 20 | [[technical-documents/sdd/20-security\|Security]] | T19: two advantages and two limitations of the design for security, the Security section of the report (M1-P03) |
 | 23 | [[technical-documents/sdd/23-search-notification-gateway-report\|Search, Notification and Gateway Report Section]] | T28: responsibility and entities of search-service, notification-service and the entry point, with the room search, the partner-squad search through the PMS and the cancellation workflows, the search and notification section of the report (M1-D01, M1-P02) |
+| 24 | [[technical-documents/sdd/24-performance\|Performance]] | T29: two advantages and two limitations of the design for performance (city list cache, shared result pages, searches with dates, the API Gateway on every request), the Performance section of the report (M1-P03) |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

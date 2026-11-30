@@ -143,7 +143,7 @@ The container diagram shows the chosen level, Ultimo, so the Medium WebSocket is
 
 | From | To | Label |
 |---|---|---|
-| API Gateway | Premium Service | Routes `/api/premium/**` `[REST over HTTPS, JSON]` |
+| API Gateway | Premium Service | Routes `/api/premium/**` `[REST, JSON]` |
 | Premium Service | Service Discovery | Registers on start-up and sends heartbeats `[REST, JSON]` (via the Microservices group) |
 | Premium Service | Premium Database | Reads/writes memberships, purchases, events, favorites, suggestions, the city copy and the outbox |
 | Premium Service | Premium Cache | Reads/writes the published event list |
@@ -151,8 +151,8 @@ The container diagram shows the chosen level, Ultimo, so the Medium WebSocket is
 | Premium Service | Provider Portal | Sends event favorites `[Kafka over SASL, rs.event.favorite]` |
 | Provider Portal | Premium Service | Publishes event suggestions `[Kafka over SASL, rs.event.notification]` |
 | Premium Service | Provider Portal | Gets supported cities `[REST over HTTPS, JSON]` |
-| Premium Service | Order Service | Publishes membership changes `[Kafka, cp.membership.changed]` |
-| Premium Service | Notification Service | Requests event and expiry notifications `[Kafka, cp.notification.requested]` |
+| Premium Service | Order Service | Reports membership changes `[Kafka over SASL, cp.membership.changed]` |
+| Premium Service | Notification Service | Requests event and expiry notifications `[Kafka over SASL, cp.notification.requested]` |
 | Premium Service | PayPal | Creates and captures Premium payments `[REST over HTTPS, JSON]` |
 
 No Kafka broker box and no PMS arrow. The two group-level arrows to Service Discovery and Token Revocation Store are drawn once on T27, in the wording of `c4-rules/02` section 2.1; the rows above only state that premium-service uses them.

@@ -39,7 +39,7 @@ Where each microservice instance runs. Registration needs credentials. Runs 2 in
 | Redis box | Text on T27 | Owner |
 |---|---|---|
 | `Rate Limit Store [Container: Redis]` | Request counters of the gateway's rate limits. | API Gateway |
-| `Token Revocation Store [Container: Redis]` | Dedicated store of revoked tokens, checked on every request. | identity-service |
+| `Token Revocation Store [Container: Redis]` | Dedicated store of revoked tokens, checked on every signed-in request. | identity-service |
 | `Identity Cache [Container: Redis]` | Email and phone to account shard; failed-login counters. | identity-service |
 | `Search Cache [Container: Redis]` | Cities for 24 hours, result pages for 60 seconds. | search-service |
 | `Review Cache [Container: Redis]` | Shard lookups, rating statistics and answers already sent. | review-service |

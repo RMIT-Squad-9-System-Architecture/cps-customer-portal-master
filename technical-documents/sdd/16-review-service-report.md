@@ -72,7 +72,7 @@ Patterns. The frontend follows the lecturer's layered and headless style: the UI
 
 This workflow follows the Kafka arrows between Provider Portal and Review Service on "Container Diagram: Backend (Microservices)", and the Review Cache keys and tables of the Review Service data model.
 
-1. When the Provider Portal needs a provider's ratings, for example for its search results, it sends a statistics request on `rs.rating.statistics.request`. The Kafka key is `providerId`, and the envelope carries a `correlationId` (CP-RATING-U01).
+1. When the Provider Portal needs a provider's ratings, for example to show an Accommodation Provider the reviews of its branches (PP-SEARCH-P02, lecturer answer in Project Discussion thread 10 on 30/11), it sends a statistics request on `rs.rating.statistics.request`. The Kafka key is `providerId`, and the envelope carries a `correlationId` (CP-RATING-U01).
 2. Both Review Service instances read the request topics in one consumer group, so one of them takes the message.
 3. If `review:answered:{correlationId}` is already in the Review Cache, the request is a resend, and the stored answer is sent again unchanged (contract 8.3).
 4. Otherwise the instance reads `review:stats:{providerId}:{scope}`. On a miss, it finds the shard (`review:shard:{providerId}`, then `provider_directory`) and calculates the statistics from `review` and `review_selected_option` in that one Review Shard Database (CP-RATING-U02). It then caches the result for 5 minutes. A provider without a directory row has no reviews, so the answer is zero counts and no shard is read.
@@ -99,7 +99,7 @@ Every name used in section 1 and where it appears.
 | `provider_directory`, `shard_load`, `customer_review`, `preset_option`, `review`, `review_selected_option`, `archived_review`, `archived_review_selected_option`, `outbox_message` | T34 ERD (T36 copies it) |
 | `review:shard:*`, `review:stats:*`, `review:answered:*` | T34 section 6; T27 Review Cache description ("Shard lookups, rating statistics and answers already sent") |
 | `reviewed_provider_replica` | Order-service data model (T02), section on review events |
-| HttpOnly session cookie, `X-XSRF-TOKEN` | K68; T37 HttpUtil description; T26 infrastructure note, section 2.3 |
+| HttpOnly session cookie, `X-XSRF-TOKEN` | K68; T17 HttpUtil description ("with the HttpOnly session cookie and the CSRF header"); T26 infrastructure note, section 2.3 |
 
 ## 3. Patterns and where they appear
 
@@ -120,7 +120,7 @@ Every name used in section 1 and where it appears.
 
 | # | Point | Owner | Action |
 |---|---|---|---|
-| 1 | Frontend container names (Page, Security, HttpUtil, State Management) come from T37 until T17 is merged | Quân (T17) | Recheck section 2 when T17 merges |
+| 1 | Frontend container names (Page, Security, HttpUtil, State Management) come from T37 until T17 is merged | Quân (T17) | Closed on 30/11: T17 (#145, merged 30/11) uses the same names and "Make API Calls [REST over HTTPS, JSON]", so section 2 keeps them; the cookie row now cites the T17 HttpUtil description |
 
 ## 🔗 Related notes
 - [[technical-documents/sdd/01-review-service-data-model|Review service data model (T34)]]

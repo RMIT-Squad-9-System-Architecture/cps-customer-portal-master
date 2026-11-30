@@ -195,7 +195,7 @@ Provider Portal when an outcome is missing ^898b42c5
 
 PayPal Client ^ddd8dfda
 
-[Component: payment-client library] ^13e29024
+[Component: Spring RestClient] ^13e29024
 
 Authorizes, captures and refunds booking
 payments through PayPal Orders v2 ^49bc3daf
@@ -6841,9 +6841,9 @@ Review Service and the booking events to Notification Service are on the backend
 		{
 			"id": "13e29024",
 			"type": "text",
-			"x": 2462.41,
+			"x": 2473.594,
 			"y": 1262.375,
-			"width": 205.179,
+			"width": 182.813,
 			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -6859,16 +6859,16 @@ Review Service and the booking events to Notification Service are on the backend
 			"frameId": null,
 			"roundness": null,
 			"seed": 100112,
-			"version": 1,
-			"versionNonce": 700791,
+			"version": 2,
+			"versionNonce": 700792,
 			"isDeleted": false,
 			"boundElements": [],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
-			"text": "[Component: payment-client library]",
-			"originalText": "[Component: payment-client library]",
-			"rawText": "[Component: payment-client library]",
+			"text": "[Component: Spring RestClient]",
+			"originalText": "[Component: Spring RestClient]",
+			"rawText": "[Component: Spring RestClient]",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",

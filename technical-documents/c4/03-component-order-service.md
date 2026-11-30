@@ -45,7 +45,7 @@ Groups inside Order Service: Internal API, events/, partner/, service/ [Componen
 | T27 backend container diagram | Lam | Draft on `main` (#139) | Text of every neighbour box, and the labels of the arrows that cross the Order Service boundary, word for word (U1). Two container arrows are split where this level shows two receivers, as U1 allows (section 4) |
 | API contract 1.0.0 | CP and PP | Draft in contract PR #3 at `7fe521c` | `rs.booking.*` topics and keys, `QuoteRequest`, `Quote`, `BookingRequest`, `Booking`, `CancellationRequest`, `BookingOutcome`, PP-API-09 `GET {PP}/bookings/{bookingId}` (REST only) |
 | PMS contract part 2 (T66) | Dat | Draft 0.1, pms-master PR #6 | `pms.booking.*` topics and keys, `BookingResult`, `CancellationResult`, `OUTCOME_UNKNOWN`, `CREATE_RESOLVED` (K81 to K88) |
-| T11 premium-service component diagram | Bach Nguyen | Branch `feature/bach-t11-premium-service-component-diagram`, no PR yet | The same component vocabulary: Security Filter, Dispatcher, Internal API, `partner/`, `PayPal Client [Component: payment-client library]`, Outbox Relay, "Forwards authenticated requests" |
+| T11 premium-service component diagram | Bach Nguyen | PR #115, head `2a69aa8` (30/11) | The same component vocabulary: Security Filter, Dispatcher, Internal API, `partner/`, `PayPal Client [Component: Spring RestClient]`, Outbox Relay, "Forwards authenticated requests" |
 | `c4-rules/02` section 2.2 | Lam | Merged | Template of a backend component diagram for a Kafka design |
 
 ## 3. Spec: elements
@@ -83,7 +83,7 @@ Every neighbour keeps the label and the description it has on T27 (U1, ARCH-D04)
 | Partner Listener | `[Component: Spring Kafka]` | Kafka Listener: booking and cancellation results and outcomes from the Provider Portal and the PMS | `partner/` | INT-U01, INT-U02, CP-MONEY-U01, CP-MONEY-U02 |
 | Partner Requester | `[Component: Spring Kafka]` | Kafka Requester: asks the Provider Portal, or the PMS for a Squad 10 room, for a quote and matches the reply by correlation ID | `partner/` | INT-U02, INT-U03, PP-API-06 |
 | Booking Status Client | `[Component: Spring Web]` | Reads the status of a Squad 9 booking from the Provider Portal when an outcome is missing | `partner/` | PP-API-09, CP-MONEY-U02 |
-| PayPal Client | `[Component: payment-client library]` | Authorizes, captures and refunds booking payments through PayPal Orders v2 | None, next to Booking Saga | CP-MONEY-M01, CP-MONEY-U04, R2-A |
+| PayPal Client | `[Component: Spring RestClient]` | Authorizes, captures and refunds booking payments through PayPal Orders v2 | None, next to Booking Saga | CP-MONEY-M01, CP-MONEY-U04, R2-A |
 | Booking Service | `[Component: Spring Boot]` | Handle Business Logic: checkout checks, booking list, cancellation requests and the local copies of membership and reviews | `service/` | CP-BOOK-S01, CP-BOOK-S02a, CP-BOOK-S02b, N3, N4 |
 | Booking Saga | `[Component: Spring Boot]` | Pays first, then books: quote, capture, booking request, results and outcomes; refunds a rejected booking | `service/` | CP-MONEY-M01, CP-MONEY-U01 to CP-MONEY-U04, K67 |
 | Order Repository | `[Component: Spring Data JPA]` | Define and Execute Queries: quotes, orders, payments, funds, outcomes, copies | `service/` | BE-U03 |
@@ -216,6 +216,7 @@ The PMS arrows add the only two crossings of the diagram, both at right angles: 
 | One `partner/` group for the Provider Portal and the PMS | The PMS operations mirror PP-API-06 to PP-API-09 (T66), so the DTOs and the saga are shared, and the DoD asks for the PMS on the partner components (K36) | A separate `pms/` group would repeat five components that differ only in topic names |
 | The quote is sent directly; create and cancel go through the outbox | As T02 and T03: nothing is written before the quote is answered, while a captured payment and its booking request must be committed together (K51) | Sending the create directly could leave money captured with no booking request after a crash |
 | Booking Status Client is separate from Partner Requester | REST and Kafka are different technologies; one technology per box, as T11's City Client | One "Kafka and RestClient" component mixes two protocols in one box |
+| PayPal Client is `[Component: Spring RestClient]` | PayPal Client is the shared `payment-client` library of R2-A, which premium-service also uses. Template 2.2 asks for `[Component: <technology>]`, so the label names the HTTP client the library is built on, and T11 uses the same label (#115, #142) | `[Component: payment-client library]` names our own module, not a technology |
 | Two repositories | Outbox Relay reads only `outbox_message`, so it never touches business tables | One repository would give Outbox Relay access to orders and payments |
 | Order Model through one group arrow | Every component in `service/` uses the Model (services) or maps rows to it (repositories); the lecturer's group sentences are in the legend | Four arrows to Order Model |
 | No Service Discovery on this diagram | Template 2.2 has none; L2 is met on T27, where the Microservices group registers with Service Discovery | Repeating the container-level arrow here |
@@ -275,7 +276,7 @@ Interview question (K41): *Which design patterns does this diagram show, and whe
 | 1 | A Squad 9 create whose answer is lost before `bookingId` is known: PP-API-09 needs `bookingId` (T03 open point 6) | Booking Saga resends with the same `orderId` up to four times (contract 8.3), then keeps the order `PAID` and waits for `rs.booking.outcome`. Agree a lookup by `orderId` with PP in the contract; the diagram changes only if that adds a topic or a REST call |
 | 2 | `pms.*` names, `BookingResult`, `CancellationResult`, `OUTCOME_UNKNOWN`, `CREATE_RESOLVED` | Provisional until T66 (pms-master PR #6) is merged and Squad 10 agrees |
 | 3 | Customer endpoint names | T03 open point 1; the two Dispatcher labels change with them |
-| 4 | T11 alignment | Compare the shared names with T11 (Bach) once its PR is open: Security Filter, Dispatcher, `partner/`, PayPal Client, Outbox Relay |
+| 4 | T11 alignment | Closed on 2026-12-01. Compared with T11 at `2a69aa8` (#115): `<X> Security Filter [Component: Spring Security]`, `<X> Dispatcher`, the `partner/` group, Outbox Relay `[Component: Spring Kafka]` and "Forwards authenticated requests" match. PayPal Client now has `[Component: Spring RestClient]` in both diagrams (section 7) |
 
 ## 🔗 Liên kết kiến thức
 - [[c4-rules/01-c4-modeling-rules|C4 Modeling Rules]]

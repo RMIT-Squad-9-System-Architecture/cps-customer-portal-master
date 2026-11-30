@@ -28,7 +28,8 @@ aliases: [Software Design Description]
 | 13 | [[technical-documents/sdd/13-backend-infrastructure-container\|Backend Infrastructure Container]] | T26: API Gateway, Service Discovery, the six Redis instances and the Kafka topics of every arrow, input for the backend container diagram (T27) |
 | 14 | [[technical-documents/sdd/14-identity-service-data-model\|Identity Service Data Model]] | T15: customer_account sharded by country of residence, directory and login identifiers, lockout, tokens, avatar, shard move |
 | 15 | [[technical-documents/sdd/15-cp-data-model\|CP Data Model]] | T36: overall CP data model, the six service ERDs side by side with one legend and the common tables, shard keys, Kafka copies, seams, requirement walk-through |
-| 16 | [[technical-documents/sdd/16-review-service-report\|Review Service Report Section]] | T39: responsibility, entities, and the write-review and rating-statistics workflows, the review-service section of the report (M1-D01, M1-P02) |
+| 16 | [[technical-documents/sdd/16-review-service-report\|Review Service Report Section]] | T39: responsibility, entities, and the write-review and rating-statistics workflows, the review-service section of the report (M1-D01, M1-P02) |
+| 18 | [[technical-documents/sdd/18-identity-service-container\|Identity Service Container]] | T16: container description of identity-service, input for the backend container diagram (T27) |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

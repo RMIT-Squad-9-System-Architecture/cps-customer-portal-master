@@ -282,6 +282,16 @@ ALL inner group elements.
 When we draw an arrow connects a group to an element, ALL elements in the group has
 a relationship the connected element. ^xQF7XKVG
 
+Squad 10 Provider Portal ^APJXUOj8
+
+[Software System] ^4UChvRCz
+
+Partner squad's subsystem; its storage
+serves the public images of its rooms ^PBm7Ofqp
+
+Loads room
+images [HTTPS] ^4rwM4GI1
+
 %%
 ## Drawing
 ```json
@@ -2845,6 +2855,10 @@ a relationship the connected element. ^xQF7XKVG
 				{
 					"type": "arrow",
 					"id": "feTebUU3526ht1Tg"
+				},
+				{
+					"type": "arrow",
+					"id": "u2xrLxsLre8xhwWS"
 				}
 			],
 			"updated": 1795900000000,
@@ -7088,6 +7102,270 @@ a relationship the connected element. ^xQF7XKVG
 			"lineHeight": 1.25,
 			"autoResize": true,
 			"index": "b1U"
+		},
+		{
+			"id": "niKb9TMRzYAJ3313",
+			"type": "rectangle",
+			"x": 2280,
+			"y": 1900,
+			"width": 300,
+			"height": 120,
+			"angle": 0,
+			"strokeColor": "#0b4884",
+			"backgroundColor": "#1168bd",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"hvCPedHrIfSdTBVX"
+			],
+			"frameId": null,
+			"roundness": {
+				"type": 3
+			},
+			"seed": 1374605070,
+			"version": 1,
+			"versionNonce": 1131510465,
+			"isDeleted": false,
+			"boundElements": [
+				{
+					"type": "arrow",
+					"id": "u2xrLxsLre8xhwWS"
+				}
+			],
+			"updated": 1795900000000,
+			"link": null,
+			"locked": false,
+			"index": "b1UV"
+		},
+		{
+			"id": "APJXUOj8",
+			"type": "text",
+			"x": 2318,
+			"y": 1910,
+			"width": 224,
+			"height": 25,
+			"angle": 0,
+			"strokeColor": "#ffffff",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"hvCPedHrIfSdTBVX"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 1901801728,
+			"version": 1,
+			"versionNonce": 1470316132,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1795900000000,
+			"link": null,
+			"locked": false,
+			"text": "Squad 10 Provider Portal",
+			"originalText": "Squad 10 Provider Portal",
+			"rawText": "Squad 10 Provider Portal",
+			"fontSize": 20,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true,
+			"index": "b1UW"
+		},
+		{
+			"id": "4UChvRCz",
+			"type": "text",
+			"x": 2373,
+			"y": 1937,
+			"width": 114,
+			"height": 17.5,
+			"angle": 0,
+			"strokeColor": "#ffffff",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"hvCPedHrIfSdTBVX"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 1357923531,
+			"version": 1,
+			"versionNonce": 1679062694,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1795900000000,
+			"link": null,
+			"locked": false,
+			"text": "[Software System]",
+			"originalText": "[Software System]",
+			"rawText": "[Software System]",
+			"fontSize": 14,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true,
+			"index": "b1UX"
+		},
+		{
+			"id": "PBm7Ofqp",
+			"type": "text",
+			"x": 2309.5,
+			"y": 1962,
+			"width": 241,
+			"height": 35,
+			"angle": 0,
+			"strokeColor": "#ffffff",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"hvCPedHrIfSdTBVX"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 2135665175,
+			"version": 1,
+			"versionNonce": 2120181818,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1795900000000,
+			"link": null,
+			"locked": false,
+			"text": "Partner squad's subsystem; its storage\nserves the public images of its rooms",
+			"originalText": "Partner squad's subsystem; its storage\nserves the public images of its rooms",
+			"rawText": "Partner squad's subsystem; its storage\nserves the public images of its rooms",
+			"fontSize": 14,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true,
+			"index": "b1UY"
+		},
+		{
+			"id": "u2xrLxsLre8xhwWS",
+			"type": "arrow",
+			"x": 2160,
+			"y": 1130,
+			"width": 270,
+			"height": 770,
+			"angle": 0,
+			"strokeColor": "#1e1e1e",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": null,
+			"seed": 152773619,
+			"version": 1,
+			"versionNonce": 597967025,
+			"isDeleted": false,
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "4rwM4GI1"
+				}
+			],
+			"updated": 1795900000000,
+			"link": null,
+			"locked": false,
+			"points": [
+				[
+					0,
+					0
+				],
+				[
+					270,
+					0
+				],
+				[
+					270,
+					580
+				],
+				[
+					270,
+					650
+				],
+				[
+					270,
+					770
+				]
+			],
+			"lastCommittedPoint": null,
+			"startBinding": {
+				"elementId": "uM5J6YiAYSJRpvBK",
+				"focus": 0,
+				"gap": 1
+			},
+			"endBinding": {
+				"elementId": "niKb9TMRzYAJ3313",
+				"focus": 0,
+				"gap": 1
+			},
+			"startArrowhead": null,
+			"endArrowhead": "arrow",
+			"elbowed": false,
+			"index": "b1UZ"
+		},
+		{
+			"id": "4rwM4GI1",
+			"type": "text",
+			"x": 2382,
+			"y": 1693.75,
+			"width": 96,
+			"height": 32.5,
+			"angle": 0,
+			"strokeColor": "#1e1e1e",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": null,
+			"seed": 1751250523,
+			"version": 1,
+			"versionNonce": 1558351407,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1795900000000,
+			"link": null,
+			"locked": false,
+			"text": "Loads room\nimages [HTTPS]",
+			"originalText": "Loads room\nimages [HTTPS]",
+			"rawText": "Loads room\nimages [HTTPS]",
+			"fontSize": 13,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "middle",
+			"containerId": "u2xrLxsLre8xhwWS",
+			"lineHeight": 1.25,
+			"autoResize": true,
+			"index": "b1Ua"
 		}
 	],
 	"appState": {

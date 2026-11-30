@@ -12,337 +12,337 @@ aliases: [Premium Service Component Diagram, T11]
 # Excalidraw Data
 
 ## Text Elements
-Component Diagram: Premium Service (Microservices) ^d5d3db176528
+Component Diagram: Premium Service (Microservices) ^GzQNjthV
 
-Customer Portal, Team 18. Internal components of premium-service and selected dependencies. ^0bf7c19f7eac
+Customer Portal, Team 18. Internal components of premium-service and selected dependencies. ^UwuWHcyt
 
 Backend
-[Software System] ^ec6175d658b2
+[Software System] ^5tHAX96b
 
 Premium Service
-[Container] ^be65377200a2
+[Container] ^AEZporTA
 
 Internal API
-[Component Group] ^4b0ccafe11cc
+[Component Group] ^ku5QB4fM
 
 service/
-[Component Group] ^df004c1afd6f
+[Component Group] ^DDjnYo2u
 
 partner/
-[Component Group] ^6c9eae1e4a53
+[Component Group] ^En5m5Ii4
 
-Token Revocation Store ^d32def8f4e28
+Token Revocation Store ^33BL9WU1
 
-[Container: Redis] ^3e7dff6b8113
+[Container: Redis] ^nClEnil7
 
 Dedicated store of revoked tokens,
-checked on every signed-in request. ^bb768f5aefa5
+checked on every signed-in request. ^NAwpn4nY
 
-API Gateway ^1d2248a35370
+API Gateway ^MfcEQ0q3
 
-[Container: Spring Cloud Gateway] ^18f9d7881e8e
+[Container: Spring Cloud Gateway] ^aMKZnJzL
 
 Single entry: routes requests to healthy instances and
 answers 503 when none is available, rate limits, first
-token check, circuit breaker for login. ^9c9e9938a73d
+token check, circuit breaker for login. ^Jg7pmzqZ
 
-Order Service ^ee8a24eef4a3
+Order Service ^NtoH7MMD
 
-[Container: Spring Boot] ^2bb10f34204a
+[Container: Spring Boot] ^lXNwvd8R
 
 Quotes and books rooms through the
 Provider Portal or the PMS, pays them
 into escrow and tracks booking
-outcomes. ^e9914212f8fc
+outcomes. ^NNxDYFkc
 
-Provider Portal ^8a51ba7cce11
+Provider Portal ^tsOgM4gr
 
-[Partner system] ^ceda32167c31
+[Partner system] ^ZOMm7R69
 
-Team 17 subsystem ^719b8a759119
+Team 17 subsystem ^cjYw08iu
 
-PayPal ^a41ddb561436
+PayPal ^iJPQ0HIX
 
-[Software System] ^e718f0ac9d4c
+[Software System] ^50hsg4HM
 
-Sandbox payment system ^db826b7b68f0
+Sandbox payment system ^o7czcqAN
 
-Premium Database ^aaaad5e14ad5
+Premium Database ^wxtZdp7l
 
-[Container: PostgreSQL Database] ^af8afd24d5b9
+[Container: PostgreSQL Database] ^PF6kzNc9
 
 Stores memberships, purchases, regional events, favorites,
 suggestions, supported-city copy, outbox_message and
-processed_message ^69203524909f
+processed_message ^yKqjV1NU
 
-Premium Cache ^89f2ae8cdbb9
+Premium Cache ^xNqMvt1a
 
-[Container: Redis] ^5d6099909032
+[Container: Redis] ^J658553d
 
-Published event list, 5 minutes. ^d0d90ae86af4
+Published event list, 5 minutes. ^yigabLEm
 
-Premium Security Filter ^ecc880b86284
+Premium Security Filter ^4vHyuWp9
 
-[Component: Spring Security] ^d570ca0f53e1
+[Component: Spring Security] ^7GX9HnCE
 
 Re-checks the JWE and token
 revocation; reads the account ID and
 role and enforces CUSTOMER or ADMIN
-access ^c8ab05253ea0
+access ^yH98jzwi
 
-Premium Dispatcher ^dc73f929632c
+Premium Dispatcher ^dBvv7IR6
 
-[Component: Spring Boot] ^ef750218d519
+[Component: Spring Boot] ^pHVjfgMe
 
 Routes authenticated paths to the
-relevant controller ^b8af61474fea
+relevant controller ^KCBe6xnT
 
-Membership Controller ^a1db82087a8f
+Membership Controller ^zS7ktYtn
 
-[Component: Spring Boot] ^71f24c8ae94d
+[Component: Spring Boot] ^SLk8wIxL
 
 Handles membership status, Premium
-purchase initiation and capture ^22ae1ae9f4aa
+purchase initiation and capture ^tBD4Ax8q
 
-Event Controller ^5bd4ed196edc
+Event Controller ^g9m7JdN1
 
-[Component: Spring Boot] ^f91ad91d86ba
+[Component: Spring Boot] ^kT3nHbin
 
 Lists and reads events and adds or
-removes customer favorites ^4b476662ef74
+removes customer favorites ^690jSZ1O
 
-Event Admin Controller ^4037ce0a9e9b
+Event Admin Controller ^JWz22skr
 
-[Component: Spring Boot] ^42c052b9ad87
+[Component: Spring Boot] ^qz3syNUO
 
 Lists, creates, edits, archives and
-restores regional events ^c99441b16cf6
+restores regional events ^S6Q64hfJ
 
-Internal Interface ^f8bcbab851a8
+Internal Interface ^LL4ht0vz
 
-[Component: Java Interface] ^0e0c810cd678
+[Component: Java Interface] ^9p5F9RKM
 
 Defines operations called by the
-controllers ^5ed7b5f95ea9
+controllers ^EGR4SLwq
 
-Internal DTOs ^8e3e59695bd3
+Internal DTOs ^sO0WFg8m
 
-[Component: Java Record] ^66d9f05f0323
+[Component: Java Record] ^VOeguQjm
 
 Carries request and response data
-for membership and event operations ^c8a3c3be0d89
+for membership and event operations ^dnx9igaC
 
-Membership Service ^3e54f18e4e70
+Membership Service ^9SFqKNA1
 
-[Component: Spring Boot] ^14f6d1837f66
+[Component: Spring Boot] ^7cJMZcxb
 
 Handles Premium purchase,
-activation and expiry ^d1aaa58ef506
+activation and expiry ^OU3rSbn5
 
-Event Service ^e872d47b1d96
+Event Service ^uBbjRIWd
 
-[Component: Spring Boot] ^6d889356648b
+[Component: Spring Boot] ^zY5anlOw
 
 Handles regional events, favorites,
-suggestions and supported-city data ^4868e3867040
+suggestions and supported-city data ^BaKrS7E2
 
-Membership Repository ^88f6fb14cb71
+Membership Repository ^oQwkMNxE
 
-[Component: Spring Data JPA] ^5278591a5e7a
+[Component: Spring Data JPA] ^qf25n2Nl
 
 Queries and persists membership and
-premium_purchase ^dd8bdc453d93
+premium_purchase ^M9lozrjC
 
-Event Repository ^613b63dfe17a
+Event Repository ^iKzeU8z7
 
-[Component: Spring Data JPA] ^65d8aba506d6
+[Component: Spring Data JPA] ^buenVrz9
 
 Queries and persists regional_event,
 city_replica, event_favorite,
 event_suggestion_replica and consumed
-message IDs in processed_message ^089391d07716
+message IDs in processed_message ^YPHEPqrF
 
-Outbox Repository ^634c403ec395
+Outbox Repository ^c6KR0E4y
 
-[Component: Spring Data JPA] ^f00a954ef983
+[Component: Spring Data JPA] ^j1fYPkW7
 
 Persists outbound messages in
-outbox_message ^b1806bf817ec
+outbox_message ^QOgbPRNJ
 
-Premium Model ^091db53d2b51
+Premium Model ^ZiaNrIZK
 
-[Component: Spring Boot] ^f6aa3752ae4f
+[Component: Spring Boot] ^KbEHXG28
 
 Defines object representation for
-Premium Service domain data ^ea06efd0c2a6
+Premium Service domain data ^uQY6nSDy
 
-Expiry Job ^ae7e84ecd32f
+Expiry Job ^rkV6EsGS
 
-[Component: Spring Scheduling] ^7a5fc2b4eac2
+[Component: Spring Scheduling] ^2sJHi0iQ
 
 Triggers processing of
 expired Premium
-memberships daily ^73ca02fcfaf9
+memberships daily ^zSgELeDt
 
-PayPal Client ^122e7e2abee2
+PayPal Client ^xy0to2VM
 
-[Component: Spring RestClient] ^5024e47e5f01
+[Component: Spring RestClient] ^e14iKkbV
 
 Creates and captures
 Premium payments through
-PayPal Orders v2 ^b3c5eb67a9a9
+PayPal Orders v2 ^UCtM0tEX
 
-Outbox Relay ^8fe57dcf7c11
+Outbox Relay ^lsLm73Nr
 
-[Component: Spring Kafka] ^cd953c1e6a48
+[Component: Spring Kafka] ^f3udWRxf
 
 Publishes pending
 transactional-outbox messages to
-Kafka ^fae29b598716
+Kafka ^lxNuarie
 
-Partner Interface ^a500e4421249
+Partner Interface ^JIbuF293
 
-[Component: Java Interface] ^5e6519addf84
+[Component: Java Interface] ^VSYHuEPG
 
 Incoming operations called by
-Suggestion Listener ^70a82def5618
+Suggestion Listener ^vJRF24ck
 
-Suggestion Listener ^f6e9e454e43b
+Suggestion Listener ^dZM8VbZq
 
-[Component: Spring Kafka] ^c6ec77c315d4
+[Component: Spring Kafka] ^cvhW2owS
 
 Consumes event suggestions
 from the Provider Portal on
-rs.event.notification ^021506ca7a75
+rs.event.notification ^8nSXOU0Q
 
-Partner DTO In ^632aaca671d5
+Partner DTO In ^DTsVlrcs
 
-[Component: Java Record] ^1d3f46f40096
+[Component: Java Record] ^6iqKgWKf
 
 Represents EventSuggestion and
 CityRef received from the
-Provider Portal ^5c8d57ad7647
+Provider Portal ^3XvHr3St
 
-Partner DTO Out ^87501e6661ba
+Partner DTO Out ^lw3X1E6o
 
-[Component: Java Record] ^49bf318f8fc8
+[Component: Java Record] ^fMtKD91L
 
 Represents EventFavorite sent to
-the Provider Portal ^64fc5133cd2f
+the Provider Portal ^2DWZPvkZ
 
-City Client ^c562cb8d744b
+City Client ^VsBBYEUo
 
-[Component: Spring Web] ^7dbb72ca13d4
+[Component: Spring Web] ^siq5A4w6
 
 Retrieves supported cities from
 the Provider Portal once every 24
-hours ^0e1bf8b23dab
+hours ^hXHdamqK
 
 Routes /api/premium/**
-[REST, JSON] ^587b30ddaea4
+[REST, JSON] ^C3LqxnKW
 
-Checks token revocation ^ce67ad1f8764
+Checks token revocation ^O8xswxT7
 
 Forwards authenticated
-requests ^e306a879b381
+requests ^BfbAik7H
 
 Routes membership and
-purchase operations ^4b44332e8665
+purchase operations ^ymIZozPY
 
 Routes customer event
-and favorite operations ^e6a81f3be916
+and favorite operations ^qtkBlL2a
 
 Routes admin event
-operations ^7c77e745381e
+operations ^pCNzxtd1
 
-Calls Internal API ^add21f153014
+Calls Internal API ^GFi2UDcq
 
-Calls Internal API ^fa42280862c9
+Calls Internal API ^JqRVTaZG
 
-Calls Internal API ^7cfee091f0c3
+Calls Internal API ^pzs9xnBF
 
-Implements ^cc6effc220d9
+Implements ^h9SU3VA7
 
-Uses DTOs ^747ed8954e02
+Uses DTOs ^tzycB1iM
 
-Implements ^86cb385c77f7
+Implements ^8o7gTOYZ
 
-Uses DTOs ^c55aa2ff70f1
+Uses DTOs ^Chnc4cut
 
-Checks active Premium ^6c2117f36008
+Checks active Premium ^pRrBxPG0
 
 Checks/records consumed message IDs;
 loads/saves event, city, favorite
-and suggestion data ^672ddd878d58
+and suggestion data ^uLjCyGCT
 
 Loads and saves
 memberships and
-purchase attempts ^26ec6c2074a6
+purchase attempts ^irIFI57p
 
 Reads/Writes the
-published event list ^01af781f37bd
+published event list ^8gAeootN
 
-Uses the Model ^fca644638716
+Uses the Model ^MMSylSeZ
 
-Uses the Model ^3e36672f17db
+Uses the Model ^JBLjFnhJ
 
-Maps rows ^62ae54cc6d77
+Maps rows ^l5ITPZN8
 
-Maps rows ^1e23ef8bc809
+Maps rows ^rJetjxWv
 
 Reads/writes regional_event,
 city_replica, event_favorite,
 event_suggestion_replica
-and processed_message ^347ef4b6345b
+and processed_message ^rnQSqmQ3
 
 Reads/writes membership
-and premium_purchase ^e6745ca57d1f
+and premium_purchase ^aFWUiC8x
 
 Reads/writes
-outbox_message ^b757aa491e70
+outbox_message ^9MCkZTpt
 
-Implements ^b9f6554355d8
+Implements ^OhKnRFTe
 
-Uses DTOs ^73dce58dc3c7
+Uses DTOs ^T19iIJUp
 
-Uses DTOs ^68cbfb03d1d8
+Uses DTOs ^4vRmZVeE
 
 Calls the
-interface ^a76516d7e698
+interface ^Dg4yj3gN
 
 Publishes event suggestions
-[Kafka over SASL, rs.event.notification] ^715b497995bc
+[Kafka over SASL, rs.event.notification] ^3VVMFSwN
 
 Refreshes the
-supported-city list ^37fc3f141ce0
+supported-city list ^0D6rnYzH
 
 Gets supported cities
-[REST over HTTPS, JSON] ^5bd546b472c7
+[REST over HTTPS, JSON] ^JPG5zCqg
 
 Saves favorite and
 event-notification
-request messages ^828e21b83250
+request messages ^X0fwbukL
 
 Saves membership-change and
-expiry-notification request messages ^38ccb5d8475c
+expiry-notification request messages ^oYNl2cuK
 
-Loads pending messages ^3371a5529500
+Loads pending messages ^tAk6A1QW
 
 Sends event favorites
-[Kafka over SASL, rs.event.favorite] ^adcf1f8565bc
+[Kafka over SASL, rs.event.favorite] ^zZ0FFyVa
 
 Reports membership changes
-[Kafka over SASL, cp.membership.changed] ^28b530c76624
+[Kafka over SASL, cp.membership.changed] ^rOEmbM8g
 
 Creates and captures
-Premium payments ^d6e218ddf8e9
+Premium payments ^GA6kOhjR
 
 Creates and captures
 Premium payments
-[REST over HTTPS, JSON] ^2ba03d86499a
+[REST over HTTPS, JSON] ^ntU3W6BX
 
 Ends expired
-plans ^d40354fa6ebb
+plans ^f1Lcm7Np
 
 Legend
 Element types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.
@@ -354,7 +354,7 @@ A Partner system is the subsystem of the other team in the squad.
 The Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.
 When we draw an arrow connects to a group, the 'from' container has a relationship to ALL inner group elements.
 When we draw an arrow connects a group to an element, ALL elements in the group has a relationship the connected element.
-Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service. ^3ffa627c9315
+Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service. ^vLG5YTeL
 
 %%
 ## Drawing
@@ -362,15 +362,15 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 {
 	"type": "excalidraw",
 	"version": 2,
-	"source": "https://github.com/zsviczian/obsidian-excalidraw-plugin",
+	"source": "https://github.com/zsviczian/obsidian-excalidraw-plugin/releases/tag/2.29.4",
 	"elements": [
 		{
-			"id": "d5d3db176528",
+			"id": "GzQNjthV",
 			"type": "text",
 			"x": 20,
 			"y": 20,
-			"width": 820,
-			"height": 40,
+			"width": 733.5205078125,
+			"height": 37.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -400,14 +400,18 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "0bf7c19f7eac",
+			"id": "UwuWHcyt",
 			"type": "text",
 			"x": 20,
 			"y": 65,
-			"width": 1300,
+			"width": 598.41796875,
 			"height": 17.5,
 			"angle": 0,
 			"strokeColor": "#424949",
@@ -438,7 +442,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "1d66a79e2a7b",
@@ -468,14 +476,16 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaac"
+			"index": "aaac",
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "ec6175d658b2",
+			"id": "5tHAX96b",
 			"type": "text",
 			"x": 376,
 			"y": 1666,
-			"width": 240,
+			"width": 113.5927734375,
 			"height": 35,
 			"angle": 0,
 			"strokeColor": "#444444",
@@ -506,7 +516,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "f97ac716cba8",
@@ -536,14 +550,16 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaae"
+			"index": "aaae",
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "be65377200a2",
+			"id": "AEZporTA",
 			"type": "text",
 			"x": 416,
 			"y": 1611,
-			"width": 240,
+			"width": 106.5791015625,
 			"height": 35,
 			"angle": 0,
 			"strokeColor": "#444444",
@@ -574,7 +590,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "fdb4bdf073d6",
@@ -621,14 +641,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaag"
+			"index": "aaag",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "4b0ccafe11cc",
+			"id": "ku5QB4fM",
 			"type": "text",
 			"x": 536,
 			"y": 886,
-			"width": 240,
+			"width": 122.9580078125,
 			"height": 35,
 			"angle": 0,
 			"strokeColor": "#444444",
@@ -659,7 +684,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "d5a2d7d19822",
@@ -689,14 +718,16 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaai"
+			"index": "aaai",
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "df004c1afd6f",
+			"id": "DDjnYo2u",
 			"type": "text",
 			"x": 746,
 			"y": 1376,
-			"width": 240,
+			"width": 122.9580078125,
 			"height": 35,
 			"angle": 0,
 			"strokeColor": "#444444",
@@ -727,7 +758,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "feed3a39f8db",
@@ -757,14 +792,16 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaak"
+			"index": "aaak",
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "6c9eae1e4a53",
+			"id": "En5m5Ii4",
 			"type": "text",
 			"x": 1806,
 			"y": 1516,
-			"width": 240,
+			"width": 122.9580078125,
 			"height": 35,
 			"angle": 0,
 			"strokeColor": "#444444",
@@ -795,7 +832,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "552b72e0d5e6",
@@ -832,15 +873,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaam"
+			"index": "aaam",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "d32def8f4e28",
+			"id": "33BL9WU1",
 			"type": "text",
-			"x": 30,
+			"x": 69.4453125,
 			"y": 172,
-			"width": 270,
-			"height": 23,
+			"width": 191.109375,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -872,15 +918,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "3e7dff6b8113",
+			"id": "nClEnil7",
 			"type": "text",
-			"x": 30,
+			"x": 112.974609375,
 			"y": 197,
-			"width": 270,
-			"height": 17,
+			"width": 104.05078125,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -912,14 +962,18 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "bb768f5aefa5",
+			"id": "NAwpn4nY",
 			"type": "text",
-			"x": 30,
+			"x": 60.577880859375,
 			"y": 219,
-			"width": 270,
+			"width": 208.84423828125,
 			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -952,7 +1006,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "c1b6f4af9a5d",
@@ -989,15 +1047,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaaq"
+			"index": "aaaq",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "1d2248a35370",
+			"id": "MfcEQ0q3",
 			"type": "text",
-			"x": 1060,
+			"x": 1207.4765625,
 			"y": 172,
-			"width": 400,
-			"height": 23,
+			"width": 105.046875,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1029,15 +1092,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "18f9d7881e8e",
+			"id": "aMKZnJzL",
 			"type": "text",
-			"x": 1060,
+			"x": 1159.557861328125,
 			"y": 197,
-			"width": 400,
-			"height": 17,
+			"width": 200.88427734375,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1069,14 +1136,18 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "9c9e9938a73d",
+			"id": "Jg7pmzqZ",
 			"type": "text",
-			"x": 1060,
+			"x": 1105.35205078125,
 			"y": 219,
-			"width": 400,
+			"width": 309.2958984375,
 			"height": 48.75,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -1109,7 +1180,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "0d3a27360aa0",
@@ -1146,15 +1221,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaau"
+			"index": "aaau",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "ee8a24eef4a3",
+			"id": "NtoH7MMD",
 			"type": "text",
-			"x": 2550,
+			"x": 2629.48388671875,
 			"y": 1482,
-			"width": 270,
-			"height": 23,
+			"width": 111.0322265625,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1186,15 +1266,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "2bb10f34204a",
+			"id": "lXNwvd8R",
 			"type": "text",
-			"x": 2550,
+			"x": 2615.62646484375,
 			"y": 1507,
-			"width": 270,
-			"height": 17,
+			"width": 138.7470703125,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1226,15 +1310,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "e9914212f8fc",
+			"id": "NNxDYFkc",
 			"type": "text",
-			"x": 2550,
+			"x": 2574.09375,
 			"y": 1529,
-			"width": 270,
-			"height": 65.0,
+			"width": 221.8125,
+			"height": 65,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1266,7 +1354,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "31355a523875",
@@ -1311,15 +1403,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaay"
+			"index": "aaay",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "8a51ba7cce11",
+			"id": "tsOgM4gr",
 			"type": "text",
-			"x": 2970,
+			"x": 3045.47607421875,
 			"y": 1012,
-			"width": 270,
-			"height": 23,
+			"width": 119.0478515625,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1351,15 +1448,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "ceda32167c31",
+			"id": "ZOMm7R69",
 			"type": "text",
-			"x": 2970,
+			"x": 3057.681396484375,
 			"y": 1037,
-			"width": 270,
-			"height": 17,
+			"width": 94.63720703125,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1391,15 +1492,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "719b8a759119",
+			"id": "cjYw08iu",
 			"type": "text",
-			"x": 2970,
+			"x": 3047.1982421875,
 			"y": 1059,
-			"width": 270,
-			"height": 16.5,
+			"width": 115.603515625,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1431,7 +1536,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "230357c7a981",
@@ -1468,15 +1577,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aabc"
+			"index": "aabc",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "a41ddb561436",
+			"id": "iJPQ0HIX",
 			"type": "text",
-			"x": 435,
+			"x": 526.48388671875,
 			"y": 1797,
-			"width": 240,
-			"height": 23,
+			"width": 57.0322265625,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1508,15 +1622,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "e718f0ac9d4c",
+			"id": "50hsg4HM",
 			"type": "text",
-			"x": 435,
+			"x": 502.260498046875,
 			"y": 1822,
-			"width": 240,
-			"height": 17,
+			"width": 105.47900390625,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1548,15 +1666,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "db826b7b68f0",
+			"id": "o7czcqAN",
 			"type": "text",
-			"x": 435,
+			"x": 480.2119140625,
 			"y": 1844,
-			"width": 240,
-			"height": 16.5,
+			"width": 149.576171875,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1588,7 +1710,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "a5e1c8aa2af3",
@@ -1618,7 +1744,9 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aabi"
+			"index": "aabi",
+			"created": null,
+			"hasTextLink": false
 		},
 		{
 			"id": "63800668f090",
@@ -1641,8 +1769,8 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"frameId": null,
 			"roundness": null,
 			"seed": 1325549266,
-			"version": 2,
-			"versionNonce": 188134225,
+			"version": 3,
+			"versionNonce": 1175494121,
 			"isDeleted": false,
 			"boundElements": [
 				{
@@ -1658,10 +1786,15 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 					"type": "arrow"
 				}
 			],
-			"updated": 1795720000000,
+			"updated": 1796053730970,
 			"link": null,
 			"locked": false,
-			"index": "aabg"
+			"index": "aabiG",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
 			"id": "2402fc404fc9",
@@ -1684,22 +1817,24 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"frameId": null,
 			"roundness": null,
 			"seed": 1594199866,
-			"version": 2,
-			"versionNonce": 617243,
+			"version": 3,
+			"versionNonce": 1463767335,
 			"isDeleted": false,
 			"boundElements": [],
-			"updated": 1795720000000,
+			"updated": 1796053730970,
 			"link": null,
 			"locked": false,
-			"index": "aabh"
+			"index": "aabiV",
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "aaaad5e14ad5",
+			"id": "wxtZdp7l",
 			"type": "text",
-			"x": 920,
+			"x": 1072.96826171875,
 			"y": 1793,
-			"width": 460,
-			"height": 23,
+			"width": 154.0634765625,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1731,15 +1866,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "af8afd24d5b9",
+			"id": "PF6kzNc9",
 			"type": "text",
-			"x": 920,
+			"x": 1049.5546875,
 			"y": 1818,
-			"width": 460,
-			"height": 17,
+			"width": 200.890625,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1771,15 +1910,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "69203524909f",
+			"id": "yKqjV1NU",
 			"type": "text",
-			"x": 920,
+			"x": 979.11474609375,
 			"y": 1840,
-			"width": 460,
-			"height": 49.5,
+			"width": 341.7705078125,
+			"height": 48.75,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1811,7 +1954,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "8c887476cafe",
@@ -1848,15 +1995,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aabm"
+			"index": "aabm",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "89f2ae8cdbb9",
+			"id": "xNqMvt1a",
 			"type": "text",
-			"x": 1490,
+			"x": 1565.4794921875,
 			"y": 1797,
-			"width": 280,
-			"height": 23,
+			"width": 129.041015625,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1888,15 +2040,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "5d6099909032",
+			"id": "J658553d",
 			"type": "text",
-			"x": 1490,
+			"x": 1577.974609375,
 			"y": 1822,
-			"width": 280,
-			"height": 17,
+			"width": 104.05078125,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1928,14 +2084,18 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "d0d90ae86af4",
+			"id": "yigabLEm",
 			"type": "text",
-			"x": 1490,
+			"x": 1540.396484375,
 			"y": 1844,
-			"width": 280,
+			"width": 179.20703125,
 			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -1968,7 +2128,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "c8b1abf3224f",
@@ -2013,15 +2177,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aabq"
+			"index": "aabq",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "ecc880b86284",
+			"id": "4vHyuWp9",
 			"type": "text",
-			"x": 510,
+			"x": 556.484375,
 			"y": 397,
-			"width": 280,
-			"height": 23,
+			"width": 187.03125,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2053,15 +2222,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "d570ca0f53e1",
+			"id": "7GX9HnCE",
 			"type": "text",
-			"x": 510,
+			"x": 565.096923828125,
 			"y": 422,
-			"width": 280,
-			"height": 17,
+			"width": 169.80615234375,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2093,15 +2266,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "c8ab05253ea0",
+			"id": "yH98jzwi",
 			"type": "text",
-			"x": 510,
+			"x": 530.55615234375,
 			"y": 444,
-			"width": 280,
-			"height": 66.0,
+			"width": 238.8876953125,
+			"height": 65,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2133,7 +2310,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "1ab8ce0181a8",
@@ -2182,15 +2363,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aabu"
+			"index": "aabu",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "dc73f929632c",
+			"id": "dBvv7IR6",
 			"type": "text",
-			"x": 1075,
+			"x": 1123.47705078125,
 			"y": 397,
-			"width": 260,
-			"height": 23,
+			"width": 163.0458984375,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2222,15 +2408,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "ef750218d519",
+			"id": "pHVjfgMe",
 			"type": "text",
-			"x": 1075,
+			"x": 1130.20556640625,
 			"y": 422,
-			"width": 260,
-			"height": 17,
+			"width": 149.5888671875,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2262,15 +2452,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "b8af61474fea",
+			"id": "KCBe6xnT",
 			"type": "text",
-			"x": 1075,
+			"x": 1107.7919921875,
 			"y": 444,
-			"width": 260,
-			"height": 33.0,
+			"width": 194.416015625,
+			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2302,7 +2496,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "0171b7f0ee28",
@@ -2343,15 +2541,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaby"
+			"index": "aaby",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "a1db82087a8f",
+			"id": "zS7ktYtn",
 			"type": "text",
-			"x": 560,
+			"x": 598.96728515625,
 			"y": 587,
-			"width": 260,
-			"height": 23,
+			"width": 182.0654296875,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2383,15 +2586,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "71f24c8ae94d",
+			"id": "SLk8wIxL",
 			"type": "text",
-			"x": 560,
+			"x": 615.20556640625,
 			"y": 612,
-			"width": 260,
-			"height": 17,
+			"width": 149.5888671875,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2423,15 +2630,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "22ae1ae9f4aa",
+			"id": "tBD4Ax8q",
 			"type": "text",
-			"x": 560,
+			"x": 579.820556640625,
 			"y": 634,
-			"width": 260,
-			"height": 33.0,
+			"width": 220.35888671875,
+			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2463,7 +2674,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "bfdabbf7b34c",
@@ -2504,15 +2719,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aacc"
+			"index": "aacc",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "5bd4ed196edc",
+			"id": "g9m7JdN1",
 			"type": "text",
-			"x": 1075,
+			"x": 1140.470703125,
 			"y": 587,
-			"width": 260,
-			"height": 23,
+			"width": 129.05859375,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2544,15 +2764,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "f91ad91d86ba",
+			"id": "kT3nHbin",
 			"type": "text",
-			"x": 1075,
+			"x": 1130.20556640625,
 			"y": 612,
-			"width": 260,
-			"height": 17,
+			"width": 149.5888671875,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2584,15 +2808,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "4b476662ef74",
+			"id": "690jSZ1O",
 			"type": "text",
-			"x": 1075,
+			"x": 1103.82470703125,
 			"y": 634,
-			"width": 260,
-			"height": 33.0,
+			"width": 202.3505859375,
+			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2624,7 +2852,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "92fdff705f85",
@@ -2665,15 +2897,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aacg"
+			"index": "aacg",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "4037ce0a9e9b",
+			"id": "JWz22skr",
 			"type": "text",
-			"x": 1490,
+			"x": 1527.4599609375,
 			"y": 587,
-			"width": 260,
-			"height": 23,
+			"width": 185.080078125,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2705,15 +2942,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "42c052b9ad87",
+			"id": "qz3syNUO",
 			"type": "text",
-			"x": 1490,
+			"x": 1545.20556640625,
 			"y": 612,
-			"width": 260,
-			"height": 17,
+			"width": 149.5888671875,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2745,15 +2986,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "c99441b16cf6",
+			"id": "S6Q64hfJ",
 			"type": "text",
-			"x": 1490,
+			"x": 1523.899658203125,
 			"y": 634,
-			"width": 260,
-			"height": 33.0,
+			"width": 192.20068359375,
+			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2785,7 +3030,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "9a91c50e469e",
@@ -2830,15 +3079,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aack"
+			"index": "aack",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "f8bcbab851a8",
+			"id": "LL4ht0vz",
 			"type": "text",
-			"x": 770,
+			"x": 832.46044921875,
 			"y": 787,
-			"width": 260,
-			"height": 23,
+			"width": 135.0791015625,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2870,15 +3124,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "0e0c810cd678",
+			"id": "9p5F9RKM",
 			"type": "text",
-			"x": 770,
+			"x": 818.34375,
 			"y": 812,
-			"width": 260,
-			"height": 17,
+			"width": 163.3125,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2910,15 +3168,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "5ed7b5f95ea9",
+			"id": "EGR4SLwq",
 			"type": "text",
-			"x": 770,
+			"x": 807.498779296875,
 			"y": 834,
-			"width": 260,
-			"height": 33.0,
+			"width": 185.00244140625,
+			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -2950,7 +3212,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "2c12a361e5c6",
@@ -2982,15 +3248,17 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaco"
+			"index": "aaco",
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "8e3e59695bd3",
+			"id": "sO0WFg8m",
 			"type": "text",
-			"x": 1270,
+			"x": 1349.1455078125,
 			"y": 787,
-			"width": 270,
-			"height": 23,
+			"width": 111.708984375,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3022,15 +3290,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "66d9f05f0323",
+			"id": "VOeguQjm",
 			"type": "text",
-			"x": 1270,
+			"x": 1327.682373046875,
 			"y": 812,
-			"width": 270,
-			"height": 17,
+			"width": 154.63525390625,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3062,15 +3334,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "c8a3c3be0d89",
+			"id": "dnx9igaC",
 			"type": "text",
-			"x": 1270,
+			"x": 1297.327880859375,
 			"y": 834,
-			"width": 270,
-			"height": 33.0,
+			"width": 215.34423828125,
+			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3102,7 +3378,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "f16859970e1f",
@@ -3167,15 +3447,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aacs"
+			"index": "aacs",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "3e54f18e4e70",
+			"id": "9SFqKNA1",
 			"type": "text",
-			"x": 770,
+			"x": 817.9716796875,
 			"y": 1017,
-			"width": 260,
-			"height": 23,
+			"width": 164.056640625,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3207,15 +3492,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "14f6d1837f66",
+			"id": "7cJMZcxb",
 			"type": "text",
-			"x": 770,
+			"x": 825.20556640625,
 			"y": 1042,
-			"width": 260,
-			"height": 17,
+			"width": 149.5888671875,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3247,15 +3536,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "d1aaa58ef506",
+			"id": "OU3rSbn5",
 			"type": "text",
-			"x": 770,
+			"x": 817.991455078125,
 			"y": 1064,
-			"width": 260,
-			"height": 33.0,
+			"width": 164.01708984375,
+			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3287,7 +3580,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "d40a176652ab",
@@ -3364,15 +3661,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aacw"
+			"index": "aacw",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "e872d47b1d96",
+			"id": "uBbjRIWd",
 			"type": "text",
-			"x": 1270,
+			"x": 1349.47509765625,
 			"y": 1017,
-			"width": 270,
-			"height": 23,
+			"width": 111.0498046875,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3404,15 +3706,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "6d889356648b",
+			"id": "zY5anlOw",
 			"type": "text",
-			"x": 1270,
+			"x": 1330.20556640625,
 			"y": 1042,
-			"width": 270,
-			"height": 17,
+			"width": 149.5888671875,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3444,15 +3750,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "4868e3867040",
+			"id": "BaKrS7E2",
 			"type": "text",
-			"x": 1270,
+			"x": 1300.571533203125,
 			"y": 1064,
-			"width": 270,
-			"height": 33.0,
+			"width": 208.85693359375,
+			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3484,7 +3794,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "e7144e78e509",
@@ -3529,15 +3843,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aada"
+			"index": "aada",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "88f6fb14cb71",
+			"id": "oQwkMNxE",
 			"type": "text",
-			"x": 770,
+			"x": 804.9638671875,
 			"y": 1247,
-			"width": 260,
-			"height": 23,
+			"width": 190.072265625,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3569,15 +3888,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "5278591a5e7a",
+			"id": "qf25n2Nl",
 			"type": "text",
-			"x": 770,
+			"x": 811.6025390625,
 			"y": 1272,
-			"width": 260,
-			"height": 17,
+			"width": 176.794921875,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3609,15 +3932,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "dd8bdc453d93",
+			"id": "M9lozrjC",
 			"type": "text",
-			"x": 770,
+			"x": 790.169677734375,
 			"y": 1294,
-			"width": 260,
-			"height": 33.0,
+			"width": 219.66064453125,
+			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3649,7 +3976,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "32a4b2c21a43",
@@ -3694,15 +4025,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aade"
+			"index": "aade",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "613b63dfe17a",
+			"id": "iKzeU8z7",
 			"type": "text",
-			"x": 1105,
+			"x": 1183.96728515625,
 			"y": 1237,
-			"width": 295,
-			"height": 23,
+			"width": 137.0654296875,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3734,15 +4070,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "65d8aba506d6",
+			"id": "buenVrz9",
 			"type": "text",
-			"x": 1105,
+			"x": 1164.1025390625,
 			"y": 1262,
-			"width": 295,
-			"height": 17,
+			"width": 176.794921875,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3774,15 +4114,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "089391d07716",
+			"id": "YPHEPqrF",
 			"type": "text",
-			"x": 1105,
+			"x": 1134.335205078125,
 			"y": 1284,
-			"width": 295,
-			"height": 66.0,
+			"width": 236.32958984375,
+			"height": 65,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3814,7 +4158,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "34475972a3f2",
@@ -3863,15 +4211,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aadi"
+			"index": "aadi",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "634c403ec395",
+			"id": "c6KR0E4y",
 			"type": "text",
-			"x": 1460,
+			"x": 1495.46435546875,
 			"y": 1247,
-			"width": 220,
-			"height": 23,
+			"width": 149.0712890625,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3903,15 +4256,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "f00a954ef983",
+			"id": "j1fYPkW7",
 			"type": "text",
-			"x": 1460,
+			"x": 1481.6025390625,
 			"y": 1272,
-			"width": 220,
-			"height": 17,
+			"width": 176.794921875,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3943,15 +4300,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "b1806bf817ec",
+			"id": "QOgbPRNJ",
 			"type": "text",
-			"x": 1460,
+			"x": 1479.6728515625,
 			"y": 1294,
-			"width": 220,
-			"height": 33.0,
+			"width": 180.654296875,
+			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -3983,7 +4344,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "be4f7de0f0d7",
@@ -4032,15 +4397,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aadm"
+			"index": "aadm",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "091db53d2b51",
+			"id": "ZiaNrIZK",
 			"type": "text",
-			"x": 930,
+			"x": 1001.982421875,
 			"y": 1482,
-			"width": 270,
-			"height": 23,
+			"width": 126.03515625,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4072,15 +4442,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "f6aa3752ae4f",
+			"id": "KbEHXG28",
 			"type": "text",
-			"x": 930,
+			"x": 990.20556640625,
 			"y": 1507,
-			"width": 270,
-			"height": 17,
+			"width": 149.5888671875,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4112,15 +4486,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "ea06efd0c2a6",
+			"id": "uQY6nSDy",
 			"type": "text",
-			"x": 930,
+			"x": 971.057861328125,
 			"y": 1529,
-			"width": 270,
-			"height": 33.0,
+			"width": 187.88427734375,
+			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4152,7 +4530,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "c82f6951ff6c",
@@ -4189,15 +4571,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aadq"
+			"index": "aadq",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "ae7e84ecd32f",
+			"id": "rkV6EsGS",
 			"type": "text",
-			"x": 435,
+			"x": 497.98388671875,
 			"y": 1017,
-			"width": 210,
-			"height": 23,
+			"width": 84.0322265625,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4229,15 +4616,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "7a5fc2b4eac2",
+			"id": "2sJHi0iQ",
 			"type": "text",
-			"x": 435,
+			"x": 446.413330078125,
 			"y": 1042,
-			"width": 210,
-			"height": 17,
+			"width": 187.17333984375,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4269,14 +4660,18 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "73ca02fcfaf9",
+			"id": "zSgELeDt",
 			"type": "text",
-			"x": 435,
+			"x": 475.936279296875,
 			"y": 1064,
-			"width": 210,
+			"width": 128.12744140625,
 			"height": 48.75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -4309,7 +4704,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "350543a4a12a",
@@ -4350,15 +4749,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aadu"
+			"index": "aadu",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "122e7e2abee2",
+			"id": "xy0to2VM",
 			"type": "text",
-			"x": 435,
+			"x": 485.9736328125,
 			"y": 1247,
-			"width": 210,
-			"height": 23,
+			"width": 108.052734375,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4390,14 +4794,18 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "5024e47e5f01",
+			"id": "e14iKkbV",
 			"type": "text",
-			"x": 435,
+			"x": 448.59375,
 			"y": 1272,
-			"width": 210,
+			"width": 182.8125,
 			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -4430,14 +4838,18 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "b3c5eb67a9a9",
+			"id": "UCtM0tEX",
 			"type": "text",
-			"x": 435,
+			"x": 460.1591796875,
 			"y": 1294,
-			"width": 210,
+			"width": 159.681640625,
 			"height": 48.75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -4470,7 +4882,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "fd51b2a2db06",
@@ -4515,15 +4931,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aady"
+			"index": "aady",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "8fe57dcf7c11",
+			"id": "lsLm73Nr",
 			"type": "text",
-			"x": 1475,
+			"x": 1545.47265625,
 			"y": 1482,
-			"width": 250,
-			"height": 23,
+			"width": 109.0546875,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4555,15 +4976,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "cd953c1e6a48",
+			"id": "f3udWRxf",
 			"type": "text",
-			"x": 1475,
+			"x": 1521.95556640625,
 			"y": 1507,
-			"width": 250,
-			"height": 17,
+			"width": 156.0888671875,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4595,15 +5020,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "fae29b598716",
+			"id": "lxNuarie",
 			"type": "text",
-			"x": 1475,
+			"x": 1502.807861328125,
 			"y": 1529,
-			"width": 250,
-			"height": 49.5,
+			"width": 194.38427734375,
+			"height": 48.75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4635,7 +5064,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "63824c36e451",
@@ -4676,15 +5109,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaec"
+			"index": "aaec",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "a500e4421249",
+			"id": "JIbuF293",
 			"type": "text",
-			"x": 1830,
+			"x": 1885.4658203125,
 			"y": 1017,
-			"width": 245,
-			"height": 23,
+			"width": 134.068359375,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4716,15 +5154,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "5e6519addf84",
+			"id": "VSYHuEPG",
 			"type": "text",
-			"x": 1830,
+			"x": 1870.84375,
 			"y": 1042,
-			"width": 245,
-			"height": 17,
+			"width": 163.3125,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4756,14 +5198,18 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "70a82def5618",
+			"id": "vJRF24ck",
 			"type": "text",
-			"x": 1830,
+			"x": 1866.505126953125,
 			"y": 1064,
-			"width": 245,
+			"width": 171.98974609375,
 			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -4796,7 +5242,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "78aaf072ddf4",
@@ -4837,15 +5287,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaeg"
+			"index": "aaeg",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "f6e9e454e43b",
+			"id": "dZM8VbZq",
 			"type": "text",
-			"x": 2195,
+			"x": 2220.44580078125,
 			"y": 1017,
-			"width": 210,
-			"height": 23,
+			"width": 159.1083984375,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4877,15 +5332,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "c6ec77c315d4",
+			"id": "cvhW2owS",
 			"type": "text",
-			"x": 2195,
+			"x": 2221.95556640625,
 			"y": 1042,
-			"width": 210,
-			"height": 17,
+			"width": 156.0888671875,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4917,14 +5376,18 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "021506ca7a75",
+			"id": "8nSXOU0Q",
 			"type": "text",
-			"x": 2195,
+			"x": 2214.728759765625,
 			"y": 1064,
-			"width": 210,
+			"width": 170.54248046875,
 			"height": 48.75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -4957,7 +5420,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "c5d44400ede2",
@@ -4994,15 +5461,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaek"
+			"index": "aaek",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "632aaca671d5",
+			"id": "DTsVlrcs",
 			"type": "text",
-			"x": 1830,
+			"x": 1891.64453125,
 			"y": 1197,
-			"width": 245,
-			"height": 23,
+			"width": 121.7109375,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -5034,15 +5506,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "1d3f46f40096",
+			"id": "6iqKgWKf",
 			"type": "text",
-			"x": 1830,
+			"x": 1875.182373046875,
 			"y": 1222,
-			"width": 245,
-			"height": 17,
+			"width": 154.63525390625,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -5074,15 +5550,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "5c8d57ad7647",
+			"id": "3XvHr3St",
 			"type": "text",
-			"x": 1830,
+			"x": 1855.656982421875,
 			"y": 1244,
-			"width": 245,
-			"height": 49.5,
+			"width": 193.68603515625,
+			"height": 48.75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -5114,7 +5594,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "a051f6ae43e7",
@@ -5151,15 +5635,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaeo"
+			"index": "aaeo",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "87501e6661ba",
+			"id": "lw3X1E6o",
 			"type": "text",
-			"x": 1830,
+			"x": 1884.64404296875,
 			"y": 1357,
-			"width": 245,
-			"height": 23,
+			"width": 135.7119140625,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -5191,15 +5680,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "49bf318f8fc8",
+			"id": "fMtKD91L",
 			"type": "text",
-			"x": 1830,
+			"x": 1875.182373046875,
 			"y": 1382,
-			"width": 245,
-			"height": 17,
+			"width": 154.63525390625,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -5231,15 +5724,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "64fc5133cd2f",
+			"id": "2DWZPvkZ",
 			"type": "text",
-			"x": 1830,
+			"x": 1856.03466796875,
 			"y": 1404,
-			"width": 245,
-			"height": 33.0,
+			"width": 192.9306640625,
+			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -5271,7 +5768,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "a6a4a7fd2a4c",
@@ -5312,15 +5813,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aaes"
+			"index": "aaes",
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "c562cb8d744b",
+			"id": "VsBBYEUo",
 			"type": "text",
-			"x": 2160,
+			"x": 2241.490234375,
 			"y": 1357,
-			"width": 245,
-			"height": 23,
+			"width": 82.01953125,
+			"height": 22.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -5352,15 +5858,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "7dbb72ca13d4",
+			"id": "siq5A4w6",
 			"type": "text",
-			"x": 2160,
+			"x": 2207.829345703125,
 			"y": 1382,
-			"width": 245,
-			"height": 17,
+			"width": 149.34130859375,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -5392,15 +5902,19 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
-			"id": "0e1bf8b23dab",
+			"id": "hXHdamqK",
 			"type": "text",
-			"x": 2160,
+			"x": 2186.031494140625,
 			"y": 1404,
-			"width": 245,
-			"height": 49.5,
+			"width": 192.93701171875,
+			"height": 48.75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -5432,7 +5946,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "dc54f5f0f0da",
@@ -5458,7 +5976,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "587b30ddaea4",
+					"id": "C3LqxnKW",
 					"type": "text"
 				}
 			],
@@ -5487,25 +6005,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "c1b6f4af9a5d",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.34782608695652145,
+					0.6521739130434785
+				]
 			},
 			"endBinding": {
 				"elementId": "c8b1abf3224f",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.7500000000000003,
+					0.2500000000000005
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "587b30ddaea4",
+			"id": "C3LqxnKW",
 			"type": "text",
-			"x": 819.2,
-			"y": 307.0,
-			"width": 161.6,
-			"height": 36,
+			"x": 838.306640625,
+			"y": 310,
+			"width": 123.38671875,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -5535,7 +6064,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "dc54f5f0f0da",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "4df5685fc807",
@@ -5561,7 +6094,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "ce67ad1f8764",
+					"id": "O8xswxT7",
 					"type": "text"
 				}
 			],
@@ -5586,25 +6119,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "c8b1abf3224f",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.16666666666666666,
+					0.16666666666666619
+				]
 			},
 			"endBinding": {
 				"elementId": "552b72e0d5e6",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5043478260869567,
+					0.4956521739130435
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "ce67ad1f8764",
+			"id": "O8xswxT7",
 			"type": "text",
-			"x": 465.8,
-			"y": 207.0,
-			"width": 168.4,
-			"height": 20,
+			"x": 484.298828125,
+			"y": 209.5,
+			"width": 131.40234375,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -5634,7 +6178,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "4df5685fc807",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "ef4e4eaaefa9",
@@ -5660,7 +6208,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "e306a879b381",
+					"id": "BfbAik7H",
 					"type": "text"
 				}
 			],
@@ -5681,25 +6229,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "c8b1abf3224f",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"endBinding": {
 				"elementId": "1ab8ce0181a8",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "e306a879b381",
+			"id": "BfbAik7H",
 			"type": "text",
-			"x": 851.7,
-			"y": 427.0,
-			"width": 161.6,
-			"height": 36,
+			"x": 869.798828125,
+			"y": 430,
+			"width": 125.40234375,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -5729,7 +6288,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "ef4e4eaaefa9",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "0c5c9ab44eeb",
@@ -5755,7 +6318,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "4b44332e8665",
+					"id": "ymIZozPY",
 					"type": "text"
 				}
 			],
@@ -5784,25 +6347,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "1ab8ce0181a8",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.08928571428571429,
+					0.9107142857142861
+				]
 			},
 			"endBinding": {
 				"elementId": "0171b7f0ee28",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "4b44332e8665",
+			"id": "ymIZozPY",
 			"type": "text",
-			"x": 812.6,
-			"y": 517.0,
-			"width": 154.79999999999998,
-			"height": 36,
+			"x": 824.6328125,
+			"y": 520,
+			"width": 130.734375,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -5832,7 +6406,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "0c5c9ab44eeb",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "bf2eebfb61cc",
@@ -5858,7 +6436,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "e6a81f3be916",
+					"id": "qtkBlL2a",
 					"type": "text"
 				}
 			],
@@ -5879,25 +6457,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "1ab8ce0181a8",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"endBinding": {
 				"elementId": "bfdabbf7b34c",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "e6a81f3be916",
+			"id": "qtkBlL2a",
 			"type": "text",
-			"x": 1120.8,
-			"y": 522.0,
-			"width": 168.4,
-			"height": 36,
+			"x": 1143.3037109375,
+			"y": 525,
+			"width": 123.392578125,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -5927,7 +6516,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "bf2eebfb61cc",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "a63c7d6381e3",
@@ -5953,7 +6546,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "7c77e745381e",
+					"id": "pCNzxtd1",
 					"type": "text"
 				}
 			],
@@ -5982,25 +6575,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "1ab8ce0181a8",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.9107142857142857,
+					0.9107142857142861
+				]
 			},
 			"endBinding": {
 				"elementId": "92fdff705f85",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "7c77e745381e",
+			"id": "pCNzxtd1",
 			"type": "text",
-			"x": 1402.8,
-			"y": 517.0,
-			"width": 134.39999999999998,
-			"height": 36,
+			"x": 1416.6357421875,
+			"y": 520,
+			"width": 106.728515625,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -6030,7 +6634,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "a63c7d6381e3",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "62765b2d672f",
@@ -6056,7 +6664,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "add21f153014",
+					"id": "GFi2UDcq",
 					"type": "text"
 				}
 			],
@@ -6085,25 +6693,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "0171b7f0ee28",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"endBinding": {
 				"elementId": "9a91c50e469e",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.21428571428571427,
+					0.2142857142857132
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "add21f153014",
+			"id": "GFi2UDcq",
 			"type": "text",
-			"x": 687.8,
-			"y": 715.0,
-			"width": 134.39999999999998,
-			"height": 20,
+			"x": 708.646484375,
+			"y": 717.5,
+			"width": 92.70703125,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -6133,7 +6752,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "62765b2d672f",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "696f610dde81",
@@ -6159,7 +6782,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "fa42280862c9",
+					"id": "JqRVTaZG",
 					"type": "text"
 				}
 			],
@@ -6188,25 +6811,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "bfdabbf7b34c",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"endBinding": {
 				"elementId": "9a91c50e469e",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.6785714285714282,
+					0.3214285714285725
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "fa42280862c9",
+			"id": "JqRVTaZG",
 			"type": "text",
-			"x": 1010.3,
-			"y": 715.0,
-			"width": 134.39999999999998,
-			"height": 20,
+			"x": 1031.146484375,
+			"y": 717.5,
+			"width": 92.70703125,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -6236,7 +6870,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "696f610dde81",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "6ccaec54b9fa",
@@ -6262,7 +6900,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "7cfee091f0c3",
+					"id": "pzs9xnBF",
 					"type": "text"
 				}
 			],
@@ -6291,25 +6929,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "92fdff705f85",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"endBinding": {
 				"elementId": "9a91c50e469e",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.8571428571428571,
+					0.14285714285714393
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "7cfee091f0c3",
+			"id": "pzs9xnBF",
 			"type": "text",
-			"x": 1242.8,
-			"y": 730.0,
-			"width": 134.39999999999998,
-			"height": 20,
+			"x": 1263.646484375,
+			"y": 732.5,
+			"width": 92.70703125,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -6339,7 +6988,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "6ccaec54b9fa",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "3ceab3b8cd76",
@@ -6365,7 +7018,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "cc6effc220d9",
+					"id": "h9SU3VA7",
 					"type": "text"
 				}
 			],
@@ -6386,25 +7039,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "d40a176652ab",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.2048055390423409,
+					0.20480553904233975
+				]
 			},
 			"endBinding": {
 				"elementId": "fdb4bdf073d6",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5608745436563624,
+					0.5608745436563621
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "cc6effc220d9",
+			"id": "h9SU3VA7",
 			"type": "text",
-			"x": 1260.0,
-			"y": 957.5,
-			"width": 80.0,
-			"height": 20,
+			"x": 1268.9892578125,
+			"y": 960,
+			"width": 62.021484375,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -6434,7 +7098,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "3ceab3b8cd76",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "81dc5702bf57",
@@ -6460,7 +7128,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "747ed8954e02",
+					"id": "tzycB1iM",
 					"type": "text"
 				}
 			],
@@ -6481,25 +7149,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "d40a176652ab",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.7461404141834245,
+					0.2538595858165763
+				]
 			},
 			"endBinding": {
 				"elementId": "fdb4bdf073d6",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.718333868561051,
+					0.7183338685610514
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "747ed8954e02",
+			"id": "tzycB1iM",
 			"type": "text",
-			"x": 1393.4,
-			"y": 957.5,
-			"width": 73.19999999999999,
-			"height": 20,
+			"x": 1399.1064453125,
+			"y": 960,
+			"width": 61.787109375,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -6529,7 +7208,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "81dc5702bf57",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "56397de3dc71",
@@ -6555,7 +7238,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "86cb385c77f7",
+					"id": "8o7gTOYZ",
 					"type": "text"
 				}
 			],
@@ -6576,25 +7259,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "f16859970e1f",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.23089089691951017,
+					0.23089089691951067
+				]
 			},
 			"endBinding": {
 				"elementId": "fdb4bdf073d6",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.2650673988975763,
+					0.7349326011024239
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "86cb385c77f7",
+			"id": "8o7gTOYZ",
 			"type": "text",
-			"x": 830.0,
-			"y": 957.5,
-			"width": 80.0,
-			"height": 20,
+			"x": 838.9892578125,
+			"y": 960,
+			"width": 62.021484375,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -6624,7 +7318,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "56397de3dc71",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "9c96897d730f",
@@ -6650,7 +7348,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "c55aa2ff70f1",
+					"id": "Chnc4cut",
 					"type": "text"
 				}
 			],
@@ -6671,25 +7369,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "f16859970e1f",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.48136416410333344,
+					0.48136416410333244
+				]
 			},
 			"endBinding": {
 				"elementId": "fdb4bdf073d6",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.3668882390072077,
+					0.6331117609927923
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "c55aa2ff70f1",
+			"id": "Chnc4cut",
 			"type": "text",
-			"x": 923.4,
-			"y": 957.5,
-			"width": 73.19999999999999,
-			"height": 20,
+			"x": 929.1064453125,
+			"y": 960,
+			"width": 61.787109375,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -6719,7 +7428,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "9c96897d730f",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "b6cc9b97cb96",
@@ -6745,7 +7458,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "6c2117f36008",
+					"id": "pRrBxPG0",
 					"type": "text"
 				}
 			],
@@ -6766,25 +7479,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "d40a176652ab",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"endBinding": {
 				"elementId": "f16859970e1f",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "6c2117f36008",
+			"id": "pRrBxPG0",
 			"type": "text",
-			"x": 1072.6,
-			"y": 1050.0,
-			"width": 154.79999999999998,
-			"height": 20,
+			"x": 1086.982421875,
+			"y": 1052.5,
+			"width": 126.03515625,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -6814,7 +7538,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "b6cc9b97cb96",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "e9c5036467f3",
@@ -6856,25 +7584,33 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "d40a176652ab",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.15326038777183118,
+					0.8467396122281674
+				]
 			},
 			"endBinding": {
 				"elementId": "32a4b2c21a43",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5130126202539724,
+					0.486987379746027
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "672ddd878d58",
+			"id": "uLjCyGCT",
 			"type": "text",
-			"x": 1171.6,
-			"y": 1159.0,
-			"width": 256.79999999999995,
-			"height": 52,
+			"x": 1190.623046875,
+			"y": 1159,
+			"width": 218.75390625,
+			"height": 45,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -6904,7 +7640,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "c1817b3cd705",
@@ -6930,7 +7670,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "26ec6c2074a6",
+					"id": "irIFI57p",
 					"type": "text"
 				}
 			],
@@ -6951,25 +7691,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "f16859970e1f",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.36869544881394795,
+					0.6313045511860496
+				]
 			},
 			"endBinding": {
 				"elementId": "e7144e78e509",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.3659446299525387,
+					0.36594462995253896
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "26ec6c2074a6",
+			"id": "irIFI57p",
 			"type": "text",
-			"x": 810.0,
+			"x": 820.640625,
 			"y": 1152.5,
-			"width": 120,
-			"height": 45.0,
+			"width": 98.71875,
+			"height": 45,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -6999,7 +7750,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "c1817b3cd705",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "bcfa68d3752e",
@@ -7025,7 +7780,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "01af781f37bd",
+					"id": "8gAeootN",
 					"type": "text"
 				}
 			],
@@ -7054,25 +7809,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "d40a176652ab",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5862068965517241,
+					0.5862068965517231
+				]
 			},
 			"endBinding": {
 				"elementId": "8c887476cafe",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "01af781f37bd",
+			"id": "8gAeootN",
 			"type": "text",
-			"x": 1452.6,
-			"y": 1725.0,
-			"width": 154.79999999999998,
-			"height": 30.0,
+			"x": 1478.9677734375,
+			"y": 1725,
+			"width": 102.064453125,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -7102,7 +7868,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "bcfa68d3752e",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "5b28730f4dd8",
@@ -7128,7 +7898,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "fca644638716",
+					"id": "MMSylSeZ",
 					"type": "text"
 				}
 			],
@@ -7157,25 +7927,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "d40a176652ab",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.136363636363637,
+					0.8636363636363615
+				]
 			},
 			"endBinding": {
 				"elementId": "be4f7de0f0d7",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "fca644638716",
+			"id": "MMSylSeZ",
 			"type": "text",
-			"x": 1011.4,
-			"y": 1190.0,
-			"width": 107.2,
-			"height": 20,
+			"x": 1023.3134765625,
+			"y": 1192.5,
+			"width": 83.373046875,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -7205,7 +7986,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "5b28730f4dd8",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "65a6a7685d2b",
@@ -7263,25 +8048,33 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "f16859970e1f",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.8571428571428575,
+					0.8571428571428565
+				]
 			},
 			"endBinding": {
 				"elementId": "be4f7de0f0d7",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.1724137931034483,
+					0.17241379310344615
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "3e36672f17db",
+			"id": "JBLjFnhJ",
 			"type": "text",
-			"x": 931.4,
-			"y": 1425.0,
-			"width": 107.2,
-			"height": 20,
+			"x": 943.3134765625,
+			"y": 1425,
+			"width": 83.373046875,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -7311,7 +8104,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "f1da799b46a6",
@@ -7337,7 +8134,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "62ae54cc6d77",
+					"id": "l5ITPZN8",
 					"type": "text"
 				}
 			],
@@ -7358,25 +8155,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "32a4b2c21a43",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.2802858719356931,
+					0.7197141280643109
+				]
 			},
 			"endBinding": {
 				"elementId": "be4f7de0f0d7",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.7843272227319842,
+					0.2156727772680142
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "62ae54cc6d77",
+			"id": "l5ITPZN8",
 			"type": "text",
-			"x": 1123.4,
-			"y": 1407.5,
-			"width": 73.19999999999999,
-			"height": 20,
+			"x": 1130.9931640625,
+			"y": 1410,
+			"width": 58.013671875,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -7406,7 +8214,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "f1da799b46a6",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "7d16b635bdd6",
@@ -7448,25 +8260,33 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "e7144e78e509",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.452960792746029,
+					0.5470392072539709
+				]
 			},
 			"endBinding": {
 				"elementId": "be4f7de0f0d7",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.09338413690910635,
+					0.9066158630908934
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "1e23ef8bc809",
+			"id": "rJetjxWv",
 			"type": "text",
-			"x": 893.4,
-			"y": 1405.0,
-			"width": 73.19999999999999,
-			"height": 20,
+			"x": 900.9931640625,
+			"y": 1405,
+			"width": 58.013671875,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -7496,7 +8316,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "1cd5836a3dc5",
@@ -7538,25 +8362,33 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "32a4b2c21a43",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.6006166914648193,
+					0.6006166914648199
+				]
 			},
 			"endBinding": {
 				"elementId": "63800668f090",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.7532800619824935,
+					0.24671993801750255
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "347ef4b6345b",
+			"id": "rnQSqmQ3",
 			"type": "text",
-			"x": 1165.4,
-			"y": 1586.0,
-			"width": 209.2,
-			"height": 68,
+			"x": 1192.6240234375,
+			"y": 1586,
+			"width": 154.751953125,
+			"height": 60,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -7586,7 +8418,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "300c76f73e74",
@@ -7612,7 +8448,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "e6745ca57d1f",
+					"id": "aFWUiC8x",
 					"type": "text"
 				}
 			],
@@ -7641,25 +8477,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "e7144e78e509",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.321428571428571,
+					0.6785714285714277
+				]
 			},
 			"endBinding": {
 				"elementId": "63800668f090",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.12499999999999976,
+					0.12499999999999808
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "e6745ca57d1f",
+			"id": "aFWUiC8x",
 			"type": "text",
-			"x": 825.8,
-			"y": 1667.0,
-			"width": 168.4,
-			"height": 36,
+			"x": 846.96484375,
+			"y": 1662.5,
+			"width": 126.0703125,
+			"height": 45,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -7680,7 +8527,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"link": null,
 			"locked": false,
 			"index": "aagp",
-			"text": "Reads/writes membership\nand premium_purchase",
+			"text": "Reads/writes\nmembership\nand premium_purchase",
 			"originalText": "Reads/writes membership\nand premium_purchase",
 			"rawText": "Reads/writes membership\nand premium_purchase",
 			"fontSize": 12,
@@ -7689,7 +8536,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "300c76f73e74",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "98d6b6a0a216",
@@ -7715,7 +8566,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "b757aa491e70",
+					"id": "9MCkZTpt",
 					"type": "text"
 				}
 			],
@@ -7744,25 +8595,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "34475972a3f2",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.041666666666666664,
+					1
+				]
 			},
 			"endBinding": {
 				"elementId": "63800668f090",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.9375000000000004,
+					0.06250000000000192
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "b757aa491e70",
+			"id": "9MCkZTpt",
 			"type": "text",
-			"x": 1356.4,
-			"y": 1427.0,
-			"width": 107.2,
-			"height": 36,
+			"x": 1364.302734375,
+			"y": 1430,
+			"width": 91.39453125,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -7792,7 +8654,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "98d6b6a0a216",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "ee7272510cb5",
@@ -7818,7 +8684,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "b9f6554355d8",
+					"id": "OhKnRFTe",
 					"type": "text"
 				}
 			],
@@ -7839,25 +8705,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "d40a176652ab",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.7656600804504486,
+					0.2343399195495522
+				]
 			},
 			"endBinding": {
 				"elementId": "63824c36e451",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.23814816816345982,
+					0.2381481681634589
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "b9f6554355d8",
+			"id": "OhKnRFTe",
 			"type": "text",
-			"x": 1645.0,
-			"y": 1025.0,
-			"width": 80.0,
-			"height": 20,
+			"x": 1653.9892578125,
+			"y": 1027.5,
+			"width": 62.021484375,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -7887,7 +8764,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "ee7272510cb5",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "363b6eb06e14",
@@ -7913,7 +8794,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "73dce58dc3c7",
+					"id": "T19iIJUp",
 					"type": "text"
 				}
 			],
@@ -7950,25 +8831,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "d40a176652ab",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"endBinding": {
 				"elementId": "c5d44400ede2",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.3636363636363641,
+					0.36363636363636365
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "73dce58dc3c7",
+			"id": "T19iIJUp",
 			"type": "text",
-			"x": 1718.4,
-			"y": 1215.0,
-			"width": 73.19999999999999,
-			"height": 20,
+			"x": 1724.1064453125,
+			"y": 1217.5,
+			"width": 61.787109375,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -7998,7 +8890,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "363b6eb06e14",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "c4903208de54",
@@ -8024,7 +8920,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "68cbfb03d1d8",
+					"id": "4vRmZVeE",
 					"type": "text"
 				}
 			],
@@ -8061,25 +8957,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "d40a176652ab",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.6818181818181827,
+					0.6818181818181818
+				]
 			},
 			"endBinding": {
 				"elementId": "a051f6ae43e7",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.3636363636363641,
+					0.36363636363636365
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "68cbfb03d1d8",
+			"id": "4vRmZVeE",
 			"type": "text",
-			"x": 1710.9,
-			"y": 1375.0,
-			"width": 73.19999999999999,
-			"height": 20,
+			"x": 1716.6064453125,
+			"y": 1377.5,
+			"width": 61.787109375,
+			"height": 15,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -8109,7 +9016,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "c4903208de54",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "e6268d632ea3",
@@ -8135,7 +9046,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "a76516d7e698",
+					"id": "Dg4yj3gN",
 					"type": "text"
 				}
 			],
@@ -8156,25 +9067,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "78aaf072ddf4",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"endBinding": {
 				"elementId": "63824c36e451",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "a76516d7e698",
+			"id": "Dg4yj3gN",
 			"type": "text",
-			"x": 2098.4,
-			"y": 1042.0,
-			"width": 73.19999999999999,
-			"height": 36,
+			"x": 2111.65625,
+			"y": 1045,
+			"width": 46.6875,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -8204,7 +9126,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "e6268d632ea3",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "ddb1adb31402",
@@ -8230,7 +9156,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "715b497995bc",
+					"id": "3VVMFSwN",
 					"type": "text"
 				}
 			],
@@ -8251,25 +9177,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "31355a523875",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.13043341206493692,
+					0.13043341206493758
+				]
 			},
 			"endBinding": {
 				"elementId": "78aaf072ddf4",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.7294533551714721,
+					0.27054664482852786
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "715b497995bc",
+			"id": "3VVMFSwN",
 			"type": "text",
-			"x": 2563.0,
-			"y": 1042.0,
-			"width": 284.0,
-			"height": 36,
+			"x": 2600.9462890625,
+			"y": 1045,
+			"width": 208.107421875,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -8299,7 +9236,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "ddb1adb31402",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "bc5ef9114070",
@@ -8325,7 +9266,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "37fc3f141ce0",
+					"id": "0D6rnYzH",
 					"type": "text"
 				}
 			],
@@ -8362,25 +9303,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "d40a176652ab",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.7727272727272756,
+					0.7727272727272727
+				]
 			},
 			"endBinding": {
 				"elementId": "a6a4a7fd2a4c",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.18867924528301888,
+					0.18867924528301913
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "37fc3f141ce0",
+			"id": "0D6rnYzH",
 			"type": "text",
-			"x": 1874.4,
-			"y": 1300.0,
-			"width": 141.2,
-			"height": 36,
+			"x": 1898.3154296875,
+			"y": 1303,
+			"width": 93.369140625,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -8410,7 +9362,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "bc5ef9114070",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "dc3d1e71a0a7",
@@ -8436,7 +9392,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "5bd546b472c7",
+					"id": "JPG5zCqg",
 					"type": "text"
 				}
 			],
@@ -8457,25 +9413,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "a6a4a7fd2a4c",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.6861974433815017,
+					0.6861974433815042
+				]
 			},
 			"endBinding": {
 				"elementId": "31355a523875",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.13043611778434908,
+					0.8695638822156535
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "5bd546b472c7",
+			"id": "JPG5zCqg",
 			"type": "text",
-			"x": 2603.3,
-			"y": 1382.0,
-			"width": 168.4,
-			"height": 36,
+			"x": 2614.1552734375,
+			"y": 1385,
+			"width": 146.689453125,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -8505,7 +9472,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "dc3d1e71a0a7",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "2979b32836be",
@@ -8531,7 +9502,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "828e21b83250",
+					"id": "X0fwbukL",
 					"type": "text"
 				}
 			],
@@ -8552,25 +9523,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "d40a176652ab",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.9047572487600292,
+					0.9047572487600292
+				]
 			},
 			"endBinding": {
 				"elementId": "34475972a3f2",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.47549911524426325,
+					0.4754991152442642
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "828e21b83250",
+			"id": "X0fwbukL",
 			"type": "text",
-			"x": 1457.8,
-			"y": 1149.0,
-			"width": 134.39999999999998,
-			"height": 52,
+			"x": 1475.3037109375,
+			"y": 1152.5,
+			"width": 99.392578125,
+			"height": 45,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -8600,7 +9582,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "2979b32836be",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "1a03c1381d57",
@@ -8650,25 +9636,33 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "f16859970e1f",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.9464285714285714,
+					0.9464285714285696
+				]
 			},
 			"endBinding": {
 				"elementId": "34475972a3f2",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.10416666666666667,
+					0.10416666666666667
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "38ccb5d8475c",
+			"id": "oYNl2cuK",
 			"type": "text",
-			"x": 1006.6,
-			"y": 1120.0,
-			"width": 256.79999999999995,
-			"height": 36,
+			"x": 1037.6201171875,
+			"y": 1120,
+			"width": 194.759765625,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -8698,7 +9692,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "4f4c08fc9463",
@@ -8724,7 +9722,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "3371a5529500",
+					"id": "tAk6A1QW",
 					"type": "text"
 				}
 			],
@@ -8745,25 +9743,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "fd51b2a2db06",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.3888671602179076,
+					0.3888671602179081
+				]
 			},
 			"endBinding": {
 				"elementId": "34475972a3f2",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.4594283459758079,
+					0.5405716540241902
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "3371a5529500",
+			"id": "tAk6A1QW",
 			"type": "text",
-			"x": 1489.2,
-			"y": 1402.5,
-			"width": 161.6,
-			"height": 20,
+			"x": 1530.630859375,
+			"y": 1397.5,
+			"width": 78.73828125,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -8784,7 +9793,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"link": null,
 			"locked": false,
 			"index": "aahl",
-			"text": "Loads pending messages",
+			"text": "Loads pending\nmessages",
 			"originalText": "Loads pending messages",
 			"rawText": "Loads pending messages",
 			"fontSize": 12,
@@ -8793,7 +9802,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "4f4c08fc9463",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "bef24cc4e7ff",
@@ -8843,25 +9856,33 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "fd51b2a2db06",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.7727272727272723,
+					0.22727272727272935
+				]
 			},
 			"endBinding": {
 				"elementId": "31355a523875",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.05434782608695529,
+					0.9456521739130435
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "adcf1f8565bc",
+			"id": "zZ0FFyVa",
 			"type": "text",
-			"x": 2571.6,
-			"y": 1427.0,
-			"width": 256.79999999999995,
-			"height": 36,
+			"x": 2604.955078125,
+			"y": 1427,
+			"width": 190.08984375,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -8891,7 +9912,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "d12b2b439733",
@@ -8917,7 +9942,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "28b530c76624",
+					"id": "rOEmbM8g",
 					"type": "text"
 				}
 			],
@@ -8938,25 +9963,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "fd51b2a2db06",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.687855836417817,
+					0.6878558364178202
+				]
 			},
 			"endBinding": {
 				"elementId": "0d3a27360aa0",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.42502852351136927,
+					0.5749714764886313
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "28b530c76624",
+			"id": "rOEmbM8g",
 			"type": "text",
-			"x": 1995.5,
-			"y": 1530.0,
-			"width": 284.0,
-			"height": 30.0,
+			"x": 2019.4365234375,
+			"y": 1530,
+			"width": 236.126953125,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -8986,7 +10022,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "d12b2b439733",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "7cd5c3a0b3f3",
@@ -9012,7 +10052,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "d6e218ddf8e9",
+					"id": "GA6kOhjR",
 					"type": "text"
 				}
 			],
@@ -9041,25 +10081,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "f16859970e1f",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.09090909090909025,
+					0.9090909090909091
+				]
 			},
 			"endBinding": {
 				"elementId": "350543a4a12a",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5043478260869585,
+					0.4956521739130435
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "d6e218ddf8e9",
+			"id": "GA6kOhjR",
 			"type": "text",
-			"x": 636.0,
-			"y": 1180.5,
-			"width": 148.0,
-			"height": 36,
+			"x": 652.6337890625,
+			"y": 1183.5,
+			"width": 114.732421875,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -9089,12 +10140,16 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "7cd5c3a0b3f3",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "989c4089b8ed",
 			"type": "arrow",
-			"x": 540.0,
+			"x": 540,
 			"y": 1350,
 			"width": 0,
 			"height": 435,
@@ -9115,7 +10170,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "2ba03d86499a",
+					"id": "ntU3W6BX",
 					"type": "text"
 				}
 			],
@@ -9136,25 +10191,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "350543a4a12a",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.4924496104710393,
+					0.5075503895289587
+				]
 			},
 			"endBinding": {
 				"elementId": "230357c7a981",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.4422989532020184,
+					0.44229895320202106
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "2ba03d86499a",
+			"id": "ntU3W6BX",
 			"type": "text",
-			"x": 455.8,
-			"y": 1541.5,
-			"width": 168.4,
-			"height": 52,
+			"x": 482.6337890625,
+			"y": 1537.5,
+			"width": 114.732421875,
+			"height": 60,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -9175,7 +10241,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"link": null,
 			"locked": false,
 			"index": "aaht",
-			"text": "Creates and captures\nPremium payments\n[REST over HTTPS, JSON]",
+			"text": "Creates and captures\nPremium payments\n[REST over HTTPS,\nJSON]",
 			"originalText": "Creates and captures\nPremium payments\n[REST over HTTPS, JSON]",
 			"rawText": "Creates and captures\nPremium payments\n[REST over HTTPS, JSON]",
 			"fontSize": 12,
@@ -9184,7 +10250,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "989c4089b8ed",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "77febcf79f35",
@@ -9210,7 +10280,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"isDeleted": false,
 			"boundElements": [
 				{
-					"id": "d40354fa6ebb",
+					"id": "f1Lcm7Np",
 					"type": "text"
 				}
 			],
@@ -9231,25 +10301,36 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "c82f6951ff6c",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"endBinding": {
 				"elementId": "f16859970e1f",
-				"focus": 0,
-				"gap": 1
+				"mode": "orbit",
+				"fixedPoint": [
+					0.5001,
+					0.5001
+				]
 			},
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
-			"elbowed": false
+			"elbowed": false,
+			"customData": {
+				"legacyTextWrap": true
+			},
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "d40354fa6ebb",
+			"id": "f1Lcm7Np",
 			"type": "text",
-			"x": 660.7,
-			"y": 1042.0,
-			"width": 93.6,
-			"height": 36,
+			"x": 672.478515625,
+			"y": 1045,
+			"width": 70.04296875,
+			"height": 30,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -9279,7 +10360,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "middle",
 			"containerId": "77febcf79f35",
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		},
 		{
 			"id": "65c04b6f9fa4",
@@ -9309,14 +10394,16 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
-			"index": "aahw"
+			"index": "aahw",
+			"created": null,
+			"hasTextLink": false
 		},
 		{
-			"id": "3ffa627c9315",
+			"id": "vLG5YTeL",
 			"type": "text",
 			"x": 36,
 			"y": 1964,
-			"width": 1388,
+			"width": 1022.43603515625,
 			"height": 178.75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -9347,17 +10434,76 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"verticalAlign": "top",
 			"containerId": null,
 			"lineHeight": 1.25,
-			"autoResize": true
+			"autoResize": true,
+			"created": null,
+			"hasTextLink": false,
+			"labelPosition": null,
+			"baseFontSize": null
 		}
 	],
 	"appState": {
 		"theme": "light",
 		"viewBackgroundColor": "#ffffff",
-		"currentItemFontFamily": 2,
-		"currentItemRoughness": 0,
 		"currentItemStrokeColor": "#1a1a1a",
 		"currentItemBackgroundColor": "transparent",
-		"gridSize": null
+		"currentItemFillStyle": "solid",
+		"currentItemStickynoteStrokeColor": "#1e1e1e",
+		"currentItemStrokeWidthKey": "medium",
+		"currentItemStrokeVariability": "constant",
+		"currentItemStrokeStyle": "solid",
+		"currentItemRoughness": 0,
+		"currentItemOpacity": 100,
+		"currentItemFontFamily": 2,
+		"currentItemFontSize": 20,
+		"currentItemTextAlign": "left",
+		"currentItemStartArrowhead": null,
+		"currentItemEndArrowhead": "arrow",
+		"currentItemArrowType": "round",
+		"currentItemFrameRole": null,
+		"scrollX": 64.99940246066683,
+		"scrollY": 67.61852491440256,
+		"zoom": {
+			"value": 0.334706
+		},
+		"currentItemRoundness": "round",
+		"gridSize": 20,
+		"gridStep": 5,
+		"gridModeEnabled": false,
+		"gridColor": {
+			"Bold": "rgba(179, 179, 179, 0.5)",
+			"Regular": "rgba(204, 204, 204, 0.5)"
+		},
+		"colorTopPicks": {
+			"elementStroke": null,
+			"elementBackground": null,
+			"bucketFill": null,
+			"stickyNoteStroke": null,
+			"stickyNoteBackground": null
+		},
+		"fontTopPicks": null,
+		"currentStrokeOptions": null,
+		"frameRendering": {
+			"enabled": true,
+			"clip": true,
+			"name": true,
+			"outline": true,
+			"markerName": true,
+			"markerEnabled": true
+		},
+		"objectsSnapModeEnabled": false,
+		"activeTool": {
+			"type": "selection",
+			"customType": null,
+			"locked": false,
+			"fromSelection": false,
+			"lastActiveTool": null
+		},
+		"disableContextMenu": false,
+		"bindingPreference": "enabled",
+		"isMidpointSnappingEnabled": true,
+		"boxSelectionMode": "contain",
+		"inputDevice": "auto",
+		"showHints": true
 	},
 	"files": {}
 }

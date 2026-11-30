@@ -100,7 +100,7 @@ The filter is a component of search-service, not a separate container on T27. Si
 
 ## 6. Kafka topics
 
-Topic names come from the API contract (`02-kafka-topics.md`) and K64. Under contract rule 8.4 the consumer creates a topic, so search-service creates the two `rs.search.*.response` topics with 3 partitions, and PP creates the two request topics. The `pms.search.*` rows follow section 4.2 of the PMS contract (T65, draft 0.1, merged in pms-master on 30/11, [[technical-documents/external-systems/01-pms-contract-search-operations|copy in External Systems]]), which applies the same rule: the PMS creates the request topics, and search-service creates the response topics on Squad 9's broker, 3 partitions each. They stay provisional until Squad 10 agrees.
+Topic names come from the API contract (`02-kafka-topics.md`) and K64. Under contract rule 8.4 the consumer creates a topic, so search-service creates the two `rs.search.*.response` topics with 3 partitions, and PP creates the two request topics. The `pms.search.*` rows follow section 4.2 of the PMS contract (T65, draft 0.2, merged in pms-master on 30/11, [[technical-documents/external-systems/01-pms-contract-search-operations|copy in External Systems]]), which applies the same rule: the PMS creates the request topics, and search-service creates the response topics on Squad 9's broker, 3 partitions each. They stay provisional until Squad 10 agrees.
 
 | Direction | Topic | Key | Payload | Created by | Purpose |
 |---|---|---|---|---|---|
@@ -161,7 +161,7 @@ Every row is on T27 with these words. The T27 follow-up (#132) added the city to
 
 | # | Point | Why it matters | Proposed handling |
 |---|---|---|---|
-| 1 | The PMS has no operation that lists Squad 10's cities | `GET /api/search/cities` needs them, and the customer picks a city before searching (CP-SEARCH-S01) | Answered by T65 (draft 0.1, merged in pms-master on 30/11, [[technical-documents/external-systems/01-pms-contract-search-operations\|copy in External Systems]]): PMS-API-01 on `pms.search.cities.request` and `.response`, shaped like PP-API-01, on the existing PMS arrows (section 6). Stays open until Squad 10 agrees |
+| 1 | The PMS has no operation that lists Squad 10's cities | `GET /api/search/cities` needs them, and the customer picks a city before searching (CP-SEARCH-S01) | Answered by T65 (draft 0.2, merged in pms-master on 30/11, [[technical-documents/external-systems/01-pms-contract-search-operations\|copy in External Systems]]): PMS-API-01 on `pms.search.cities.request` and `.response`, shaped like PP-API-01, on the existing PMS arrows (section 6). Stays open until Squad 10 agrees |
 | 2 | The five paths and the `partnerSquad` field | Proposed here; the search pages have no wireframe yet | The owner of the search wireframes (T50) confirms them, and the M2 feature (T60) builds them |
 | 3 | Keys and creators of the six `pms.search.*` topics | Fixed only with Squad 10 (K62, K64) | Proposed in T65 section 4.2 and copied into section 6; Squad 10 confirms them (T65 open point 1) |
 

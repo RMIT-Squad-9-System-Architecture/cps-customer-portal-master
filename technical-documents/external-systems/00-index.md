@@ -13,7 +13,7 @@ aliases: [External Systems]
 
 | # | Tài liệu | Nội dung |
 |---|---|---|
-| 01 | [[technical-documents/external-systems/01-pms-contract-search-operations\|PMS contract, phần tìm kiếm]] | Bản copy phần tìm kiếm của contract PMS với Squad 10 (T65, draft 0.1) từ `pms-master` tại commit 4c8c7d1, theo yêu cầu mỗi squad giữ một bản trong repo của mình. Search Service gửi tìm kiếm không có ngày tới module Listing Search (PMS-API-01 đến PMS-API-05). Squad 9 đề xuất, chờ Squad 10 xác nhận |
+| 01 | [[technical-documents/external-systems/01-pms-contract-search-operations\|PMS contract, phần tìm kiếm]] | Bản copy phần tìm kiếm của contract PMS với Squad 10 (T65, draft 0.2) từ `pms-master` tại commit 08bdaf9, theo yêu cầu mỗi squad giữ một bản trong repo của mình. Search Service gửi tìm kiếm không có ngày tới module Listing Search (PMS-API-01 đến PMS-API-05). Squad 9 đề xuất; Group 19 đã xác nhận open point 3 và quy tắc `ALL`, các điểm khác chờ Squad 10 xác nhận |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/SRS/00-index|SRS]]

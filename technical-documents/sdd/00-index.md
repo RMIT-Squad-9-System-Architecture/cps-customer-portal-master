@@ -29,6 +29,7 @@ aliases: [Software Design Description]
 | 14 | [[technical-documents/sdd/14-identity-service-data-model\|Identity Service Data Model]] | T15: customer_account sharded by country of residence, directory and login identifiers, lockout, tokens, avatar, shard move |
 | 15 | [[technical-documents/sdd/15-cp-data-model\|CP Data Model]] | T36: overall CP data model, the six service ERDs side by side with one legend and the common tables, shard keys, Kafka copies, seams, requirement walk-through |
 | 16 | [[technical-documents/sdd/16-review-service-report\|Review Service Report Section]] | T39: responsibility, entities, and the write-review and rating-statistics workflows, the review-service section of the report (M1-D01, M1-P02) |
+| 23 | [[technical-documents/sdd/23-search-notification-gateway-report\|Search, Notification and Gateway Report Section]] | T28: responsibility and entities of search-service, notification-service and the entry point, with the room search, the partner-squad search through the PMS and the cancellation workflows, the search and notification section of the report (M1-D01, M1-P02) |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

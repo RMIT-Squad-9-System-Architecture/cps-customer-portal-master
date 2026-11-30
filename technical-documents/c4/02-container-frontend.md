@@ -6,7 +6,7 @@ status: draft
 # 📦 Container Diagram: Frontend (Headless) — T17
 
 > [!abstract] Summary
-> The one frontend container diagram of the Customer Portal (ARCH-D01), drawn in Excalidraw with the lecturer's headless template as written in `c4-rules/02` section 2.3. Seven feature containers (Review, Auth, Profile, Notification, Booking, Premium and Search Components) form one group around the shared containers Headless Components, Reusable, State Management, Security, HttpUtil and URL Config. The frontend reaches the backend over REST through HttpUtil and over one WebSocket for notifications. The browser also goes to PayPal to approve payments and loads room images from the Provider Portal. FE-U01 is met by Star Rating and Option Picker (two common UI elements) and by Provider Review List and My Review List (two business components sharing Headless List).
+> The one frontend container diagram of the Customer Portal (ARCH-D01), drawn in Excalidraw with the lecturer's headless template as written in `c4-rules/02` section 2.3. Seven feature containers (Review, Auth, Profile, Notification, Booking, Premium and Search Components) form one group around the shared containers Headless Components, Reusable, State Management, Security, HttpUtil and URL Config. The frontend reaches the backend over REST through HttpUtil and over one WebSocket for notifications. The browser also goes to PayPal to approve payments and loads room images from the Provider Portal, or from Squad 10's Provider Portal for rooms in the partner squad's cities. FE-U01 is met by Star Rating and Option Picker (two common UI elements) and by Provider Review List and My Review List (two business components sharing Headless List).
 
 **Navigation:** ⬆ [[technical-documents/c4/00-index|C4 Architecture]] · Issue: cps-customer-portal-master#18 · Component diagrams: [[technical-documents/c4/05-component-review-components|T37]], [[technical-documents/c4/06-component-headless-components|T38]] · Backend: [[technical-documents/c4/01-container-backend|T27]] · Session handling: [[design-rationales/frontend-design-rationales/02-session-token-in-httponly-cookie|F1 (accepted, K68)]]
 
@@ -53,6 +53,7 @@ Boundaries, outer to inner: `Frontend [Software System]`, `Components [Container
 | Backend | `[Software System]` | Customer Portal microservices behind the API Gateway | Bottom, outside Frontend | ARCH-D01 |
 | PayPal | `[Software System]` | Sandbox page where the customer approves a payment | Bottom, outside Frontend | CP-SUB-S01, CP-MONEY-M01 |
 | Provider Portal | `[Partner system]` | Team 17 subsystem; its object storage serves the public room images | Bottom right, outside Frontend | CP-SEARCH-S03; contract 1.0.0 (`imageUrls`) |
+| Squad 10 Provider Portal | `[Software System]` | Partner squad's subsystem; its storage serves the public images of its rooms | Right of the Provider Portal, outside Frontend | ARCH-D01, BE-U09; PMS contract, search part (`imageUrls`) |
 
 ## 2. Spec: relationships
 
@@ -85,6 +86,7 @@ Boundaries, outer to inner: `Frontend [Software System]`, `Components [Container
 | Booking Components | PayPal | Redirects the browser to approve payments `[HTTPS]` | CP-MONEY-M01 |
 | Premium Components | PayPal | Redirects the browser to approve payments `[HTTPS]` | CP-SUB-S01 |
 | Search Components | Provider Portal | Loads room images `[HTTPS]` | CP-SEARCH-S03 |
+| Search Components | Squad 10 Provider Portal | Loads room images `[HTTPS]` | CP-SEARCH-S03, BE-U09 |
 
 Legend: Person, Container, Software System and Partner system; solid frame for a boundary, dashed frame for a group; arrows without a protocol are in-process; the Partner system sentence and the lecturer's two group sentences word for word (`c4-rules/03` section 5).
 
@@ -108,7 +110,7 @@ The style is headless components (D2): modularized components plus a shared head
 **Book and pay for a room** (CP-SEARCH-S01 to S03, CP-BOOK-S01, CP-MONEY-M01, M02):
 
 1. **Customer** opens the app: **Main** sets up **Browser Router**, asks **Auth Components** to restore the session and renders **Page**. HttpUtil gets the CSRF cookie with `GET /api/search/cities`.
-2. **Page** renders **Search Components**. They read the base URL from **URL Config**, search through **HttpUtil** → **Backend** `/api/search/**`, show the rooms and load their images from **Provider Portal**.
+2. **Page** renders **Search Components**. They read the base URL from **URL Config**, search through **HttpUtil** → **Backend** `/api/search/**`, show the rooms and load their images from **Provider Portal**. For a city of the partner squad the search goes through the PMS behind **Backend**, and the images come from **Squad 10 Provider Portal**.
 3. For checkout, **Browser Router** asks **Security**, which reads the session in **State Management**. **Layout** wraps the page.
 4. **Booking Components** create the order through **HttpUtil** → **Backend** `POST /api/order/orders` and redirect the browser to **PayPal**.
 5. PayPal sends the browser back to a checkout page of the app, so step 1 runs again. **Booking Components** call `POST /api/order/orders/{orderId}/capture`, and the booking list shows it as pending.
@@ -132,6 +134,7 @@ The style is headless components (D2): modularized components plus a shared head
 | PayPal has arrows from Booking and Premium Components | The browser leaves the app for PayPal to approve a payment; ARCH-D01 asks for directly used external systems |
 | Google Identity is not on this diagram | The frontend never calls Google: it navigates to Backend, which redirects. identity-service is the caller on T27 |
 | Provider Portal appears with one arrow | Room images are public URLs in PP's storage that the browser loads itself; every other PP call goes through the backend |
+| Squad 10 Provider Portal appears as a Software System with one arrow | Rooms in the partner squad's cities come through the PMS, which keeps only their image URLs. The PMS contract says each URL points to "public images in the owning squad's storage", so the browser loads those images from Squad 10, not from Team 17 or the PMS. ARCH-D01 asks for directly used external systems. The legend says "A Partner system is the subsystem of the other team in the squad", and Squad 10 is another squad, so its box is a Software System. The PMS itself is not drawn here because only the backend talks to it (T27) |
 | API Gateway is not shown | It is inside `Backend [Software System]`; T27 draws the two arrows from Frontend to the gateway |
 | One line crossing | `Checks that the customer is signed in` crosses `Restores the session at start-up` at a right angle |
 
@@ -144,6 +147,7 @@ The style is headless components (D2): modularized components plus a shared head
 | T37 neighbours and labels: Page, Headless Components, Reusable, Security, State Management, URL Config, HttpUtil, Backend | All present with the same names; `Reads backend URL`, `Sends REST requests`, `Make API Calls`, `Reads the signed-in session` and `Checks that the customer is signed in` are word for word. The three arrows from T37's UI components to Headless Components are one arrow here |
 | T38 neighbours: Review Components, Reusable | Same names; `Uses atomic UI elements` and the render-back arrow match (see open point 2) |
 | T27 frontend arrows | `Make API Calls [REST over HTTPS, JSON]` and `Opens the notification channel [WebSocket, JSON]` match. `Starts Google sign-in [HTTPS]` is a page navigation that T27 does not draw as a separate arrow |
+| PMS contract, search part (T65), `imageUrls` and `logoUrl` | Public URLs in the owning squad's storage that do not expire, so the browser loads Squad 10's images itself. T27 has no Squad 10 Provider Portal box because no backend service calls it |
 | K68 and T26 section 2.3 | Cookies, CSRF header, cities call at start-up, one refresh on `401` |
 | T16 section 5 (identity paths) | Used as proposed (pull request #140, not merged yet) |
 | T12 section 5 (notification paths) and T03, T10 (order and premium paths) | Used as proposed |
@@ -157,7 +161,7 @@ The style is headless components (D2): modularized components plus a shared head
 |---|---|---|
 | 1 | PayPal approval is drawn as a full-page redirect, as in the sandbox spike (T52). T03 and T10 say only "approval"; confirm that neither uses the PayPal JavaScript SDK | Dat (T03), Bach (T10) |
 | 2 | The T49 wireframes reuse Status View in Auth and Profile Components, and D2 names search filters, the favorite button and the room count check as further headless candidates. T38 draws only the review feature, so this diagram has no arrow for them; add arrows to T17 and T38 together | Quan, Ngoc, feature owners |
-| 3 | Rooms of the partner squad's cities carry image URLs in the partner squad's storage (PMS contract, T65). The drawing shows only Team 17's Provider Portal | Lam (T27, T65) |
+| 3 | Rooms of the partner squad's cities carry image URLs in the partner squad's storage (PMS contract, T65). The drawing shows only Team 17's Provider Portal. Closed on 30/11: Lam decided to draw `Squad 10 Provider Portal [Software System]`, with its own `Loads room images [HTTPS]` arrow from Search Components (sections 1, 2 and 5) | Lam (T27, T65) |
 | 4 | Which container clears State Management when the one refresh fails. Proposal: Auth Components register a handler that HttpUtil calls, so HttpUtil does not know the store | Quan |
 | 5 | Names of Search, Booking, Premium and Notification Components are new here; the wireframes and report sections of those features use the same names | Lam (T28, T50), Dat (T06, T47), Bach (T12, T48) |
 | 6 | T37 sections 4 and 5 say only the sign-in feature writes the session. Here Auth Components save it, and Profile Components update and clear it (display name, sign-out). T37's wording should name both | Ngoc (T37), Quan |

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2260 2111" width="2260" height="2111">
-<rect x="0" y="0" width="2260" height="2111" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2600 2111" width="2600" height="2111">
+<rect x="0" y="0" width="2600" height="2111" fill="#ffffff"/>
 <ellipse cx="355" cy="95" rx="35" ry="35" fill="#08427b" stroke="#073b6f" stroke-width="1.5"/>
 <rect x="230" y="128" width="250" height="124.5" rx="31.13" fill="#08427b" stroke="#073b6f" stroke-width="1.5"/>
 <ellipse cx="865" cy="95" rx="35" ry="35" fill="#08427b" stroke="#073b6f" stroke-width="1.5"/>
@@ -27,6 +27,7 @@
 <rect x="970" y="1910" width="340" height="120" rx="30" fill="#1168bd" stroke="#0b4884" stroke-width="1"/>
 <rect x="1430" y="1910" width="320" height="120" rx="30" fill="#1168bd" stroke="#0b4884" stroke-width="1"/>
 <rect x="1900" y="1910" width="300" height="120" rx="30" fill="#999999" stroke="#8a8a8a" stroke-width="1"/>
+<rect x="2290" y="1910" width="300" height="120" rx="30" fill="#1168bd" stroke="#0b4884" stroke-width="1"/>
 <rect x="10" y="1880" width="600" height="220.5" rx="32" fill="none" stroke="#999999" stroke-width="1"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#1e1e1e" text-anchor="start"><tspan x="10" y="37.16">Container Diagram: Frontend (Headless)</tspan></text>
 <text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="355" y="157.4">Customer</tspan></text>
@@ -100,6 +101,9 @@
 <text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="2050" y="1939.4">Provider Portal</tspan></text>
 <text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="2050" y="1960.58">[Partner system]</tspan></text>
 <text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="2050" y="1985.58">Team 17 subsystem; its object storage</tspan><tspan x="2050" y="2003.08">serves the public room images</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle"><tspan x="2440" y="1939.4">Squad 10 Provider Portal</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="2440" y="1960.58">[Software System]</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle"><tspan x="2440" y="1985.58">Partner squad's subsystem; its storage</tspan><tspan x="2440" y="2003.08">serves the public images of its rooms</tspan></text>
 <text font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e1e1e" text-anchor="start"><tspan x="26" y="1907.58">Legend</tspan><tspan x="26" y="1925.08">Dark blue figure: Person.</tspan><tspan x="26" y="1942.58">Blue box: Container, a part of the React frontend; its technology is in brackets.</tspan><tspan x="26" y="1960.08">Dark blue box: Software System. Grey box: Partner system.</tspan><tspan x="26" y="1977.58">A Partner system is the subsystem of the other team in the squad.</tspan><tspan x="26" y="1995.08">Solid frame: Software System boundary. Dashed frame: group.</tspan><tspan x="26" y="2012.58">Arrows without a protocol are in-process: React rendering, props and function calls.</tspan><tspan x="26" y="2030.08">When we draw an arrow connects to a group, the 'from' container has a relationship to</tspan><tspan x="26" y="2047.58">ALL inner group elements.</tspan><tspan x="26" y="2065.08">When we draw an arrow connects a group to an element, ALL elements in the group has</tspan><tspan x="26" y="2082.58">a relationship the connected element.</tspan></text>
 <polyline points="440,252.5 440,340 550,340 550,480" fill="none" stroke="#1e1e1e" stroke-width="1"/>
 <polyline points="556.68,463.28 550,480 543.32,463.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
@@ -155,6 +159,8 @@
 <polyline points="1676.68,1893.28 1670,1910 1663.32,1893.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
 <polyline points="2090,1185 2090,1910" fill="none" stroke="#1e1e1e" stroke-width="1"/>
 <polyline points="2096.68,1893.28 2090,1910 2083.32,1893.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="2170,1140 2440,1140 2440,1910" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+<polyline points="2446.68,1893.28 2440,1910 2433.32,1893.28" fill="none" stroke="#1e1e1e" stroke-width="1"/>
 <rect x="370" y="277.75" width="140" height="34.5" fill="#ffffff"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="440" y="291.36">Searches, books, pays</tspan><tspan x="440" y="307.61">and reviews [HTTPS]</tspan></text>
 <rect x="715" y="277.75" width="150" height="34.5" fill="#ffffff"/>
@@ -209,4 +215,6 @@
 <text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1670" y="1670.11">Redirects the</tspan><tspan x="1670" y="1686.36">browser to</tspan><tspan x="1670" y="1702.61">approve payments</tspan><tspan x="1670" y="1718.86">[HTTPS]</tspan></text>
 <rect x="2038" y="1702.75" width="104" height="34.5" fill="#ffffff"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="2090" y="1716.36">Loads room</tspan><tspan x="2090" y="1732.61">images [HTTPS]</tspan></text>
+<rect x="2388" y="1702.75" width="104" height="34.5" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="2440" y="1716.36">Loads room</tspan><tspan x="2440" y="1732.61">images [HTTPS]</tspan></text>
 </svg>

@@ -105,11 +105,11 @@ Topic names come from the API contract. Topics shared with PP keep the `rs.` pre
 | Direction | Topic | Key | Payload | Created by | Purpose |
 |---|---|---|---|---|---|
 | Publishes to PP | `rs.event.favorite` | `eventId` | `EventFavorite` with `favoriteId`, `action` (`ADDED` or `REMOVED`), event fields, `favoritedAt` and `searchLink` | premium-service, as agreed for both event topics | CP-EVENT-U01; an admin date change resends `ADDED` with the new dates |
-| Consumes from PP | `rs.event.notification` | `eventId` | `EventSuggestion` with `favoriteId`, `providers` and `generatedAt` | premium-service | CP-EVENT-U02; a dedicated consumer stores the suggestion in `event_suggestion_replica` and requests a notification only when the favorite is still active and Premium is still valid |
+| Consumes from PP | `rs.event.notification` | `eventId` | `EventSuggestion` with `favoriteId`, `providers` and `generatedAt` | premium-service | CP-EVENT-U02; a dedicated consumer stores the suggestion in `event_suggestion_replica` and requests a notification only when the favorite is still active and Premium is still valid, reading the favorite with `SELECT ... FOR UPDATE` so the check and a concurrent removal serialize (K71) |
 | Publishes to order-service | `cp.membership.changed` | `customerId` | `customerId`, `tier`, `validUntil`, `reason` (`PURCHASED` or `EXPIRED`) and `changedAt`, as fixed in T09 section 4 | order-service (K54) | N3: order-service keeps `membership_replica` for discounted quotes; `changedAt` lets it drop a stale event |
 | Publishes to notification-service | `cp.notification.requested` | `customerId` | `recipientId`, `type` (`EVENT_SUGGESTION`, `EVENT_SUGGESTION_WITHDRAWN` or `MEMBERSHIP_EXPIRED`), `channel` (`IN_APP` or `EMAIL`), `email`, `premiumValidUntil`, `title` and `data`, as proposed | notification-service (K54) | CP-EVENT-M03 and CP-SUB-S02: requests event-suggestion notifications and the expiry email; `EVENT_SUGGESTION_WITHDRAWN` asks notification-service to drop matching waiting suggestions after favorite removal (K71). `premiumValidUntil` lets notification-service drop a suggestion that is stale when displayed (C6). |
 
-**`EVENT_SUGGESTION_WITHDRAWN` (K71).** The request includes the usual `recipientId` and `data.favoriteId` for the removed favorite; no `title` or `email` is needed. When `DELETE /api/premium/events/{eventId}/favorite` removes a favorite, premium-service writes this request and the `rs.event.favorite` `REMOVED` message to `outbox_message` in the same database transaction. It uses `cp.notification.requested` with the same `customerId` key as `EVENT_SUGGESTION`, so it follows the suggestion on the same Kafka partition.
+**`EVENT_SUGGESTION_WITHDRAWN` (K71).** The request includes the usual `recipientId` and `data.favoriteId` for the removed favorite; `channel` is `IN_APP`, and `premiumValidUntil`, `title` and `email` are omitted. When `DELETE /api/premium/events/{eventId}/favorite` removes a favorite, premium-service writes this request and the `rs.event.favorite` `REMOVED` message to `outbox_message` in the same database transaction. It uses `cp.notification.requested` with the same `customerId` key as `EVENT_SUGGESTION`. The relay sends `outbox_message` rows in `created_at` order, and the `rs.event.notification` consumer locks the `event_favorite` row before it checks it, so the withdrawal follows the suggestion it cancels on the same Kafka partition.
 
 Every published message is first written to `outbox_message` in the same transaction as the business change (K51). The consumer of `rs.event.notification` records each envelope `messageId` in `processed_message`, because delivery is at least once (T09 section 4). PP owns the dead-letter topic `rs.event.favorite.dlt` and reads it (R-09); premium-service does not publish to it or draw an arrow to it.
 
@@ -162,7 +162,7 @@ No Kafka broker box and no PMS arrow. The two group-level arrows to Service Disc
 | # | Point | Proposed handling |
 |---|---|---|
 | 1 | The endpoint paths in section 5 are not agreed by the team | `/api/premium/**` follows K58. Confirm the paths with Lam (T26) and the frontend owners (T37, T38) before T27 is drawn |
-| 2 | Payload fields of `cp.notification.requested` | `cp.membership.changed` is settled: `customerId`, `tier` and `validUntil` come from T09, and `reason` and `changedAt` are fixed in answer to open point 2 of T02 (T09 section 4). K71 fixes `EVENT_SUGGESTION_WITHDRAWN` with `recipientId` and `data.favoriteId` (no title or email). Other notification payload fields remain proposals; cross-check them with Lam (T25) during Staging |
+| 2 | Payload fields of `cp.notification.requested` | `cp.membership.changed` is settled: `customerId`, `tier` and `validUntil` come from T09, and `reason` and `changedAt` are fixed in answer to open point 2 of T02 (T09 section 4). K71 fixes `data.favoriteId` only; T10 proposes `channel = IN_APP` and omits `premiumValidUntil`, `title` and `email`. Other notification payload fields remain proposals; cross-check them with Lam (T25) during Staging |
 | 3 | Source of `membership.contact_email` | T09 left this open with the identity-service owner; the expiry email cannot be sent until it is confirmed |
 | 4 | Instance count | MI-5 says to omit it; add it only if the team agrees to run more than one instance |
 
@@ -180,6 +180,7 @@ No Kafka broker box and no PMS arrow. The two group-level arrows to Service Disc
 | CC-08 | Redis boxes are `Premium Cache` and `Token Revocation Store` | K59, T09 section 5 | Same |
 | CC-09 | Single gateway prefix `/api/premium/**` | K58 | Same |
 | CC-10 | Database name, tables, cache key and topic key match the data model | [[technical-documents/sdd/05-premium-service-data-model\|T09]] | Same |
+| CC-11 | The withdrawal is ordered after the suggestion it cancels: the `rs.event.notification` consumer locks the favorite row, and the relay publishes `outbox_message` in `created_at` order | K71, T09 section 4 | Same |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/05-premium-service-data-model|Premium service data model (T09)]]

@@ -205,8 +205,8 @@ Why the hooks ask Security instead of reading State Management: Security is a fa
 
 | # | Point | Owner | Status |
 |---|---|---|---|
-| 1 | Container names and libraries must match T17 (`Review Components`, `Headless Components`, `HttpUtil [Container: Axios]`, `State Management [Container: Redux]`, `Security [Container: React]`) | Quân (T17) | Open |
-| 2 | T17 shows which two common UI elements and which two business components use headless components (FE-U01); this diagram proposes Star Rating and Option Picker, and Provider Review List and My Review List | Quân (T17) | Open |
+| 1 | Container names and libraries must match T17 (`Review Components`, `Headless Components`, `HttpUtil [Container: Axios]`, `State Management [Container: Redux]`, `Security [Container: React]`) | Quân (T17) | Closed (T17): the same names on [[technical-documents/c4/02-container-frontend\|the frontend container diagram]] |
+| 2 | T17 shows which two common UI elements and which two business components use headless components (FE-U01); this diagram proposes Star Rating and Option Picker, and Provider Review List and My Review List | Quân (T17) | Closed (T17 section 3 takes this pair) |
 | 3 | The internals of Headless Components (Headless List, Star Rating, Option Picker, Status View) are drawn in [[technical-documents/c4/06-component-headless-components\|T38]] | Ngoc (T38) | Closed (T38, #99) |
 | 4 | Where the browser keeps the token: [[design-rationales/frontend-design-rationales/02-session-token-in-httponly-cookie\|F1]] (HttpOnly cookies, CSRF check at the gateway), accepted on 26/11 (K68). HttpUtil's description now says the browser adds the session cookie | Quân (T16, T17), Lam (T26) | Closed (K68) |
 | 5 | Edit after a reload: the backend has no `GET /reviews/{reviewId}`, so a reload of the edit page returns to My Reviews. K69 keeps the eight endpoints of T35 section 5 for M1, so this is a known limitation, and adds `GET /api/review/reviews/{reviewId}` to T35 at M2 | Ngoc (T35, T37) | Closed (K69) |
@@ -222,8 +222,8 @@ Why the hooks ask Security instead of reading State Management: Security is a fa
 | Neighbours keep their Container label and show no internals (ARCH-D04) | Yes |
 | Every arrow holds for every element it connects (no group arrow) | Yes |
 | Lab Test mandatory relationship UI Component to UI Component | Yes, three |
-| Arrow names reuse the container diagram labels (`Make API Calls`, `Sends REST requests`, `Reads backend URL`) | Yes, to be rechecked when T17 is merged |
-| Security and State Management names follow the lecturer's frontend template | Pending T17 (open point 1) |
+| Arrow names reuse the container diagram labels (`Make API Calls`, `Sends REST requests`, `Reads backend URL`) | Yes, rechecked with T17 |
+| Security and State Management names follow the lecturer's frontend template | Yes, as on T17 |
 | Requirement codes are in this note, not on the drawing (`c4-rules/02` section 3) | Yes |
 
 ## 🔗 Liên kết kiến thức

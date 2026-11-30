@@ -92,7 +92,7 @@ Token check, following O2 in `c4-rules/01` and K32:
 
 | Step | Who | Check |
 |---|---|---|
-| 1 | API Gateway | `/api/search/**` is a public route for `GET` (infrastructure note, section 2.2). A request without the session cookie passes as a guest. A request with it has its JWE decrypted and checked for expiry and revocation in `Token Revocation Store` first, as on every route; an expired or revoked token gets `401`, and the frontend refreshes the session (K68) |
+| 1 | API Gateway | `/api/search/**` is a public route for `GET` (infrastructure note, section 2.2). A request without the session cookie passes as a guest. A request with it has its JWE decrypted, its signature verified and its expiry and revocation checked in `Token Revocation Store` first, as on every route; an invalid, expired or revoked token gets `401`, and the frontend refreshes the session (K68) |
 | 2 | Search Security Filter inside search-service | Allows only `GET` on `/api/search/**`. When the request carries the JWE, it checks the token and its revocation again, like every CP service; otherwise it treats the caller as a guest |
 | 3 | Search logic | Uses no identity. The same criteria give the same answer for every caller |
 

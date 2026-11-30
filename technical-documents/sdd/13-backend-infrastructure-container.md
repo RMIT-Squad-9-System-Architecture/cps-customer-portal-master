@@ -66,7 +66,7 @@ Each route sends the request to `lb://<Eureka name>`, so the gateway always rout
 
 | Route | Eureka name | Access | Response timeout |
 |---|---|---|---|
-| `/api/identity/**` | `cp-identity-service` | Sign-up, sign-in (local and Google SSO), session refresh, activation and password reset are public; T16 lists their paths. Every other path needs a session | 10 s; sign-in also has the circuit breaker of section 2.5 |
+| `/api/identity/**` | `cp-identity-service` | Public: exactly the ten paths that T16 section 5 marks "Public". They are sign-up, activation and its resend, password sign-in, the start and the callback of Google sign-in, the Google sign-up, session refresh, password reset and the country list (`GET /api/identity/countries`). Every other path needs a session | 10 s; `POST /api/identity/sessions` also has the circuit breaker of section 2.5 |
 | `/api/search/**` | `cp-search-service` | Public, `GET` only | 60 s |
 | `/api/order/**` | `cp-order-service` | Session | 60 s |
 | `/api/premium/**` | `cp-premium-service` | Session | 10 s |
@@ -85,7 +85,7 @@ A public route lets a request without a session through as a guest. These routes
 | Step | Check | When it fails |
 |---|---|---|
 | 1 | The JWE access token comes from the `HttpOnly`, `Secure`, `SameSite=Strict` cookie that identity-service sets (K68), never from a header that a script wrote | |
-| 2 | If the cookie is present, the gateway decrypts the JWE, checks its expiry and looks its ID up in `Token Revocation Store` (CP-LOGIN-M03, CP-LOGIN-M04). This happens on public routes too | `401` in the contract's error object; the frontend refreshes the session once and repeats the call (CP-LOGIN-U02) |
+| 2 | If the cookie is present, the gateway decrypts the JWE, verifies its signature with identity-service's public key, checks its expiry and looks its ID up in `Token Revocation Store` (CP-LOGIN-M03, CP-LOGIN-M04). This happens on public routes too, except on the five sign-in and refresh paths below. Every service holds the decryption key, so a service could build a token that decrypts. Only the signature, made with the private key that identity-service alone holds, shows that identity-service issued it (T16 section 6) | `401` in the contract's error object; the frontend refreshes the session once and repeats the call (CP-LOGIN-U02). If the refresh is refused with `401` too, identity-service clears both session cookies and the browser goes on as a guest (T16 section 6) |
 | 3 | If the cookie is missing, a route that needs a session refuses the request; a public route lets it through as a guest | `401` |
 | 4 | On `POST`, `PUT`, `PATCH` and `DELETE`, the `X-XSRF-TOKEN` header must equal the `XSRF-TOKEN` cookie. The gateway sets that cookie on its first answer to a browser, for the CP root domain so the frontend on `app-cp` can read it; it is `Secure` and `SameSite=Strict` and, by design, readable by scripts. The check covers sign-in and sign-up too. The frontend calls `GET /api/search/cities` when it starts, before it shows any page, so a browser that opens the sign-in page directly already has the cookie before its first `POST` | `403` |
 | 5 | On a WebSocket upgrade, `Origin` must be the CP frontend, because browsers do not apply CORS to WebSockets | `403` |
@@ -93,6 +93,8 @@ A public route lets a request without a session through as a guest. These routes
 | 7 | Partner routes, Simplex and Medium only: `X-Partner-Id` and `X-Api-Key` must match the key CP issued to PP (contract, conventions section 3). No session and no CSRF token | `401` for a missing or unknown key, `403` for an endpoint PP may not use |
 
 If `Token Revocation Store` does not answer within 100 milliseconds, the gateway does not guess. A request with a session gets `503 AUTH_STATE_UNAVAILABLE` with `retryable` true, the same code the Provider Portal's gateway uses. CP-LOGIN-M03 requires rejecting revoked tokens, and without the store the gateway cannot show that a token is not revoked. Guests on public routes are not affected.
+
+**Paths that ignore `cp_access`.** On `POST /api/identity/sessions`, the three `/api/identity/sso/google` paths and `POST /api/identity/sessions/refresh`, the gateway does not read the access cookie, so step 2 does not apply. An old cookie that no longer decrypts therefore cannot block the request that replaces it. Step 6 still forwards the cookie, so the Identity Security Filter skips it on the same paths (T16 section 5). The CSRF check of step 4 and the rate limits of section 2.4 still apply.
 
 **Why a cookie set by a PP page does not pass step 4.** `app-pp` and `api-pp` share the root domain with `api-cp` (K76), so a page on a PP host is same-site with `api-cp`. `SameSite=Strict` therefore lets the session cookie through, and such a page could also set its own `XSRF-TOKEN` cookie on the root domain. It still cannot pass step 4, because the token must arrive in the `X-XSRF-TOKEN` header. A browser adds a custom header to a request for another origin only after a CORS preflight, and the gateway's CORS rule accepts only `https://app-cp.<domain>` (section 2.1). A plain HTML form cannot set a header at all. This holds only while the CORS rule names that one origin exactly, never a wildcard or a pattern on the root domain, so the gateway configuration keeps it that way. Step 4 does not stop a script that runs on `app-cp` itself (cross-site scripting), and a token bound to the session would not stop it either, because that script reads the token the same way the frontend does. Binding the token to the session, for example with an HMAC of the token ID, is therefore not added at M1. It becomes worth adding if another origin ever needs CORS access with credentials.
 
@@ -103,7 +105,7 @@ BE-U04 asks for the request scope, the threshold, the time window and the respon
 | ID | Scope | Threshold | Window | Basis |
 |---|---|---|---|---|
 | RL-1 | Per client IP: sign-in, local and Google SSO | 20 requests | 60 s | The account lock stops guessing one account after 5 failures in 60 seconds (CP-LOGIN-M02). This limit stops one client from trying many accounts, and 20 still lets several people behind one router sign in |
-| RL-2 | Per client IP: sign-up, activation and password reset | 5 requests | 60 s | Each of these can send an email, so the limit stops one client from flooding inboxes and the email provider |
+| RL-2 | Per client IP: sign-up (local and Google), activation and its resend, and password reset | 5 requests | 60 s | Each of these can send an email, so the limit stops one client from flooding inboxes and the email provider |
 | RL-3 | Per client IP: session refresh | 60 requests | 60 s | One refresh per access token per browser tab; 60 covers many tabs and devices behind one router |
 | RL-4 | Per client IP: guests on public routes | 20 requests | 1 s | A provider page sends about five calls when it opens (cities, provider, rooms, statistics, reviews), so 20 allows several pages a second |
 | RL-5 | Per `accountId`: every request with a session, WebSocket upgrades included | 20 requests | 1 s | The busiest page, the provider page of a signed-in customer, sends about eight calls when it opens (the five above plus eligibility, membership and the bell). 20 allows two such pages a second, far above a person's pace |
@@ -119,7 +121,7 @@ BE-U04 asks for the request scope, the threshold, the time window and the respon
 
 **No healthy instance (BE-U07).** Spring Cloud LoadBalancer picks among the instances that Service Discovery lists as `UP`, and the gateway refreshes that list every 5 seconds. The connect timeout is 500 milliseconds. If the connection fails, the gateway tries one other instance; it repeats a request only when the connection was never made, so a write is never applied twice. If no instance is left, it answers `503 SERVICE_UNAVAILABLE` with `retryable` true and `Retry-After: 5`.
 
-**Sign-in (BE-U08, CP-LOGIN-U06).** The sign-in route has one Resilience4j circuit breaker for each instance of identity-service, which runs two (`Identity Service x 2`).
+**Sign-in (BE-U08, CP-LOGIN-U06).** Password sign-in, `POST /api/identity/sessions`, has one Resilience4j circuit breaker for each instance of identity-service, which runs two (`Identity Service x 2`).
 
 | Setting | Value |
 |---|---|
@@ -131,6 +133,8 @@ BE-U04 asks for the request scope, the threshold, the time window and the respon
 | Both open | `503 LOGIN_UNAVAILABLE`, `retryable` true, `Retry-After: 10`. The sign-in page says sign-in is unavailable for a moment, which differs from the message for wrong credentials |
 
 The breaker is per instance because CP-LOGIN-U06 asks to "resume requests to healthy/recovered destinations". With one breaker for the whole route, one failing instance of two gives a failure rate near 50% and closes sign-in on the healthy instance too. The Provider Portal's gateway made the same choice. These values are configuration and are measured at M2 (open point 4).
+
+The breaker covers only password sign-in. The three Google paths keep RL-1 and the rule for an instance that is down (BE-U07, above), so a slow answer from Google cannot close password sign-in on a healthy instance (T16 section 5).
 
 ## 3. Service Discovery
 
@@ -238,9 +242,9 @@ What the T27 follow-up takes from this task:
 
 | # | Point | Why it matters | Proposed handling |
 |---|---|---|---|
-| 1 | T35 section 6 says the gateway checks a token before routing every review endpoint | T37 section 7 makes the provider's statistics and reviews public, and section 2.2 of this note opens those two `GET` routes to guests | Staging cross-check of T35: one sentence in its section 6 names the two public reads. Owner: Ngoc |
+| 1 | T35 section 6 says the gateway checks a token before routing every review endpoint | T37 section 7 makes the provider's statistics and reviews public, and section 2.2 of this note opens those two `GET` routes to guests | Closed on 29/11: T35 section 6 names the two public reads (#130) |
 | 2 | The Kafka quota of the PMS user | BE-U04 covers every request that enters CP, and the PMS sends its rating requests to review-service over Kafka | Proposed in T65 section 4.4 (draft 0.1, merged in pms-master on 30/11, [[technical-documents/external-systems/01-pms-contract-search-operations\|copy in External Systems]]): 5,242,880 bytes per second on Squad 9's broker, the total of PP's users, because `pms.search.*` reuses the types of PP's search answers (K64). Stays open until Squad 10 agrees |
-| 3 | The public paths of identity-service | T16 is not written | T16 lists the sign-up, sign-in, refresh, activation and reset paths, and the gateway opens exactly those |
+| 3 | The public paths of identity-service | T16 is not written | Closed on 30/11: T16 section 5 (#140) marks ten paths "Public", and section 2.2 opens exactly those. The three changes to the checks that T16 asked for on #140 are in sections 2.3 and 2.5: the signature check, the five paths that ignore `cp_access`, and the breaker on password sign-in only |
 | 4 | Thresholds of section 2.4 and the values of section 2.5 | Chosen from the calls each page sends, not measured | Kept as configuration and measured at M2 |
 | 5 | The squad's domain behind `app-cp` and `api-cp` | The certificate, the CORS origin and the cookie domain need it | Waits for the domain owner (PP's PQ-106); K77 already asks for a DNS-01 token or a certificate for `api-cp` |
 
@@ -259,6 +263,7 @@ What the T27 follow-up takes from this task:
 | CC-09 | One broker, `SASL_SSL`, one user per service, 3 partitions, the consumer creates the topic | K51, K54, K75, K78, contract 8.4 | Same |
 | CC-10 | 21 Kafka arrows and 46 topics, every name in the contract, K52, K57, K64 or the PMS contract (T65) | Contract `02-kafka-topics.md`, T03, T10, T35, T65, the search and notification notes | Same since the T27 follow-up (#132); `pms.*` provisional until Squad 10 agrees |
 | CC-11 | Two shared Redis stores and four owned by one service each | K59, BE-M08, T27 sections 7 and 8 | Same |
+| CC-12 | The public paths of identity-service and their rate limits, the signature check, the five paths that ignore `cp_access`, the breaker on password sign-in only | T16 sections 5 and 6 (#140) | Same |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/11-search-service-container|Search service container description (T26)]]

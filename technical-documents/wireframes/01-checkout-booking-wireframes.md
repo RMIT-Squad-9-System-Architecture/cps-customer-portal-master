@@ -105,7 +105,7 @@ Every step uses only the screens above and the endpoints of T03 section 5.
 
 | # | Point | Owner |
 |---|---|---|
-| 1 | T51's walk-through (step 2) has the booking in Not Reviewed on 25 December, during the stay. By T02 section 8.3 a booking is in Not Reviewed only after check-out; this slice offers Write a review on the Pending and Active card instead (section 3, callout 4). T51 and this note should tell the same story | Ngoc (T51), Dat |
+| 1 | T51's walk-through (step 2) has the booking in Not Reviewed on 25 December, during the stay. By T02 section 8.3 a booking is in Not Reviewed only after check-out; this slice offers Write a review on the Pending and Active card instead (section 3, callout 4). T51 and this note should tell the same story. **Closed on 1/12:** T51 merged in #133 with step 2 changed in 119ed27: on 25 December the booking is in Pending and Active, and Not Reviewed starts only after check-out (T02 section 8.3), as in section 4 of this note | Ngoc (T51), Dat |
 | 2 | Customer endpoint paths are proposed in T03 section 5 and not yet agreed with the frontend (T03 open point 1) | Dat, Quân |
 | 3 | The PMS states (`OUTCOME_UNKNOWN`, the 30-minute choice) and the Squad 10 money copy (`PARTNER_COLLECTED`, callout 11 of sections 1 and 2) are provisional until the PMS contract (T66) is merged | Dat (T66) |
 | 4 | Cancellation refunds show the full amount paid; whether PP refunds gross or net is T03 open point 5 | PP and CP |

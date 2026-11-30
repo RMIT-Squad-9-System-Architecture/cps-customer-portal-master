@@ -181,7 +181,7 @@ No Kafka broker box and no PMS arrow. The two group-level arrows to Service Disc
 | CC-09 | Single gateway prefix `/api/premium/**` | K58 | Same |
 | CC-10 | Database name, tables, cache key and topic key match the data model | [[technical-documents/sdd/05-premium-service-data-model\|T09]] | Same |
 | CC-11 | The withdrawal is ordered after the suggestion it cancels: the `rs.event.notification` consumer locks the favorite row, and the relay publishes `outbox_message` in `created_at` order | K71, T09 section 4 | Same |
-| CC-12 | The `email` claim exists for `membership.contact_email`, a profile edit reissues it, and other sessions lag at most 15 minutes | T16 sections 6 and 11, T03, T35 section 6 | Same; the lag is the accepted limitation of T16 section 11 |
+| CC-12 | The `email` claim is the source of `membership.contact_email`, a profile edit reissues it, and what remains is a lag on both sides | T16 sections 6 and 11, T09 section 2.1 | Same; the 15-minute lag of other sessions and the later refresh of the stored copy are accepted in T16 section 11 and T09 section 8 |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/05-premium-service-data-model|Premium service data model (T09)]]

@@ -7,9 +7,9 @@ source: "T18 (#19); M1-D01, M1-P02; K41"
 # Identity Service: report section (T18)
 
 > [!abstract] Scope
-> The identity-service section of the Milestone 1 report. It gives the service's responsibility and main entities (M1-D01), then traces registration, sign-in and the session across the diagrams (M1-P02), followed by Google sign-in and profile changes. Each part names the patterns it applies (K41). Names come from the backend container diagram and the data model; the two frontend feature boxes wait for the frontend container diagram (section 4, point 1). Section 2 shows where each name appears.
+> The identity-service section of the Milestone 1 report. It gives the service's responsibility and main entities (M1-D01), then traces registration, sign-in and the session across the diagrams (M1-P02), followed by Google sign-in and profile changes. Each part names the patterns it applies (K41). Names come from the backend container diagram, the data model and the frontend container diagram (T17, pull request #145, not merged yet; section 4, point 1). Section 2 shows where each name appears.
 
-**Navigation:** ⬆ [[technical-documents/sdd/00-index|SDD]] · Issue: cps-customer-portal-master#19 · Sources: [[technical-documents/sdd/14-identity-service-data-model|T15]] · [[technical-documents/sdd/18-identity-service-container|T16]] · [[technical-documents/c4/01-container-backend|T27]] · [[technical-documents/sdd/13-backend-infrastructure-container|T26]] · Security: [[technical-documents/sdd/20-security|T19]]
+**Navigation:** ⬆ [[technical-documents/sdd/00-index|SDD]] · Issue: cps-customer-portal-master#19 · Sources: [[technical-documents/sdd/14-identity-service-data-model|T15]] · [[technical-documents/sdd/18-identity-service-container|T16]] · [[technical-documents/c4/01-container-backend|T27]] · [[technical-documents/c4/02-container-frontend|T17]] · [[technical-documents/sdd/13-backend-infrastructure-container|T26]] · Security: [[technical-documents/sdd/20-security|T19]]
 
 ## Contents
 1. Report text (responsibility, entities, feature coverage, workflows)
@@ -85,7 +85,7 @@ Patterns. The API Gateway pattern and the Service Discovery pattern give one ent
 3. Identity Service reads `identity:route:phone:{phone}` from the Identity Cache to get the shard and the customer ID. On a miss it reads `login_identifier` with `customer_directory` and fills the key again. It then reads `customer_account` in that shard only, without probing the other shard (CP-LOGIN-U03, U04). Email sign-in works in the same way with `identity:route:email:{email}`. An account that is not yet activated, or that was created with Google, cannot sign in with a password.
 4. If the password is wrong, Identity Service adds the failure to `identity:login:fail:{customerId}`, which counts email and phone attempts together. The fifth failure within 60 seconds sets the account `LOCKED` and writes an `account_lock` of 15 minutes, a password reset `email_link_token` and an `outbox_message` for `cp.account.locked`. Notification Service emails the reset link. A customer who uses the link sets a new password, ends the lock early and revokes the account's refresh tokens (CP-LOGIN-M02).
 5. If the password is right, Identity Service clears the counter, stores a `refresh_token` and issues two tokens: an access token that lasts 15 minutes, signed by Identity Service and then encrypted as a JWE that carries `accountId`, the role and the display name, and a refresh token that lasts 7 days. Both reach the browser as HttpOnly cookies. The response body holds only the account ID, role and display name, which Auth Components put in State Management and Security reads to guard pages (CP-LOGIN-S02, M01, U02).
-6. The browser adds the access token to every later request. The API Gateway decrypts it, verifies the signature and the expiry, and looks its ID up in the Token Revocation Store; the Security Filter of the receiving service checks the token again. When the access token has expired, the frontend asks Identity Service for a new one with the refresh token. Each refresh token works once, and using an old one again ends the whole session (CP-LOGIN-U02).
+6. The browser adds the access token to every later request. The API Gateway decrypts it, verifies the signature and the expiry, and looks its ID up in the Token Revocation Store; the Security Filter of the receiving service checks the token again. When the access token has expired, HttpUtil asks Identity Service once for a new one with the refresh token. Each refresh token works once, and using an old one again ends the whole session (CP-LOGIN-U02).
 7. On sign-out, Identity Service writes `revoked:{jti}` to the Token Revocation Store for the rest of the token's lifetime, revokes the refresh tokens of the session and clears the cookies, so a copy of the token is refused everywhere (CP-LOGIN-M03, M04).
 
 When sign-in is unavailable. The API Gateway keeps one circuit breaker for each Identity Service instance. It skips an instance whose circuit is open and sends trial requests to it after 10 seconds. When no instance can take the request, the gateway answers 503 and the page says that sign-in is unavailable for the moment, which differs from the message for a wrong password. If the Identity Cache is down, Identity Service also answers 503, because it cannot check the count of failed sign-ins. Nobody is signed in without a password check or Google's confirmation (CP-LOGIN-U06).
@@ -117,8 +117,8 @@ Patterns. Because directory-based sharding keeps the location of an account in o
 | `identity:route:email:{email}`, `identity:route:phone:{phone}`, `identity:login:fail:{customerId}`, `identity:sso:pending:{state}`, `revoked:{jti}` | T15 ERD, Redis boxes; T15 section 6 |
 | `accountId`, `idp`; clean-up job; outbox relay | T15 sections 2.5, 4.1, 4.4 and 10 |
 | Security Filter | Backend component diagrams (T04, T11) |
-| Page, Security, State Management, HttpUtil | T37 frontend component diagram |
-| Auth Components, Profile Components | Frontend container diagram (T17), not drawn yet (point 1) |
+| Page, Security, State Management, HttpUtil | Frontend container diagram (T17) and T37 frontend component diagram |
+| Auth Components, Profile Components | Frontend container diagram (T17), Components group (#145, not merged yet; point 1) |
 
 ## 3. Patterns and where they appear
 
@@ -138,7 +138,7 @@ Patterns. Because directory-based sharding keeps the location of an account in o
 
 | # | Point | Owner | Action |
 |---|---|---|---|
-| 1 | The frontend container diagram (T17) is not drawn. Auth Components and Profile Components are the names this section proposes for its two identity feature boxes | Quan (T17) | Draw T17 with these names, or change them here, then recheck section 2 |
+| 1 | The frontend container diagram (T17, #145) draws Auth Components and Profile Components with the names used here, and its Page, Security, State Management and HttpUtil match section 1. It is not merged yet | Quan (T17) | Recheck section 2 when #145 merges |
 | 2 | Token lifetimes, the signature check at the gateway and the endpoints come from T16, which is in review (#140). The signature check was accepted by the lead on #140 and still has to reach T26 | Quan (T16), Lam (T26) | Recheck section 1.5 after both merge |
 | 3 | The two rate limits are RL-1 and RL-2 of T26 section 2.4 | Lam (T28) | The gateway's report section gives the same numbers |
 | 4 | Security Filter texts come from T04 (#142) and T11 (#115), which are not merged | Quan | Recheck when they merge |
@@ -148,5 +148,6 @@ Patterns. Because directory-based sharding keeps the location of an account in o
 - [[technical-documents/sdd/18-identity-service-container|Identity service container (T16)]]
 - [[technical-documents/sdd/20-security|Security (T19)]]
 - [[technical-documents/c4/01-container-backend|Backend container diagram (T27)]]
-- [[technical-documents/c4/05-component-review-components|Review Components (T37), frontend container names]]
+- [[technical-documents/c4/02-container-frontend|Frontend container diagram (T17)]]
+- [[technical-documents/c4/05-component-review-components|Review Components (T37)]]
 - [[design-rationales/01-decisions-log|Decisions Log (K41, K66, K68)]]

@@ -31,6 +31,9 @@ service/
 partner/
 [Component Group] ^En5m5Ii4
 
+External API
+[Component Group] ^7c476397
+
 Token Revocation Store ^33BL9WU1
 
 [Container: Redis] ^nClEnil7
@@ -54,6 +57,13 @@ Quotes and books rooms through the
 Provider Portal or the PMS, pays them
 into escrow and tracks booking
 outcomes. ^NNxDYFkc
+
+Notification Service ^196b3bd0
+
+[Container: Spring Boot] ^51123984
+
+Sends emails and real-time in-app notifications, and
+keeps them in an inbox for customers who are offline. ^17ca3e01
 
 Provider Portal ^tsOgM4gr
 
@@ -354,7 +364,10 @@ A Partner system is the subsystem of the other team in the squad.
 The Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.
 When we draw an arrow connects to a group, the 'from' container has a relationship to ALL inner group elements.
 When we draw an arrow connects a group to an element, ALL elements in the group has a relationship the connected element.
-Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service. ^vLG5YTeL
+Scope: every container and system that talks to Premium Service directly on the backend container diagram (T27). Service Discovery is not drawn; every service registers with it on T27. ^vLG5YTeL
+
+Requests event and expiry notifications
+[Kafka over SASL, cp.notification.requested] ^cc402df5
 
 %%
 ## Drawing
@@ -454,7 +467,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"x": 360,
 			"y": 115,
 			"width": 2500,
-			"height": 1595,
+			"height": 1745,
 			"angle": 0,
 			"strokeColor": "#666666",
 			"backgroundColor": "transparent",
@@ -484,7 +497,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "5tHAX96b",
 			"type": "text",
 			"x": 376,
-			"y": 1666,
+			"y": 1816,
 			"width": 113.5927734375,
 			"height": 35,
 			"angle": 0,
@@ -765,12 +778,41 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"baseFontSize": null
 		},
 		{
+			"angle": 0,
+			"strokeColor": "#666666",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1.5,
+			"strokeStyle": "dashed",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": {
+				"type": 3
+			},
+			"seed": 900000,
+			"version": 1,
+			"versionNonce": 900001,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "6b3c37251939",
+			"type": "rectangle",
+			"x": 1775,
+			"y": 960,
+			"width": 680,
+			"height": 615
+		},
+		{
 			"id": "feed3a39f8db",
 			"type": "rectangle",
 			"x": 1790,
 			"y": 975,
 			"width": 650,
-			"height": 585,
+			"height": 550,
 			"angle": 0,
 			"strokeColor": "#666666",
 			"backgroundColor": "transparent",
@@ -800,7 +842,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "En5m5Ii4",
 			"type": "text",
 			"x": 1806,
-			"y": 1516,
+			"y": 1481,
 			"width": 122.9580078125,
 			"height": 35,
 			"angle": 0,
@@ -837,6 +879,43 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"hasTextLink": false,
 			"labelPosition": null,
 			"baseFontSize": null
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#444444",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900002,
+			"version": 1,
+			"versionNonce": 900003,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "7c476397",
+			"type": "text",
+			"x": 1791,
+			"y": 1531,
+			"width": 122.948,
+			"height": 35,
+			"text": "External API\n[Component Group]",
+			"originalText": "External API\n[Component Group]",
+			"rawText": "External API\n[Component Group]",
+			"fontSize": 14,
+			"fontFamily": 2,
+			"textAlign": "left",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true
 		},
 		{
 			"id": "552b72e0d5e6",
@@ -1190,7 +1269,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "0d3a27360aa0",
 			"type": "rectangle",
 			"x": 2540,
-			"y": 1470,
+			"y": 1540,
 			"width": 290,
 			"height": 135,
 			"angle": 0,
@@ -1232,7 +1311,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "NtoH7MMD",
 			"type": "text",
 			"x": 2629.48388671875,
-			"y": 1482,
+			"y": 1552,
 			"width": 111.0322265625,
 			"height": 22.5,
 			"angle": 0,
@@ -1276,7 +1355,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "lXNwvd8R",
 			"type": "text",
 			"x": 2615.62646484375,
-			"y": 1507,
+			"y": 1577,
 			"width": 138.7470703125,
 			"height": 16.25,
 			"angle": 0,
@@ -1320,7 +1399,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "NNxDYFkc",
 			"type": "text",
 			"x": 2574.09375,
-			"y": 1529,
+			"y": 1599,
 			"width": 221.8125,
 			"height": 65,
 			"angle": 0,
@@ -1359,6 +1438,159 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"hasTextLink": false,
 			"labelPosition": null,
 			"baseFontSize": null
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#3C7FC0",
+			"backgroundColor": "#438DD5",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"7de8a4a82a53"
+			],
+			"frameId": null,
+			"roundness": {
+				"type": 3
+			},
+			"seed": 900004,
+			"version": 1,
+			"versionNonce": 900005,
+			"isDeleted": false,
+			"boundElements": [
+				{
+					"type": "arrow",
+					"id": "bfffcf46c04b"
+				}
+			],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "5244719b41e2",
+			"type": "rectangle",
+			"x": 2010,
+			"y": 1705,
+			"width": 330,
+			"height": 120
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#ffffff",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"7de8a4a82a53"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900006,
+			"version": 1,
+			"versionNonce": 900007,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "196b3bd0",
+			"type": "text",
+			"x": 2097.978,
+			"y": 1717,
+			"width": 154.044,
+			"height": 22.5,
+			"text": "Notification Service",
+			"originalText": "Notification Service",
+			"rawText": "Notification Service",
+			"fontSize": 18,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#ffffff",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"7de8a4a82a53"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900008,
+			"version": 1,
+			"versionNonce": 900009,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "51123984",
+			"type": "text",
+			"x": 2105.632,
+			"y": 1742,
+			"width": 138.736,
+			"height": 16.25,
+			"text": "[Container: Spring Boot]",
+			"originalText": "[Container: Spring Boot]",
+			"rawText": "[Container: Spring Boot]",
+			"fontSize": 13,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#ffffff",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"7de8a4a82a53"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900010,
+			"version": 1,
+			"versionNonce": 900011,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "17ca3e01",
+			"type": "text",
+			"x": 2021.0995,
+			"y": 1764,
+			"width": 307.801,
+			"height": 32.5,
+			"text": "Sends emails and real-time in-app notifications, and\nkeeps them in an inbox for customers who are offline.",
+			"originalText": "Sends emails and real-time in-app notifications, and\nkeeps them in an inbox for customers who are offline.",
+			"rawText": "Sends emails and real-time in-app notifications, and\nkeeps them in an inbox for customers who are offline.",
+			"fontSize": 13,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true
 		},
 		{
 			"id": "31355a523875",
@@ -1546,7 +1778,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "230357c7a981",
 			"type": "rectangle",
 			"x": 425,
-			"y": 1785,
+			"y": 1935,
 			"width": 260,
 			"height": 110,
 			"angle": 0,
@@ -1588,7 +1820,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "iJPQ0HIX",
 			"type": "text",
 			"x": 526.48388671875,
-			"y": 1797,
+			"y": 1947,
 			"width": 57.0322265625,
 			"height": 22.5,
 			"angle": 0,
@@ -1632,7 +1864,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "50hsg4HM",
 			"type": "text",
 			"x": 502.260498046875,
-			"y": 1822,
+			"y": 1972,
 			"width": 105.47900390625,
 			"height": 16.25,
 			"angle": 0,
@@ -1676,7 +1908,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "o7czcqAN",
 			"type": "text",
 			"x": 480.2119140625,
-			"y": 1844,
+			"y": 1994,
 			"width": 149.576171875,
 			"height": 16.25,
 			"angle": 0,
@@ -1720,7 +1952,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "a5e1c8aa2af3",
 			"type": "ellipse",
 			"x": 910,
-			"y": 1884,
+			"y": 2034,
 			"width": 480,
 			"height": 26,
 			"angle": 0,
@@ -1752,7 +1984,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "63800668f090",
 			"type": "rectangle",
 			"x": 910,
-			"y": 1778,
+			"y": 1928,
 			"width": 480,
 			"height": 119,
 			"angle": 0,
@@ -1800,7 +2032,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "2402fc404fc9",
 			"type": "ellipse",
 			"x": 910,
-			"y": 1765,
+			"y": 1915,
 			"width": 480,
 			"height": 26,
 			"angle": 0,
@@ -1832,7 +2064,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "wxtZdp7l",
 			"type": "text",
 			"x": 1072.96826171875,
-			"y": 1793,
+			"y": 1943,
 			"width": 154.0634765625,
 			"height": 22.5,
 			"angle": 0,
@@ -1876,7 +2108,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "PF6kzNc9",
 			"type": "text",
 			"x": 1049.5546875,
-			"y": 1818,
+			"y": 1968,
 			"width": 200.890625,
 			"height": 16.25,
 			"angle": 0,
@@ -1920,7 +2152,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "yKqjV1NU",
 			"type": "text",
 			"x": 979.11474609375,
-			"y": 1840,
+			"y": 1990,
 			"width": 341.7705078125,
 			"height": 48.75,
 			"angle": 0,
@@ -1964,7 +2196,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "8c887476cafe",
 			"type": "rectangle",
 			"x": 1480,
-			"y": 1785,
+			"y": 1935,
 			"width": 300,
 			"height": 115,
 			"angle": 0,
@@ -2006,7 +2238,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "xNqMvt1a",
 			"type": "text",
 			"x": 1565.4794921875,
-			"y": 1797,
+			"y": 1947,
 			"width": 129.041015625,
 			"height": 22.5,
 			"angle": 0,
@@ -2050,7 +2282,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "J658553d",
 			"type": "text",
 			"x": 1577.974609375,
-			"y": 1822,
+			"y": 1972,
 			"width": 104.05078125,
 			"height": 16.25,
 			"angle": 0,
@@ -2094,7 +2326,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "yigabLEm",
 			"type": "text",
 			"x": 1540.396484375,
-			"y": 1844,
+			"y": 1994,
 			"width": 179.20703125,
 			"height": 16.25,
 			"angle": 0,
@@ -4926,6 +5158,10 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 				{
 					"id": "d12b2b439733",
 					"type": "arrow"
+				},
+				{
+					"type": "arrow",
+					"id": "bfffcf46c04b"
 				}
 			],
 			"updated": 1795720000000,
@@ -7762,7 +7998,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"x": 1430,
 			"y": 1115,
 			"width": 200,
-			"height": 670,
+			"height": 820,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -7795,15 +8031,15 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 				],
 				[
 					0,
-					625
+					775
 				],
 				[
 					200,
-					625
+					775
 				],
 				[
 					200,
-					670
+					820
 				]
 			],
 			"lastCommittedPoint": null,
@@ -7836,7 +8072,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "8gAeootN",
 			"type": "text",
 			"x": 1478.9677734375,
-			"y": 1725,
+			"y": 1875,
 			"width": 102.064453125,
 			"height": 30,
 			"angle": 0,
@@ -8328,7 +8564,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"x": 1270,
 			"y": 1365,
 			"width": 0,
-			"height": 400,
+			"height": 550,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -8356,7 +8592,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 				],
 				[
 					0,
-					400
+					550
 				]
 			],
 			"lastCommittedPoint": null,
@@ -8430,7 +8666,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"x": 850,
 			"y": 1355,
 			"width": 120,
-			"height": 410,
+			"height": 560,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -8471,7 +8707,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 				],
 				[
 					120,
-					410
+					560
 				]
 			],
 			"lastCommittedPoint": null,
@@ -8548,7 +8784,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"x": 1460,
 			"y": 1355,
 			"width": 100,
-			"height": 410,
+			"height": 560,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -8589,7 +8825,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 				],
 				[
 					-100,
-					410
+					560
 				]
 			],
 			"lastCommittedPoint": null,
@@ -9811,10 +10047,10 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 		{
 			"id": "bef24cc4e7ff",
 			"type": "arrow",
-			"x": 1735,
-			"y": 1495,
-			"width": 1225,
-			"height": 60,
+			"x": 1720,
+			"y": 1580,
+			"width": 1240,
+			"height": 160,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -9841,16 +10077,20 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 					0
 				],
 				[
-					780,
-					0
+					0,
+					15
 				],
 				[
-					780,
-					-60
+					795,
+					15
 				],
 				[
-					1225,
-					-60
+					795,
+					-145
+				],
+				[
+					1240,
+					-145
 				]
 			],
 			"lastCommittedPoint": null,
@@ -9858,8 +10098,8 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 				"elementId": "fd51b2a2db06",
 				"mode": "orbit",
 				"fixedPoint": [
-					0.7727272727272723,
-					0.22727272727272935
+					0.9444444444444444,
+					1
 				]
 			},
 			"endBinding": {
@@ -9921,10 +10161,10 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 		{
 			"id": "d12b2b439733",
 			"type": "arrow",
-			"x": 1735,
-			"y": 1545,
-			"width": 805,
-			"height": 0,
+			"x": 1640,
+			"y": 1580,
+			"width": 900,
+			"height": 50,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -9956,8 +10196,16 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 					0
 				],
 				[
-					805,
-					0
+					0,
+					50
+				],
+				[
+					450,
+					50
+				],
+				[
+					900,
+					50
 				]
 			],
 			"lastCommittedPoint": null,
@@ -9965,16 +10213,16 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 				"elementId": "fd51b2a2db06",
 				"mode": "orbit",
 				"fixedPoint": [
-					0.687855836417817,
-					0.6878558364178202
+					0.6481481481481481,
+					1
 				]
 			},
 			"endBinding": {
 				"elementId": "0d3a27360aa0",
 				"mode": "orbit",
 				"fixedPoint": [
-					0.42502852351136927,
-					0.5749714764886313
+					0,
+					0.6666666666666666
 				]
 			},
 			"startArrowhead": null,
@@ -9989,8 +10237,8 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 		{
 			"id": "rOEmbM8g",
 			"type": "text",
-			"x": 2019.4365234375,
-			"y": 1530,
+			"x": 1746.9365234375,
+			"y": 1615,
 			"width": 236.126953125,
 			"height": 30,
 			"angle": 0,
@@ -10152,7 +10400,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"x": 540,
 			"y": 1350,
 			"width": 0,
-			"height": 435,
+			"height": 585,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -10185,7 +10433,11 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 				],
 				[
 					0,
-					435
+					218
+				],
+				[
+					0,
+					585
 				]
 			],
 			"lastCommittedPoint": null,
@@ -10218,7 +10470,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "ntU3W6BX",
 			"type": "text",
 			"x": 482.6337890625,
-			"y": 1537.5,
+			"y": 1538,
 			"width": 114.732421875,
 			"height": 60,
 			"angle": 0,
@@ -10370,7 +10622,7 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "65c04b6f9fa4",
 			"type": "rectangle",
 			"x": 20,
-			"y": 1950,
+			"y": 2100,
 			"width": 1420,
 			"height": 206.75,
 			"angle": 0,
@@ -10402,8 +10654,8 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"id": "vLG5YTeL",
 			"type": "text",
 			"x": 36,
-			"y": 1964,
-			"width": 1022.43603515625,
+			"y": 2114,
+			"width": 1062.048,
 			"height": 178.75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -10425,9 +10677,9 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"link": null,
 			"locked": false,
 			"index": "aahx",
-			"text": "Legend\nElement types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.\nThin solid frames show boundaries; dashed frames show named groups such as service/, partner/ and Internal API.\nBlue box: neighbouring Container (#438DD5); light blue box: Component (#85BBF0); grey box: Partner / external Software System (#999999).\nIn-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.\nNeighboring containers, partner systems and external systems are abstract; no internals are shown.\nA Partner system is the subsystem of the other team in the squad.\nThe Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.\nWhen we draw an arrow connects to a group, the 'from' container has a relationship to ALL inner group elements.\nWhen we draw an arrow connects a group to an element, ALL elements in the group has a relationship the connected element.\nScope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service.",
-			"originalText": "Legend\nElement types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.\nThin solid frames show boundaries; dashed frames show named groups such as service/, partner/ and Internal API.\nBlue box: neighbouring Container (#438DD5); light blue box: Component (#85BBF0); grey box: Partner / external Software System (#999999).\nIn-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.\nNeighboring containers, partner systems and external systems are abstract; no internals are shown.\nA Partner system is the subsystem of the other team in the squad.\nThe Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.\nWhen we draw an arrow connects to a group, the 'from' container has a relationship to ALL inner group elements.\nWhen we draw an arrow connects a group to an element, ALL elements in the group has a relationship the connected element.\nScope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service.",
-			"rawText": "Legend\nElement types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.\nThin solid frames show boundaries; dashed frames show named groups such as service/, partner/ and Internal API.\nBlue box: neighbouring Container (#438DD5); light blue box: Component (#85BBF0); grey box: Partner / external Software System (#999999).\nIn-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.\nNeighboring containers, partner systems and external systems are abstract; no internals are shown.\nA Partner system is the subsystem of the other team in the squad.\nThe Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.\nWhen we draw an arrow connects to a group, the 'from' container has a relationship to ALL inner group elements.\nWhen we draw an arrow connects a group to an element, ALL elements in the group has a relationship the connected element.\nScope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service.",
+			"text": "Legend\nElement types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.\nThin solid frames show boundaries; dashed frames show named groups such as service/, partner/ and Internal API.\nBlue box: neighbouring Container (#438DD5); light blue box: Component (#85BBF0); grey box: Partner / external Software System (#999999).\nIn-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.\nNeighboring containers, partner systems and external systems are abstract; no internals are shown.\nA Partner system is the subsystem of the other team in the squad.\nThe Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.\nWhen we draw an arrow connects to a group, the 'from' container has a relationship to ALL inner group elements.\nWhen we draw an arrow connects a group to an element, ALL elements in the group has a relationship the connected element.\nScope: every container and system that talks to Premium Service directly on the backend container diagram (T27). Service Discovery is not drawn; every service registers with it on T27.",
+			"originalText": "Legend\nElement types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.\nThin solid frames show boundaries; dashed frames show named groups such as service/, partner/ and Internal API.\nBlue box: neighbouring Container (#438DD5); light blue box: Component (#85BBF0); grey box: Partner / external Software System (#999999).\nIn-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.\nNeighboring containers, partner systems and external systems are abstract; no internals are shown.\nA Partner system is the subsystem of the other team in the squad.\nThe Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.\nWhen we draw an arrow connects to a group, the 'from' container has a relationship to ALL inner group elements.\nWhen we draw an arrow connects a group to an element, ALL elements in the group has a relationship the connected element.\nScope: every container and system that talks to Premium Service directly on the backend container diagram (T27). Service Discovery is not drawn; every service registers with it on T27.",
+			"rawText": "Legend\nElement types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.\nThin solid frames show boundaries; dashed frames show named groups such as service/, partner/ and Internal API.\nBlue box: neighbouring Container (#438DD5); light blue box: Component (#85BBF0); grey box: Partner / external Software System (#999999).\nIn-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.\nNeighboring containers, partner systems and external systems are abstract; no internals are shown.\nA Partner system is the subsystem of the other team in the squad.\nThe Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.\nWhen we draw an arrow connects to a group, the 'from' container has a relationship to ALL inner group elements.\nWhen we draw an arrow connects a group to an element, ALL elements in the group has a relationship the connected element.\nScope: every container and system that talks to Premium Service directly on the backend container diagram (T27). Service Discovery is not drawn; every service registers with it on T27.",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -10439,6 +10691,117 @@ Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data 
 			"hasTextLink": false,
 			"labelPosition": null,
 			"baseFontSize": null
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#4d4d4d",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1.5,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900012,
+			"version": 1,
+			"versionNonce": 900013,
+			"isDeleted": false,
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "cc402df5"
+				}
+			],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "bfffcf46c04b",
+			"type": "arrow",
+			"lastCommittedPoint": null,
+			"startArrowhead": null,
+			"endArrowhead": "arrow",
+			"elbowed": false,
+			"startBinding": {
+				"elementId": "fd51b2a2db06",
+				"mode": "orbit",
+				"fixedPoint": [
+					0.35185185185185186,
+					1
+				]
+			},
+			"endBinding": {
+				"elementId": "5244719b41e2",
+				"mode": "orbit",
+				"fixedPoint": [
+					0,
+					0.5166666666666667
+				]
+			},
+			"x": 1560,
+			"y": 1580,
+			"points": [
+				[
+					0,
+					0
+				],
+				[
+					0,
+					187
+				],
+				[
+					160,
+					187
+				],
+				[
+					320,
+					187
+				],
+				[
+					450,
+					187
+				]
+			],
+			"width": 450,
+			"height": 187
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#1a1a1a",
+			"backgroundColor": "#ffffff",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900014,
+			"version": 1,
+			"versionNonce": 900015,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "cc402df5",
+			"type": "text",
+			"x": 1602.604,
+			"y": 1752,
+			"width": 234.792,
+			"height": 30,
+			"text": "Requests event and expiry notifications\n[Kafka over SASL, cp.notification.requested]",
+			"originalText": "Requests event and expiry notifications\n[Kafka over SASL, cp.notification.requested]",
+			"rawText": "Requests event and expiry notifications\n[Kafka over SASL, cp.notification.requested]",
+			"fontSize": 12,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "middle",
+			"containerId": "bfffcf46c04b",
+			"lineHeight": 1.25,
+			"autoResize": true
 		}
 	],
 	"appState": {

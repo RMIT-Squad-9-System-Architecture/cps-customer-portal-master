@@ -6,7 +6,7 @@ status: draft
 # 🧩 Component Diagram: Premium Service (Microservices) — T11
 
 > [!abstract] Summary
-> Component-level design of premium-service, showing its internal structure and selected dependencies on the API Gateway, Provider Portal, PayPal, its data stores, and Order Service.
+> Component-level design of premium-service, showing its internal structure and selected dependencies on the API Gateway, Provider Portal, PayPal, its data stores, Order Service and Notification Service. Every container and system that Premium Service talks to directly on T27 is drawn (K92).
 
 **Navigation:** ⬆ [[technical-documents/c4/00-index|C4 Architecture]] · Issue: cps-customer-portal-master#12
 
@@ -19,9 +19,10 @@ status: draft
 ## 1. Spec
 
 Title and level: Component Diagram: Premium Service (Microservices)  
-Boundaries, outer to inner: `Backend [Software System]`, `Premium Service [Container]`
+Boundaries, outer to inner: `Backend [Software System]`, `Premium Service [Container]`  
+Groups inside Premium Service: `Internal API`, `External API` (holds `partner/`), `service/` `[Component Group]`
 
-Scope: Show the internal structure of premium-service and its relevant paths to the API Gateway, Provider Portal, PayPal, its data stores, and Order Service for `cp.membership.changed`. Keep neighboring containers and external systems abstract. Notification Service is not shown in this diagram; its delivery path remains on T27. Check L2 against T27 rather than adding Service Discovery here. Neighbor names, descriptions, positions and arrow labels are copied word for word from T27 (U1).
+Scope (ARCH-D02, K92): Show the internal structure of premium-service and every container and system it talks to directly on T27: the API Gateway and the Token Revocation Store, Order Service for `cp.membership.changed`, Notification Service for `cp.notification.requested`, the Provider Portal, PayPal and its data stores. Keep neighboring containers and external systems abstract. Check L2 against T27 rather than adding Service Discovery here. Neighbor names, descriptions, positions and arrow labels are copied word for word from T27 (U1).
 
 ### Elements — neighboring boxes
 
@@ -29,6 +30,7 @@ Scope: Show the internal structure of premium-service and its relevant paths to 
 |---|---|---|---|---|
 | API Gateway | `[Container: Spring Cloud Gateway]` | Single entry: routes requests to healthy instances and answers 503 when none is available, rate limits, first token check, circuit breaker for login | Above the Premium Service boundary | BE-U05 |
 | Order Service | `[Container: Spring Boot]` | Quotes and books rooms through the Provider Portal or the PMS, pays them into escrow and tracks booking outcomes | Right of the Premium Service boundary | N3 |
+| Notification Service | `[Container: Spring Boot]` | Sends emails and real-time in-app notifications, and keeps them in an inbox for customers who are offline | Below the Premium Service boundary, under Outbox Relay | CP-EVENT-U02, CP-SUB-S02 |
 | Provider Portal | `[Partner system]` | Team 17 subsystem | Right, outside Backend | CP-EVENT-U01, CP-EVENT-M02, CP-EVENT-U02, PP-API-01 |
 | PayPal | `[Software System]` | Sandbox payment system | Bottom row, outside Backend | CP-SUB-S01 |
 | Premium Database | `[Container: PostgreSQL Database]` | Stores memberships, purchases, regional events, favorites, suggestions, supported-city copy, `outbox_message` and `processed_message` | Bottom row, outside Backend | BE-U03, CP SRS 2.5 |
@@ -111,11 +113,14 @@ Scope: Show the internal structure of premium-service and its relevant paths to 
 | Outbox Relay | Outbox Repository | Loads pending messages | CP-EVENT-U01, N3 |
 | Outbox Relay | Provider Portal | Sends event favorites `[Kafka over SASL, rs.event.favorite]` | CP-EVENT-M02, CP-EVENT-U01 |
 | Outbox Relay | Order Service | Reports membership changes `[Kafka over SASL, cp.membership.changed]` | N3 |
+| Outbox Relay | Notification Service | Requests event and expiry notifications `[Kafka over SASL, cp.notification.requested]` | CP-EVENT-U02, CP-SUB-S02 |
 | Membership Service | PayPal Client | Creates and captures Premium payments | CP-SUB-S01 |
 | PayPal Client | PayPal | Creates and captures Premium payments `[REST over HTTPS, JSON]` | CP-SUB-S01 |
 | Expiry Job | Membership Service | Ends expired plans | CP-SUB-S02 |
 
 The four arrows from Event Service and Membership Service to the `Internal API` group follow the backend component template (`c4-rules/02`, section 2.2): one "Implements" arrow and one "Uses DTOs" arrow per service. The `partner/` group keeps arrows to its single elements, because the group also holds Suggestion Listener and City Client.
+
+The `partner/` group sits inside `External API [Component Group]`, the part of the API that other services and the partner use, apart from the Internal API that only the frontend uses. The parent `API` group of the lecturer's template is not drawn (K92). The three arrows of Outbox Relay leave from its bottom edge and run under both group labels.
 
 ### Legend
 
@@ -127,7 +132,7 @@ The four arrows from Event Service and Membership Service to the `Internal API` 
 - The Kafka broker is not drawn. An arrow labelled `[Kafka over SASL, <topic>]` is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.
 - When we draw an arrow connects to a group, the 'from' container has a relationship to ALL inner group elements.
 - When we draw an arrow connects a group to an element, ALL elements in the group has a relationship the connected element.
-- Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and `cp.membership.changed` to Order Service.
+- Scope: every container and system that talks to Premium Service directly on the backend container diagram (T27). Service Discovery is not drawn; every service registers with it on T27.
 
 ## 2. Feature workflows (test)
 
@@ -138,7 +143,7 @@ The four arrows from Event Service and Membership Service to the `Internal API` 
 3. Outbox Relay loads the pending message and sends the favorite, with the event and its city, to the Provider Portal on `rs.event.favorite`.
 4. The Provider Portal later publishes a suggestion of the two best-rated providers on `rs.event.notification`. Suggestion Listener consumes it and calls the Partner Interface implemented by Event Service.
 5. Event Service checks and records the message ID in `processed_message`; a duplicate is skipped. It then verifies that the favorite still exists and Premium is still active, and saves an eligible suggestion in `event_suggestion_replica`.
-6. For an eligible suggestion, Event Service saves a `cp.notification.requested` message in `outbox_message`. Notification delivery is outside this diagram's scope and is shown on T27.
+6. For an eligible suggestion, Event Service saves a `cp.notification.requested` message in `outbox_message`. Outbox Relay sends it to Notification Service, which delivers the notification to the customer (T27).
 
 **Buy Premium** (CP-SUB-S01), following the `premium_purchase` state machine of T09
 
@@ -151,7 +156,7 @@ The four arrows from Event Service and Membership Service to the `Internal API` 
 
 **Expire Premium** (CP-SUB-S02)
 
-Daily, Expiry Job triggers Membership Service to end expired Premium memberships. In one transaction the service saves the membership change and an expiry-notification request in `outbox_message`; Outbox Relay reports `cp.membership.changed` to Order Service. Notification delivery remains on T27.
+Daily, Expiry Job triggers Membership Service to end expired Premium memberships. In one transaction the service saves the membership change and an expiry-notification request in `outbox_message`; Outbox Relay reports `cp.membership.changed` to Order Service and sends the expiry-notification request to Notification Service on `cp.notification.requested`.
 
 **Admin creates or edits an event** (CP-EVENT-S01, BE-M08)
 

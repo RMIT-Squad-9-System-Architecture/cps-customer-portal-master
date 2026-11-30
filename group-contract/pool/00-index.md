@@ -11,10 +11,9 @@ aliases: [Contribution Pool]
 
 ## 📚 Danh sách
 
-Chưa có bảng điểm hoặc hồ sơ đóng góp nào được ghi nhận.
-
 | # | Tài liệu | Nội dung |
 |---|---|---|
+| 01 | [[group-contract/pool/01-contribution-declaration-milestone-1\|Contribution Declaration M1]] | Bản nháp Contribution Declaration của M1 theo template `TeamworkContribution.xlsx` (T31, #32); file `.xlsx` và script dựng lại từ board và GitHub. Bằng chứng GitHub lấy sau 18:00 ngày 3/12 |
 
 ## 🔗 Liên kết kiến thức
 - [[group-contract/00-index|Group Contract]]

@@ -6,7 +6,7 @@ status: draft
 # 📦 Container Diagram: Backend (Microservices) — T27
 
 > [!abstract] Summary
-> The backend container diagram of the Customer Portal (ARCH-D01), drawn in Excalidraw with the lecturer's C4 convention as written in `c4-rules/`. It shows the six microservices of split A, the API Gateway, Service Discovery, the PostgreSQL databases and shards, the Redis instances, the Frontend, the Provider Portal, the PMS, PayPal, Google Identity and the email provider. Kafka appears as topic names on the arrows, with no broker box. Identity Service and Review Service run two instances each and are drawn as two stacked boxes (K72). Two reading views split the diagram into its synchronous calls and its Kafka messages and data; they are not a second container diagram. This is the **draft** for the Milestone 1 Progress Meeting on 27 November 2026: Review Service follows the merged T34 and T35, Search Service and Notification Service follow T25, and the other boxes follow `c4-rules/02` section 2.1 and the bounded-context proposal until T03, T10, T16 and T26 are merged.
+> The backend container diagram of the Customer Portal (ARCH-D01), drawn in Excalidraw with the lecturer's C4 convention as written in `c4-rules/`. It shows the six microservices of split A, the API Gateway, Service Discovery, the PostgreSQL databases and shards, the Redis instances, the Frontend, the Provider Portal, the PMS, PayPal, Google Identity and the email provider. Kafka appears as topic names on the arrows, with no broker box. Identity Service and Review Service run two instances each and are drawn as two stacked boxes (K72). Two reading views split the diagram into its synchronous calls and its Kafka messages and data; they are not a second container diagram. This is the **draft** for the Milestone 1 Progress Meeting on 27 November 2026: Review Service follows the merged T34 and T35, Search Service and Notification Service follow T25 and T26, Order Service follows T03, Premium Service follows T09 and T10, and Identity Service follows T15 and T16.
 
 **Navigation:** ⬆ [[technical-documents/c4/00-index|C4 Architecture]] · Issue: cps-customer-portal-master#28 · Rules: [[c4-rules/02-c4-level-rules|C4 Level Rules]], section 2.1
 
@@ -46,16 +46,17 @@ Together the two views hold the 58 arrows of the diagram. View 1 has no crossing
 
 ## 2. Inputs and draft status
 
-| Input | Owner | State on 2026-11-26 | What the draft takes from it |
+| Input | Owner | State on 2026-11-29 | What the draft takes from it |
 |---|---|---|---|
 | T35 review-service container description | Ngoc | Merged | The box, the stores and every Review Service arrow, word for word except the label in open point 1 |
 | T34 review-service data model | Ngoc | Merged | Names of the routing database, the three shards and Review Cache |
-| T25 search-service and notification-service data model | Lam | In review | Search Cache, Notification Database and the five `cp.*` topics notification-service reads |
-| T26 search, notification and infrastructure container description | Lam | Not written | `c4-rules/02` section 2.1: gateway, discovery, Redis names (K59), routes `/api/<service>/**` (K58) |
-| T03 order-service container description | Dat | Not written | Bounded-context proposal (N3, N4, R2-A), contract `02-kafka-topics.md`, K47, K63, K64 |
-| T10 premium-service container description | Bach Nguyen | Not written; the T09 data model is on a branch | T09 draft (Premium Cache, Premium Database content, `cp.notification.requested`), contract CP-API-05 |
-| T16 identity-service container description | Quan | Not written | Bounded-context proposal R6, Decisions Log B8 and C1, the kickoff choice of Google SSO and country sharding |
-| T64 to T66 PMS plan and contract | Lam, Dat | Plan in pms-master PR #3; contract parts not written | K57, K61 to K64 |
+| T25 search-service and notification-service data model | Lam | Merged (#93, follow-up #124) | Search Cache, Notification Database and the five `cp.*` topics notification-service reads |
+| T26 search, notification and infrastructure container description | Lam | Merged (#123) | Every box, label and arrow of Search Service, Notification Service, the gateway, Service Discovery, the six Redis boxes and the Kafka topics, word for word. Two changes came from it: the Token Revocation Store is "checked on every signed-in request", and the two PMS arrows of Search Service also carry `pms.search.cities.request` and `.response` |
+| T03 order-service container description | Dat | Merged (#106) | Every Order Service arrow of section 9, word for word, with the topics listed in full on the Kafka arrows. Six labels changed: the Order Database line now says "Reads/Writes quotes, orders, payments, outcomes, replicas and messaging tables", the PayPal line drops "(escrow)", the Provider Portal's Kafka answer "sends outcomes", the PP-API-09 call "Reads booking status when an outcome is missing", and the two PMS arrows say "Requests partner quotes, bookings and cancellations" and "Returns partner quotes, booking results and outcomes". The box keeps its sentence, because T03 section 1 takes its text from this draft |
+| T10 premium-service container description | Bach Nguyen | Merged (#91); the T09 data model is merged (#90) | T09 (Premium Cache, Premium Database content, `cp.notification.requested`), contract CP-API-05; T10 section 3 confirms the Premium Cache. The box text of T10 section 1 and two lines of section 9, word for word: "Reads/Writes memberships, purchases, events, favorites, suggestions, the city copy and the outbox" and "Reads/Writes the published event list" (the Premium Cache box now says "Published event list" too). Three rows of T10 section 9 differ from the diagram; see open point 7 |
+| T15 identity-service data model | Quan | Merged (#127) | Section 1 confirms Identity Directory Database, Account Shard 1 and 2 Databases, Identity Cache, Token Revocation Store with identity-service as its only writer, Avatar Storage on MinIO, and two instances |
+| T16 identity-service container description | Quan | Merged on 30/11 (#140) | The box texts of section 1 and the 11 identity arrows of section 9, which match the diagram word for word (Quân's cross-check on #28). The drawing and its SVGs did not change |
+| T64 to T66 PMS plan and contract | Lam, Dat | Plan merged in pms-master (PR #3); search part merged in pms-master on 30/11 (PR #5, T65, draft 0.1, [[technical-documents/external-systems/01-pms-contract-search-operations\|copy in External Systems]]); booking part in pms-master PR #6 (T66) | K57, K61 to K64; the city topics of PMS-API-01 (T65) |
 
 When an owner's description is merged, the box text and arrow labels take the owner's words, and the same names are kept on every diagram (`c4-rules/02`, U1).
 
@@ -70,7 +71,7 @@ Boundaries, outer to inner: Customer Portal [Software System], Backend [Software
 |---|---|---|---|---|
 | Frontend | `[Software System]` | React web app for customers and admins; calls the backend only through the API Gateway | Top, inside Customer Portal, outside Backend | ARCH-D01 |
 | API Gateway | `[Container: Spring Cloud Gateway]` | Single entry: routes requests to healthy instances and answers 503 when none is available, rate limits, first token check, circuit breaker for login | Backend, top row | BE-U04, BE-U05, BE-U07, BE-U08 |
-| Service Discovery | `[Container: Eureka]` | Where each microservice instance runs; registration needs credentials | Next to the gateway | BE-U06, L2 |
+| Service Discovery x 2 | `[Container: Eureka]` | Where each microservice instance runs; registration needs credentials; 2 instances, two stacked boxes, shared with the Provider Portal on Machine 4, with one user per team and CP app names that start with `cp-` (K76) | Next to the gateway | BE-U06, L2, DEP-U04 |
 | Identity Service x 2 | `[Container: Spring Boot]` | Registration, local and Google SSO login, JWE issue and revocation, profiles and avatars; 2 instances, two stacked boxes | Microservices group | CP 2.1 to 2.3, BE-U08 |
 | Notification Service | `[Container: Spring Boot]` | Emails and real-time in-app notifications, inbox for offline customers | Microservices group | CP-REG-S03, CP-MONEY-S01, CP-MONEY-M02, CP-EVENT-M03 |
 | Premium Service | `[Container: Spring Boot]` | Premium plan, regional events, event favorites to PP | Microservices group | CP 2.5 |
@@ -115,13 +116,13 @@ Legend: the element types above, the Partner system sentence, the Kafka sentence
 | Identity Service | Google Identity | Authenticates SSO users `[OpenID Connect over HTTPS]` | CP-REG-U01, CP-LOGIN-U01 |
 | Notification Service | Email Provider | Sends emails `[SMTP]` | CP-REG-S03, CP-MONEY-S01 |
 | Premium Service | PayPal | Creates and captures Premium payments `[REST over HTTPS, JSON]` | CP-SUB-S01 |
-| Order Service | PayPal | Authorizes, captures and refunds booking payments (escrow) `[REST over HTTPS, JSON]` | CP-MONEY-M01, CP-MONEY-U04, K47, K63 |
+| Order Service | PayPal | Authorizes, captures and refunds booking payments `[REST over HTTPS, JSON]` | CP-MONEY-M01, CP-MONEY-U04, K47, K63 |
 | Search Service | Provider Portal | Searches providers and rooms `[Kafka over SASL, rs.search.providers.request, rs.search.rooms.request]` | CP-SEARCH-S01 to S03 |
 | Provider Portal | Search Service | Returns search results `[Kafka over SASL, rs.search.providers.response, rs.search.rooms.response]` | INT-U02 |
 | Search Service | Provider Portal | Gets supported cities `[REST over HTTPS, JSON]` | PP-API-01 (REST only) |
 | Order Service | Provider Portal | Requests quotes, bookings and cancellations `[Kafka over SASL, rs.booking.quote.request, rs.booking.create.request, rs.booking.cancel.request]` | CP-MONEY-U01, CP-MONEY-U03 |
-| Provider Portal | Order Service | Returns quotes and booking results, and sends booking outcomes `[Kafka over SASL, rs.booking.*.response, rs.booking.outcome]` | CP-MONEY-U02 |
-| Order Service | Provider Portal | Reads the booking status when an outcome is missing `[REST over HTTPS, JSON]` | PP-API-09 (REST only) |
+| Provider Portal | Order Service | Returns quotes and booking results, sends outcomes `[Kafka over SASL, rs.booking.*.response, rs.booking.outcome]` | CP-MONEY-U02 |
+| Order Service | Provider Portal | Reads booking status when an outcome is missing `[REST over HTTPS, JSON]` | PP-API-09 (REST only) |
 | Premium Service | Provider Portal | Sends event favorites `[Kafka over SASL, rs.event.favorite]` | CP-EVENT-U01 |
 | Provider Portal | Premium Service | Publishes event suggestions `[Kafka over SASL, rs.event.notification]` | CP-EVENT-U02 |
 | Premium Service | Provider Portal | Gets supported cities `[REST over HTTPS, JSON]` | PP-API-01, N8 |
@@ -161,7 +162,7 @@ The Property Management System is shared by Squad 9 and its partner squad, Squad
 | Labels | Section 5 (5, 11), U4 | Every container has `[Container: technology]` and a real description; software systems carry no technology |
 | L2 Service Discovery | `c4-rules/01`, section 3 | One arrow from the group ("Registers on start-up and sends heartbeats"), one from the gateway ("Looks up healthy instances"), the two group sentences in the legend |
 | Database ownership and shards | BE-U03, O4, MI-7 | Each service's database and cache has arrows from its owner only. Rate Limit Store and Token Revocation Store are shared infrastructure stores: the API Gateway reads and writes the Rate Limit Store, Identity Service writes the Token Revocation Store, and the gateway and the Microservices group read it (`c4-rules/02`, section 2.1). One cylinder per shard, shard key in the description |
-| Instances | MI-1 to MI-10, K72 | `Identity Service x 2` and `Review Service x 2` are two stacked boxes each, with the text on the top box and every arrow bound to it; their descriptions also say "Runs 2 instances registered with Service Discovery". The other containers run one instance and carry no count (MI-5) |
+| Instances | MI-1 to MI-10, K72, K76 | `Identity Service x 2`, `Review Service x 2` and `Service Discovery x 2` are two stacked boxes each, with the text on the top box and every arrow bound to it. The two services' descriptions also say "Runs 2 instances registered with Service Discovery", and the description of Service Discovery says "Runs 2 instances, shared with the Provider Portal". The other containers run one instance and carry no count (MI-5) |
 | Arrows | Section 5 (12), `c4-rules/03` section 3 | 58 arrows, each with a verb label; REST, WebSocket, Kafka and external lines name the protocol; database and cache lines give the purpose only |
 | Kafka | `c4-rules/03`, section 3 | No broker box; every Kafka arrow lists its topics; request and response are opposite arrows |
 | Connectivity | `c4-rules/01`, section 5 | Every element has at least one relationship; no client bypasses the gateway |
@@ -189,12 +190,13 @@ Interview question (K41): *Which design patterns does this diagram show, and whe
 
 | # | Point | Why it matters | Proposed handling |
 |---|---|---|---|
-| 1 | T35 labels the gateway arrow "Routes `/api/review/**` and partner rating calls" | At Ultimo partner calls use Kafka and do not pass the gateway (T35, section 5), and this is the Ultimo diagram | The diagram shows "Routes `/api/review/**`"; the T35 row is changed in the same PR |
-| 2 | Premium Cache | It comes from the T09 draft only | T10 confirms or removes it |
-| 3 | Identity boxes: 2 instances, Identity Directory Database, two account shards, Avatar Storage on MinIO | They come from the bounded-context proposal, B8 and the conventions' object key pattern, not from T15 or T16 | T16 confirms; the shard count follows the country-to-shard table of B8 |
-| 4 | Partner squad's cities | The PMS plan has no operation that lists them (T25, search-service open point 1) | T65 adds it; no new arrow is needed, it travels on the Search Service and PMS arrows |
-| 5 | Order Service REST arrow for PP-API-09 | Proposed here to repair a missing outcome | T03 confirms |
+| 1 | T35 labels the gateway arrow "Routes `/api/review/**` and partner rating calls" | At Ultimo partner calls use Kafka and do not pass the gateway (T35, section 5), and this is the Ultimo diagram | Closed: the diagram shows "Routes `/api/review/**`", and T35 section 9 now says the same and explains that partner rating calls pass the gateway only at Simplex and Medium |
+| 2 | Premium Cache | It came from the T09 draft only | Closed on 29/11: T10 section 3 (merged in #91) keeps `Premium Cache [Container: Redis]` with the published event list and a 5-minute expiry |
+| 3 | Identity boxes: 2 instances, Identity Directory Database, two account shards, Avatar Storage on MinIO | They came from the bounded-context proposal, B8 and the conventions' object key pattern | Closed on 30/11: T15 section 1 (merged in #127) confirms the databases, the two shards, Avatar Storage and two instances, and T16 (merged in #140) confirms the box texts and the 11 identity arrows word for word (Quân's cross-check on #28). The drawing and its SVGs do not change |
+| 4 | Partner squad's cities | The PMS plan had no operation that lists them (T25, search-service open point 1) | Closed on 29/11: T65 adds PMS-API-01 on `pms.search.cities.request` and `.response`, drawn on the two existing PMS arrows of Search Service. Provisional until Squad 10 agrees, like every `pms.*` name |
+| 5 | Order Service REST arrow for PP-API-09 | Proposed here to repair a missing outcome | Closed on 29/11: T03 section 9 (merged in #106) keeps the arrow as "Reads booking status when an outcome is missing `[REST over HTTPS, JSON]`", and T03 section 7 keeps PP-API-09 on REST at every level |
 | 6 | What PMS search returns for availability | The PMS keeps static room data only (PM6), but the `pms.search.*` topics reuse the `rs.search.*` types (K64), whose responses carry `availableQuantity` for the requested stay and `lowestPricePerNight`. Without an answer, CP could show partner rooms as available for dates nobody checked (Quân's review, #93 point 1 and `pms-master` PR #3 point 2) | Closed on 27/11 (K70): search-service sends PMS searches without dates, so `availableQuantity` is the listed quantity and prices are base prices, the contract's no-date case; the quote through the PMS checks the nights before the customer pays. T25 applies it (#93), and the PMS plan (T64) and the PMS contract (T65) state it. The arrows on this diagram do not change |
+| 7 | Three rows of T10 section 9 differ from the diagram: "Routes `/api/premium/**` `[REST over HTTPS, JSON]`", "Publishes membership changes `[Kafka, cp.membership.changed]`" and "Requests event and expiry notifications `[Kafka, cp.notification.requested]`" | The diagram uses one tag per kind of line. Every gateway route is `[REST, JSON]` (T26, infrastructure note section 6), and every Kafka arrow is `Kafka over SASL`, because each CP service connects with its own SASL/SCRAM user (infrastructure note section 5.1). T03 section 9 has the membership arrow as "Reports membership changes `[Kafka over SASL, cp.membership.changed]`", the same verb as "Reports booking results" and "Reports reviewed and archived reviews" | The diagram keeps its three labels. Bach is asked on T10 (#11) to change the three rows of T10 section 9 to match, for example in #111 |
 
 ## 🔗 Liên kết kiến thức
 - [[c4-rules/01-c4-modeling-rules|C4 Modeling Rules]]

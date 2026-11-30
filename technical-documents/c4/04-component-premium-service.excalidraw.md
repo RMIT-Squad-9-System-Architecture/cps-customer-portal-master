@@ -14,7 +14,7 @@ aliases: [Premium Service Component Diagram, T11]
 ## Text Elements
 Component Diagram: Premium Service (Microservices) ^d5d3db176528
 
-Customer Portal, Team 18 (T11). Internal components of premium-service and selected dependencies (ARCH-D02). Topic names and routes match T09, T10, T27 and the API contract. ^0bf7c19f7eac
+Customer Portal, Team 18. Internal components of premium-service and selected dependencies. ^0bf7c19f7eac
 
 Backend
 [Software System] ^ec6175d658b2
@@ -35,25 +35,25 @@ Token Revocation Store ^d32def8f4e28
 
 [Container: Redis] ^3e7dff6b8113
 
-Stores revoked tokens; Premium
-Service reads it during token
-validation ^bb768f5aefa5
+Dedicated store of revoked tokens,
+checked on every signed-in request. ^bb768f5aefa5
 
 API Gateway ^1d2248a35370
 
 [Container: Spring Cloud Gateway] ^18f9d7881e8e
 
-Routes requests to healthy service
-instances, rate-limits requests and
-performs the first token check ^9c9e9938a73d
+Single entry: routes requests to healthy instances and
+answers 503 when none is available, rate limits, first
+token check, circuit breaker for login. ^9c9e9938a73d
 
 Order Service ^ee8a24eef4a3
 
 [Container: Spring Boot] ^2bb10f34204a
 
-Quotes and books rooms through PP or
-PMS; handles booking payments and
-outcomes ^e9914212f8fc
+Quotes and books rooms through the
+Provider Portal or the PMS, pays them
+into escrow and tracks booking
+outcomes. ^e9914212f8fc
 
 Provider Portal ^8a51ba7cce11
 
@@ -79,8 +79,7 @@ Premium Cache ^89f2ae8cdbb9
 
 [Container: Redis] ^5d6099909032
 
-Caches premium:events:published, the
-published-events list, for 5 minutes ^d0d90ae86af4
+Published event list, 5 minutes. ^d0d90ae86af4
 
 Premium Security Filter ^ecc880b86284
 
@@ -181,15 +180,17 @@ Expiry Job ^ae7e84ecd32f
 
 [Component: Spring Scheduling] ^7a5fc2b4eac2
 
-Triggers processing of expired
-Premium memberships daily ^73ca02fcfaf9
+Triggers processing of
+expired Premium
+memberships daily ^73ca02fcfaf9
 
 PayPal Client ^122e7e2abee2
 
-[Component: payment-client library] ^5024e47e5f01
+[Component: Spring RestClient] ^5024e47e5f01
 
-Creates and captures Premium
-payments through PayPal Orders v2 ^b3c5eb67a9a9
+Creates and captures
+Premium payments through
+PayPal Orders v2 ^b3c5eb67a9a9
 
 Outbox Relay ^8fe57dcf7c11
 
@@ -203,16 +204,15 @@ Partner Interface ^a500e4421249
 
 [Component: Java Interface] ^5e6519addf84
 
-Defines the operations used to
-communicate with the Provider
-Portal ^70a82def5618
+Incoming operations called by
+Suggestion Listener ^70a82def5618
 
 Suggestion Listener ^f6e9e454e43b
 
 [Component: Spring Kafka] ^c6ec77c315d4
 
-Consumes event suggestions from
-the Provider Portal on
+Consumes event suggestions
+from the Provider Portal on
 rs.event.notification ^021506ca7a75
 
 Partner DTO In ^632aaca671d5
@@ -275,11 +275,12 @@ Checks/records consumed message IDs;
 loads/saves event, city, favorite
 and suggestion data ^672ddd878d58
 
-Loads and saves memberships
-and purchase attempts ^26ec6c2074a6
+Loads and saves
+memberships and
+purchase attempts ^26ec6c2074a6
 
-Reads and writes the
-published-events list ^01af781f37bd
+Reads/Writes the
+published event list ^01af781f37bd
 
 Uses the Model ^fca644638716
 
@@ -330,7 +331,7 @@ Loads pending messages ^3371a5529500
 Sends event favorites
 [Kafka over SASL, rs.event.favorite] ^adcf1f8565bc
 
-Publishes membership changes
+Reports membership changes
 [Kafka over SASL, cp.membership.changed] ^28b530c76624
 
 Creates and captures
@@ -350,9 +351,10 @@ Blue box: neighbouring Container (#438DD5); light blue box: Component (#85BBF0);
 In-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.
 Neighboring containers, partner systems and external systems are abstract; no internals are shown.
 A Partner system is the subsystem of the other team in the squad.
-The Kafka broker is not drawn. An arrow labelled [Kafka, <topic>] is a message on that topic.
-No arrows connect to groups; each relationship points to a specific element.
-Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service. ^3ffa627c9315
+The Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.
+When we draw an arrow connects to a group, the 'from' container has a relationship to ALL inner group elements.
+When we draw an arrow connects a group to an element, ALL elements in the group has a relationship the connected element.
+Scope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service. ^3ffa627c9315
 
 %%
 ## Drawing
@@ -381,7 +383,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 452105006,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1997047747,
 			"isDeleted": false,
 			"boundElements": [],
@@ -406,7 +408,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"x": 20,
 			"y": 65,
 			"width": 1300,
-			"height": 22,
+			"height": 17.5,
 			"angle": 0,
 			"strokeColor": "#424949",
 			"backgroundColor": "transparent",
@@ -419,7 +421,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 438170720,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 51432410,
 			"isDeleted": false,
 			"boundElements": [],
@@ -427,9 +429,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"link": null,
 			"locked": false,
 			"index": "aaab",
-			"text": "Customer Portal, Team 18 (T11). Internal components of premium-service and selected dependencies (ARCH-D02). Topic names and routes match T09, T10, T27 and the API contract.",
-			"originalText": "Customer Portal, Team 18 (T11). Internal components of premium-service and selected dependencies (ARCH-D02). Topic names and routes match T09, T10, T27 and the API contract.",
-			"rawText": "Customer Portal, Team 18 (T11). Internal components of premium-service and selected dependencies (ARCH-D02). Topic names and routes match T09, T10, T27 and the API contract.",
+			"text": "Customer Portal, Team 18. Internal components of premium-service and selected dependencies.",
+			"originalText": "Customer Portal, Team 18. Internal components of premium-service and selected dependencies.",
+			"rawText": "Customer Portal, Team 18. Internal components of premium-service and selected dependencies.",
 			"fontSize": 14,
 			"fontFamily": 2,
 			"textAlign": "left",
@@ -441,7 +443,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "1d66a79e2a7b",
 			"type": "rectangle",
-			"x": 20,
+			"x": 360,
 			"y": 115,
 			"width": 2500,
 			"height": 1595,
@@ -459,7 +461,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 385464244,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1849415344,
 			"isDeleted": false,
 			"boundElements": [],
@@ -471,7 +473,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "ec6175d658b2",
 			"type": "text",
-			"x": 36,
+			"x": 376,
 			"y": 1666,
 			"width": 240,
 			"height": 35,
@@ -487,7 +489,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 200945102,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 953483672,
 			"isDeleted": false,
 			"boundElements": [],
@@ -509,7 +511,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "f97ac716cba8",
 			"type": "rectangle",
-			"x": 60,
+			"x": 400,
 			"y": 345,
 			"width": 2070,
 			"height": 1310,
@@ -527,7 +529,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 1167122668,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1398021874,
 			"isDeleted": false,
 			"boundElements": [],
@@ -539,7 +541,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "be65377200a2",
 			"type": "text",
-			"x": 76,
+			"x": 416,
 			"y": 1611,
 			"width": 240,
 			"height": 35,
@@ -555,7 +557,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 9131603,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1739602272,
 			"isDeleted": false,
 			"boundElements": [],
@@ -577,7 +579,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "fdb4bdf073d6",
 			"type": "rectangle",
-			"x": 180,
+			"x": 520,
 			"y": 755,
 			"width": 1280,
 			"height": 175,
@@ -595,10 +597,27 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 1733361809,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 193338169,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "3ceab3b8cd76",
+					"type": "arrow"
+				},
+				{
+					"id": "81dc5702bf57",
+					"type": "arrow"
+				},
+				{
+					"id": "56397de3dc71",
+					"type": "arrow"
+				},
+				{
+					"id": "9c96897d730f",
+					"type": "arrow"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -607,7 +626,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "4b0ccafe11cc",
 			"type": "text",
-			"x": 196,
+			"x": 536,
 			"y": 886,
 			"width": 240,
 			"height": 35,
@@ -623,7 +642,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1044240457,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1651276302,
 			"isDeleted": false,
 			"boundElements": [],
@@ -645,7 +664,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "d5a2d7d19822",
 			"type": "rectangle",
-			"x": 390,
+			"x": 730,
 			"y": 975,
 			"width": 980,
 			"height": 445,
@@ -663,7 +682,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 1386504160,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1992551459,
 			"isDeleted": false,
 			"boundElements": [],
@@ -675,7 +694,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "df004c1afd6f",
 			"type": "text",
-			"x": 406,
+			"x": 746,
 			"y": 1376,
 			"width": 240,
 			"height": 35,
@@ -691,7 +710,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 31619197,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1568840668,
 			"isDeleted": false,
 			"boundElements": [],
@@ -713,7 +732,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "feed3a39f8db",
 			"type": "rectangle",
-			"x": 1450,
+			"x": 1790,
 			"y": 975,
 			"width": 650,
 			"height": 585,
@@ -731,7 +750,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 189223660,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1199257950,
 			"isDeleted": false,
 			"boundElements": [],
@@ -743,7 +762,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "6c9eae1e4a53",
 			"type": "text",
-			"x": 1466,
+			"x": 1806,
 			"y": 1516,
 			"width": 240,
 			"height": 35,
@@ -759,7 +778,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 576166561,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1829257308,
 			"isDeleted": false,
 			"boundElements": [],
@@ -781,7 +800,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "552b72e0d5e6",
 			"type": "rectangle",
-			"x": 160,
+			"x": 20,
 			"y": 160,
 			"width": 290,
 			"height": 115,
@@ -801,7 +820,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 294437384,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1721342898,
 			"isDeleted": false,
 			"boundElements": [
@@ -818,7 +837,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "d32def8f4e28",
 			"type": "text",
-			"x": 170,
+			"x": 30,
 			"y": 172,
 			"width": 270,
 			"height": 23,
@@ -836,7 +855,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 510925825,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 844775908,
 			"isDeleted": false,
 			"boundElements": [],
@@ -858,7 +877,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "3e7dff6b8113",
 			"type": "text",
-			"x": 170,
+			"x": 30,
 			"y": 197,
 			"width": 270,
 			"height": 17,
@@ -876,7 +895,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1849850657,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1197457422,
 			"isDeleted": false,
 			"boundElements": [],
@@ -898,10 +917,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "bb768f5aefa5",
 			"type": "text",
-			"x": 170,
+			"x": 30,
 			"y": 219,
 			"width": 270,
-			"height": 49.5,
+			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -916,7 +935,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 627940974,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 930756840,
 			"isDeleted": false,
 			"boundElements": [],
@@ -924,9 +943,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"link": null,
 			"locked": false,
 			"index": "aaap",
-			"text": "Stores revoked tokens; Premium\nService reads it during token\nvalidation",
-			"originalText": "Stores revoked tokens; Premium\nService reads it during token\nvalidation",
-			"rawText": "Stores revoked tokens; Premium\nService reads it during token\nvalidation",
+			"text": "Dedicated store of revoked tokens,\nchecked on every signed-in request.",
+			"originalText": "Dedicated store of revoked tokens,\nchecked on every signed-in request.",
+			"rawText": "Dedicated store of revoked tokens,\nchecked on every signed-in request.",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -938,9 +957,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "c1b6f4af9a5d",
 			"type": "rectangle",
-			"x": 710,
+			"x": 1050,
 			"y": 160,
-			"width": 310,
+			"width": 420,
 			"height": 115,
 			"angle": 0,
 			"strokeColor": "#3C7FC0",
@@ -958,7 +977,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 1754135876,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 473675522,
 			"isDeleted": false,
 			"boundElements": [
@@ -975,9 +994,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "1d2248a35370",
 			"type": "text",
-			"x": 720,
+			"x": 1060,
 			"y": 172,
-			"width": 290,
+			"width": 400,
 			"height": 23,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -993,7 +1012,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1446313453,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 881449300,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1015,9 +1034,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "18f9d7881e8e",
 			"type": "text",
-			"x": 720,
+			"x": 1060,
 			"y": 197,
-			"width": 290,
+			"width": 400,
 			"height": 17,
 			"angle": 0,
 			"strokeColor": "#ffffff",
@@ -1033,7 +1052,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1513315282,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 765785004,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1055,10 +1074,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "9c9e9938a73d",
 			"type": "text",
-			"x": 720,
+			"x": 1060,
 			"y": 219,
-			"width": 290,
-			"height": 49.5,
+			"width": 400,
+			"height": 48.75,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1073,7 +1092,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 97882527,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 661896388,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1081,9 +1100,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"link": null,
 			"locked": false,
 			"index": "aaat",
-			"text": "Routes requests to healthy service\ninstances, rate-limits requests and\nperforms the first token check",
-			"originalText": "Routes requests to healthy service\ninstances, rate-limits requests and\nperforms the first token check",
-			"rawText": "Routes requests to healthy service\ninstances, rate-limits requests and\nperforms the first token check",
+			"text": "Single entry: routes requests to healthy instances and\nanswers 503 when none is available, rate limits, first\ntoken check, circuit breaker for login.",
+			"originalText": "Single entry: routes requests to healthy instances and\nanswers 503 when none is available, rate limits, first\ntoken check, circuit breaker for login.",
+			"rawText": "Single entry: routes requests to healthy instances and\nanswers 503 when none is available, rate limits, first\ntoken check, circuit breaker for login.",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -1095,10 +1114,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "0d3a27360aa0",
 			"type": "rectangle",
-			"x": 2200,
+			"x": 2540,
 			"y": 1470,
 			"width": 290,
-			"height": 115,
+			"height": 135,
 			"angle": 0,
 			"strokeColor": "#3C7FC0",
 			"backgroundColor": "#438DD5",
@@ -1115,7 +1134,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 250606988,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 394284871,
 			"isDeleted": false,
 			"boundElements": [
@@ -1132,7 +1151,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "ee8a24eef4a3",
 			"type": "text",
-			"x": 2210,
+			"x": 2550,
 			"y": 1482,
 			"width": 270,
 			"height": 23,
@@ -1150,7 +1169,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 241011788,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 635958482,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1172,7 +1191,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "2bb10f34204a",
 			"type": "text",
-			"x": 2210,
+			"x": 2550,
 			"y": 1507,
 			"width": 270,
 			"height": 17,
@@ -1190,7 +1209,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1040534562,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1720437748,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1212,10 +1231,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "e9914212f8fc",
 			"type": "text",
-			"x": 2210,
+			"x": 2550,
 			"y": 1529,
 			"width": 270,
-			"height": 49.5,
+			"height": 65.0,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1230,7 +1249,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1178487286,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 87949744,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1238,9 +1257,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"link": null,
 			"locked": false,
 			"index": "aaax",
-			"text": "Quotes and books rooms through PP or\nPMS; handles booking payments and\noutcomes",
-			"originalText": "Quotes and books rooms through PP or\nPMS; handles booking payments and\noutcomes",
-			"rawText": "Quotes and books rooms through PP or\nPMS; handles booking payments and\noutcomes",
+			"text": "Quotes and books rooms through the\nProvider Portal or the PMS, pays them\ninto escrow and tracks booking\noutcomes.",
+			"originalText": "Quotes and books rooms through the\nProvider Portal or the PMS, pays them\ninto escrow and tracks booking\noutcomes.",
+			"rawText": "Quotes and books rooms through the\nProvider Portal or the PMS, pays them\ninto escrow and tracks booking\noutcomes.",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -1252,7 +1271,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "31355a523875",
 			"type": "rectangle",
-			"x": 2620,
+			"x": 2960,
 			"y": 1000,
 			"width": 290,
 			"height": 460,
@@ -1272,7 +1291,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 561586252,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1646512363,
 			"isDeleted": false,
 			"boundElements": [
@@ -1297,7 +1316,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "8a51ba7cce11",
 			"type": "text",
-			"x": 2630,
+			"x": 2970,
 			"y": 1012,
 			"width": 270,
 			"height": 23,
@@ -1315,7 +1334,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 223624163,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 601033902,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1337,7 +1356,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "ceda32167c31",
 			"type": "text",
-			"x": 2630,
+			"x": 2970,
 			"y": 1037,
 			"width": 270,
 			"height": 17,
@@ -1355,7 +1374,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 159048183,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 465898547,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1377,7 +1396,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "719b8a759119",
 			"type": "text",
-			"x": 2630,
+			"x": 2970,
 			"y": 1059,
 			"width": 270,
 			"height": 16.5,
@@ -1395,7 +1414,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1613853706,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1433770881,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1417,7 +1436,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "230357c7a981",
 			"type": "rectangle",
-			"x": 85,
+			"x": 425,
 			"y": 1785,
 			"width": 260,
 			"height": 110,
@@ -1437,7 +1456,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 299079716,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 290355634,
 			"isDeleted": false,
 			"boundElements": [
@@ -1454,7 +1473,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "a41ddb561436",
 			"type": "text",
-			"x": 95,
+			"x": 435,
 			"y": 1797,
 			"width": 240,
 			"height": 23,
@@ -1472,7 +1491,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 238976809,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 104848126,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1494,7 +1513,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "e718f0ac9d4c",
 			"type": "text",
-			"x": 95,
+			"x": 435,
 			"y": 1822,
 			"width": 240,
 			"height": 17,
@@ -1512,7 +1531,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1728629140,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 71183704,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1534,7 +1553,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "db826b7b68f0",
 			"type": "text",
-			"x": 95,
+			"x": 435,
 			"y": 1844,
 			"width": 240,
 			"height": 16.5,
@@ -1552,7 +1571,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 168695940,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 927878343,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1574,7 +1593,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "a5e1c8aa2af3",
 			"type": "ellipse",
-			"x": 570,
+			"x": 910,
 			"y": 1884,
 			"width": 480,
 			"height": 26,
@@ -1592,7 +1611,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 382982314,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 815557777,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1604,7 +1623,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "63800668f090",
 			"type": "rectangle",
-			"x": 570,
+			"x": 910,
 			"y": 1778,
 			"width": 480,
 			"height": 119,
@@ -1622,7 +1641,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1325549266,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 188134225,
 			"isDeleted": false,
 			"boundElements": [
@@ -1647,7 +1666,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "2402fc404fc9",
 			"type": "ellipse",
-			"x": 570,
+			"x": 910,
 			"y": 1765,
 			"width": 480,
 			"height": 26,
@@ -1665,7 +1684,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1594199866,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 617243,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1677,7 +1696,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "aaaad5e14ad5",
 			"type": "text",
-			"x": 580,
+			"x": 920,
 			"y": 1793,
 			"width": 460,
 			"height": 23,
@@ -1695,7 +1714,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1076924478,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1366506642,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1717,7 +1736,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "af8afd24d5b9",
 			"type": "text",
-			"x": 580,
+			"x": 920,
 			"y": 1818,
 			"width": 460,
 			"height": 17,
@@ -1735,7 +1754,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1563177356,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 798031381,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1757,7 +1776,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "69203524909f",
 			"type": "text",
-			"x": 580,
+			"x": 920,
 			"y": 1840,
 			"width": 460,
 			"height": 49.5,
@@ -1775,7 +1794,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1189360980,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 686403851,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1797,7 +1816,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "8c887476cafe",
 			"type": "rectangle",
-			"x": 1140,
+			"x": 1480,
 			"y": 1785,
 			"width": 300,
 			"height": 115,
@@ -1817,7 +1836,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 495066692,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1847036919,
 			"isDeleted": false,
 			"boundElements": [
@@ -1834,7 +1853,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "89f2ae8cdbb9",
 			"type": "text",
-			"x": 1150,
+			"x": 1490,
 			"y": 1797,
 			"width": 280,
 			"height": 23,
@@ -1852,7 +1871,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 724476182,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 770948256,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1874,7 +1893,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "5d6099909032",
 			"type": "text",
-			"x": 1150,
+			"x": 1490,
 			"y": 1822,
 			"width": 280,
 			"height": 17,
@@ -1892,7 +1911,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1502896673,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1363191067,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1914,10 +1933,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "d0d90ae86af4",
 			"type": "text",
-			"x": 1150,
+			"x": 1490,
 			"y": 1844,
 			"width": 280,
-			"height": 33.0,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#ffffff",
 			"backgroundColor": "transparent",
@@ -1932,7 +1951,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 232306672,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1596048229,
 			"isDeleted": false,
 			"boundElements": [],
@@ -1940,9 +1959,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"link": null,
 			"locked": false,
 			"index": "aabp",
-			"text": "Caches premium:events:published, the\npublished-events list, for 5 minutes",
-			"originalText": "Caches premium:events:published, the\npublished-events list, for 5 minutes",
-			"rawText": "Caches premium:events:published, the\npublished-events list, for 5 minutes",
+			"text": "Published event list, 5 minutes.",
+			"originalText": "Published event list, 5 minutes.",
+			"rawText": "Published event list, 5 minutes.",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -1954,7 +1973,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "c8b1abf3224f",
 			"type": "rectangle",
-			"x": 160,
+			"x": 500,
 			"y": 385,
 			"width": 300,
 			"height": 120,
@@ -1974,7 +1993,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 919941798,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 406567982,
 			"isDeleted": false,
 			"boundElements": [
@@ -1999,7 +2018,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "ecc880b86284",
 			"type": "text",
-			"x": 170,
+			"x": 510,
 			"y": 397,
 			"width": 280,
 			"height": 23,
@@ -2017,7 +2036,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 669167358,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 424304989,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2039,7 +2058,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "d570ca0f53e1",
 			"type": "text",
-			"x": 170,
+			"x": 510,
 			"y": 422,
 			"width": 280,
 			"height": 17,
@@ -2057,7 +2076,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1459228265,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1246025572,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2079,7 +2098,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "c8ab05253ea0",
 			"type": "text",
-			"x": 170,
+			"x": 510,
 			"y": 444,
 			"width": 280,
 			"height": 66.0,
@@ -2097,7 +2116,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1418300879,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1750649826,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2119,7 +2138,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "1ab8ce0181a8",
 			"type": "rectangle",
-			"x": 725,
+			"x": 1065,
 			"y": 385,
 			"width": 280,
 			"height": 120,
@@ -2139,7 +2158,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 1074050834,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1323148569,
 			"isDeleted": false,
 			"boundElements": [
@@ -2168,7 +2187,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "dc73f929632c",
 			"type": "text",
-			"x": 735,
+			"x": 1075,
 			"y": 397,
 			"width": 260,
 			"height": 23,
@@ -2186,7 +2205,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1080784473,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 881854757,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2208,7 +2227,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "ef750218d519",
 			"type": "text",
-			"x": 735,
+			"x": 1075,
 			"y": 422,
 			"width": 260,
 			"height": 17,
@@ -2226,7 +2245,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1794737223,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 839817038,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2248,7 +2267,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "b8af61474fea",
 			"type": "text",
-			"x": 735,
+			"x": 1075,
 			"y": 444,
 			"width": 260,
 			"height": 33.0,
@@ -2266,7 +2285,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1615365892,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1318764452,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2288,7 +2307,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "0171b7f0ee28",
 			"type": "rectangle",
-			"x": 210,
+			"x": 550,
 			"y": 575,
 			"width": 280,
 			"height": 115,
@@ -2308,7 +2327,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 191287865,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1405915892,
 			"isDeleted": false,
 			"boundElements": [
@@ -2329,7 +2348,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "a1db82087a8f",
 			"type": "text",
-			"x": 220,
+			"x": 560,
 			"y": 587,
 			"width": 260,
 			"height": 23,
@@ -2347,7 +2366,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 428413792,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1104694049,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2369,7 +2388,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "71f24c8ae94d",
 			"type": "text",
-			"x": 220,
+			"x": 560,
 			"y": 612,
 			"width": 260,
 			"height": 17,
@@ -2387,7 +2406,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 127837042,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1260593568,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2409,7 +2428,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "22ae1ae9f4aa",
 			"type": "text",
-			"x": 220,
+			"x": 560,
 			"y": 634,
 			"width": 260,
 			"height": 33.0,
@@ -2427,7 +2446,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 215261314,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1698954685,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2449,7 +2468,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "bfdabbf7b34c",
 			"type": "rectangle",
-			"x": 725,
+			"x": 1065,
 			"y": 575,
 			"width": 280,
 			"height": 115,
@@ -2469,7 +2488,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 1822943603,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1831781412,
 			"isDeleted": false,
 			"boundElements": [
@@ -2490,7 +2509,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "5bd4ed196edc",
 			"type": "text",
-			"x": 735,
+			"x": 1075,
 			"y": 587,
 			"width": 260,
 			"height": 23,
@@ -2508,7 +2527,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 82949195,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1460813918,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2530,7 +2549,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "f91ad91d86ba",
 			"type": "text",
-			"x": 735,
+			"x": 1075,
 			"y": 612,
 			"width": 260,
 			"height": 17,
@@ -2548,7 +2567,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1821649062,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 558263580,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2570,7 +2589,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "4b476662ef74",
 			"type": "text",
-			"x": 735,
+			"x": 1075,
 			"y": 634,
 			"width": 260,
 			"height": 33.0,
@@ -2588,7 +2607,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 134468358,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1410507943,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2610,7 +2629,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "92fdff705f85",
 			"type": "rectangle",
-			"x": 1140,
+			"x": 1480,
 			"y": 575,
 			"width": 280,
 			"height": 115,
@@ -2630,7 +2649,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 1029571526,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1749456262,
 			"isDeleted": false,
 			"boundElements": [
@@ -2651,7 +2670,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "4037ce0a9e9b",
 			"type": "text",
-			"x": 1150,
+			"x": 1490,
 			"y": 587,
 			"width": 260,
 			"height": 23,
@@ -2669,7 +2688,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 805041343,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1621856248,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2691,7 +2710,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "42c052b9ad87",
 			"type": "text",
-			"x": 1150,
+			"x": 1490,
 			"y": 612,
 			"width": 260,
 			"height": 17,
@@ -2709,7 +2728,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 183423244,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 611862371,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2731,7 +2750,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "c99441b16cf6",
 			"type": "text",
-			"x": 1150,
+			"x": 1490,
 			"y": 634,
 			"width": 260,
 			"height": 33.0,
@@ -2749,7 +2768,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1871006858,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 70894517,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2771,7 +2790,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "9a91c50e469e",
 			"type": "rectangle",
-			"x": 420,
+			"x": 760,
 			"y": 775,
 			"width": 280,
 			"height": 105,
@@ -2791,7 +2810,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 852525872,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1574555610,
 			"isDeleted": false,
 			"boundElements": [
@@ -2806,14 +2825,6 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				{
 					"id": "6ccaec54b9fa",
 					"type": "arrow"
-				},
-				{
-					"id": "3ceab3b8cd76",
-					"type": "arrow"
-				},
-				{
-					"id": "56397de3dc71",
-					"type": "arrow"
 				}
 			],
 			"updated": 1795720000000,
@@ -2824,7 +2835,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "f8bcbab851a8",
 			"type": "text",
-			"x": 430,
+			"x": 770,
 			"y": 787,
 			"width": 260,
 			"height": 23,
@@ -2842,7 +2853,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1507060830,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1148051933,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2864,7 +2875,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "0e0c810cd678",
 			"type": "text",
-			"x": 430,
+			"x": 770,
 			"y": 812,
 			"width": 260,
 			"height": 17,
@@ -2882,7 +2893,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1923803516,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1602890718,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2904,7 +2915,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "5ed7b5f95ea9",
 			"type": "text",
-			"x": 430,
+			"x": 770,
 			"y": 834,
 			"width": 260,
 			"height": 33.0,
@@ -2922,7 +2933,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 512649012,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 256266170,
 			"isDeleted": false,
 			"boundElements": [],
@@ -2944,7 +2955,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "2c12a361e5c6",
 			"type": "rectangle",
-			"x": 920,
+			"x": 1260,
 			"y": 775,
 			"width": 290,
 			"height": 105,
@@ -2964,19 +2975,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 185070569,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1079793363,
 			"isDeleted": false,
-			"boundElements": [
-				{
-					"id": "81dc5702bf57",
-					"type": "arrow"
-				},
-				{
-					"id": "9c96897d730f",
-					"type": "arrow"
-				}
-			],
+			"boundElements": [],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -2985,7 +2987,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "8e3e59695bd3",
 			"type": "text",
-			"x": 930,
+			"x": 1270,
 			"y": 787,
 			"width": 270,
 			"height": 23,
@@ -3003,7 +3005,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 834698892,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 256270862,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3025,7 +3027,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "66d9f05f0323",
 			"type": "text",
-			"x": 930,
+			"x": 1270,
 			"y": 812,
 			"width": 270,
 			"height": 17,
@@ -3043,7 +3045,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 813348259,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1367536280,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3065,7 +3067,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "c8a3c3be0d89",
 			"type": "text",
-			"x": 930,
+			"x": 1270,
 			"y": 834,
 			"width": 270,
 			"height": 33.0,
@@ -3083,7 +3085,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1988008689,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1944096496,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3105,7 +3107,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "f16859970e1f",
 			"type": "rectangle",
-			"x": 420,
+			"x": 760,
 			"y": 1005,
 			"width": 280,
 			"height": 110,
@@ -3125,7 +3127,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 1507604772,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1544657496,
 			"isDeleted": false,
 			"boundElements": [
@@ -3170,7 +3172,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "3e54f18e4e70",
 			"type": "text",
-			"x": 430,
+			"x": 770,
 			"y": 1017,
 			"width": 260,
 			"height": 23,
@@ -3188,7 +3190,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 697677269,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 105307617,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3210,7 +3212,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "14f6d1837f66",
 			"type": "text",
-			"x": 430,
+			"x": 770,
 			"y": 1042,
 			"width": 260,
 			"height": 17,
@@ -3228,7 +3230,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 514019103,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 56240922,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3250,7 +3252,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "d1aaa58ef506",
 			"type": "text",
-			"x": 430,
+			"x": 770,
 			"y": 1064,
 			"width": 260,
 			"height": 33.0,
@@ -3268,7 +3270,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1428340221,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1991777454,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3290,7 +3292,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "d40a176652ab",
 			"type": "rectangle",
-			"x": 920,
+			"x": 1260,
 			"y": 1005,
 			"width": 290,
 			"height": 110,
@@ -3310,7 +3312,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 1091914092,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 102906066,
 			"isDeleted": false,
 			"boundElements": [
@@ -3367,7 +3369,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "e872d47b1d96",
 			"type": "text",
-			"x": 930,
+			"x": 1270,
 			"y": 1017,
 			"width": 270,
 			"height": 23,
@@ -3385,7 +3387,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 253420443,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 508284076,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3407,7 +3409,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "6d889356648b",
 			"type": "text",
-			"x": 930,
+			"x": 1270,
 			"y": 1042,
 			"width": 270,
 			"height": 17,
@@ -3425,7 +3427,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 704922818,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1067378384,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3447,7 +3449,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "4868e3867040",
 			"type": "text",
-			"x": 930,
+			"x": 1270,
 			"y": 1064,
 			"width": 270,
 			"height": 33.0,
@@ -3465,7 +3467,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 610328645,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 308830780,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3487,7 +3489,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "e7144e78e509",
 			"type": "rectangle",
-			"x": 420,
+			"x": 760,
 			"y": 1235,
 			"width": 280,
 			"height": 120,
@@ -3507,7 +3509,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 1481676408,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1183040333,
 			"isDeleted": false,
 			"boundElements": [
@@ -3532,7 +3534,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "88f6fb14cb71",
 			"type": "text",
-			"x": 430,
+			"x": 770,
 			"y": 1247,
 			"width": 260,
 			"height": 23,
@@ -3550,7 +3552,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1056696022,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 496911193,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3572,7 +3574,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "5278591a5e7a",
 			"type": "text",
-			"x": 430,
+			"x": 770,
 			"y": 1272,
 			"width": 260,
 			"height": 17,
@@ -3590,7 +3592,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 395158032,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1231844205,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3612,7 +3614,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "dd8bdc453d93",
 			"type": "text",
-			"x": 430,
+			"x": 770,
 			"y": 1294,
 			"width": 260,
 			"height": 33.0,
@@ -3630,7 +3632,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 185229038,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1677182150,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3652,7 +3654,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "32a4b2c21a43",
 			"type": "rectangle",
-			"x": 755,
+			"x": 1095,
 			"y": 1225,
 			"width": 315,
 			"height": 140,
@@ -3672,7 +3674,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 949155312,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 913662684,
 			"isDeleted": false,
 			"boundElements": [
@@ -3697,7 +3699,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "613b63dfe17a",
 			"type": "text",
-			"x": 765,
+			"x": 1105,
 			"y": 1237,
 			"width": 295,
 			"height": 23,
@@ -3715,7 +3717,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 306008003,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 544139468,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3737,7 +3739,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "65d8aba506d6",
 			"type": "text",
-			"x": 765,
+			"x": 1105,
 			"y": 1262,
 			"width": 295,
 			"height": 17,
@@ -3755,7 +3757,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 515131669,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 776833702,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3777,7 +3779,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "089391d07716",
 			"type": "text",
-			"x": 765,
+			"x": 1105,
 			"y": 1284,
 			"width": 295,
 			"height": 66.0,
@@ -3795,7 +3797,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 781867403,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1563341486,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3817,7 +3819,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "34475972a3f2",
 			"type": "rectangle",
-			"x": 1110,
+			"x": 1450,
 			"y": 1235,
 			"width": 240,
 			"height": 120,
@@ -3837,7 +3839,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 169251861,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 704094459,
 			"isDeleted": false,
 			"boundElements": [
@@ -3866,7 +3868,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "634c403ec395",
 			"type": "text",
-			"x": 1120,
+			"x": 1460,
 			"y": 1247,
 			"width": 220,
 			"height": 23,
@@ -3884,7 +3886,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1258807033,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 187038595,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3906,7 +3908,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "f00a954ef983",
 			"type": "text",
-			"x": 1120,
+			"x": 1460,
 			"y": 1272,
 			"width": 220,
 			"height": 17,
@@ -3924,7 +3926,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 376393306,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1948677270,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3946,7 +3948,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "b1806bf817ec",
 			"type": "text",
-			"x": 1120,
+			"x": 1460,
 			"y": 1294,
 			"width": 220,
 			"height": 33.0,
@@ -3964,7 +3966,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1285776806,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1988716778,
 			"isDeleted": false,
 			"boundElements": [],
@@ -3986,7 +3988,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "be4f7de0f0d7",
 			"type": "rectangle",
-			"x": 580,
+			"x": 920,
 			"y": 1470,
 			"width": 290,
 			"height": 110,
@@ -4006,7 +4008,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 800526842,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 591765955,
 			"isDeleted": false,
 			"boundElements": [
@@ -4035,7 +4037,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "091db53d2b51",
 			"type": "text",
-			"x": 590,
+			"x": 930,
 			"y": 1482,
 			"width": 270,
 			"height": 23,
@@ -4053,7 +4055,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 934039812,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 344044414,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4075,7 +4077,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "f6aa3752ae4f",
 			"type": "text",
-			"x": 590,
+			"x": 930,
 			"y": 1507,
 			"width": 270,
 			"height": 17,
@@ -4093,7 +4095,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 982203260,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1989213587,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4115,7 +4117,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "ea06efd0c2a6",
 			"type": "text",
-			"x": 590,
+			"x": 930,
 			"y": 1529,
 			"width": 270,
 			"height": 33.0,
@@ -4133,7 +4135,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1150901019,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 160013112,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4155,9 +4157,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "c82f6951ff6c",
 			"type": "rectangle",
-			"x": 85,
+			"x": 425,
 			"y": 1005,
-			"width": 265,
+			"width": 230,
 			"height": 110,
 			"angle": 0,
 			"strokeColor": "#3C7FC0",
@@ -4175,7 +4177,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 1296285907,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 652026210,
 			"isDeleted": false,
 			"boundElements": [
@@ -4192,9 +4194,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "ae7e84ecd32f",
 			"type": "text",
-			"x": 95,
+			"x": 435,
 			"y": 1017,
-			"width": 245,
+			"width": 210,
 			"height": 23,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -4210,7 +4212,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1375230222,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 292030899,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4232,9 +4234,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "7a5fc2b4eac2",
 			"type": "text",
-			"x": 95,
+			"x": 435,
 			"y": 1042,
-			"width": 245,
+			"width": 210,
 			"height": 17,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -4250,7 +4252,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 531720042,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1886169227,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4272,10 +4274,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "73ca02fcfaf9",
 			"type": "text",
-			"x": 95,
+			"x": 435,
 			"y": 1064,
-			"width": 245,
-			"height": 33.0,
+			"width": 210,
+			"height": 48.75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4290,7 +4292,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1148681811,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1218894954,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4298,9 +4300,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"link": null,
 			"locked": false,
 			"index": "aadt",
-			"text": "Triggers processing of expired\nPremium memberships daily",
-			"originalText": "Triggers processing of expired\nPremium memberships daily",
-			"rawText": "Triggers processing of expired\nPremium memberships daily",
+			"text": "Triggers processing of\nexpired Premium\nmemberships daily",
+			"originalText": "Triggers processing of\nexpired Premium\nmemberships daily",
+			"rawText": "Triggers processing of\nexpired Premium\nmemberships daily",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -4312,9 +4314,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "350543a4a12a",
 			"type": "rectangle",
-			"x": 85,
+			"x": 425,
 			"y": 1235,
-			"width": 265,
+			"width": 230,
 			"height": 115,
 			"angle": 0,
 			"strokeColor": "#3C7FC0",
@@ -4332,7 +4334,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 304661435,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 98224591,
 			"isDeleted": false,
 			"boundElements": [
@@ -4353,9 +4355,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "122e7e2abee2",
 			"type": "text",
-			"x": 95,
+			"x": 435,
 			"y": 1247,
-			"width": 245,
+			"width": 210,
 			"height": 23,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -4371,7 +4373,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 229358578,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 971263169,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4393,10 +4395,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "5024e47e5f01",
 			"type": "text",
-			"x": 95,
+			"x": 435,
 			"y": 1272,
-			"width": 245,
-			"height": 17,
+			"width": 210,
+			"height": 16.25,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4411,7 +4413,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 898834371,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1145360507,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4419,9 +4421,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"link": null,
 			"locked": false,
 			"index": "aadw",
-			"text": "[Component: payment-client library]",
-			"originalText": "[Component: payment-client library]",
-			"rawText": "[Component: payment-client library]",
+			"text": "[Component: Spring RestClient]",
+			"originalText": "[Component: Spring RestClient]",
+			"rawText": "[Component: Spring RestClient]",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -4433,10 +4435,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "b3c5eb67a9a9",
 			"type": "text",
-			"x": 95,
+			"x": 435,
 			"y": 1294,
-			"width": 245,
-			"height": 33.0,
+			"width": 210,
+			"height": 48.75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4451,7 +4453,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1164440946,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 570618965,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4459,9 +4461,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"link": null,
 			"locked": false,
 			"index": "aadx",
-			"text": "Creates and captures Premium\npayments through PayPal Orders v2",
-			"originalText": "Creates and captures Premium\npayments through PayPal Orders v2",
-			"rawText": "Creates and captures Premium\npayments through PayPal Orders v2",
+			"text": "Creates and captures\nPremium payments through\nPayPal Orders v2",
+			"originalText": "Creates and captures\nPremium payments through\nPayPal Orders v2",
+			"rawText": "Creates and captures\nPremium payments through\nPayPal Orders v2",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -4473,7 +4475,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "fd51b2a2db06",
 			"type": "rectangle",
-			"x": 1125,
+			"x": 1465,
 			"y": 1470,
 			"width": 270,
 			"height": 110,
@@ -4493,7 +4495,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 684331082,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 706827234,
 			"isDeleted": false,
 			"boundElements": [
@@ -4518,7 +4520,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "8fe57dcf7c11",
 			"type": "text",
-			"x": 1135,
+			"x": 1475,
 			"y": 1482,
 			"width": 250,
 			"height": 23,
@@ -4536,7 +4538,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 486935818,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 755264291,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4558,7 +4560,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "cd953c1e6a48",
 			"type": "text",
-			"x": 1135,
+			"x": 1475,
 			"y": 1507,
 			"width": 250,
 			"height": 17,
@@ -4576,7 +4578,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1753399896,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1135161622,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4598,7 +4600,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "fae29b598716",
 			"type": "text",
-			"x": 1135,
+			"x": 1475,
 			"y": 1529,
 			"width": 250,
 			"height": 49.5,
@@ -4616,7 +4618,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1471891657,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 166644829,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4638,7 +4640,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "63824c36e451",
 			"type": "rectangle",
-			"x": 1480,
+			"x": 1820,
 			"y": 1005,
 			"width": 265,
 			"height": 110,
@@ -4658,7 +4660,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 729902773,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 595827182,
 			"isDeleted": false,
 			"boundElements": [
@@ -4679,7 +4681,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "a500e4421249",
 			"type": "text",
-			"x": 1490,
+			"x": 1830,
 			"y": 1017,
 			"width": 245,
 			"height": 23,
@@ -4697,7 +4699,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1510945202,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 843661541,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4719,7 +4721,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "5e6519addf84",
 			"type": "text",
-			"x": 1490,
+			"x": 1830,
 			"y": 1042,
 			"width": 245,
 			"height": 17,
@@ -4737,7 +4739,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1519916745,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1184523069,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4759,10 +4761,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "70a82def5618",
 			"type": "text",
-			"x": 1490,
+			"x": 1830,
 			"y": 1064,
 			"width": 245,
-			"height": 49.5,
+			"height": 32.5,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4777,7 +4779,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1954998134,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 832888133,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4785,9 +4787,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"link": null,
 			"locked": false,
 			"index": "aaef",
-			"text": "Defines the operations used to\ncommunicate with the Provider\nPortal",
-			"originalText": "Defines the operations used to\ncommunicate with the Provider\nPortal",
-			"rawText": "Defines the operations used to\ncommunicate with the Provider\nPortal",
+			"text": "Incoming operations called by\nSuggestion Listener",
+			"originalText": "Incoming operations called by\nSuggestion Listener",
+			"rawText": "Incoming operations called by\nSuggestion Listener",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -4799,9 +4801,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "78aaf072ddf4",
 			"type": "rectangle",
-			"x": 1810,
+			"x": 2185,
 			"y": 1005,
-			"width": 265,
+			"width": 230,
 			"height": 110,
 			"angle": 0,
 			"strokeColor": "#3C7FC0",
@@ -4819,7 +4821,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 268941494,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 253981067,
 			"isDeleted": false,
 			"boundElements": [
@@ -4840,9 +4842,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "f6e9e454e43b",
 			"type": "text",
-			"x": 1820,
+			"x": 2195,
 			"y": 1017,
-			"width": 245,
+			"width": 210,
 			"height": 23,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -4858,7 +4860,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1216141270,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1067344258,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4880,9 +4882,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "c6ec77c315d4",
 			"type": "text",
-			"x": 1820,
+			"x": 2195,
 			"y": 1042,
-			"width": 245,
+			"width": 210,
 			"height": 17,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
@@ -4898,7 +4900,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 698816909,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 149424343,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4920,10 +4922,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "021506ca7a75",
 			"type": "text",
-			"x": 1820,
+			"x": 2195,
 			"y": 1064,
-			"width": 245,
-			"height": 49.5,
+			"width": 210,
+			"height": 48.75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -4938,7 +4940,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1793413990,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 662742031,
 			"isDeleted": false,
 			"boundElements": [],
@@ -4946,9 +4948,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"link": null,
 			"locked": false,
 			"index": "aaej",
-			"text": "Consumes event suggestions from\nthe Provider Portal on\nrs.event.notification",
-			"originalText": "Consumes event suggestions from\nthe Provider Portal on\nrs.event.notification",
-			"rawText": "Consumes event suggestions from\nthe Provider Portal on\nrs.event.notification",
+			"text": "Consumes event suggestions\nfrom the Provider Portal on\nrs.event.notification",
+			"originalText": "Consumes event suggestions\nfrom the Provider Portal on\nrs.event.notification",
+			"rawText": "Consumes event suggestions\nfrom the Provider Portal on\nrs.event.notification",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "center",
@@ -4960,7 +4962,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "c5d44400ede2",
 			"type": "rectangle",
-			"x": 1480,
+			"x": 1820,
 			"y": 1185,
 			"width": 265,
 			"height": 110,
@@ -4980,7 +4982,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 1408195478,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1819038739,
 			"isDeleted": false,
 			"boundElements": [
@@ -4997,7 +4999,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "632aaca671d5",
 			"type": "text",
-			"x": 1490,
+			"x": 1830,
 			"y": 1197,
 			"width": 245,
 			"height": 23,
@@ -5015,7 +5017,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 857986968,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 142947661,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5037,7 +5039,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "1d3f46f40096",
 			"type": "text",
-			"x": 1490,
+			"x": 1830,
 			"y": 1222,
 			"width": 245,
 			"height": 17,
@@ -5055,7 +5057,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 687214036,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1985997218,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5077,7 +5079,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "5c8d57ad7647",
 			"type": "text",
-			"x": 1490,
+			"x": 1830,
 			"y": 1244,
 			"width": 245,
 			"height": 49.5,
@@ -5095,7 +5097,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1144005295,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 936511330,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5117,7 +5119,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "a051f6ae43e7",
 			"type": "rectangle",
-			"x": 1480,
+			"x": 1820,
 			"y": 1345,
 			"width": 265,
 			"height": 110,
@@ -5137,7 +5139,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 196067309,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1049047366,
 			"isDeleted": false,
 			"boundElements": [
@@ -5154,7 +5156,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "87501e6661ba",
 			"type": "text",
-			"x": 1490,
+			"x": 1830,
 			"y": 1357,
 			"width": 245,
 			"height": 23,
@@ -5172,7 +5174,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1210107251,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1916462550,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5194,7 +5196,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "49bf318f8fc8",
 			"type": "text",
-			"x": 1490,
+			"x": 1830,
 			"y": 1382,
 			"width": 245,
 			"height": 17,
@@ -5212,7 +5214,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 21541335,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 240140464,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5234,7 +5236,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "64fc5133cd2f",
 			"type": "text",
-			"x": 1490,
+			"x": 1830,
 			"y": 1404,
 			"width": 245,
 			"height": 33.0,
@@ -5252,7 +5254,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 590606178,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1425348271,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5274,7 +5276,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "a6a4a7fd2a4c",
 			"type": "rectangle",
-			"x": 1810,
+			"x": 2150,
 			"y": 1345,
 			"width": 265,
 			"height": 110,
@@ -5294,7 +5296,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 754039784,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 885238054,
 			"isDeleted": false,
 			"boundElements": [
@@ -5315,7 +5317,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "c562cb8d744b",
 			"type": "text",
-			"x": 1820,
+			"x": 2160,
 			"y": 1357,
 			"width": 245,
 			"height": 23,
@@ -5333,7 +5335,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 182610659,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1594608707,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5355,7 +5357,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "7dbb72ca13d4",
 			"type": "text",
-			"x": 1820,
+			"x": 2160,
 			"y": 1382,
 			"width": 245,
 			"height": 17,
@@ -5373,7 +5375,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1554548748,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1380843416,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5395,7 +5397,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "0e1bf8b23dab",
 			"type": "text",
-			"x": 1820,
+			"x": 2160,
 			"y": 1404,
 			"width": 245,
 			"height": 49.5,
@@ -5413,7 +5415,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 392131640,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1469865094,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5435,7 +5437,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "dc54f5f0f0da",
 			"type": "arrow",
-			"x": 710,
+			"x": 1050,
 			"y": 235,
 			"width": 250,
 			"height": 180,
@@ -5451,10 +5453,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 393950905,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 437268118,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "587b30ddaea4",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -5495,8 +5502,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "587b30ddaea4",
 			"type": "text",
-			"x": 479.2,
-			"y": 292.0,
+			"x": 819.2,
+			"y": 307.0,
 			"width": 161.6,
 			"height": 36,
 			"angle": 0,
@@ -5511,7 +5518,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1674980418,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 914560143,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5525,18 +5532,18 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "dc54f5f0f0da",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "4df5685fc807",
 			"type": "arrow",
-			"x": 305,
+			"x": 550,
 			"y": 385,
-			"width": 0,
-			"height": 110,
+			"width": 240,
+			"height": 168,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -5549,10 +5556,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 33143326,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 674969187,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "ce67ad1f8764",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -5564,7 +5576,11 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				],
 				[
 					0,
-					-110
+					-168
+				],
+				[
+					-240,
+					-168
 				]
 			],
 			"lastCommittedPoint": null,
@@ -5585,8 +5601,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "ce67ad1f8764",
 			"type": "text",
-			"x": 220.8,
-			"y": 315.0,
+			"x": 465.8,
+			"y": 207.0,
 			"width": 168.4,
 			"height": 20,
 			"angle": 0,
@@ -5601,7 +5617,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1951371886,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 833130537,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5615,15 +5631,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "4df5685fc807",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "ef4e4eaaefa9",
 			"type": "arrow",
-			"x": 460,
+			"x": 800,
 			"y": 445,
 			"width": 265,
 			"height": 0,
@@ -5639,10 +5655,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 137433175,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 727601871,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "e306a879b381",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -5675,7 +5696,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "e306a879b381",
 			"type": "text",
-			"x": 511.2,
+			"x": 851.7,
 			"y": 427.0,
 			"width": 161.6,
 			"height": 36,
@@ -5691,7 +5712,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1816010635,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 811046432,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5705,15 +5726,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "ef4e4eaaefa9",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "0c5c9ab44eeb",
 			"type": "arrow",
-			"x": 750,
+			"x": 1090,
 			"y": 505,
 			"width": 400,
 			"height": 70,
@@ -5729,10 +5750,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 849109757,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1981547321,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "4b44332e8665",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -5773,7 +5799,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "4b44332e8665",
 			"type": "text",
-			"x": 402.6,
+			"x": 812.6,
 			"y": 517.0,
 			"width": 154.79999999999998,
 			"height": 36,
@@ -5789,7 +5815,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1029507421,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1693767998,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5803,15 +5829,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "0c5c9ab44eeb",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "bf2eebfb61cc",
 			"type": "arrow",
-			"x": 865,
+			"x": 1205,
 			"y": 505,
 			"width": 0,
 			"height": 70,
@@ -5827,10 +5853,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1581146002,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 139125804,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "e6a81f3be916",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -5863,7 +5894,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "e6a81f3be916",
 			"type": "text",
-			"x": 780.8,
+			"x": 1120.8,
 			"y": 522.0,
 			"width": 168.4,
 			"height": 36,
@@ -5879,7 +5910,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 914727806,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 122068159,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5893,15 +5924,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "bf2eebfb61cc",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "a63c7d6381e3",
 			"type": "arrow",
-			"x": 980,
+			"x": 1320,
 			"y": 505,
 			"width": 300,
 			"height": 70,
@@ -5917,10 +5948,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 731651729,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 175377386,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "7c77e745381e",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -5961,7 +5997,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "7c77e745381e",
 			"type": "text",
-			"x": 1092.8,
+			"x": 1402.8,
 			"y": 517.0,
 			"width": 134.39999999999998,
 			"height": 36,
@@ -5977,7 +6013,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 579532995,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1787776862,
 			"isDeleted": false,
 			"boundElements": [],
@@ -5991,15 +6027,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "a63c7d6381e3",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "62765b2d672f",
 			"type": "arrow",
-			"x": 350,
+			"x": 690,
 			"y": 690,
 			"width": 130,
 			"height": 85,
@@ -6015,10 +6051,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 436557824,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1478516706,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "add21f153014",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -6059,7 +6100,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "add21f153014",
 			"type": "text",
-			"x": 282.8,
+			"x": 687.8,
 			"y": 715.0,
 			"width": 134.39999999999998,
 			"height": 20,
@@ -6075,7 +6116,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1771865119,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1959918481,
 			"isDeleted": false,
 			"boundElements": [],
@@ -6089,15 +6130,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "62765b2d672f",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "696f610dde81",
 			"type": "arrow",
-			"x": 865,
+			"x": 1205,
 			"y": 690,
 			"width": 255,
 			"height": 85,
@@ -6113,10 +6154,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 77114555,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1406164536,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "fa42280862c9",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -6157,7 +6203,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "fa42280862c9",
 			"type": "text",
-			"x": 672.8,
+			"x": 1010.3,
 			"y": 715.0,
 			"width": 134.39999999999998,
 			"height": 20,
@@ -6173,7 +6219,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1118208308,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1567431366,
 			"isDeleted": false,
 			"boundElements": [],
@@ -6187,15 +6233,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "696f610dde81",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "6ccaec54b9fa",
 			"type": "arrow",
-			"x": 1280,
+			"x": 1620,
 			"y": 690,
 			"width": 620,
 			"height": 85,
@@ -6211,10 +6257,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1371287957,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1085344753,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "7cfee091f0c3",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -6255,7 +6306,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "7cfee091f0c3",
 			"type": "text",
-			"x": 1032.8,
+			"x": 1242.8,
 			"y": 730.0,
 			"width": 134.39999999999998,
 			"height": 20,
@@ -6271,7 +6322,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1168622593,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 419601787,
 			"isDeleted": false,
 			"boundElements": [],
@@ -6285,18 +6336,18 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "6ccaec54b9fa",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "3ceab3b8cd76",
 			"type": "arrow",
-			"x": 960,
+			"x": 1300,
 			"y": 1005,
-			"width": 320,
-			"height": 125,
+			"width": 0,
+			"height": 75,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -6309,10 +6360,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1074041145,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 249413503,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "cc6effc220d9",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -6324,15 +6380,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				],
 				[
 					0,
-					-50
-				],
-				[
-					-320,
-					-50
-				],
-				[
-					-320,
-					-125
+					-75
 				]
 			],
 			"lastCommittedPoint": null,
@@ -6342,7 +6390,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"gap": 1
 			},
 			"endBinding": {
-				"elementId": "9a91c50e469e",
+				"elementId": "fdb4bdf073d6",
 				"focus": 0,
 				"gap": 1
 			},
@@ -6353,8 +6401,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "cc6effc220d9",
 			"type": "text",
-			"x": 845.0,
-			"y": 945.0,
+			"x": 1260.0,
+			"y": 957.5,
 			"width": 80.0,
 			"height": 20,
 			"angle": 0,
@@ -6369,7 +6417,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 288901225,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1372618474,
 			"isDeleted": false,
 			"boundElements": [],
@@ -6383,18 +6431,18 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "3ceab3b8cd76",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "81dc5702bf57",
 			"type": "arrow",
-			"x": 1090,
+			"x": 1430,
 			"y": 1005,
 			"width": 0,
-			"height": 125,
+			"height": 75,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -6407,10 +6455,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 187910698,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1178717664,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "747ed8954e02",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -6422,7 +6475,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				],
 				[
 					0,
-					-125
+					-75
 				]
 			],
 			"lastCommittedPoint": null,
@@ -6432,7 +6485,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"gap": 1
 			},
 			"endBinding": {
-				"elementId": "2c12a361e5c6",
+				"elementId": "fdb4bdf073d6",
 				"focus": 0,
 				"gap": 1
 			},
@@ -6443,8 +6496,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "747ed8954e02",
 			"type": "text",
-			"x": 1053.4,
-			"y": 935.0,
+			"x": 1393.4,
+			"y": 957.5,
 			"width": 73.19999999999999,
 			"height": 20,
 			"angle": 0,
@@ -6459,7 +6512,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1498431982,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1725623661,
 			"isDeleted": false,
 			"boundElements": [],
@@ -6473,18 +6526,18 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "81dc5702bf57",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "56397de3dc71",
 			"type": "arrow",
-			"x": 530,
+			"x": 870,
 			"y": 1005,
 			"width": 0,
-			"height": 125,
+			"height": 75,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -6497,10 +6550,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1394657272,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1907360027,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "86cb385c77f7",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -6512,7 +6570,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				],
 				[
 					0,
-					-125
+					-75
 				]
 			],
 			"lastCommittedPoint": null,
@@ -6522,7 +6580,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"gap": 1
 			},
 			"endBinding": {
-				"elementId": "9a91c50e469e",
+				"elementId": "fdb4bdf073d6",
 				"focus": 0,
 				"gap": 1
 			},
@@ -6533,8 +6591,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "86cb385c77f7",
 			"type": "text",
-			"x": 490.0,
-			"y": 935.0,
+			"x": 830.0,
+			"y": 957.5,
 			"width": 80.0,
 			"height": 20,
 			"angle": 0,
@@ -6549,7 +6607,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1382879669,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 197837300,
 			"isDeleted": false,
 			"boundElements": [],
@@ -6563,18 +6621,18 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "56397de3dc71",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "9c96897d730f",
 			"type": "arrow",
-			"x": 620,
+			"x": 960,
 			"y": 1005,
-			"width": 390,
-			"height": 125,
+			"width": 0,
+			"height": 75,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -6587,10 +6645,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 796874318,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1077510534,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "c55aa2ff70f1",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -6602,15 +6665,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				],
 				[
 					0,
-					-67
-				],
-				[
-					390,
-					-67
-				],
-				[
-					390,
-					-125
+					-75
 				]
 			],
 			"lastCommittedPoint": null,
@@ -6620,7 +6675,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"gap": 1
 			},
 			"endBinding": {
-				"elementId": "2c12a361e5c6",
+				"elementId": "fdb4bdf073d6",
 				"focus": 0,
 				"gap": 1
 			},
@@ -6631,8 +6686,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "c55aa2ff70f1",
 			"type": "text",
-			"x": 683.4,
-			"y": 928.0,
+			"x": 923.4,
+			"y": 957.5,
 			"width": 73.19999999999999,
 			"height": 20,
 			"angle": 0,
@@ -6647,7 +6702,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 929659535,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 76276563,
 			"isDeleted": false,
 			"boundElements": [],
@@ -6661,15 +6716,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "9c96897d730f",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "b6cc9b97cb96",
 			"type": "arrow",
-			"x": 920,
+			"x": 1260,
 			"y": 1060,
 			"width": 220,
 			"height": 0,
@@ -6685,10 +6740,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1391414407,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 168167584,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "6c2117f36008",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -6721,7 +6781,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "6c2117f36008",
 			"type": "text",
-			"x": 732.6,
+			"x": 1072.6,
 			"y": 1050.0,
 			"width": 154.79999999999998,
 			"height": 20,
@@ -6737,7 +6797,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1007242193,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 861294901,
 			"isDeleted": false,
 			"boundElements": [],
@@ -6751,15 +6811,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "b6cc9b97cb96",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "e9c5036467f3",
 			"type": "arrow",
-			"x": 960,
+			"x": 1300,
 			"y": 1115,
 			"width": 0,
 			"height": 110,
@@ -6775,7 +6835,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1604575548,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 182346466,
 			"isDeleted": false,
 			"boundElements": [],
@@ -6811,7 +6871,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "672ddd878d58",
 			"type": "text",
-			"x": 831.6,
+			"x": 1171.6,
 			"y": 1159.0,
 			"width": 256.79999999999995,
 			"height": 52,
@@ -6827,7 +6887,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 596744521,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1009317466,
 			"isDeleted": false,
 			"boundElements": [],
@@ -6849,7 +6909,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "c1817b3cd705",
 			"type": "arrow",
-			"x": 530,
+			"x": 870,
 			"y": 1115,
 			"width": 0,
 			"height": 120,
@@ -6865,10 +6925,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1624437296,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 727561979,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "26ec6c2074a6",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -6901,10 +6966,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "26ec6c2074a6",
 			"type": "text",
-			"x": 422.2,
-			"y": 1157.0,
-			"width": 195.6,
-			"height": 36,
+			"x": 810.0,
+			"y": 1152.5,
+			"width": 120,
+			"height": 45.0,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -6917,7 +6982,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 34312610,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1388163186,
 			"isDeleted": false,
 			"boundElements": [],
@@ -6925,24 +6990,24 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"link": null,
 			"locked": false,
 			"index": "aagb",
-			"text": "Loads and saves memberships\nand purchase attempts",
-			"originalText": "Loads and saves memberships\nand purchase attempts",
-			"rawText": "Loads and saves memberships\nand purchase attempts",
+			"text": "Loads and saves\nmemberships and\npurchase attempts",
+			"originalText": "Loads and saves\nmemberships and\npurchase attempts",
+			"rawText": "Loads and saves\nmemberships and\npurchase attempts",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "c1817b3cd705",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "bcfa68d3752e",
 			"type": "arrow",
-			"x": 1210,
-			"y": 1100,
-			"width": 205,
-			"height": 685,
+			"x": 1430,
+			"y": 1115,
+			"width": 200,
+			"height": 670,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -6955,10 +7020,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 102374182,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1152616803,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "01af781f37bd",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -6969,12 +7039,16 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 					0
 				],
 				[
-					205,
-					0
+					0,
+					625
 				],
 				[
-					205,
-					685
+					200,
+					625
+				],
+				[
+					200,
+					670
 				]
 			],
 			"lastCommittedPoint": null,
@@ -6995,10 +7069,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "01af781f37bd",
 			"type": "text",
-			"x": 1337.6,
-			"y": 1662.0,
+			"x": 1452.6,
+			"y": 1725.0,
 			"width": 154.79999999999998,
-			"height": 36,
+			"height": 30.0,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -7011,7 +7085,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 646357068,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1377835525,
 			"isDeleted": false,
 			"boundElements": [],
@@ -7019,21 +7093,21 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"link": null,
 			"locked": false,
 			"index": "aagd",
-			"text": "Reads and writes the\npublished-events list",
-			"originalText": "Reads and writes the\npublished-events list",
-			"rawText": "Reads and writes the\npublished-events list",
+			"text": "Reads/Writes the\npublished event list",
+			"originalText": "Reads/Writes the\npublished event list",
+			"rawText": "Reads/Writes the\npublished event list",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "bcfa68d3752e",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "5b28730f4dd8",
 			"type": "arrow",
-			"x": 920,
+			"x": 1260,
 			"y": 1100,
 			"width": 195,
 			"height": 370,
@@ -7049,10 +7123,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1207980777,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 388987177,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "fca644638716",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -7065,6 +7144,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				[
 					-195,
 					0
+				],
+				[
+					-195,
+					200
 				],
 				[
 					-195,
@@ -7089,8 +7172,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "fca644638716",
 			"type": "text",
-			"x": 671.4,
-			"y": 1180.0,
+			"x": 1011.4,
+			"y": 1190.0,
 			"width": 107.2,
 			"height": 20,
 			"angle": 0,
@@ -7105,7 +7188,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 73922198,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 364600338,
 			"isDeleted": false,
 			"boundElements": [],
@@ -7119,15 +7202,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "5b28730f4dd8",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "65a6a7685d2b",
 			"type": "arrow",
-			"x": 660,
+			"x": 1000,
 			"y": 1115,
 			"width": 80,
 			"height": 355,
@@ -7143,7 +7226,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 628789930,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 453236075,
 			"isDeleted": false,
 			"boundElements": [],
@@ -7195,7 +7278,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "3e36672f17db",
 			"type": "text",
-			"x": 591.4,
+			"x": 931.4,
 			"y": 1425.0,
 			"width": 107.2,
 			"height": 20,
@@ -7211,7 +7294,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1121595821,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1801659515,
 			"isDeleted": false,
 			"boundElements": [],
@@ -7233,7 +7316,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "f1da799b46a6",
 			"type": "arrow",
-			"x": 820,
+			"x": 1160,
 			"y": 1365,
 			"width": 0,
 			"height": 105,
@@ -7249,10 +7332,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 649950287,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 281828477,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "62ae54cc6d77",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -7285,8 +7373,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "62ae54cc6d77",
 			"type": "text",
-			"x": 783.4,
-			"y": 1425.0,
+			"x": 1123.4,
+			"y": 1407.5,
 			"width": 73.19999999999999,
 			"height": 20,
 			"angle": 0,
@@ -7301,7 +7389,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1157289191,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1232955127,
 			"isDeleted": false,
 			"boundElements": [],
@@ -7315,15 +7403,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "f1da799b46a6",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "7d16b635bdd6",
 			"type": "arrow",
-			"x": 590,
+			"x": 930,
 			"y": 1355,
 			"width": 0,
 			"height": 115,
@@ -7339,7 +7427,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 738540906,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 910879508,
 			"isDeleted": false,
 			"boundElements": [],
@@ -7375,7 +7463,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "1e23ef8bc809",
 			"type": "text",
-			"x": 553.4,
+			"x": 893.4,
 			"y": 1405.0,
 			"width": 73.19999999999999,
 			"height": 20,
@@ -7391,7 +7479,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 993047766,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 827951720,
 			"isDeleted": false,
 			"boundElements": [],
@@ -7413,7 +7501,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "1cd5836a3dc5",
 			"type": "arrow",
-			"x": 930,
+			"x": 1270,
 			"y": 1365,
 			"width": 0,
 			"height": 400,
@@ -7429,7 +7517,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 602194699,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1304204589,
 			"isDeleted": false,
 			"boundElements": [],
@@ -7465,7 +7553,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "347ef4b6345b",
 			"type": "text",
-			"x": 825.4,
+			"x": 1165.4,
 			"y": 1586.0,
 			"width": 209.2,
 			"height": 68,
@@ -7481,7 +7569,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 719716026,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 633097997,
 			"isDeleted": false,
 			"boundElements": [],
@@ -7503,7 +7591,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "300c76f73e74",
 			"type": "arrow",
-			"x": 510,
+			"x": 850,
 			"y": 1355,
 			"width": 120,
 			"height": 410,
@@ -7519,10 +7607,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 335549415,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1671495194,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "e6745ca57d1f",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -7563,8 +7656,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "e6745ca57d1f",
 			"type": "text",
-			"x": 425.8,
-			"y": 1622.0,
+			"x": 825.8,
+			"y": 1667.0,
 			"width": 168.4,
 			"height": 36,
 			"angle": 0,
@@ -7579,7 +7672,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 435816373,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1366108480,
 			"isDeleted": false,
 			"boundElements": [],
@@ -7593,15 +7686,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "300c76f73e74",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "98d6b6a0a216",
 			"type": "arrow",
-			"x": 1120,
+			"x": 1460,
 			"y": 1355,
 			"width": 100,
 			"height": 410,
@@ -7617,10 +7710,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 205502771,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1514791943,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "b757aa491e70",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -7661,8 +7759,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "b757aa491e70",
 			"type": "text",
-			"x": 966.4,
-			"y": 1667.0,
+			"x": 1356.4,
+			"y": 1427.0,
 			"width": 107.2,
 			"height": 36,
 			"angle": 0,
@@ -7677,7 +7775,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 554846649,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1312516230,
 			"isDeleted": false,
 			"boundElements": [],
@@ -7691,15 +7789,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "98d6b6a0a216",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "ee7272510cb5",
 			"type": "arrow",
-			"x": 1210,
+			"x": 1550,
 			"y": 1035,
 			"width": 270,
 			"height": 0,
@@ -7715,10 +7813,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 284109076,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 106423333,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "b9f6554355d8",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -7751,7 +7854,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "b9f6554355d8",
 			"type": "text",
-			"x": 1305.0,
+			"x": 1645.0,
 			"y": 1025.0,
 			"width": 80.0,
 			"height": 20,
@@ -7767,7 +7870,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1169177405,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 601637388,
 			"isDeleted": false,
 			"boundElements": [],
@@ -7781,15 +7884,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "ee7272510cb5",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "363b6eb06e14",
 			"type": "arrow",
-			"x": 1210,
+			"x": 1550,
 			"y": 1060,
 			"width": 270,
 			"height": 165,
@@ -7805,10 +7908,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 93487425,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 738565350,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "73dce58dc3c7",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -7824,6 +7932,14 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				],
 				[
 					185,
+					165
+				],
+				[
+					225,
+					165
+				],
+				[
+					250,
 					165
 				],
 				[
@@ -7849,8 +7965,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "73dce58dc3c7",
 			"type": "text",
-			"x": 1358.4,
-			"y": 1155.0,
+			"x": 1718.4,
+			"y": 1215.0,
 			"width": 73.19999999999999,
 			"height": 20,
 			"angle": 0,
@@ -7865,7 +7981,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 442226533,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1539138337,
 			"isDeleted": false,
 			"boundElements": [],
@@ -7879,15 +7995,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "363b6eb06e14",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "c4903208de54",
 			"type": "arrow",
-			"x": 1210,
+			"x": 1550,
 			"y": 1080,
 			"width": 270,
 			"height": 305,
@@ -7903,10 +8019,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1543780475,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1136160230,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "68cbfb03d1d8",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -7922,6 +8043,14 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				],
 				[
 					165,
+					305
+				],
+				[
+					230,
+					305
+				],
+				[
+					250,
 					305
 				],
 				[
@@ -7947,8 +8076,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "68cbfb03d1d8",
 			"type": "text",
-			"x": 1338.4,
-			"y": 1310.0,
+			"x": 1710.9,
+			"y": 1375.0,
 			"width": 73.19999999999999,
 			"height": 20,
 			"angle": 0,
@@ -7963,7 +8092,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1997573511,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1350047368,
 			"isDeleted": false,
 			"boundElements": [],
@@ -7977,17 +8106,17 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "c4903208de54",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "e6268d632ea3",
 			"type": "arrow",
-			"x": 1810,
+			"x": 2185,
 			"y": 1060,
-			"width": 65,
+			"width": 100,
 			"height": 0,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
@@ -8001,10 +8130,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1683572396,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 569153697,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "a76516d7e698",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -8015,7 +8149,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 					0
 				],
 				[
-					-65,
+					-100,
 					0
 				]
 			],
@@ -8037,7 +8171,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "a76516d7e698",
 			"type": "text",
-			"x": 1741.4,
+			"x": 2098.4,
 			"y": 1042.0,
 			"width": 73.19999999999999,
 			"height": 36,
@@ -8053,7 +8187,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 319374495,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 159085153,
 			"isDeleted": false,
 			"boundElements": [],
@@ -8067,17 +8201,17 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "e6268d632ea3",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "ddb1adb31402",
 			"type": "arrow",
-			"x": 2620,
+			"x": 2960,
 			"y": 1060,
-			"width": 545,
+			"width": 510,
 			"height": 0,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
@@ -8091,10 +8225,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 144578114,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 318257946,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "715b497995bc",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -8105,7 +8244,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 					0
 				],
 				[
-					-545,
+					-510,
 					0
 				]
 			],
@@ -8127,7 +8266,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "715b497995bc",
 			"type": "text",
-			"x": 2208.0,
+			"x": 2563.0,
 			"y": 1042.0,
 			"width": 284.0,
 			"height": 36,
@@ -8143,7 +8282,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 568907770,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1527359349,
 			"isDeleted": false,
 			"boundElements": [],
@@ -8157,15 +8296,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "ddb1adb31402",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "bc5ef9114070",
 			"type": "arrow",
-			"x": 1210,
+			"x": 1550,
 			"y": 1090,
 			"width": 650,
 			"height": 255,
@@ -8181,10 +8320,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1361050585,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 173077252,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "37fc3f141ce0",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -8200,6 +8344,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				],
 				[
 					150,
+					228
+				],
+				[
+					640,
 					228
 				],
 				[
@@ -8229,7 +8377,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "37fc3f141ce0",
 			"type": "text",
-			"x": 1569.4,
+			"x": 1874.4,
 			"y": 1300.0,
 			"width": 141.2,
 			"height": 36,
@@ -8245,7 +8393,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1120664898,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1244817818,
 			"isDeleted": false,
 			"boundElements": [],
@@ -8259,15 +8407,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "bc5ef9114070",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "dc3d1e71a0a7",
 			"type": "arrow",
-			"x": 2075,
+			"x": 2415,
 			"y": 1400,
 			"width": 545,
 			"height": 0,
@@ -8283,10 +8431,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1163187574,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 48779095,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "5bd546b472c7",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -8319,7 +8472,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "5bd546b472c7",
 			"type": "text",
-			"x": 2265.8,
+			"x": 2603.3,
 			"y": 1382.0,
 			"width": 168.4,
 			"height": 36,
@@ -8335,7 +8488,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 537591090,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 800379299,
 			"isDeleted": false,
 			"boundElements": [],
@@ -8349,15 +8502,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "dc3d1e71a0a7",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "2979b32836be",
 			"type": "arrow",
-			"x": 1185,
+			"x": 1525,
 			"y": 1115,
 			"width": 0,
 			"height": 120,
@@ -8373,10 +8526,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1303885657,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1144742078,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "828e21b83250",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -8409,7 +8567,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "828e21b83250",
 			"type": "text",
-			"x": 1117.8,
+			"x": 1457.8,
 			"y": 1149.0,
 			"width": 134.39999999999998,
 			"height": 52,
@@ -8425,7 +8583,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 55018985,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1760199933,
 			"isDeleted": false,
 			"boundElements": [],
@@ -8439,15 +8597,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "2979b32836be",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "1a03c1381d57",
 			"type": "arrow",
-			"x": 685,
+			"x": 1025,
 			"y": 1115,
 			"width": 450,
 			"height": 120,
@@ -8463,7 +8621,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 218412418,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 701946181,
 			"isDeleted": false,
 			"boundElements": [],
@@ -8507,7 +8665,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "38ccb5d8475c",
 			"type": "text",
-			"x": 666.6,
+			"x": 1006.6,
 			"y": 1120.0,
 			"width": 256.79999999999995,
 			"height": 36,
@@ -8523,7 +8681,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 119051805,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1890365526,
 			"isDeleted": false,
 			"boundElements": [],
@@ -8545,7 +8703,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "4f4c08fc9463",
 			"type": "arrow",
-			"x": 1230,
+			"x": 1570,
 			"y": 1470,
 			"width": 0,
 			"height": 115,
@@ -8561,10 +8719,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 525157707,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1687828765,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "3371a5529500",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -8597,8 +8760,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "3371a5529500",
 			"type": "text",
-			"x": 1149.2,
-			"y": 1395.0,
+			"x": 1489.2,
+			"y": 1402.5,
 			"width": 161.6,
 			"height": 20,
 			"angle": 0,
@@ -8613,7 +8776,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1903378402,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1613044195,
 			"isDeleted": false,
 			"boundElements": [],
@@ -8627,15 +8790,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "4f4c08fc9463",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "bef24cc4e7ff",
 			"type": "arrow",
-			"x": 1395,
+			"x": 1735,
 			"y": 1495,
 			"width": 1225,
 			"height": 60,
@@ -8651,7 +8814,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 201612264,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1276042382,
 			"isDeleted": false,
 			"boundElements": [],
@@ -8695,7 +8858,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "adcf1f8565bc",
 			"type": "text",
-			"x": 2231.6,
+			"x": 2571.6,
 			"y": 1427.0,
 			"width": 256.79999999999995,
 			"height": 36,
@@ -8711,7 +8874,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1233734430,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 250187008,
 			"isDeleted": false,
 			"boundElements": [],
@@ -8733,7 +8896,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "d12b2b439733",
 			"type": "arrow",
-			"x": 1395,
+			"x": 1735,
 			"y": 1545,
 			"width": 805,
 			"height": 0,
@@ -8749,10 +8912,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 917881381,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 195178828,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "28b530c76624",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -8785,10 +8953,10 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "28b530c76624",
 			"type": "text",
-			"x": 1658.0,
-			"y": 1527.0,
+			"x": 1995.5,
+			"y": 1530.0,
 			"width": 284.0,
-			"height": 36,
+			"height": 30.0,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "#ffffff",
@@ -8801,7 +8969,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 608962980,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 90847828,
 			"isDeleted": false,
 			"boundElements": [],
@@ -8809,23 +8977,23 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"link": null,
 			"locked": false,
 			"index": "aahp",
-			"text": "Publishes membership changes\n[Kafka over SASL, cp.membership.changed]",
-			"originalText": "Publishes membership changes\n[Kafka over SASL, cp.membership.changed]",
-			"rawText": "Publishes membership changes\n[Kafka over SASL, cp.membership.changed]",
+			"text": "Reports membership changes\n[Kafka over SASL, cp.membership.changed]",
+			"originalText": "Reports membership changes\n[Kafka over SASL, cp.membership.changed]",
+			"rawText": "Reports membership changes\n[Kafka over SASL, cp.membership.changed]",
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "d12b2b439733",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "7cd5c3a0b3f3",
 			"type": "arrow",
-			"x": 420,
+			"x": 760,
 			"y": 1105,
-			"width": 70,
+			"width": 105,
 			"height": 187,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
@@ -8839,10 +9007,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1907163828,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 424183879,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "d6e218ddf8e9",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -8861,7 +9034,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 					187
 				],
 				[
-					-70,
+					-105,
 					187
 				]
 			],
@@ -8883,8 +9056,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "d6e218ddf8e9",
 			"type": "text",
-			"x": 296.0,
-			"y": 1197.0,
+			"x": 636.0,
+			"y": 1180.5,
 			"width": 148.0,
 			"height": 36,
 			"angle": 0,
@@ -8899,7 +9072,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1415268339,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 647636977,
 			"isDeleted": false,
 			"boundElements": [],
@@ -8913,15 +9086,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "7cd5c3a0b3f3",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "989c4089b8ed",
 			"type": "arrow",
-			"x": 215,
+			"x": 540.0,
 			"y": 1350,
 			"width": 0,
 			"height": 435,
@@ -8937,10 +9110,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1846387588,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1212010582,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "2ba03d86499a",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -8973,8 +9151,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "2ba03d86499a",
 			"type": "text",
-			"x": 130.8,
-			"y": 1564.0,
+			"x": 455.8,
+			"y": 1541.5,
 			"width": 168.4,
 			"height": 52,
 			"angle": 0,
@@ -8989,7 +9167,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1827962693,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1957361525,
 			"isDeleted": false,
 			"boundElements": [],
@@ -9003,17 +9181,17 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "989c4089b8ed",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
 			"id": "77febcf79f35",
 			"type": "arrow",
-			"x": 350,
+			"x": 655,
 			"y": 1060,
-			"width": 70,
+			"width": 105,
 			"height": 0,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
@@ -9027,10 +9205,15 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 104085451,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 1175681369,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"id": "d40354fa6ebb",
+					"type": "text"
+				}
+			],
 			"updated": 1795720000000,
 			"link": null,
 			"locked": false,
@@ -9041,7 +9224,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 					0
 				],
 				[
-					70,
+					105,
 					0
 				]
 			],
@@ -9063,7 +9246,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 		{
 			"id": "d40354fa6ebb",
 			"type": "text",
-			"x": 338.2,
+			"x": 660.7,
 			"y": 1042.0,
 			"width": 93.6,
 			"height": 36,
@@ -9079,7 +9262,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 1419509390,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 857820998,
 			"isDeleted": false,
 			"boundElements": [],
@@ -9093,8 +9276,8 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "77febcf79f35",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
@@ -9104,7 +9287,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"x": 20,
 			"y": 1950,
 			"width": 1420,
-			"height": 225,
+			"height": 206.75,
 			"angle": 0,
 			"strokeColor": "#666666",
 			"backgroundColor": "#ffffff",
@@ -9119,7 +9302,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 				"type": 3
 			},
 			"seed": 945220081,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 865095486,
 			"isDeleted": false,
 			"boundElements": [],
@@ -9134,7 +9317,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"x": 36,
 			"y": 1964,
 			"width": 1388,
-			"height": 197,
+			"height": 178.75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -9147,7 +9330,7 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"frameId": null,
 			"roundness": null,
 			"seed": 925593983,
-			"version": 1,
+			"version": 2,
 			"versionNonce": 792953232,
 			"isDeleted": false,
 			"boundElements": [],
@@ -9155,9 +9338,9 @@ Scope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Pr
 			"link": null,
 			"locked": false,
 			"index": "aahx",
-			"text": "Legend\nElement types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.\nThin solid frames show boundaries; dashed frames show named groups such as service/, partner/ and Internal API.\nBlue box: neighbouring Container (#438DD5); light blue box: Component (#85BBF0); grey box: Partner / external Software System (#999999).\nIn-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.\nNeighboring containers, partner systems and external systems are abstract; no internals are shown.\nA Partner system is the subsystem of the other team in the squad.\nThe Kafka broker is not drawn. An arrow labelled [Kafka, <topic>] is a message on that topic.\nNo arrows connect to groups; each relationship points to a specific element.\nScope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service.",
-			"originalText": "Legend\nElement types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.\nThin solid frames show boundaries; dashed frames show named groups such as service/, partner/ and Internal API.\nBlue box: neighbouring Container (#438DD5); light blue box: Component (#85BBF0); grey box: Partner / external Software System (#999999).\nIn-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.\nNeighboring containers, partner systems and external systems are abstract; no internals are shown.\nA Partner system is the subsystem of the other team in the squad.\nThe Kafka broker is not drawn. An arrow labelled [Kafka, <topic>] is a message on that topic.\nNo arrows connect to groups; each relationship points to a specific element.\nScope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service.",
-			"rawText": "Legend\nElement types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.\nThin solid frames show boundaries; dashed frames show named groups such as service/, partner/ and Internal API.\nBlue box: neighbouring Container (#438DD5); light blue box: Component (#85BBF0); grey box: Partner / external Software System (#999999).\nIn-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.\nNeighboring containers, partner systems and external systems are abstract; no internals are shown.\nA Partner system is the subsystem of the other team in the squad.\nThe Kafka broker is not drawn. An arrow labelled [Kafka, <topic>] is a message on that topic.\nNo arrows connect to groups; each relationship points to a specific element.\nScope (ARCH-D02): relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service.",
+			"text": "Legend\nElement types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.\nThin solid frames show boundaries; dashed frames show named groups such as service/, partner/ and Internal API.\nBlue box: neighbouring Container (#438DD5); light blue box: Component (#85BBF0); grey box: Partner / external Software System (#999999).\nIn-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.\nNeighboring containers, partner systems and external systems are abstract; no internals are shown.\nA Partner system is the subsystem of the other team in the squad.\nThe Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.\nWhen we draw an arrow connects to a group, the 'from' container has a relationship to ALL inner group elements.\nWhen we draw an arrow connects a group to an element, ALL elements in the group has a relationship the connected element.\nScope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service.",
+			"originalText": "Legend\nElement types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.\nThin solid frames show boundaries; dashed frames show named groups such as service/, partner/ and Internal API.\nBlue box: neighbouring Container (#438DD5); light blue box: Component (#85BBF0); grey box: Partner / external Software System (#999999).\nIn-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.\nNeighboring containers, partner systems and external systems are abstract; no internals are shown.\nA Partner system is the subsystem of the other team in the squad.\nThe Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.\nWhen we draw an arrow connects to a group, the 'from' container has a relationship to ALL inner group elements.\nWhen we draw an arrow connects a group to an element, ALL elements in the group has a relationship the connected element.\nScope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service.",
+			"rawText": "Legend\nElement types: Software System boundary, Container boundary, Container, Partner system, Software System, Component and Component Group.\nThin solid frames show boundaries; dashed frames show named groups such as service/, partner/ and Internal API.\nBlue box: neighbouring Container (#438DD5); light blue box: Component (#85BBF0); grey box: Partner / external Software System (#999999).\nIn-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.\nNeighboring containers, partner systems and external systems are abstract; no internals are shown.\nA Partner system is the subsystem of the other team in the squad.\nThe Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.\nWhen we draw an arrow connects to a group, the 'from' container has a relationship to ALL inner group elements.\nWhen we draw an arrow connects a group to an element, ALL elements in the group has a relationship the connected element.\nScope: relevant paths to the API Gateway, Provider Portal, PayPal, Premium data stores and cp.membership.changed to Order Service.",
 			"fontSize": 13,
 			"fontFamily": 2,
 			"textAlign": "left",

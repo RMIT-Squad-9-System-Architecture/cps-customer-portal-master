@@ -6,7 +6,7 @@ status: draft
 # 🧩 Component Diagram: Order Service (Microservices) — T04
 
 > [!abstract] Summary
-> One of the two backend component diagrams that ARCH-D02 asks for (K06): the inside of Order Service, drawn in Excalidraw with the lecturer's C4 convention as `c4-rules/` writes it. It zooms into the Order Service box of the backend container diagram (T27) and shows 22 components: the Security Filter and the Dispatcher, two controllers, the Internal API, the `events/` and `partner/` groups, Booking Service and Booking Saga, two repositories, the Order Model, PayPal Client and Outbox Relay. The components call each other, the Provider Portal (Kafka, and PP-API-09 over REST), PayPal and, for a Squad 10 room, the PMS through the same `partner/` components (K36). Neighbours keep their T27 box text and show no internals (ARCH-D04). The `pms.*` names are provisional until the PMS contract (T66) is merged.
+> One of the two backend component diagrams that ARCH-D02 asks for (K06): the inside of Order Service, drawn in Excalidraw with the lecturer's C4 convention as `c4-rules/` writes it. It zooms into the Order Service box of the backend container diagram (T27) and shows 22 components: the Security Filter and the Dispatcher, two controllers, the Internal API, the `events/` and `partner/` groups inside the External API, Booking Service and Booking Saga, two repositories, the Order Model, PayPal Client and Outbox Relay. The components call each other, the Provider Portal (Kafka, and PP-API-09 over REST), PayPal and, for a Squad 10 room, the PMS through the same `partner/` components (K36). Every container and system that Order Service talks to directly on T27 is drawn, including Review Service and Notification Service (K92). Neighbours keep their T27 box text and show no internals (ARCH-D04). The `pms.*` names are provisional until the PMS contract (T66) is merged.
 
 **Navigation:** ⬆ [[technical-documents/c4/00-index|C4 Architecture]] · Issue: cps-customer-portal-master#5 · Rules: [[c4-rules/02-c4-level-rules|C4 Level Rules]], section 2.2 · Container: [[technical-documents/c4/01-container-backend|T27]] · Order Service: [[technical-documents/sdd/09-order-service-data-model|T02]], [[technical-documents/sdd/10-order-service-container|T03]]
 
@@ -31,10 +31,10 @@ status: draft
 ```text
 Title and level: Component Diagram: Order Service (Microservices)
 Boundaries, outer to inner: Backend [Software System], Order Service [Container]
-Groups inside Order Service: Internal API, events/, partner/, service/ [Component Group]
+Groups inside Order Service: Internal API, External API (holds events/ and partner/), service/ [Component Group]
 ```
 
-**Scope (ARCH-D02, `c4-rules/01` section 7).** The diagram shows the paths to the API Gateway, the Provider Portal, the PMS, PayPal, the stores Order Service uses, and `cp.membership.changed` from Premium Service, the other service with a backend component diagram (T11). The review events from Review Service (`cp.review.created`, `cp.review.archived`) and the booking events to Notification Service (`cp.order.confirmed`, `cp.order.cancelled`) are on T27; the legend says so.
+**Scope (ARCH-D02, `c4-rules/01` section 7, K92).** The diagram shows every container and system that talks to Order Service directly on T27: the API Gateway and the Token Revocation Store; Premium Service and Review Service, which send `cp.membership.changed`, `cp.review.created` and `cp.review.archived`; Notification Service, which receives `cp.order.confirmed` and `cp.order.cancelled`; the Provider Portal, the PMS, PayPal and the Order Database. Service Discovery is not drawn, because template 2.2 has none and L2 is met on T27 (section 7); the legend says so.
 
 ## 2. Inputs
 
@@ -47,6 +47,7 @@ Groups inside Order Service: Internal API, events/, partner/, service/ [Componen
 | PMS contract part 2 (T66) | Dat | Draft 0.1, pms-master PR #6 | `pms.booking.*` topics and keys, `BookingResult`, `CancellationResult`, `OUTCOME_UNKNOWN`, `CREATE_RESOLVED` (K81 to K88) |
 | T11 premium-service component diagram | Bach Nguyen | PR #115, head `2a69aa8` (30/11) | The same component vocabulary: Security Filter, Dispatcher, Internal API, `partner/`, `PayPal Client [Component: Spring RestClient]`, Outbox Relay, "Forwards authenticated requests" |
 | `c4-rules/02` section 2.2 | Lam | Merged | Template of a backend component diagram for a Kafka design |
+| K92 (`c4-rules/01` section 7, `c4-rules/02` section 2.2) | Lam | PR #168 | Every direct T27 neighbour is drawn; `External API` group around the caller groups, no parent `API` group |
 
 ## 3. Spec: elements
 
@@ -58,6 +59,8 @@ Every neighbour keeps the label and the description it has on T27 (U1, ARCH-D04)
 |---|---|---|---|---|
 | API Gateway | `[Container: Spring Cloud Gateway]` | Single entry: routes requests to healthy instances and answers 503 when none is available, rate limits, first token check, circuit breaker for login. | Top left, inside Backend | BE-U05 |
 | Premium Service | `[Container: Spring Boot]` | Sells the annual Premium plan, manages regional events and favorites, and forwards event suggestions from the Provider Portal. | Top, inside Backend, above `events/` | BE-U02, N3 |
+| Review Service x 2 | `[Container: Spring Boot]` | Stores customer reviews and calculates rating statistics. Runs 2 instances registered with Service Discovery. | Top, inside Backend, left of Premium Service; two stacked boxes (K72) | BE-U02, N4 |
+| Notification Service | `[Container: Spring Boot]` | Sends emails and real-time in-app notifications, and keeps them in an inbox for customers who are offline. | Lower right, inside Backend, below and right of Outbox Relay | CP-MONEY-S01, CP-MONEY-M02 |
 | Token Revocation Store | `[Container: Redis]` | Dedicated store of revoked tokens, checked on every signed-in request. | Left, outside Backend (as on T27) | CP-LOGIN-M04, O2 |
 | Order Database | `[Container: PostgreSQL Database]` | Orders, payments, the outbox and copies of membership and reviews. | Bottom, outside Backend | BE-U03 |
 | Provider Portal | `[Partner system]` | Team 17 subsystem: providers, rooms, availability, bookings, escrow release and refund, event suggestions. | Right, outside Backend | CP section 3, INT-U01 |
@@ -93,11 +96,15 @@ Every neighbour keeps the label and the description it has on T27 (U1, ARCH-D04)
 
 Order Repository reads and writes every T02 table except `outbox_message`, including `processed_message`; Outbox Repository holds `outbox_message` only, which is all Outbox Relay reads.
 
+The `events/` and `partner/` groups sit inside `External API [Component Group]`: the part of the API that other services and the partners use, apart from the Internal API that only the frontend uses. The parent `API` group of the lecturer's template is not drawn (K92, section 7).
+
 **Legend:** the seven element types (component, container, data store, software system outside the Customer Portal or Partner system, boundary, group, relationship), the Partner system sentence, the Kafka sentence, the protocol sentence, the lecturer's two group sentences word for word, one sentence on the PMS and the scope sentence (`c4-rules/03`, section 5).
 
 ## 4. Spec: relationships
 
-38 arrows. In-process arrows and arrows to the database and the cache give the purpose only; REST, Kafka and external lines name the protocol (`c4-rules/03`, section 3).
+40 arrows. In-process arrows and arrows to the database and the cache give the purpose only; REST, Kafka and external lines name the protocol (`c4-rules/03`, section 3).
+
+27 labels are bound to their arrows, so they move with them. The other 13 sit beside their line: six are wider than the 132 px that Excalidraw allows on a short or vertical arrow and would be wrapped, and seven would be centred on a group or boundary border.
 
 ### 4.1 Request entry
 
@@ -150,7 +157,7 @@ The routes are relative to `/api/order`, as in T03 section 5.
 
 T27 has one arrow, "Reads/Writes quotes, orders, payments, outcomes, replicas and messaging tables". The two arrows above split it by repository; together they name the same tables.
 
-### 4.5 Provider Portal, PMS, PayPal and Premium Service
+### 4.5 Provider Portal, PMS, PayPal and the other services
 
 | From | To | Label with [protocol] | Requirements |
 |---|---|---|---|
@@ -165,6 +172,8 @@ T27 has one arrow, "Reads/Writes quotes, orders, payments, outcomes, replicas an
 | PMS | Partner Listener | Returns partner booking results and outcomes `[Kafka over SASL, pms.booking.create.response, pms.booking.cancel.response, pms.booking.outcome]` | PMS-API-07 to PMS-API-09, BE-U09 |
 | PayPal Client | PayPal | Authorizes, captures and refunds booking payments `[REST over HTTPS, JSON]` | CP-MONEY-M01, CP-MONEY-U04 |
 | Premium Service | Replica Listener | Reports membership changes `[Kafka over SASL, cp.membership.changed]` | N3, BE-U02 |
+| Review Service x 2 | Replica Listener | Reports reviewed and archived reviews `[Kafka over SASL, cp.review.created, cp.review.archived]` | N4, CP-BOOK-S02 |
+| Outbox Relay | Notification Service | Reports booking results `[Kafka over SASL, cp.order.confirmed, cp.order.cancelled]` | CP-MONEY-S01, CP-MONEY-M02 |
 
 T27 draws one request arrow and one answer arrow between Order Service and the Provider Portal, and the same for the PMS. Here each pair becomes two pairs, because the quote goes through Partner Requester and the create and cancel go through Outbox Relay and Partner Listener; every topic of the T27 labels appears once, under the same verbs (U1).
 
@@ -176,9 +185,9 @@ T27 draws one request arrow and one answer arrow between Order Service and the P
 2. Booking Service, which implements Internal Interface, loads the membership copy through Order Repository and starts the quote in Booking Saga. Booking Saga calls Partner Requester, which sends `rs.booking.quote.request` to the Provider Portal and matches `rs.booking.quote.response` by `correlationId`. Booking Saga saves `quote_snapshot` through Order Repository.
 3. `POST /api/order/orders`: Booking Service checks the quote's owner and expiry and `quantity <= adults + children` (CP-BOOK-S02a) and saves the order. `POST /api/order/orders/{orderId}/capture`: Booking Saga uses PayPal Client to authorize and capture the payment into the platform account (`CAPTURED_HELD`). In the same transaction it sets the order to `PAID` and saves `rs.booking.create.request` through Outbox Repository (K51).
 4. Outbox Relay loads the pending message and sends `rs.booking.create.request` to the Provider Portal. The answer comes on `rs.booking.create.response`; Partner Listener calls Partner Interface, and Booking Saga saves `booking_id` and the stay snapshot and sets `PENDING_APPROVAL`.
-5. The receptionist approves, and the Provider Portal sends `BOOKING_CONFIRMED` on `rs.booking.outcome`. Partner Listener calls Partner Interface; Booking Saga applies the outcome once by `outcomeId` in `booking_outcome`, sets `CONFIRMED` and saves `cp.order.confirmed` through Outbox Repository, which Outbox Relay publishes to Notification Service (T27). On the check-in day `FUNDS_UPDATED` with `ESCROW_RELEASE` updates `funds_movement` (K48).
+5. The receptionist approves, and the Provider Portal sends `BOOKING_CONFIRMED` on `rs.booking.outcome`. Partner Listener calls Partner Interface; Booking Saga applies the outcome once by `outcomeId` in `booking_outcome`, sets `CONFIRMED` and saves `cp.order.confirmed` through Outbox Repository, which Outbox Relay publishes to Notification Service. On the check-in day `FUNDS_UPDATED` with `ESCROW_RELEASE` updates `funds_movement` (K48).
 
-Every box and arrow of steps 1 to 5 is on the diagram, and the table, topic and DTO names match T02, T03, T27 and contract 1.0.0. Notification Service, which receives `cp.order.confirmed`, is on T27.
+Every box and arrow of steps 1 to 5 is on the diagram, including Notification Service, which receives `cp.order.confirmed`. The table, topic and DTO names match T02, T03, T27 and contract 1.0.0.
 
 **B. The room went while the customer paid** (K67). The Provider Portal answers the create with `NOT_ENOUGH_ROOMS` or `QUOTE_EXPIRED`. Partner Listener calls Partner Interface; Booking Saga sets `REJECTED` with `rejection_code` and refunds its own capture through PayPal Client (`REFUND_PENDING`, then `REFUNDED`). A timeout alone is not a rejection: the create is resent with the same `orderId` as contract 8.3 says, and Booking Saga writes each resend to Outbox Repository.
 
@@ -188,7 +197,7 @@ Every box and arrow of steps 1 to 5 is on the diagram, and the table, topic and 
 
 **E. Missed outcome of a Squad 9 booking** (PP-API-09, INT-U03). Booking Saga finds a booking whose outcome is overdue and calls Booking Status Client, which reads `GET {PP}/bookings/{bookingId}` `[REST over HTTPS, JSON]`. The PMS has no status lookup; Booking Saga waits for `pms.booking.outcome` instead (K82).
 
-**F. Membership change** (N3). Premium Service sends `cp.membership.changed`. Replica Listener calls Event Interface; Booking Service skips a repeated message through `processed_message`, ignores an event whose `changedAt` is not newer than `membership_replica.source_changed_at`, and saves the copy through Order Repository. The next quote carries the new tier.
+**F. Membership change** (N3). Premium Service sends `cp.membership.changed`. Replica Listener calls Event Interface; Booking Service skips a repeated message through `processed_message`, ignores an event whose `changedAt` is not newer than `membership_replica.source_changed_at`, and saves the copy through Order Repository. The next quote carries the new tier. Review Service's `cp.review.created` and `cp.review.archived` take the same path into `reviewed_provider_replica` (N4).
 
 ## 6. PMS on the partner components (K36, BE-U09)
 
@@ -220,6 +229,8 @@ The PMS arrows add the only two crossings of the diagram, both at right angles: 
 | Two repositories | Outbox Relay reads only `outbox_message`, so it never touches business tables | One repository would give Outbox Relay access to orders and payments |
 | Order Model through one group arrow | Every component in `service/` uses the Model (services) or maps rows to it (repositories); the lecturer's group sentences are in the legend | Four arrows to Order Model |
 | No Service Discovery on this diagram | Template 2.2 has none; L2 is met on T27, where the Microservices group registers with Service Discovery | Repeating the container-level arrow here |
+| Every container and system that talks to Order Service directly on T27 is drawn, including Review Service and Notification Service (K92) | ARCH-D02 asks for the receiving elements, and with no broker box a message needs its receiver's box to have an end on the picture | Naming the two services only in the Replica Listener and Outbox Relay boxes, as the first draft did |
+| `External API` group around `events/` and `partner/`, no parent `API` group (K92) | `External API` shows what other services and the partners may use, apart from the Internal API that only the frontend uses. A parent `API` group would only say that Booking Service and Booking Saga implement it, which the Implements arrows already show | A parent `API` group needs the controllers moved, because Internal API sits below them |
 
 ## 8. Checks after drawing
 
@@ -230,18 +241,18 @@ Critic checklist of `c4-rules/02` section 5:
 | 1 | Diagram set | Backend component diagram 1 of 2 (T04 and T11), file name `03-component-order-service` as in `c4-rules/02` section 1 |
 | 2 | Title | `Component Diagram: Order Service (Microservices)` |
 | 3 | Boundary | `Order Service [Container]` inside `Backend [Software System]`, names and types in the lower left corners |
-| 4 | Elements | The opened container and its neighbours on the paths in scope (section 1) |
+| 4 | Elements | The opened container and every container and system it talks to directly on T27, except Service Discovery (section 1, K92) |
 | 5, 6 | Labels | Every box inside the boundary is `[Component: <technology>]`; neighbours keep `[Container: …]`, `[Partner system]` or `[Software System]` |
 | 7 | L1 | Controller, Service, Repository, Model, Interface and DTO all present; no arrow from a controller to a repository; the listeners call interfaces, and other services reach Order Service only through them |
 | 8 | L2 | Met on T27 (section 7); not part of the component template |
 | 9 | One module | Only Order Service is opened |
 | 10 | Database | Self-hosted PostgreSQL, a cylinder outside Backend, with what it stores |
 | 11 | Text | Real descriptions and technologies; no "Description", "technology" or "[]" |
-| 12 | Arrows | 38 arrows, each with a label that starts with a verb or is a route; protocols on REST, Kafka and external lines; T27 labels kept where an arrow crosses the boundary |
+| 12 | Arrows | 40 arrows, each with a label that starts with a verb or is a route; protocols on REST, Kafka and external lines; T27 labels kept where an arrow crosses the boundary |
 | 13 | Legend | Element types, the Partner system and Kafka sentences, the protocol sentence, the lecturer's two group sentences word for word, the PMS sentence and the scope sentence |
 | 14 | Workflow | Section 5, workflow A, end to end |
 
-Layout and file: callers on top, the database at the bottom, the Provider Portal, the PMS and PayPal on the right as on T27 (U7). No arrow passes through a box; two crossings, both at right angles (section 6). Every arrow has at least three points and is bound to its boxes, as T27 does, so the plugin does not re-aim it when the file opens. The JSON is not compressed, and the SVG sits next to the file.
+Layout and file: callers on top, the database at the bottom, the Provider Portal, the PMS and PayPal on the right as on T27 (U7). No arrow passes through a box; two crossings, both at right angles (section 6). Every arrow has at least three points and is bound to its boxes, as T27 does, so the plugin does not re-aim it when the file opens; 27 of the 40 labels are bound to their arrows (section 4). The JSON is not compressed, and the SVG sits next to the file.
 
 DoD of #5:
 

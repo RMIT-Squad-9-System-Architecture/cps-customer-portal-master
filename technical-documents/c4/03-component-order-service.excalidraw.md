@@ -28,6 +28,10 @@ events/ ^8f57196b
 
 [Component Group] ^a37cb9d7
 
+External API ^26caee5c
+
+[Component Group] ^356936be
+
 partner/ ^c90a3eed
 
 [Component Group] ^296a8b97
@@ -35,6 +39,12 @@ partner/ ^c90a3eed
 service/ ^5e605bf3
 
 [Component Group] ^11bdb84f
+
+Reports reviewed and archived reviews
+[Kafka over SASL, cp.review.created, cp.review.archived] ^165c025c
+
+Reports booking results
+[Kafka over SASL, cp.order.confirmed, cp.order.cancelled] ^229ec13e
 
 Token Revocation Store ^cb7446d5
 
@@ -58,6 +68,20 @@ Premium Service ^b1252b2d
 Sells the annual Premium plan, manages regional events
 and favorites, and forwards event suggestions from the
 Provider Portal. ^1ac27fcc
+
+Review Service x 2 ^f3114dda
+
+[Container: Spring Boot] ^1bbb5f63
+
+Stores customer reviews and calculates rating statistics.
+Runs 2 instances registered with Service Discovery. ^7b56e6af
+
+Notification Service ^eda6adb9
+
+[Container: Spring Boot] ^c7ef296a
+
+Sends emails and real-time in-app notifications, and
+keeps them in an inbox for customers who are offline. ^7c422d88
 
 Property Management System (PMS) ^0346b842
 
@@ -391,8 +415,7 @@ When we draw an arrow connects a group to an element, ALL elements in the group 
 The PMS is shared by Squad 9 and Squad 10. A Squad 10 room goes through the same partner/ components and Outbox Relay on the pms.* topics instead of the rs.* topics; the pms.* names are
 provisional until the PMS contract (T66) is merged. ^08a50701
 
-Scope (ARCH-D02): paths to the API Gateway, the Provider Portal, the PMS, PayPal, the stores Order Service uses, and cp.membership.changed from Premium Service. The review events from
-Review Service and the booking events to Notification Service are on the backend container diagram (T27). ^0ab2425e
+Scope: every container and system that talks to Order Service directly on the backend container diagram (T27). Service Discovery is not drawn; every service registers with it on T27. ^0ab2425e
 
 %%
 ## Drawing
@@ -407,8 +430,8 @@ Review Service and the booking events to Notification Service are on the backend
 			"type": "rectangle",
 			"x": 530,
 			"y": 290,
-			"width": 2270,
-			"height": 1470,
+			"width": 2650,
+			"height": 1510,
 			"angle": 0,
 			"strokeColor": "#666666",
 			"backgroundColor": "transparent",
@@ -435,7 +458,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "4c9ffe8e",
 			"type": "text",
 			"x": 544,
-			"y": 1716,
+			"y": 1756,
 			"width": 62.256,
 			"height": 20,
 			"angle": 0,
@@ -472,7 +495,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "d582b9b1",
 			"type": "text",
 			"x": 544,
-			"y": 1737,
+			"y": 1777,
 			"width": 105.482,
 			"height": 16.25,
 			"angle": 0,
@@ -509,9 +532,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "d057ec6e6f77",
 			"type": "rectangle",
 			"x": 560,
-			"y": 500,
-			"width": 2200,
-			"height": 1190,
+			"y": 490,
+			"width": 2230,
+			"height": 1240,
 			"angle": 0,
 			"strokeColor": "#666666",
 			"backgroundColor": "transparent",
@@ -538,7 +561,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "d27b7de1",
 			"type": "text",
 			"x": 574,
-			"y": 1646,
+			"y": 1686,
 			"width": 98.688,
 			"height": 20,
 			"angle": 0,
@@ -575,7 +598,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "3ec2ecf2",
 			"type": "text",
 			"x": 574,
-			"y": 1667,
+			"y": 1707,
 			"width": 63.583,
 			"height": 16.25,
 			"angle": 0,
@@ -712,12 +735,41 @@ Review Service and the booking events to Notification Service are on the backend
 			"autoResize": true
 		},
 		{
+			"angle": 0,
+			"strokeColor": "#666666",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1.5,
+			"strokeStyle": "dashed",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": {
+				"type": 3
+			},
+			"seed": 900030,
+			"version": 1,
+			"versionNonce": 900031,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "d678ea425138",
+			"type": "rectangle",
+			"x": 1415,
+			"y": 503,
+			"width": 1350,
+			"height": 709
+		},
+		{
 			"id": "c2c2a24e1b46",
 			"type": "rectangle",
 			"x": 1430,
-			"y": 515,
+			"y": 517,
 			"width": 360,
-			"height": 645,
+			"height": 643,
 			"angle": 0,
 			"strokeColor": "#666666",
 			"backgroundColor": "transparent",
@@ -815,12 +867,86 @@ Review Service and the booking events to Notification Service are on the backend
 			"autoResize": true
 		},
 		{
+			"angle": 0,
+			"strokeColor": "#333333",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900032,
+			"version": 1,
+			"versionNonce": 900033,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "26caee5c",
+			"type": "text",
+			"x": 1429,
+			"y": 1168,
+			"width": 88.928,
+			"height": 20,
+			"text": "External API",
+			"originalText": "External API",
+			"rawText": "External API",
+			"fontSize": 16,
+			"fontFamily": 2,
+			"textAlign": "left",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#333333",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900034,
+			"version": 1,
+			"versionNonce": 900035,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "356936be",
+			"type": "text",
+			"x": 1429,
+			"y": 1189,
+			"width": 114.166,
+			"height": 16.25,
+			"text": "[Component Group]",
+			"originalText": "[Component Group]",
+			"rawText": "[Component Group]",
+			"fontSize": 13,
+			"fontFamily": 2,
+			"textAlign": "left",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true
+		},
+		{
 			"id": "1f90acbf4ce1",
 			"type": "rectangle",
 			"x": 1880,
-			"y": 515,
+			"y": 517,
 			"width": 860,
-			"height": 645,
+			"height": 643,
 			"angle": 0,
 			"strokeColor": "#666666",
 			"backgroundColor": "transparent",
@@ -921,7 +1047,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "c5ddea27c52a",
 			"type": "rectangle",
 			"x": 1240,
-			"y": 1210,
+			"y": 1250,
 			"width": 990,
 			"height": 390,
 			"angle": 0,
@@ -955,7 +1081,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "5e605bf3",
 			"type": "text",
 			"x": 1254,
-			"y": 1556,
+			"y": 1596,
 			"width": 55.12,
 			"height": 20,
 			"angle": 0,
@@ -992,7 +1118,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "11bdb84f",
 			"type": "text",
 			"x": 1254,
-			"y": 1577,
+			"y": 1617,
 			"width": 114.166,
 			"height": 16.25,
 			"angle": 0,
@@ -1102,7 +1228,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 700994,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "01c2b172"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -1157,7 +1288,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701015,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "c9384314"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -1212,7 +1348,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701036,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "afdec54d"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -1223,6 +1364,10 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					0,
+					45
+				],
+				[
+					-145,
 					45
 				],
 				[
@@ -1271,7 +1416,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701057,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "22354ea4"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -1326,7 +1476,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701078,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "ec8108fe"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -1337,7 +1492,7 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					0,
-					52.5
+					52
 				],
 				[
 					0,
@@ -1381,7 +1536,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701099,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "99e0e054"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -1392,6 +1552,10 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					0,
+					52
+				],
+				[
+					-120,
 					52
 				],
 				[
@@ -1422,9 +1586,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "72714a7e7049",
 			"type": "arrow",
 			"x": 1260,
-			"y": 1292,
+			"y": 1332,
 			"width": 505,
-			"height": 192,
+			"height": 232,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -1440,7 +1604,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701120,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "777fd321"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -1455,7 +1624,15 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					-505,
-					-192
+					-92
+				],
+				[
+					-505,
+					-162
+				],
+				[
+					-505,
+					-232
 				]
 			],
 			"lastCommittedPoint": null,
@@ -1477,9 +1654,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "0e13ab0e69c5",
 			"type": "arrow",
 			"x": 1310,
-			"y": 1230,
+			"y": 1270,
 			"width": 0,
-			"height": 130,
+			"height": 170,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -1495,7 +1672,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701141,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "2449230d"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -1506,11 +1688,11 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					0,
-					-65
+					-45
 				],
 				[
 					0,
-					-130
+					-170
 				]
 			],
 			"lastCommittedPoint": null,
@@ -1532,9 +1714,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "ef29981bab2d",
 			"type": "arrow",
 			"x": 1565,
-			"y": 1230,
+			"y": 1270,
 			"width": 0,
-			"height": 130,
+			"height": 170,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -1550,7 +1732,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701162,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "4c734b9f"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -1561,11 +1748,11 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					0,
-					-65
+					-45
 				],
 				[
 					0,
-					-130
+					-170
 				]
 			],
 			"lastCommittedPoint": null,
@@ -1587,9 +1774,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "e35dd9f79809",
 			"type": "arrow",
 			"x": 1710,
-			"y": 1230,
+			"y": 1270,
 			"width": 0,
-			"height": 360,
+			"height": 400,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -1605,7 +1792,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701183,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "5cd85f30"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -1616,11 +1808,11 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					0,
-					-180
+					-45
 				],
 				[
 					0,
-					-360
+					-400
 				]
 			],
 			"lastCommittedPoint": null,
@@ -1642,9 +1834,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "0bc59e374f28",
 			"type": "arrow",
 			"x": 1900,
-			"y": 1265,
+			"y": 1305,
 			"width": 90,
-			"height": 690,
+			"height": 730,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -1675,11 +1867,11 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					-90,
-					-690
+					-730
 				],
 				[
 					0,
-					-690
+					-730
 				]
 			],
 			"lastCommittedPoint": null,
@@ -1701,9 +1893,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "b8c284de555d",
 			"type": "arrow",
 			"x": 1900,
-			"y": 1245,
+			"y": 1285,
 			"width": 50,
-			"height": 455,
+			"height": 495,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -1734,11 +1926,11 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					-50,
-					-455
+					-495
 				],
 				[
 					0,
-					-455
+					-495
 				]
 			],
 			"lastCommittedPoint": null,
@@ -1760,9 +1952,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "34e8ed5ae2f3",
 			"type": "arrow",
 			"x": 2055,
-			"y": 1230,
+			"y": 1270,
 			"width": 0,
-			"height": 130,
+			"height": 170,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -1789,11 +1981,11 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					0,
-					-65
+					-105
 				],
 				[
 					0,
-					-130
+					-170
 				]
 			],
 			"lastCommittedPoint": null,
@@ -1833,7 +2025,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701267,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "4dbb0c4d"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -1888,7 +2085,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701288,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "aa49a047"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -1925,7 +2127,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "eded5f2d6da8",
 			"type": "arrow",
 			"x": 1730,
-			"y": 1300,
+			"y": 1340,
 			"width": 170,
 			"height": 0,
 			"angle": 0,
@@ -1943,7 +2145,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701309,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "8da0f43a"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -1953,7 +2160,7 @@ Review Service and the booking events to Notification Service are on the backend
 					0
 				],
 				[
-					85,
+					78,
 					0
 				],
 				[
@@ -1980,7 +2187,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "11d643634cbe",
 			"type": "arrow",
 			"x": 1450,
-			"y": 1355,
+			"y": 1395,
 			"width": 0,
 			"height": 75,
 			"angle": 0,
@@ -1998,7 +2205,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701330,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "b42428ab"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -2009,7 +2221,7 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					0,
-					37.5
+					37
 				],
 				[
 					0,
@@ -2035,7 +2247,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "a1cd984bf181",
 			"type": "arrow",
 			"x": 1900,
-			"y": 1340,
+			"y": 1380,
 			"width": 260,
 			"height": 152,
 			"angle": 0,
@@ -2053,7 +2265,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701351,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "b27b18f3"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -2068,6 +2285,18 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					-60,
+					152
+				],
+				[
+					-160,
+					152
+				],
+				[
+					-210,
+					152
+				],
+				[
+					-235,
 					152
 				],
 				[
@@ -2094,7 +2323,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "d75af363a89e",
 			"type": "arrow",
 			"x": 2055,
-			"y": 1355,
+			"y": 1395,
 			"width": 0,
 			"height": 75,
 			"angle": 0,
@@ -2149,9 +2378,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "59121290e431",
 			"type": "arrow",
 			"x": 2210,
-			"y": 1245,
+			"y": 1285,
 			"width": 200,
-			"height": 415,
+			"height": 455,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -2167,7 +2396,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701393,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "00a674f6"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -2182,11 +2416,23 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					40,
-					-415
+					-455
+				],
+				[
+					120,
+					-455
+				],
+				[
+					160,
+					-455
+				],
+				[
+					180,
+					-455
 				],
 				[
 					200,
-					-415
+					-455
 				]
 			],
 			"lastCommittedPoint": null,
@@ -2208,9 +2454,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "51a990007b88",
 			"type": "arrow",
 			"x": 2210,
-			"y": 1265,
+			"y": 1305,
 			"width": 200,
-			"height": 228,
+			"height": 268,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -2241,11 +2487,11 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					120,
-					-228
+					-268
 				],
 				[
 					200,
-					-228
+					-268
 				]
 			],
 			"lastCommittedPoint": null,
@@ -2267,7 +2513,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "6126dbed0a19",
 			"type": "arrow",
 			"x": 2210,
-			"y": 1320,
+			"y": 1360,
 			"width": 200,
 			"height": 0,
 			"angle": 0,
@@ -2285,7 +2531,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701435,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "78be7cd4"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -2322,7 +2573,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "92be3eb35b32",
 			"type": "arrow",
 			"x": 2410,
-			"y": 1492,
+			"y": 1532,
 			"width": 200,
 			"height": 0,
 			"angle": 0,
@@ -2340,7 +2591,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701456,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "c9eba1b2"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -2377,7 +2633,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "9d605573b9b3",
 			"type": "arrow",
 			"x": 1240,
-			"y": 1492,
+			"y": 1532,
 			"width": 330,
 			"height": 0,
 			"angle": 0,
@@ -2395,7 +2651,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701477,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "fcf66144"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -2432,7 +2693,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "fa103674dca9",
 			"type": "arrow",
 			"x": 1530,
-			"y": 1555,
+			"y": 1595,
 			"width": 0,
 			"height": 265,
 			"angle": 0,
@@ -2487,7 +2748,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "33d4dc491924",
 			"type": "arrow",
 			"x": 1980,
-			"y": 1555,
+			"y": 1595,
 			"width": 0,
 			"height": 265,
 			"angle": 0,
@@ -2505,7 +2766,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701519,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "27bd81ac"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -2516,7 +2782,7 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					0,
-					132.5
+					85
 				],
 				[
 					0,
@@ -2542,7 +2808,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "4eea23c72e7d",
 			"type": "arrow",
 			"x": 2720,
-			"y": 1265,
+			"y": 1305,
 			"width": 480,
 			"height": 0,
 			"angle": 0,
@@ -2560,7 +2826,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701540,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "fb7b8241"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -2615,7 +2886,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701561,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "059e1f4b"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -2625,7 +2901,7 @@ Review Service and the booking events to Notification Service are on the backend
 					0
 				],
 				[
-					-240,
+					-300,
 					0
 				],
 				[
@@ -2670,7 +2946,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701582,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "ecb4f931"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -2725,7 +3006,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701603,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "640f7d75"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -2780,7 +3066,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701624,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "7c42ced2"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -2817,9 +3108,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "6ed34daf20bc",
 			"type": "arrow",
 			"x": 2720,
-			"y": 1470,
+			"y": 1510,
 			"width": 810,
-			"height": 340,
+			"height": 380,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -2850,7 +3141,7 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					810,
-					-340
+					-380
 				]
 			],
 			"lastCommittedPoint": null,
@@ -2945,7 +3236,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701687,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "fc46aadd"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -2957,6 +3253,14 @@ Review Service and the booking events to Notification Service are on the backend
 				[
 					280,
 					0
+				],
+				[
+					280,
+					-340
+				],
+				[
+					280,
+					-422
 				],
 				[
 					280,
@@ -3037,9 +3341,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "9f302e2df6d6",
 			"type": "arrow",
 			"x": 2720,
-			"y": 1520,
+			"y": 1560,
 			"width": 1030,
-			"height": 1265,
+			"height": 1305,
 			"angle": 0,
 			"strokeColor": "#4d4d4d",
 			"backgroundColor": "transparent",
@@ -3055,7 +3359,12 @@ Review Service and the booking events to Notification Service are on the backend
 			"version": 1,
 			"versionNonce": 701729,
 			"isDeleted": false,
-			"boundElements": [],
+			"boundElements": [
+				{
+					"type": "text",
+					"id": "c01143bc"
+				}
+			],
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
@@ -3070,7 +3379,15 @@ Review Service and the booking events to Notification Service are on the backend
 				],
 				[
 					1030,
-					-1265
+					-740
+				],
+				[
+					1030,
+					-1022
+				],
+				[
+					1030,
+					-1305
 				]
 			],
 			"lastCommittedPoint": null,
@@ -3142,6 +3459,256 @@ Review Service and the booking events to Notification Service are on the backend
 			"startArrowhead": null,
 			"endArrowhead": "arrow",
 			"elbowed": false
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#4d4d4d",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1.5,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900010,
+			"version": 1,
+			"versionNonce": 900011,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "31704f93aeba",
+			"type": "arrow",
+			"lastCommittedPoint": null,
+			"startBinding": {
+				"elementId": "515e5b15e7ef",
+				"focus": 0,
+				"gap": 1
+			},
+			"endBinding": {
+				"elementId": "e025913ff72f",
+				"focus": 0,
+				"gap": 1
+			},
+			"startArrowhead": null,
+			"endArrowhead": "arrow",
+			"elbowed": false,
+			"x": 1370,
+			"y": 400,
+			"points": [
+				[
+					0,
+					0
+				],
+				[
+					23,
+					0
+				],
+				[
+					23,
+					190
+				],
+				[
+					80,
+					190
+				]
+			],
+			"width": 80,
+			"height": 190
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#4d4d4d",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1.5,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900024,
+			"version": 1,
+			"versionNonce": 900025,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "b2d6797f4dc4",
+			"type": "arrow",
+			"lastCommittedPoint": null,
+			"startBinding": {
+				"elementId": "0d1a9690a840",
+				"focus": 0,
+				"gap": 1
+			},
+			"endBinding": {
+				"elementId": "121a26f21742",
+				"focus": 0,
+				"gap": 1
+			},
+			"startArrowhead": null,
+			"endArrowhead": "arrow",
+			"elbowed": false,
+			"x": 2650,
+			"y": 1595,
+			"points": [
+				[
+					0,
+					0
+				],
+				[
+					0,
+					93
+				],
+				[
+					170,
+					93
+				]
+			],
+			"width": 170,
+			"height": 93
+		},
+		{
+			"angle": 0,
+			"strokeColor": "transparent",
+			"backgroundColor": "#ffffff",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"7174cd3969eb"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900014,
+			"version": 1,
+			"versionNonce": 900015,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "869d3c187e5f",
+			"type": "rectangle",
+			"x": 1075.212,
+			"y": 484,
+			"width": 310.788,
+			"height": 36
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#1a1a1a",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"7174cd3969eb"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900012,
+			"version": 1,
+			"versionNonce": 900013,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "165c025c",
+			"type": "text",
+			"x": 1078.212,
+			"y": 487,
+			"width": 304.788,
+			"height": 30,
+			"text": "Reports reviewed and archived reviews\n[Kafka over SASL, cp.review.created, cp.review.archived]",
+			"originalText": "Reports reviewed and archived reviews\n[Kafka over SASL, cp.review.created, cp.review.archived]",
+			"rawText": "Reports reviewed and archived reviews\n[Kafka over SASL, cp.review.created, cp.review.archived]",
+			"fontSize": 12,
+			"fontFamily": 2,
+			"textAlign": "right",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true
+		},
+		{
+			"angle": 0,
+			"strokeColor": "transparent",
+			"backgroundColor": "#ffffff",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"3b7c532cadf1"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900028,
+			"version": 1,
+			"versionNonce": 900029,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "6f93ee7e81a8",
+			"type": "rectangle",
+			"x": 2327.532,
+			"y": 1603,
+			"width": 315.468,
+			"height": 36
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#1a1a1a",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"3b7c532cadf1"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900026,
+			"version": 1,
+			"versionNonce": 900027,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "229ec13e",
+			"type": "text",
+			"x": 2330.532,
+			"y": 1606,
+			"width": 309.468,
+			"height": 30,
+			"text": "Reports booking results\n[Kafka over SASL, cp.order.confirmed, cp.order.cancelled]",
+			"originalText": "Reports booking results\n[Kafka over SASL, cp.order.confirmed, cp.order.cancelled]",
+			"rawText": "Reports booking results\n[Kafka over SASL, cp.order.confirmed, cp.order.cancelled]",
+			"fontSize": 12,
+			"fontFamily": 2,
+			"textAlign": "right",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true
 		},
 		{
 			"id": "77e03599e0c8",
@@ -3603,6 +4170,343 @@ Review Service and the booking events to Notification Service are on the backend
 			"autoResize": true
 		},
 		{
+			"angle": 0,
+			"strokeColor": "#3C7FC0",
+			"backgroundColor": "#438DD5",
+			"fillStyle": "solid",
+			"strokeWidth": 1.5,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"39a4ae7a0852"
+			],
+			"frameId": null,
+			"roundness": {
+				"type": 3
+			},
+			"seed": 900000,
+			"version": 1,
+			"versionNonce": 900001,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "b82486b87423",
+			"type": "rectangle",
+			"x": 1020,
+			"y": 325,
+			"width": 360,
+			"height": 155
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#3C7FC0",
+			"backgroundColor": "#438DD5",
+			"fillStyle": "solid",
+			"strokeWidth": 1.5,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"39a4ae7a0852"
+			],
+			"frameId": null,
+			"roundness": {
+				"type": 3
+			},
+			"seed": 900002,
+			"version": 1,
+			"versionNonce": 900003,
+			"isDeleted": false,
+			"boundElements": [
+				{
+					"type": "arrow",
+					"id": "31704f93aeba"
+				}
+			],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "515e5b15e7ef",
+			"type": "rectangle",
+			"x": 1010,
+			"y": 315,
+			"width": 360,
+			"height": 155
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#ffffff",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"39a4ae7a0852"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900004,
+			"version": 1,
+			"versionNonce": 900005,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "f3114dda",
+			"type": "text",
+			"x": 1113.482,
+			"y": 344,
+			"width": 153.036,
+			"height": 22.5,
+			"text": "Review Service x 2",
+			"originalText": "Review Service x 2",
+			"rawText": "Review Service x 2",
+			"fontSize": 18,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#ffffff",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"39a4ae7a0852"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900006,
+			"version": 1,
+			"versionNonce": 900007,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "1bbb5f63",
+			"type": "text",
+			"x": 1120.632,
+			"y": 369.25,
+			"width": 138.736,
+			"height": 16.25,
+			"text": "[Container: Spring Boot]",
+			"originalText": "[Container: Spring Boot]",
+			"rawText": "[Container: Spring Boot]",
+			"fontSize": 13,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#ffffff",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"39a4ae7a0852"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900008,
+			"version": 1,
+			"versionNonce": 900009,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "7b56e6af",
+			"type": "text",
+			"x": 1028.891,
+			"y": 392.5,
+			"width": 322.218,
+			"height": 32.5,
+			"text": "Stores customer reviews and calculates rating statistics.\nRuns 2 instances registered with Service Discovery.",
+			"originalText": "Stores customer reviews and calculates rating statistics.\nRuns 2 instances registered with Service Discovery.",
+			"rawText": "Stores customer reviews and calculates rating statistics.\nRuns 2 instances registered with Service Discovery.",
+			"fontSize": 13,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#3C7FC0",
+			"backgroundColor": "#438DD5",
+			"fillStyle": "solid",
+			"strokeWidth": 1.5,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"fe7a9959a4e0"
+			],
+			"frameId": null,
+			"roundness": {
+				"type": 3
+			},
+			"seed": 900016,
+			"version": 1,
+			"versionNonce": 900017,
+			"isDeleted": false,
+			"boundElements": [
+				{
+					"type": "arrow",
+					"id": "b2d6797f4dc4"
+				}
+			],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "121a26f21742",
+			"type": "rectangle",
+			"x": 2820,
+			"y": 1610,
+			"width": 330,
+			"height": 155
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#ffffff",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"fe7a9959a4e0"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900018,
+			"version": 1,
+			"versionNonce": 900019,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "eda6adb9",
+			"type": "text",
+			"x": 2907.978,
+			"y": 1639,
+			"width": 154.044,
+			"height": 22.5,
+			"text": "Notification Service",
+			"originalText": "Notification Service",
+			"rawText": "Notification Service",
+			"fontSize": 18,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#ffffff",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"fe7a9959a4e0"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900020,
+			"version": 1,
+			"versionNonce": 900021,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "c7ef296a",
+			"type": "text",
+			"x": 2915.632,
+			"y": 1664.25,
+			"width": 138.736,
+			"height": 16.25,
+			"text": "[Container: Spring Boot]",
+			"originalText": "[Container: Spring Boot]",
+			"rawText": "[Container: Spring Boot]",
+			"fontSize": 13,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true
+		},
+		{
+			"angle": 0,
+			"strokeColor": "#ffffff",
+			"backgroundColor": "transparent",
+			"fillStyle": "solid",
+			"strokeWidth": 1,
+			"strokeStyle": "solid",
+			"roughness": 0,
+			"opacity": 100,
+			"groupIds": [
+				"fe7a9959a4e0"
+			],
+			"frameId": null,
+			"roundness": null,
+			"seed": 900022,
+			"version": 1,
+			"versionNonce": 900023,
+			"isDeleted": false,
+			"boundElements": [],
+			"updated": 1796000000000,
+			"link": null,
+			"locked": false,
+			"id": "7c422d88",
+			"type": "text",
+			"x": 2831.0995,
+			"y": 1687.5,
+			"width": 307.801,
+			"height": 32.5,
+			"text": "Sends emails and real-time in-app notifications, and\nkeeps them in an inbox for customers who are offline.",
+			"originalText": "Sends emails and real-time in-app notifications, and\nkeeps them in an inbox for customers who are offline.",
+			"rawText": "Sends emails and real-time in-app notifications, and\nkeeps them in an inbox for customers who are offline.",
+			"fontSize": 13,
+			"fontFamily": 2,
+			"textAlign": "center",
+			"verticalAlign": "top",
+			"containerId": null,
+			"lineHeight": 1.25,
+			"autoResize": true
+		},
+		{
 			"id": "ee84e0333076",
 			"type": "rectangle",
 			"x": 2450,
@@ -3940,7 +4844,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "deb2b5f234b1",
 			"type": "rectangle",
 			"x": 3200,
-			"y": 1185,
+			"y": 1225,
 			"width": 240,
 			"height": 130,
 			"angle": 0,
@@ -3976,7 +4880,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "12b45380",
 			"type": "text",
 			"x": 3291.488,
-			"y": 1201.25,
+			"y": 1241.25,
 			"width": 57.024,
 			"height": 22.5,
 			"angle": 0,
@@ -4015,7 +4919,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "fa328472",
 			"type": "text",
 			"x": 3267.259,
-			"y": 1226.75,
+			"y": 1266.75,
 			"width": 105.482,
 			"height": 16.25,
 			"angle": 0,
@@ -4054,7 +4958,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "20a0249e",
 			"type": "text",
 			"x": 3230.404,
-			"y": 1250,
+			"y": 1290,
 			"width": 179.192,
 			"height": 48.75,
 			"angle": 0,
@@ -4093,7 +4997,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "2dfa98cc07d4",
 			"type": "ellipse",
 			"x": 1460,
-			"y": 1946,
+			"y": 1986,
 			"width": 560,
 			"height": 24,
 			"angle": 0,
@@ -4122,7 +5026,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "8db6a4c5f0da",
 			"type": "rectangle",
 			"x": 1460,
-			"y": 1832,
+			"y": 1872,
 			"width": 560,
 			"height": 126,
 			"angle": 0,
@@ -4160,7 +5064,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "6a3b08f8efbb",
 			"type": "line",
 			"x": 1460,
-			"y": 1832,
+			"y": 1872,
 			"width": 0,
 			"height": 126,
 			"angle": 0,
@@ -4205,7 +5109,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "f71f47e72e3d",
 			"type": "line",
 			"x": 2020,
-			"y": 1832,
+			"y": 1872,
 			"width": 0,
 			"height": 126,
 			"angle": 0,
@@ -4250,7 +5154,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "67710cf6b612",
 			"type": "ellipse",
 			"x": 1460,
-			"y": 1820,
+			"y": 1860,
 			"width": 560,
 			"height": 24,
 			"angle": 0,
@@ -4279,7 +5183,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "207e9470",
 			"type": "text",
 			"x": 1675.974,
-			"y": 1862.5,
+			"y": 1902.5,
 			"width": 128.052,
 			"height": 22.5,
 			"angle": 0,
@@ -4318,7 +5222,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "7b130fcc",
 			"type": "text",
 			"x": 1639.562,
-			"y": 1888,
+			"y": 1928,
 			"width": 200.876,
 			"height": 16.25,
 			"angle": 0,
@@ -4357,7 +5261,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "3a8e0ff1",
 			"type": "text",
 			"x": 1538.052,
-			"y": 1911.25,
+			"y": 1951.25,
 			"width": 403.897,
 			"height": 16.25,
 			"angle": 0,
@@ -5376,6 +6280,10 @@ Review Service and the booking events to Notification Service are on the backend
 				{
 					"type": "arrow",
 					"id": "0f7c9f172e77"
+				},
+				{
+					"type": "arrow",
+					"id": "31704f93aeba"
 				}
 			],
 			"updated": 1796000000000,
@@ -6763,7 +7671,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "8a59130d4c75",
 			"type": "rectangle",
 			"x": 2410,
-			"y": 1215,
+			"y": 1255,
 			"width": 310,
 			"height": 125,
 			"angle": 0,
@@ -6803,7 +7711,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "ddd8dfda",
 			"type": "text",
 			"x": 2510.982,
-			"y": 1236.875,
+			"y": 1276.875,
 			"width": 108.036,
 			"height": 22.5,
 			"angle": 0,
@@ -6842,7 +7750,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "13e29024",
 			"type": "text",
 			"x": 2473.594,
-			"y": 1262.375,
+			"y": 1302.375,
 			"width": 182.813,
 			"height": 16.25,
 			"angle": 0,
@@ -6881,7 +7789,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "49bc3daf",
 			"type": "text",
 			"x": 2445.049,
-			"y": 1285.625,
+			"y": 1325.625,
 			"width": 239.902,
 			"height": 32.5,
 			"angle": 0,
@@ -6920,7 +7828,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "692ed882bc0a",
 			"type": "rectangle",
 			"x": 1260,
-			"y": 1230,
+			"y": 1270,
 			"width": 470,
 			"height": 125,
 			"angle": 0,
@@ -6976,7 +7884,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "48010246",
 			"type": "text",
 			"x": 1429.975,
-			"y": 1251.875,
+			"y": 1291.875,
 			"width": 130.05,
 			"height": 22.5,
 			"angle": 0,
@@ -7015,7 +7923,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "fa855f5b",
 			"type": "text",
 			"x": 1420.211,
-			"y": 1277.375,
+			"y": 1317.375,
 			"width": 149.578,
 			"height": 16.25,
 			"angle": 0,
@@ -7054,7 +7962,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "1934aef7",
 			"type": "text",
 			"x": 1276.431,
-			"y": 1300.625,
+			"y": 1340.625,
 			"width": 437.138,
 			"height": 32.5,
 			"angle": 0,
@@ -7093,7 +8001,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "086177c3424e",
 			"type": "rectangle",
 			"x": 1900,
-			"y": 1230,
+			"y": 1270,
 			"width": 310,
 			"height": 125,
 			"angle": 0,
@@ -7161,7 +8069,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "9f68a742",
 			"type": "text",
 			"x": 1998.966,
-			"y": 1243.75,
+			"y": 1283.75,
 			"width": 112.068,
 			"height": 22.5,
 			"angle": 0,
@@ -7200,7 +8108,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "088231d5",
 			"type": "text",
 			"x": 1980.211,
-			"y": 1269.25,
+			"y": 1309.25,
 			"width": 149.578,
 			"height": 16.25,
 			"angle": 0,
@@ -7239,7 +8147,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "065374ff",
 			"type": "text",
 			"x": 1912.293,
-			"y": 1292.5,
+			"y": 1332.5,
 			"width": 285.415,
 			"height": 48.75,
 			"angle": 0,
@@ -7278,7 +8186,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "11eb50067af3",
 			"type": "rectangle",
 			"x": 1330,
-			"y": 1430,
+			"y": 1470,
 			"width": 310,
 			"height": 125,
 			"angle": 0,
@@ -7322,7 +8230,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "184a1220",
 			"type": "text",
 			"x": 1416.483,
-			"y": 1451.875,
+			"y": 1491.875,
 			"width": 137.034,
 			"height": 22.5,
 			"angle": 0,
@@ -7361,7 +8269,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "4dad260f",
 			"type": "text",
 			"x": 1396.126,
-			"y": 1477.375,
+			"y": 1517.375,
 			"width": 177.749,
 			"height": 16.25,
 			"angle": 0,
@@ -7400,7 +8308,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "cec67a29",
 			"type": "text",
 			"x": 1356.742,
-			"y": 1500.625,
+			"y": 1540.625,
 			"width": 256.516,
 			"height": 32.5,
 			"angle": 0,
@@ -7439,7 +8347,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "dfb9a92d3ede",
 			"type": "rectangle",
 			"x": 1900,
-			"y": 1430,
+			"y": 1470,
 			"width": 310,
 			"height": 125,
 			"angle": 0,
@@ -7483,7 +8391,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "ee2d5fa5",
 			"type": "text",
 			"x": 1980.471,
-			"y": 1460,
+			"y": 1500,
 			"width": 149.058,
 			"height": 22.5,
 			"angle": 0,
@@ -7522,7 +8430,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "983698a9",
 			"type": "text",
 			"x": 1966.126,
-			"y": 1485.5,
+			"y": 1525.5,
 			"width": 177.749,
 			"height": 16.25,
 			"angle": 0,
@@ -7561,7 +8469,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "fd5630da",
 			"type": "text",
 			"x": 1919.157,
-			"y": 1508.75,
+			"y": 1548.75,
 			"width": 271.687,
 			"height": 16.25,
 			"angle": 0,
@@ -7600,7 +8508,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "0d1a9690a840",
 			"type": "rectangle",
 			"x": 2410,
-			"y": 1430,
+			"y": 1470,
 			"width": 310,
 			"height": 125,
 			"angle": 0,
@@ -7634,6 +8542,10 @@ Review Service and the booking events to Notification Service are on the backend
 				{
 					"type": "arrow",
 					"id": "9f302e2df6d6"
+				},
+				{
+					"type": "arrow",
+					"id": "b2d6797f4dc4"
 				}
 			],
 			"updated": 1796000000000,
@@ -7644,7 +8556,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "6170cf0a",
 			"type": "text",
 			"x": 2510.478,
-			"y": 1443.75,
+			"y": 1483.75,
 			"width": 109.044,
 			"height": 22.5,
 			"angle": 0,
@@ -7683,7 +8595,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "113bd9fb",
 			"type": "text",
 			"x": 2486.961,
-			"y": 1469.25,
+			"y": 1509.25,
 			"width": 156.078,
 			"height": 16.25,
 			"angle": 0,
@@ -7722,7 +8634,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "85442d7b",
 			"type": "text",
 			"x": 2425.913,
-			"y": 1492.5,
+			"y": 1532.5,
 			"width": 278.174,
 			"height": 48.75,
 			"angle": 0,
@@ -7761,7 +8673,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "aabc3486e138",
 			"type": "rectangle",
 			"x": 600,
-			"y": 1430,
+			"y": 1470,
 			"width": 310,
 			"height": 125,
 			"angle": 0,
@@ -7797,7 +8709,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "eec4d582",
 			"type": "text",
 			"x": 704.987,
-			"y": 1460,
+			"y": 1500,
 			"width": 100.026,
 			"height": 22.5,
 			"angle": 0,
@@ -7836,7 +8748,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "6c68dd5f",
 			"type": "text",
 			"x": 680.211,
-			"y": 1485.5,
+			"y": 1525.5,
 			"width": 149.578,
 			"height": 16.25,
 			"angle": 0,
@@ -7875,7 +8787,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "db2467bb",
 			"type": "text",
 			"x": 628.555,
-			"y": 1508.75,
+			"y": 1548.75,
 			"width": 252.889,
 			"height": 16.25,
 			"angle": 0,
@@ -7979,35 +8891,6 @@ Review Service and the booking events to Notification Service are on the backend
 			"autoResize": true
 		},
 		{
-			"id": "4f81a9fb3fb3",
-			"type": "rectangle",
-			"x": 386.306,
-			"y": 584.5,
-			"width": 137.388,
-			"height": 21,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"13cb0a37d4d2"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100143,
-			"version": 1,
-			"versionNonce": 701008,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
-		},
-		{
 			"id": "01c2b172",
 			"type": "text",
 			"x": 389.306,
@@ -8022,9 +8905,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"13cb0a37d4d2"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100142,
@@ -8041,39 +8922,10 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "73ea41f3bc23",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "1eecfdc28206",
-			"type": "rectangle",
-			"x": 921.298,
-			"y": 577,
-			"width": 127.404,
-			"height": 36,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"e33b3fb3a1b0"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100146,
-			"version": 1,
-			"versionNonce": 701029,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "c9384314",
@@ -8090,9 +8942,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"e33b3fb3a1b0"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100145,
@@ -8109,39 +8959,10 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "573921e1bb72",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "a8d4aecd9c62",
-			"type": "rectangle",
-			"x": 879.962,
-			"y": 682,
-			"width": 170.076,
-			"height": 36,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"10628e74df91"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100149,
-			"version": 1,
-			"versionNonce": 701050,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "afdec54d",
@@ -8158,9 +8979,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"10628e74df91"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100148,
@@ -8177,44 +8996,15 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "5f5762cfcd7c",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
 		{
-			"id": "283e458445b4",
-			"type": "rectangle",
-			"x": 1297,
-			"y": 667,
-			"width": 118.728,
-			"height": 66,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"2fcedb003410"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100152,
-			"version": 1,
-			"versionNonce": 701071,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
-		},
-		{
 			"id": "22354ea4",
 			"type": "text",
-			"x": 1300,
+			"x": 1233.636,
 			"y": 670,
 			"width": 112.728,
 			"height": 60,
@@ -8226,9 +9016,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"2fcedb003410"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100151,
@@ -8244,40 +9032,11 @@ Review Service and the booking events to Notification Service are on the backend
 			"rawText": "Routes GET /orders,\n/orders/{orderId},\nPOST /orders/\n{orderId}/cancellation",
 			"fontSize": 12,
 			"fontFamily": 2,
-			"textAlign": "left",
-			"verticalAlign": "top",
-			"containerId": null,
+			"textAlign": "center",
+			"verticalAlign": "middle",
+			"containerId": "6e45fdbe7a0c",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "ef02b8c4580c",
-			"type": "rectangle",
-			"x": 705.65,
-			"y": 911.5,
-			"width": 98.7,
-			"height": 21,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"ac61135b1d83"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100155,
-			"version": 1,
-			"versionNonce": 701092,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "ec8108fe",
@@ -8294,9 +9053,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"ac61135b1d83"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100154,
@@ -8313,39 +9070,10 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "68bd2e5b8718",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "68e06b25ae14",
-			"type": "rectangle",
-			"x": 940.65,
-			"y": 911.5,
-			"width": 98.7,
-			"height": 21,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"a82816991149"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100158,
-			"version": 1,
-			"versionNonce": 701113,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "99e0e054",
@@ -8362,9 +9090,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"a82816991149"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100157,
@@ -8381,45 +9107,16 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "50012668768e",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "9983a812ef36",
-			"type": "rectangle",
-			"x": 720.992,
-			"y": 1189.5,
-			"width": 68.01599999999999,
-			"height": 21,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"a45626703688"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100161,
-			"version": 1,
-			"versionNonce": 701134,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "777fd321",
 			"type": "text",
 			"x": 723.992,
-			"y": 1192.5,
+			"y": 1232.5,
 			"width": 62.016,
 			"height": 15,
 			"angle": 0,
@@ -8430,9 +9127,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"a45626703688"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100160,
@@ -8449,45 +9144,16 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "72714a7e7049",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "e14548aa01d6",
-			"type": "rectangle",
-			"x": 1275.998,
-			"y": 1174.5,
-			"width": 68.00399999999999,
-			"height": 21,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"ebb9f1725173"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100164,
-			"version": 1,
-			"versionNonce": 701155,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "2449230d",
 			"type": "text",
 			"x": 1278.998,
-			"y": 1177.5,
+			"y": 1217.5,
 			"width": 62.004,
 			"height": 15,
 			"angle": 0,
@@ -8498,9 +9164,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"ebb9f1725173"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100163,
@@ -8517,45 +9181,16 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "0e13ab0e69c5",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "b04716ecc4c1",
-			"type": "rectangle",
-			"x": 1530.998,
-			"y": 1174.5,
-			"width": 68.00399999999999,
-			"height": 21,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"293f67c2c018"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100167,
-			"version": 1,
-			"versionNonce": 701176,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "4c734b9f",
 			"type": "text",
 			"x": 1533.998,
-			"y": 1177.5,
+			"y": 1217.5,
 			"width": 62.004,
 			"height": 15,
 			"angle": 0,
@@ -8566,9 +9201,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"293f67c2c018"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100166,
@@ -8585,45 +9218,16 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "ef29981bab2d",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "88b394c12377",
-			"type": "rectangle",
-			"x": 1675.992,
-			"y": 1174.5,
-			"width": 68.01599999999999,
-			"height": 21,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"6b33d88d7da7"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100170,
-			"version": 1,
-			"versionNonce": 701197,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "5cd85f30",
 			"type": "text",
 			"x": 1678.992,
-			"y": 1177.5,
+			"y": 1217.5,
 			"width": 62.016,
 			"height": 15,
 			"angle": 0,
@@ -8634,9 +9238,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"6b33d88d7da7"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100169,
@@ -8653,8 +9255,8 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "e35dd9f79809",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
@@ -8863,35 +9465,6 @@ Review Service and the booking events to Notification Service are on the backend
 			"autoResize": true
 		},
 		{
-			"id": "4da5359a5e1a",
-			"type": "rectangle",
-			"x": 1553.982,
-			"y": 689.5,
-			"width": 102.036,
-			"height": 21,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"d9721d84b95d"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100182,
-			"version": 1,
-			"versionNonce": 701281,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
-		},
-		{
 			"id": "4dbb0c4d",
 			"type": "text",
 			"x": 1556.982,
@@ -8906,9 +9479,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"d9721d84b95d"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100181,
@@ -8925,39 +9496,10 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "f76d55153829",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "f4e20f08f607",
-			"type": "rectangle",
-			"x": 2258.982,
-			"y": 584.5,
-			"width": 102.036,
-			"height": 21,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"d071e1db7a8d"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100185,
-			"version": 1,
-			"versionNonce": 701302,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "aa49a047",
@@ -8974,9 +9516,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"d071e1db7a8d"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100184,
@@ -8993,45 +9533,16 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "8ada24cb2cec",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "568cc93b432f",
-			"type": "rectangle",
-			"x": 1767.314,
-			"y": 1274.5,
-			"width": 81.372,
-			"height": 51,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"41ffe527526c"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100188,
-			"version": 1,
-			"versionNonce": 701323,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "8da0f43a",
 			"type": "text",
 			"x": 1770.314,
-			"y": 1277.5,
+			"y": 1317.5,
 			"width": 75.372,
 			"height": 45,
 			"angle": 0,
@@ -9042,9 +9553,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"41ffe527526c"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100187,
@@ -9061,45 +9570,16 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "eded5f2d6da8",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "a77077db82ff",
-			"type": "rectangle",
-			"x": 1415.98,
-			"y": 1381.5,
-			"width": 68.03999999999999,
-			"height": 21,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"eafdd485729f"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100191,
-			"version": 1,
-			"versionNonce": 701344,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "b42428ab",
 			"type": "text",
 			"x": 1418.98,
-			"y": 1384.5,
+			"y": 1424.5,
 			"width": 62.04,
 			"height": 15,
 			"angle": 0,
@@ -9110,9 +9590,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"eafdd485729f"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100190,
@@ -9129,45 +9607,16 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "11d643634cbe",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "8e57566b1d61",
-			"type": "rectangle",
-			"x": 1705.98,
-			"y": 1481.5,
-			"width": 68.03999999999999,
-			"height": 21,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"a63b3c765f98"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100194,
-			"version": 1,
-			"versionNonce": 701365,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "b27b18f3",
 			"type": "text",
 			"x": 1708.98,
-			"y": 1484.5,
+			"y": 1524.5,
 			"width": 62.04,
 			"height": 15,
 			"angle": 0,
@@ -9178,9 +9627,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"a63b3c765f98"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100193,
@@ -9197,8 +9644,8 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "a1cd984bf181",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
@@ -9206,7 +9653,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "da9d4301fbc2",
 			"type": "rectangle",
 			"x": 1977.63,
-			"y": 1374,
+			"y": 1414,
 			"width": 154.74,
 			"height": 36,
 			"angle": 0,
@@ -9235,7 +9682,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "bc912b2c",
 			"type": "text",
 			"x": 1980.63,
-			"y": 1377,
+			"y": 1417,
 			"width": 148.74,
 			"height": 30,
 			"angle": 0,
@@ -9271,35 +9718,6 @@ Review Service and the booking events to Notification Service are on the backend
 			"autoResize": true
 		},
 		{
-			"id": "87ba8cb88e1e",
-			"type": "rectangle",
-			"x": 2275.982,
-			"y": 812,
-			"width": 108.036,
-			"height": 36,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"b0dda8cbd123"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100200,
-			"version": 1,
-			"versionNonce": 701407,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
-		},
-		{
 			"id": "00a674f6",
 			"type": "text",
 			"x": 2278.982,
@@ -9314,9 +9732,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"b0dda8cbd123"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100199,
@@ -9333,8 +9749,8 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "59121290e431",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
@@ -9407,39 +9823,10 @@ Review Service and the booking events to Notification Service are on the backend
 			"autoResize": true
 		},
 		{
-			"id": "878a48625924",
-			"type": "rectangle",
-			"x": 2247.636,
-			"y": 1302,
-			"width": 124.728,
-			"height": 36,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"e6e2922e4c06"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100206,
-			"version": 1,
-			"versionNonce": 701449,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
-		},
-		{
 			"id": "78be7cd4",
 			"type": "text",
 			"x": 2250.636,
-			"y": 1305,
+			"y": 1345,
 			"width": 118.728,
 			"height": 30,
 			"angle": 0,
@@ -9450,9 +9837,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"e6e2922e4c06"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100205,
@@ -9469,45 +9854,16 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "6126dbed0a19",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "09be22bd9d86",
-			"type": "rectangle",
-			"x": 2267.64,
-			"y": 1474,
-			"width": 84.72,
-			"height": 36,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"abe1670d904a"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100209,
-			"version": 1,
-			"versionNonce": 701470,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "c9eba1b2",
 			"type": "text",
 			"x": 2270.64,
-			"y": 1477,
+			"y": 1517,
 			"width": 78.72,
 			"height": 30,
 			"angle": 0,
@@ -9518,9 +9874,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"abe1670d904a"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100208,
@@ -9537,45 +9891,16 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "92be3eb35b32",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "0ae5567a6991",
-			"type": "rectangle",
-			"x": 997.978,
-			"y": 1481.5,
-			"width": 154.044,
-			"height": 21,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"5b85e9fb7295"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100212,
-			"version": 1,
-			"versionNonce": 701491,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "fcf66144",
 			"type": "text",
 			"x": 1000.978,
-			"y": 1484.5,
+			"y": 1524.5,
 			"width": 148.044,
 			"height": 15,
 			"angle": 0,
@@ -9586,9 +9911,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"5b85e9fb7295"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100211,
@@ -9605,8 +9928,8 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "9d605573b9b3",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
@@ -9614,7 +9937,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "f5f2193a7a0a",
 			"type": "rectangle",
 			"x": 1447.638,
-			"y": 1614.5,
+			"y": 1654.5,
 			"width": 164.724,
 			"height": 51,
 			"angle": 0,
@@ -9643,7 +9966,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "1ff6ee70",
 			"type": "text",
 			"x": 1450.638,
-			"y": 1617.5,
+			"y": 1657.5,
 			"width": 158.724,
 			"height": 45,
 			"angle": 0,
@@ -9679,39 +10002,10 @@ Review Service and the booking events to Notification Service are on the backend
 			"autoResize": true
 		},
 		{
-			"id": "47736c0d4f89",
-			"type": "rectangle",
-			"x": 1929.978,
-			"y": 1622,
-			"width": 100.044,
-			"height": 36,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"acad88d7e84e"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100218,
-			"version": 1,
-			"versionNonce": 701533,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
-		},
-		{
 			"id": "27bd81ac",
 			"type": "text",
 			"x": 1932.978,
-			"y": 1625,
+			"y": 1665,
 			"width": 94.044,
 			"height": 30,
 			"angle": 0,
@@ -9722,9 +10016,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"acad88d7e84e"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100217,
@@ -9741,45 +10033,16 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "33d4dc491924",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "fa3b2599dceb",
-			"type": "rectangle",
-			"x": 2883.65,
-			"y": 1239.5,
-			"width": 152.7,
-			"height": 51,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"d42b55b5193f"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100221,
-			"version": 1,
-			"versionNonce": 701554,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "fb7b8241",
 			"type": "text",
 			"x": 2886.65,
-			"y": 1242.5,
+			"y": 1282.5,
 			"width": 146.7,
 			"height": 45,
 			"angle": 0,
@@ -9790,9 +10053,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"d42b55b5193f"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100220,
@@ -9809,39 +10070,10 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "4eea23c72e7d",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "fe4e5ab08522",
-			"type": "rectangle",
-			"x": 2822.3,
-			"y": 552,
-			"width": 155.4,
-			"height": 96,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"72ea9e0c3eb9"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100224,
-			"version": 1,
-			"versionNonce": 701575,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "059e1f4b",
@@ -9858,9 +10090,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"72ea9e0c3eb9"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100223,
@@ -9877,39 +10107,10 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "953493d97886",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "078f30f09abe",
-			"type": "rectangle",
-			"x": 2838.602,
-			"y": 822,
-			"width": 242.796,
-			"height": 36,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"ddee33a762e1"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100227,
-			"version": 1,
-			"versionNonce": 701596,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "ecb4f931",
@@ -9926,9 +10127,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"ddee33a762e1"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100226,
@@ -9945,39 +10144,10 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "ed9eb9767e83",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "b0e34b3bbf5c",
-			"type": "rectangle",
-			"x": 2833.934,
-			"y": 872,
-			"width": 252.132,
-			"height": 36,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"f3cb0e63a72c"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100230,
-			"version": 1,
-			"versionNonce": 701617,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "640f7d75",
@@ -9994,9 +10164,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"f3cb0e63a72c"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100229,
@@ -10013,39 +10181,10 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "f00e94806ef9",
 			"lineHeight": 1.25,
 			"autoResize": true
-		},
-		{
-			"id": "3351cba2c459",
-			"type": "rectangle",
-			"x": 2883.296,
-			"y": 1011.5,
-			"width": 153.408,
-			"height": 51,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"d9b301e03ef6"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100233,
-			"version": 1,
-			"versionNonce": 701638,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
 		},
 		{
 			"id": "7c42ced2",
@@ -10062,9 +10201,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"d9b301e03ef6"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100232,
@@ -10081,8 +10218,8 @@ Review Service and the booking events to Notification Service are on the backend
 			"fontSize": 12,
 			"fontFamily": 2,
 			"textAlign": "center",
-			"verticalAlign": "top",
-			"containerId": null,
+			"verticalAlign": "middle",
+			"containerId": "f37d3ac450cc",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
@@ -10090,7 +10227,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "5adc088d5c7a",
 			"type": "rectangle",
 			"x": 2915.24,
-			"y": 1452,
+			"y": 1492,
 			"width": 389.52,
 			"height": 36,
 			"angle": 0,
@@ -10119,7 +10256,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"id": "8ab51468",
 			"type": "text",
 			"x": 2918.24,
-			"y": 1455,
+			"y": 1495,
 			"width": 383.52,
 			"height": 30,
 			"angle": 0,
@@ -10223,38 +10360,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"autoResize": true
 		},
 		{
-			"id": "93795a18a9b2",
-			"type": "rectangle",
-			"x": 2838.92,
-			"y": 394.5,
-			"width": 154.08,
-			"height": 51,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"8d2f0edfbf9e"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100242,
-			"version": 1,
-			"versionNonce": 701701,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
-		},
-		{
 			"id": "fc46aadd",
 			"type": "text",
-			"x": 2841.92,
+			"x": 2925.96,
 			"y": 397.5,
 			"width": 148.08,
 			"height": 45,
@@ -10266,9 +10374,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"8d2f0edfbf9e"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100241,
@@ -10284,9 +10390,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"rawText": "Requests partner quotes\n[Kafka over SASL,\npms.booking.quote.request]",
 			"fontSize": 12,
 			"fontFamily": 2,
-			"textAlign": "right",
-			"verticalAlign": "top",
-			"containerId": null,
+			"textAlign": "center",
+			"verticalAlign": "middle",
+			"containerId": "f74e14f5184e",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
@@ -10359,38 +10465,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"autoResize": true
 		},
 		{
-			"id": "71fd7a72c8c2",
-			"type": "rectangle",
-			"x": 3757,
-			"y": 779.5,
-			"width": 158.736,
-			"height": 81,
-			"angle": 0,
-			"strokeColor": "transparent",
-			"backgroundColor": "#ffffff",
-			"fillStyle": "solid",
-			"strokeWidth": 1,
-			"strokeStyle": "solid",
-			"roughness": 0,
-			"opacity": 100,
-			"groupIds": [
-				"d6ab2c0c112a"
-			],
-			"frameId": null,
-			"roundness": null,
-			"seed": 100248,
-			"version": 1,
-			"versionNonce": 701743,
-			"isDeleted": false,
-			"boundElements": [],
-			"updated": 1796000000000,
-			"link": null,
-			"locked": false
-		},
-		{
 			"id": "c01143bc",
 			"type": "text",
-			"x": 3760,
+			"x": 3673.632,
 			"y": 782.5,
 			"width": 152.736,
 			"height": 75,
@@ -10402,9 +10479,7 @@ Review Service and the booking events to Notification Service are on the backend
 			"strokeStyle": "solid",
 			"roughness": 0,
 			"opacity": 100,
-			"groupIds": [
-				"d6ab2c0c112a"
-			],
+			"groupIds": [],
 			"frameId": null,
 			"roundness": null,
 			"seed": 100247,
@@ -10420,9 +10495,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"rawText": "Requests partner bookings\nand cancellations\n[Kafka over SASL,\npms.booking.create.request,\npms.booking.cancel.request]",
 			"fontSize": 12,
 			"fontFamily": 2,
-			"textAlign": "left",
-			"verticalAlign": "top",
-			"containerId": null,
+			"textAlign": "center",
+			"verticalAlign": "middle",
+			"containerId": "9f302e2df6d6",
 			"lineHeight": 1.25,
 			"autoResize": true
 		},
@@ -11479,8 +11554,8 @@ Review Service and the booking events to Notification Service are on the backend
 			"type": "text",
 			"x": 40,
 			"y": 2375.25,
-			"width": 1289.655,
-			"height": 37.5,
+			"width": 1203.78,
+			"height": 18.75,
 			"angle": 0,
 			"strokeColor": "#1a1a1a",
 			"backgroundColor": "transparent",
@@ -11500,9 +11575,9 @@ Review Service and the booking events to Notification Service are on the backend
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
-			"text": "Scope (ARCH-D02): paths to the API Gateway, the Provider Portal, the PMS, PayPal, the stores Order Service uses, and cp.membership.changed from Premium Service. The review events from\nReview Service and the booking events to Notification Service are on the backend container diagram (T27).",
-			"originalText": "Scope (ARCH-D02): paths to the API Gateway, the Provider Portal, the PMS, PayPal, the stores Order Service uses, and cp.membership.changed from Premium Service. The review events from\nReview Service and the booking events to Notification Service are on the backend container diagram (T27).",
-			"rawText": "Scope (ARCH-D02): paths to the API Gateway, the Provider Portal, the PMS, PayPal, the stores Order Service uses, and cp.membership.changed from Premium Service. The review events from\nReview Service and the booking events to Notification Service are on the backend container diagram (T27).",
+			"text": "Scope: every container and system that talks to Order Service directly on the backend container diagram (T27). Service Discovery is not drawn; every service registers with it on T27.",
+			"originalText": "Scope: every container and system that talks to Order Service directly on the backend container diagram (T27). Service Discovery is not drawn; every service registers with it on T27.",
+			"rawText": "Scope: every container and system that talks to Order Service directly on the backend container diagram (T27). Service Discovery is not drawn; every service registers with it on T27.",
 			"fontSize": 15,
 			"fontFamily": 2,
 			"textAlign": "left",

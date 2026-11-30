@@ -27,12 +27,12 @@ status: in-review
 
 ![Squad 9: squad data model, Customer Portal and Provider Portal](images/squad-erd.excalidraw.svg)
 
-*Source: `images/squad-erd.excalidraw.md` (plain JSON), 1,838 elements on a canvas of about 12,640 × 7,870. The image is too wide for a report page, so the report shows it scaled to the page width and links to the full-size SVG in the submission folder (T05 DoD; done with #33 (T32)).*
+*Source: `images/squad-erd.excalidraw.md` (plain JSON), 1,898 elements on a canvas of about 12,640 × 8,840. The image is too wide for a report page, so the report shows it scaled to the page width and links to the full-size SVG in the submission folder (T05 DoD; done with #33 (T32)).*
 
 | Part | Taken from | Version |
 |---|---|---|
 | Customer Portal | `images/cp-erd-all-services.excalidraw.md` (T36), which holds the six CP service ERDs (K55) | CP `main` at `8eda0d3`, 29/11 |
-| Provider Portal | `d04-service-data-model/01-provider-portal-erd-all-services-v02.excalidraw.md` in the PP vault, plain JSON. This is the file CP called "ERD v03" on #6: PP drew the changes into v0.2.1 and kept the `-v02` file name (PP #102, #103) | PP `main` at `d21b58e` (merge of PP #103, 29/11 13:19; file commit `c30413d`) |
+| Provider Portal | `d04-service-data-model/01-provider-portal-erd-all-services-v02.excalidraw.md` in the PP vault, plain JSON. This is the file CP called "ERD v03" on #6: PP drew the changes into v0.2.1 and kept the `-v02` file name (PP #102, #103) | PP `main` at `bb86693`, 30/11. The file last changed in `343ba6d` (PP #107, D18-7 to D18-12). The first copy (29/11) was taken at `d21b58e` (PP #103); section 2 lists what changed since |
 
 Header row, left to right: one legend for both teams, one copy of `outbox_message` and `processed_message`, and the cross-team box (references, PMS columns, copied data). Below it, the Customer Portal frame on the left and the Provider Portal frame on the right.
 
@@ -52,12 +52,22 @@ The service elements are copied, not redrawn: each keeps its id, text, style and
 
 Every text id is 8 characters long (conventions B6), which closes open point 5 of T36.
 
+**PP part copied again on 30/11.** PP changed its all-services file after the first copy (`d21b58e`). The PP part was copied again from PP `main` at `bb86693` by the same script, and the CP part was left as it was: CP's all-services file has not changed on `main` since `8eda0d3`. Compared with the first copy, only these PP elements differ:
+
+| PP change | Service | PP source |
+|---|---|---|
+| New tables `listing_replica`, `branch_replica`, `provider_replica`, with a `branch` stub of the Catalogue Service and their lines | PMS Integration | `343ba6d` (PP #107, D18-7 to D18-12) |
+| `booking_quote`: new column `source ENUM(CUSTOMER_PORTAL, PMS_PARTNER)`; `membership_tier` becomes `NULL` | Booking | `343ba6d` (PP #107) |
+| `pms_forwarded_booking`: `publication_id`, `guest_snapshot`, `check_in`, `check_out`, `quantity`, `adults`, `children`, `total_amount`, `currency` become `NULL` | PMS Integration | `9a8cbd7` (PP #100, D18) |
+
+The PMS Integration Service grew downwards, so both frames now end 968 units lower. The subtitle names the new PP version. Each of PP's seven per-service ERDs on `bb86693` has the same tables as the all-services file. None of these changes touches a cross-team key, so sections 4 to 8 stay the same.
+
 ## 3. Subsystems and owners
 
 | Team | Services in the frame | Owners, tasks | Detailed notes |
 |---|---|---|---|
 | Team 18, Customer Portal | order-, review-, premium-, notification-, search- and identity-service | Dat (T02), Ngoc (T34), Bach (T09), Lam (T25), Quan (T15); overall model Ngoc (T36) | [[technical-documents/sdd/15-cp-data-model\|T36]] and the six service notes |
-| Team 17, Provider Portal | Account, Catalogue, Search, Booking (Primary Resource: `reservation`), Rating, Event Notification, PMS Integration | Bach Luong Chi, owner of the drawings and of S2-04 (PP #103) | PP vault: `d04-service-data-model/erd-per-service/` field guides 01 to 08 |
+| Team 17, Provider Portal | Account, Catalogue, Search, Booking (Primary Resource: `reservation`), Rating, Event Notification, PMS Integration | Bach Luong Chi, owner of the drawings and of S2-04 (PP #103); Tran Dinh Hai drew the D18 changes to PMS Integration and Booking (PP #100, #107) | PP vault: `d04-service-data-model/erd-per-service/` field guides 01 to 08 |
 
 Each service keeps its own boundary, colour and database (BE-U03, conventions B7). No table is shared between the teams: the common tables are drawn once because their columns are the same, and every database still owns its own copy.
 
@@ -149,6 +159,8 @@ T05 DoD: "trace booking, review and event favorite across both subsystems with n
 
 Result: 20 of 21 rows pass. In E6 the identifier is present on both sides, but PP's model has no state for a favorite withdrawn before publication. No identifier is missing, and every identifier has the snake_case form of its contract name and the same type on both sides.
 
+Checked again against PP `main` at `bb86693` (30/11): the PP changes listed in section 2 do not touch any column in these rows. `booking_quote.quote_id` and `room_id`, `pms_forwarded_booking.pms_booking_id` and `partner_squad_code`, and the whole Event Notification Service are the same as before, so the results do not change.
+
 ## 8. Column names that differ from the contract
 
 The conventions require contract names for keys (section 6: "PK: `<entity>_id`, keep the contract field name"; FK and RF use the name of the PK). They do not require them for other columns. These non-key columns of the traced flows have a different name from their contract field. The meaning is the same, so they are listed for the owners and are not failures.
@@ -166,13 +178,13 @@ The conventions require contract names for keys (section 6: "PK: `<entity>_id`, 
 
 | Check | Result |
 |---|---|
-| Element-by-element comparison with both sources | CP: 753 of 777 elements copied (24 removed: title, subtitle, common tables). PP: 1,075 of 1,106 copied (31 removed: title, subtitle, legend). Every copied element is identical apart from the move, except the changes in section 2 |
+| Element-by-element comparison with both sources | CP: 753 of 777 elements copied (24 removed: title, subtitle, common tables). PP (`bb86693`): 1,135 of 1,166 copied (31 removed: title, subtitle, legend). Each team's part is moved by one offset only. Every copied element is identical apart from the move, except the changes in section 2 |
 | Plain JSON | `grep -c compressed-json` returns 0 |
 | Text ids | All 8 characters long (B6) |
 | No id or group clash between the two files | None |
 | Cross-team stub text fits in its stub header | Checked for all 10 stubs |
 | SVG | Exported with Excalidraw's own `exportScene`, the exporter behind Obsidian's auto-export. Run on `cp-erd-all-services`, it gives the same bytes as the SVG committed for T36 in `cdfc1b2`, so the output matches an Obsidian export. Opening and saving the file in Obsidian with `excalidraw-autoexport: svg` writes the same image again |
-| Lines and tables | A script tests every line segment against the 91 table boxes, including the three that grew by one row: no line crosses a table. No line was added or moved, so every `RF` still ends at its stub and no solid line crosses a boundary (conventions section 10) |
+| Lines and tables | A script tests every line segment against the 94 table boxes (91 before the PP update of 30/11, plus PP's three new replica tables), including the three that grew by one row: no line crosses a table. T05 adds and moves no line, so every `RF` still ends at its stub and no solid line crosses a boundary (conventions section 10) |
 
 ## 10. Design decisions and trade-offs
 
@@ -187,7 +199,7 @@ The conventions require contract names for keys (section 6: "PK: `<entity>_id`, 
 | # | Point | Owner |
 |---|---|---|
 | 1 | E6: how PP's Event Notification records a favorite withdrawn before publication (contract: `REMOVED` cancels the scheduled publication). Either a status value or "row deleted" in field guide 08 | Bach Luong Chi (PP) |
-| 2 | PP's PQ-46, PQ-54 and PQ-62 are not drawn (PP #103). When PP approves them and updates its all-services file, T05 copies the PP part again | Bach Luong Chi, Dat |
+| 2 | PP's PQ-46, PQ-54 and PQ-62 are not drawn (PP #103) and are still open on PP `main` at `bb86693`. When PP approves them and updates its all-services file, T05 copies the PP part again, as it did on 30/11 for D18 | Bach Luong Chi, Dat |
 | 3 | PMS items of section 6 stay proposed until Squad 10 answers the PMS contract (T66) | Dat (T66) |
 | 4 | Non-key name differences of section 8: owners decide whether to rename. No change is needed for the trace test | PP owners, Ngoc (T34) |
 | 5 | The same file goes into both team folders of the submission (#33 (T32)) | Dat |

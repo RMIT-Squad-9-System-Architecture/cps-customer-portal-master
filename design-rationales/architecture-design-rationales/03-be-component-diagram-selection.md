@@ -119,7 +119,7 @@ Theo cách đọc lỏng còn nhiều cặp khác dùng được, ví dụ revie
 
 | Cái giá | Cách giảm |
 |---|---|
-| Hai diagram có nhiều component, dễ rối | ARCH-D02 chỉ bắt "relevant paths and receiving elements": chỉ vẽ đường liên quan tới PP, PayPal và event giữa hai service. Kafka theo quy ước của thầy: không vẽ hộp broker, mũi tên ghi tên topic |
+| Hai diagram có nhiều component, dễ rối | Hàng xóm là hộp trừu tượng, không có bên trong (ARCH-D04), và chỉ vẽ hàng xóm nối trực tiếp với service trên T27, không vẽ Service Discovery. Từ ngày 01/12, K92 thay cách giảm cũ là chỉ vẽ đường tới PP, PayPal và event giữa hai service, vì ARCH-D02 bắt vẽ cả "receiving elements". Kafka theo quy ước của thầy: không vẽ hộp broker, mũi tên ghi tên topic |
 | Owner của order-service và premium-service gánh thêm việc vẽ diagram | Các owner khác nhận hai component diagram frontend (ARCH-D03) hoặc container diagram |
 
 ## 8. Tác động

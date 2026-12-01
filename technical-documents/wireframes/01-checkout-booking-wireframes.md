@@ -37,7 +37,7 @@ Page: checkout page. Feature box: Booking Components (T17); Browser Router asks 
 | 9 | PayPal declined: PayPal's exact reason from `payment.failure_code` and `failure_message`; the order is `PAYMENT_FAILED` and nothing goes to the Provider Portal. `PAYMENT_FAILED` is final (T02 section 8.1), so Try again with PayPal creates a new order: `POST /api/order/orders` again with the same quote, or with a new quote (callout 7) if it has expired | CP-MONEY-M01 evidence: exact error, booking only after success | |
 | 10 | Back from PayPal: `POST /api/order/orders/{orderId}/capture` runs, then the booking page opens. If the quote expired while the customer was on PayPal, the capture is refused with `QUOTE_EXPIRED` before PayPal is called, nothing is charged, and the page shows callout 7 (T03 section 5) | CP-MONEY-M01, CP-MONEY-U04 | Status View (T38) |
 | 11 | A Squad 10 room (`quote_snapshot.room_squad_code`): `payment.mode` is `PARTNER_COLLECTED` and there is no escrow, so the text under Pay leaves out the hold until check-in. The rest of the checkout is the same | CP SRS section 3 (cross-ecosystem PMS); K63 | |
-| 12 | The customer cancelled on PayPal and came back through PayPal's cancel link: the page says that nothing was charged and calls nothing, and Try again works as in callout 9. The order stays `PAYMENT_PENDING` until the job of T03 section 5 marks it `PAYMENT_FAILED` (`NOT_APPROVED`) 5 minutes after the quote expired; a customer who closes the tab on PayPal ends the same way. Same screen as T48 section 1, callout 6 | CP-MONEY-M01 | |
+| 12 | The customer cancelled on PayPal and came back through PayPal's cancel link: the page says that nothing was charged and calls nothing. Try again creates a new order with the same quote, as in callout 9, and Order Service ends the old order at once (`PAYMENT_FAILED`, `NOT_APPROVED`), so it can no longer be paid. If PayPal has already authorized the old payment, Try again is refused with `QUOTE_IN_USE`. If the customer does not try again, or closes the tab on PayPal, the job of T03 section 5 ends the order 5 minutes after the quote expired. Same screen as T48 section 1, callout 6 | CP-MONEY-M01 | |
 
 ## 2. The booking page after payment
 
@@ -111,7 +111,7 @@ Every step uses only the screens above and the endpoints of T03 section 5.
 | 3 | The PMS states (`OUTCOME_UNKNOWN`, the 30-minute choice) and the Squad 10 money copy (`PARTNER_COLLECTED`, callout 11 of sections 1 and 2) are provisional until the PMS contract (T66) is merged | Dat (T66) |
 | 4 | Cancellation refunds show the full amount paid; whether PP refunds gross or net is T03 open point 5 | PP and CP |
 | 5 | Mobile layouts are not drawn; the two columns of the checkout stack into one | Dat |
-| 6 | Cancel on PayPal (section 1, callout 12) follows the job proposed in T03 section 5, found in the cross-check with T48 (#177). premium-service has the same gap (T48 open point 2) and needs the same rule in T10 | Dat (T03), Bach (T10) |
+| 6 | Cancel on PayPal (section 1, callout 12) follows the rules proposed in T03 section 5, found in the cross-check with T48 (#177). premium-service has the same gap (T48 open point 2) and needs the same rule in T10 | Dat (T03), Bach (T10) |
 
 ## 🔗 Liên kết kiến thức
 - [[design-rationales/frontend-design-rationales/01-ui-styles-rationale|UI style rationale]]

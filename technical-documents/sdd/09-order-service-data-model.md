@@ -81,7 +81,7 @@ One checkout of one quote. The order also stores the guest, the provider and the
 | cancelled_by | ENUM(CUSTOMER, RECEPTIONIST) NULL | | Set when the order is `CANCELLED` | `cancelledBy` |
 | cancellation_reason | VARCHAR(500) NULL | | Shown to the customer | `reason`, `cancellationReason` |
 | released_quantity | SMALLINT NULL | | Rooms PP released on cancellation (R-07), shown on the cancelled order; never used for money | `inventory.releasedQuantity` |
-| version | INT | | Optimistic lock: an outcome and a customer cancellation cannot overwrite each other | |
+| version | INT | | Optimistic lock: an outcome and a customer cancellation cannot overwrite each other, nor can a capture and the end of a checkout that is never paid (T03 section 5) | |
 | created_at, updated_at | TIMESTAMPTZ | | | `Booking.createdAt`, `updatedAt` are not copied |
 
 ### 2.3 payment
@@ -101,7 +101,7 @@ The customer's payment for one order. Exactly one row per order; a new checkout 
 | authorization_id | VARCHAR(40) NULL | | Escrow operation 1, authorize | |
 | payment_reference | VARCHAR(40) NULL | | PayPal capture ID (escrow operation 2), or the simulated order number at Simplex, for example `SIM-20261130-0001` | `payment.reference`, `Booking.paymentReference` |
 | captured_at | TIMESTAMPTZ NULL | | Time PayPal confirmed the capture (R-02); PP accepts a quote that expired after this time | `payment.capturedAt` |
-| failure_code | VARCHAR(60) NULL | | PayPal error code, or `NOT_APPROVED` when the customer never approved the payment (section 8.1) | |
+| failure_code | VARCHAR(60) NULL | | PayPal error code, or `NOT_APPROVED` when the customer did not finish the payment on PayPal (section 8.1) | |
 | failure_message | VARCHAR(500) NULL | | Exact cause shown to the customer (CP-MONEY-M01) | |
 | refund_id | VARCHAR(40) NULL | | PayPal refund of CP's own capture | |
 | refund_failure_reason | VARCHAR(500) NULL | | | |
@@ -300,7 +300,7 @@ Every `status` column has a state table (conventions, section 10). A status with
 | From | To | When |
 |---|---|---|
 | (new) | `PAYMENT_PENDING` | Customer submits the checkout with a quote that has not expired; the `payment` row is created in the same transaction |
-| `PAYMENT_PENDING` | `PAYMENT_FAILED` | Authorize or capture fails, or the customer never approved on PayPal: the payment is still `CREATED` 5 minutes after the quote expired (job in T03 section 5); nothing is sent to PP |
+| `PAYMENT_PENDING` | `PAYMENT_FAILED` | Authorize or capture fails, or the customer did not finish the payment on PayPal: a new order with the same quote ends this one at once, or the job ends it 5 minutes after the quote expired, in both cases only while the payment is `CREATED` and PayPal shows no authorization and no capture (T03 section 5); nothing is sent to PP |
 | `PAYMENT_PENDING` | `PAID` | Payment reaches `CAPTURED_HELD`, `CAPTURED` or `SIMULATED_ISSUED`; the booking request is written to `outbox_message` in the same transaction |
 | `PAID` | `PENDING_APPROVAL` | `Booking` response with `PENDING_APPROVAL`, or for a partner room the outcome `CREATE_RESOLVED` with `CREATED` if it comes before the create response (K81, K88); `booking_id`, `provider_id`, `stay_snapshot` set |
 | `PAID` | `REJECTED` | PP answers `NOT_ENOUGH_ROOMS`, `QUOTE_EXPIRED` or another non-retryable error; `rejection_code` set and CP refunds its capture (K67). `BOOKING_UNAVAILABLE` is retryable: the request is resent with the same `orderId` and the order stays `PAID`. For a partner room, also the outcome `CREATE_RESOLVED` with `FAILED`, whatever its `failureCode`, which is kept in `rejection_code` (K83, K88) |
@@ -332,7 +332,7 @@ Example (Team 17 D18-5 and D18-20): the customer cancels while the result is unk
 | (new) | `SIMULATED_ISSUED` | Simplex: simulated order number issued |
 | `CREATED` | `AUTHORIZED` | Customer approved on PayPal and CP authorized |
 | `CREATED`, `AUTHORIZED` | `FAILED` | PayPal declines; `failure_code` and `failure_message` set |
-| `CREATED` | `FAILED` | The customer cancelled on PayPal or closed the tab: the job of T03 section 5 finds the payment still `CREATED` 5 minutes after the quote expired; `failure_code` `NOT_APPROVED` |
+| `CREATED` | `FAILED` | The customer did not finish the payment on PayPal (cancelled, closed the tab, or approved and left before the return page loaded), and PayPal shows no authorization and no capture: a new order with the same quote, or the job 5 minutes after the quote expired, ends it (T03 section 5); `failure_code` `NOT_APPROVED` |
 | `AUTHORIZED` | `CAPTURED_HELD` | Squad 9 room (`ESCROW`): captured into the platform account; `captured_at` set |
 | `AUTHORIZED` | `CAPTURED` | Partner room (`PARTNER_COLLECTED`): captured into the platform account; `captured_at` set |
 | `CAPTURED_HELD`, `CAPTURED` | `REFUND_PENDING` | CP refunds its own capture: PP refused the booking (K67), or a partner-room order entered `REJECTED` or `CANCELLED` (K63, K83, K88). Only a captured payment moves here, so a second message that ends the same order cannot start a second refund (PMS contract part 2, section 3) |

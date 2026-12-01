@@ -149,7 +149,7 @@ The style is headless components (D2): modularized components plus a shared head
 | T27 frontend arrows | `Make API Calls [REST over HTTPS, JSON]` and `Opens the notification channel [WebSocket, JSON]` match. `Starts Google sign-in [HTTPS]` is a page navigation that T27 does not draw as a separate arrow |
 | PMS contract, search part (T65), `imageUrls` and `logoUrl` | Public URLs in the owning squad's storage that do not expire, so the browser loads Squad 10's images itself. `[HTTPS]` follows draft 0.2 (pms-master#7, merged on 30/11, section 3, open point 8; Group 20 accepted it for images, [[technical-documents/external-systems/01-pms-contract-search-operations\|copy in External Systems]]). T27 has no Squad 10 Provider Portal box because no backend service calls it |
 | K68 and T26 section 2.3 | Cookies, CSRF header, cities call at start-up, one refresh on `401` |
-| T16 section 5 (identity paths) | Used as proposed (pull request #140, not merged yet) |
+| T16 section 5 (identity paths) | Match, merged in #140: `POST /api/identity/sessions`, `GET /api/identity/sso/google`, `GET /api/identity/me`, `DELETE /api/identity/sessions/current` and the refresh path. T16 closes its open point 4 (endpoint paths) against this diagram in #162 |
 | T12 section 5 (notification paths) and T03, T10 (order and premium paths) | Used as proposed |
 | T49 feature boxes | Auth Components and Profile Components, same names |
 | Every element has at least one relationship | Yes; feature containers also through the group arrows |
@@ -164,7 +164,7 @@ The style is headless components (D2): modularized components plus a shared head
 | 3 | Rooms of the partner squad's cities carry image URLs in the partner squad's storage (PMS contract, T65). The drawing shows only Team 17's Provider Portal. Closed on 30/11: Lam decided to draw `Squad 10 Provider Portal [Software System]`, with its own `Loads room images [HTTPS]` arrow from Search Components (sections 1, 2 and 5) | Lam (T27, T65) |
 | 4 | Which container clears State Management when the one refresh fails. Proposal: Auth Components register a handler that HttpUtil calls, so HttpUtil does not know the store | Quan |
 | 5 | Names of Search, Booking, Premium and Notification Components are new here; the wireframes and report sections of those features use the same names | Lam (T28, T50), Dat (T06, T47), Bach (T12, T48) |
-| 6 | T37 sections 4 and 5 say only the sign-in feature writes the session. Here Auth Components save it, and Profile Components update and clear it (display name, sign-out). T37's wording should name both | Ngoc (T37), Quan |
+| 6 | Closed (#152): T37 sections 4, 5 and 7 now name Auth Components (save the session at sign-in) and Profile Components (update the display name, clear it at sign-out), and say the session comes back from `GET /api/identity/me` after a reload | Ngoc (T37), Quan |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

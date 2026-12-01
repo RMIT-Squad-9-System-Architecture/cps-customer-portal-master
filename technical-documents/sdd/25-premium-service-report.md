@@ -58,7 +58,7 @@ One PostgreSQL database, `Premium Database`, holds every table, because Premium 
 
 ### 1.4 Workflow: buying Premium
 
-Steps 1 and 4 follow the frontend container diagram and the backend container diagram. Steps 2, 3, 5 and 6 follow the Premium Service component diagram and the data model.
+Steps 1, 2 and 4 follow the frontend container diagram and the backend container diagram. Steps 2, 3, 5 and 6 follow the Premium Service component diagram and the data model.
 
 1. The customer opens the Premium page. `Page` renders `Premium Components`, which read the session through `Security` and `State Management` and send every request through `HttpUtil`. The token stays in an HttpOnly cookie, so no page script handles it.
 2. `HttpUtil` calls `POST /api/premium/purchases` on the backend. The API Gateway decrypts the JWE, checks expiry and revocation in the `Token Revocation Store`, and finds a healthy instance through `Service Discovery` before it routes `/api/premium/**` (API Gateway pattern). `Premium Security Filter` checks the same token again and enforces the `CUSTOMER` role; `Premium Dispatcher` routes the call through `Membership Controller` and `Internal Interface` to `Membership Service`.
@@ -96,7 +96,8 @@ Every name used in section 1 and where it appears.
 | `membership`, `premium_purchase`, `regional_event`, `city_replica`, `event_favorite`, `event_suggestion_replica`, `outbox_message`, `processed_message`; every column named above | T09 ERD and section 2 |
 | `premium:events:published` | T09 section 5; T27 Premium Cache box |
 | `rs.event.favorite`, `rs.event.notification`, `cp.membership.changed`, `cp.notification.requested` | T27 arrow labels; T09 section 4; T10 section 6 |
-| Values of the columns and payloads above: `CREATED`, `APPROVED`, `CAPTURED`, `FAILED`, `ACTIVE`, `REMOVED`, `FORWARDED`, `DROPPED`, `EXPIRED`, `EVENT_SUGGESTION`, `MEMBERSHIP_EXPIRED`, `IN_APP`, `EMAIL` | T09 sections 2, 4 and 8.1 |
+| Values of the columns and payloads above: `CREATED`, `APPROVED`, `CAPTURED`, `FAILED`, `ACTIVE`, `REMOVED`, `FORWARDED`, `DROPPED`, `EXPIRED`, `EVENT_SUGGESTION`, `MEMBERSHIP_EXPIRED`, `IN_APP`, `EMAIL`, `ADDED`, `STANDARD`, `PREMIUM` | T09 sections 2, 2.1, 2.5, 4 and 8.1 |
+| Roles `CUSTOMER`, `ADMIN` | T10 section 5 |
 | `payment-client`, `PayPal Orders v2` | T10 section 3; label of `PayPal Client` on T11 |
 | `GET {PP}/locations/cities` | T09 section 2.4; T10 section 7 |
 | `POST {PP}/event-suggestions`, `GET {PP}/event-suggestions/{favoriteId}` | T10 section 8 |

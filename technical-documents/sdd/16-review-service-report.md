@@ -72,7 +72,7 @@ Patterns. The frontend follows the lecturer's layered and headless style: the UI
 
 This workflow follows the Kafka arrows between Provider Portal and Review Service on "Container Diagram: Backend (Microservices)", and the Review Cache keys and tables of the Review Service data model.
 
-1. When the Provider Portal needs a provider's ratings, for example to show an Accommodation Provider the reviews of its branches (PP-SEARCH-P02, lecturer answer in Project Discussion thread 10 on 30/11), it sends a statistics request on `rs.rating.statistics.request`. The Kafka key is `providerId`, and the envelope carries a `correlationId` (CP-RATING-U01).
+1. When the Provider Portal needs a provider's ratings, for example for the room search results it shows Accommodation Providers (PP-SEARCH-S02), it sends a statistics request on `rs.rating.statistics.request`. The Kafka key is `providerId`, and the envelope carries a `correlationId` (CP-RATING-U01).
 2. Both Review Service instances read the request topics in one consumer group, so one of them takes the message.
 3. If `review:answered:{correlationId}` is already in the Review Cache, the request is a resend, and the stored answer is sent again unchanged (contract 8.3).
 4. Otherwise the instance reads `review:stats:{providerId}:{scope}`. On a miss, it finds the shard (`review:shard:{providerId}`, then `provider_directory`) and calculates the statistics from `review` and `review_selected_option` in that one Review Shard Database (CP-RATING-U02). It then caches the result for 5 minutes. A provider without a directory row has no reviews, so the answer is zero counts and no shard is read.

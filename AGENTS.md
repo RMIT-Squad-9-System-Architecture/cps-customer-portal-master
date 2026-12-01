@@ -11,17 +11,17 @@ aliases: [PPS Project Rules, PPS Agent Instructions]
 
 ## 1. Trạng thái dự án
 
-Số liệu lấy lúc 22:56 ngày 26/11/2026 từ board, các PR và xác nhận của lead. Nguồn chính cho từng task là Customer-Portal-Board (org project 4); khi bảng dưới đây khác board thì theo board.
+Số liệu lấy lúc 01:34 ngày 02/12/2026 từ board, các PR và xác nhận của lead. Nguồn chính cho từng task là Customer-Portal-Board (org project 4); khi bảng dưới đây khác board thì theo board.
 
 | Hạng mục | Trạng thái hiện tại |
 |---|---|
 | Milestone 1 | Active. M1 chạy một sprint (Sprint 1) từ 23/11 đến 04/12, nộp bài lúc 18:00 ngày 04/12/2026 |
-| Board | Cập nhật lúc 01:34 ngày 02/12: 65 task của M1 (T01 đến T56, T64 đến T72): 35 Done, 7 Staging, 5 Review, 1 In-Progress, 6 Sprint Backlog, 8 Documentation, 2 Retrospective Meeting, 1 Progress Meeting with Lecturer. Bảy task của M2 (T57 đến T63) nằm ở Product Backlog. Chín task đã quá hạn mà vẫn ở Review hoặc Staging: T05, T08, T14 và T66 ở Review; T01, T23, T64, T65 và T69 ở Staging. Không tính các task ở ba cột lưu biên bản (Documentation, Retrospective Meeting, Progress Meeting with Lecturer) |
-| API contract 1.0.0 | Cập nhật 02/12: PR #3 của contract đã merge vào `main` thành d290c63 lúc 14:54 ngày 01/12, sau khi Quân approve (29/11) và Hải approve thay PP trong comment lúc 14:38 ngày 01/12. T24 đã Done. T01 và T23 nằm ở Staging chờ Đạt sửa hai điểm của T47 (#48). Bốn góp ý đã nhận (ba của Hải, một của Quân) sẽ vào một PR contract tiếp theo, mở sau khi pms#6 merge |
-| PMS với Squad 10 | Kế hoạch draft 0.1 nằm ở PR #3 của `pms-master` (T64) và đang review. Squad 10 chưa phản hồi từ 24/11; phương án dự phòng là mock theo mục 9 của kế hoạch. Contract PMS (T65, T66) hạn 28/11 |
-| Data model | review-service (T34) và premium-service (T09) đã merge. search-service và notification-service (T25) đang review ở PR #93. order-service (T02) và identity-service (T15) chưa có bản nháp trên GitHub. Hạn bản hoàn chỉnh là 28/11 |
-| Sơ đồ C4 | Backend container diagram (T27) là bản nháp ở PR #94. Hai component diagram của frontend (T37, T38) đang làm |
-| Lịch gần nhất | Progress Meeting với thầy lúc 17:30 ngày 27/11 (T54). Stand-up 2 của tuần 23–29/11 họp ngày 28–29/11 (T43) |
+| Board | 65 task của M1 (T01 đến T56, T64 đến T72): 35 Done, 7 Staging, 5 Review, 1 In-Progress, 6 Sprint Backlog, 8 Documentation, 2 Retrospective Meeting, 1 Progress Meeting with Lecturer. Bảy task của M2 (T57 đến T63) nằm ở Product Backlog. Chín task đã quá hạn mà vẫn ở Review hoặc Staging: T05, T08, T14 và T66 ở Review; T01, T23, T64, T65 và T69 ở Staging. Không tính các task ở ba cột lưu biên bản (Documentation, Retrospective Meeting, Progress Meeting with Lecturer) |
+| API contract 1.0.0 | PR #3 của contract đã merge vào `main` thành d290c63 lúc 14:54 ngày 01/12, sau khi Quân approve (29/11) và Hải approve thay PP trong comment lúc 14:38 ngày 01/12. T24 đã Done. T01 và T23 nằm ở Staging chờ Đạt sửa hai điểm của T47 (#48). Bốn góp ý đã nhận (ba của Hải, một của Quân) sẽ vào một PR contract tiếp theo, mở sau khi pms#6 merge |
+| PMS với Squad 10 | Kế hoạch PMS (T64) đã merge ở `pms-master` (PR #3 ngày 30/11, bổ sung ở PR #8 đến #10); T64 ở Staging. Phần tìm kiếm của contract PMS (T65) đã merge: draft 0.1 ở PR #5 và draft 0.2 ở PR #7 ngày 30/11; T65 ở Staging. Phần booking (T66, draft 0.1 ở pms#6) và phần Provider Portal của Team 17 (pms#11) còn mở. Hai PR này merge khi Squad 10 approve, hoặc lúc 12:00 ngày 02/12 theo mốc dự phòng đã báo |
+| Data model | Data model của sáu service đã merge: order-service (T02), premium-service (T09), identity-service (T15), search-service và notification-service (T25), review-service (T34). Bản tổng của CP (T36) cũng đã merge. Data model của squad (T05) đang ở Review |
+| Sơ đồ C4 | Sáu sơ đồ của Common Requirements 2.1 đã merge: backend container (T27), backend component của order-service (T04) và premium-service (T11), frontend container (T17), hai frontend component (T37, T38). Ngoài ra còn context diagram (`c4/07`) và sequence diagram của checkout (`c4/08`) |
+| Lịch gần nhất | Ghép report M1 (T30) và tập dượt phỏng vấn (T55) hạn 03/12. Nộp bài M1 lúc 18:00 ngày 04/12 (T32), cùng hạn với Contribution Declaration (T31), stand-up 2 của tuần 30/11–4/12 (T46), sprint review và retrospective (T67). Phỏng vấn M1 tại trường theo thông báo ngày 26/11 của thầy: SGS ngày 5/12 hoặc 9/12, Hà Nội ngày 7/12 |
 | Milestone 2 | N/A |
 | Repository ứng dụng | Chưa clone; `codebase/` đang để trống và được Git ignore |
 | DevOps variable registry | Chưa khai báo biến triển khai; cập nhật tại `technical-documents/devops/` trước khi cấu hình deploy |

@@ -116,7 +116,7 @@ Patterns. Because directory-based sharding keeps the location of an account in o
 | `customer_directory`, `login_identifier`, `country_shard_map`, `shard_migration`, `customer_account`, `customer_profile`, `sso_identity`, `email_link_token`, `account_lock`, `refresh_token`, `outbox_message`, `country_code`, `avatar_object_key` | T15 ERD (T36 copies it) |
 | `identity:route:email:{email}`, `identity:route:phone:{phone}`, `identity:login:fail:{customerId}`, `identity:sso:pending:{state}`, `revoked:{jti}` | T15 ERD, Redis boxes; T15 section 6 |
 | `accountId`, `idp`; clean-up job; outbox relay | T15 sections 2.5, 4.1, 4.4 and 10 |
-| Security Filter | Backend component diagrams (T04, T11), not merged yet (point 4) |
+| Security Filter | Backend component diagrams: Order Security Filter (T04) and Premium Security Filter (T11), both [Component: Spring Security] |
 | Page, Security, State Management, HttpUtil | Frontend container diagram (T17) and T37 frontend component diagram |
 | Auth Components, Profile Components | Frontend container diagram (T17), Components group |
 
@@ -141,7 +141,7 @@ Patterns. Because directory-based sharding keeps the location of an account in o
 | 1 | The frontend container diagram (T17, #145) draws Auth Components and Profile Components with the names used here, and its Page, Security, State Management and HttpUtil match section 1 | Quan (T17) | Closed on 30/11: #145 is merged, and section 2 matches `02-container-frontend.md` section 1 |
 | 2 | Token lifetimes, the signature check at the gateway and the endpoints come from T16 (#140). The signature check was accepted by the lead on #140 and had to reach T26 | Quan (T16), Lam (T26) | Closed on 30/11: #140 and #157 are merged. Section 1.5 matches T16 sections 5 and 6 and note 13 sections 2.3 to 2.5 (signature check, breaker probe after 10 seconds). Section 1.7 now names the new access cookie of a profile edit (T16 section 6) |
 | 3 | The two rate limits are RL-1 and RL-2 of T26 section 2.4 | Lam (T28) | Closed on 30/11: T28 (#153, `23-search-notification-gateway-report.md` section 1) gives 20 sign-in requests a minute and 5 for sign-up, activation and password reset |
-| 4 | Security Filter texts come from T04 (#142) and T11 (#115), which are not merged. On 30/11 both pull requests draw it, as Order Security Filter and Premium Security Filter | Quan | Recheck when they merge. Until then the name check of section 2 is met for every name but this one |
+| 4 | Security Filter texts come from T04 (#142) and T11 (#115) | Quan | Closed on 01/12: #142 and #115 are merged. `03-component-order-service` draws Order Security Filter and `04-component-premium-service` draws Premium Security Filter, so the name check of section 2 is met for every name |
 
 ## 🔗 Related notes
 - [[technical-documents/sdd/14-identity-service-data-model|Identity service data model (T15)]]

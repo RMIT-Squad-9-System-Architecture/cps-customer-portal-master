@@ -13,7 +13,7 @@ aliases: [Group Contract, Project Rules]
 
 | # | Thư mục / tài liệu | Nội dung |
 |---|---|---|
-| 01 | [[group-contract/pool/00-index\|Pool]] | Theo dõi điểm/đóng góp thành viên dựa trên bằng chứng |
+| 01 | [[group-contract/pool/00-index\|Pool]] | Theo dõi điểm/đóng góp thành viên dựa trên bằng chứng; có bản nháp Contribution Declaration M1 (T31, #32) |
 | 02 | [[group-contract/01-board-rules-and-definition-of-done\|Quy tắc board và Definition of Done]] | Quy tắc dùng Customer-Portal-Board, checklist DoD theo loại việc và quy tắc stand-up |
 | 03 | [[group-contract/02-project-charter-milestone-1\|Project Charter của Team 18]] | Bản nháp Project Charter theo template Canvas, nộp cùng Milestone 1 (T14, K26); chờ team chốt và ký (bản .docx để ký: `02-project-charter-milestone-1.docx`) |
 

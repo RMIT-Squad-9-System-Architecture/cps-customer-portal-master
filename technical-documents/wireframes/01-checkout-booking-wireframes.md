@@ -32,11 +32,12 @@ Page: checkout page. Feature box: Booking Components (T17); Browser Router asks 
 | 4 | Main guest prefilled from the profile and confirmed here; saved as `customer_order.guest`. Only these four fields go to the provider | CP-BOOK-S01; N2 | Reusable inputs |
 | 5 | Price per night, nights, rooms, discount and total of the quote. The discount line has a value only for a Premium member (`membership_replica`); a Squad 10 room has no discount | CP SRS section 3 (Premium room discounts) | |
 | 6 | `POST /api/order/orders` creates the order (`PAYMENT_PENDING`) and the PayPal order; the browser goes to PayPal to approve. The text explains pay first and, for a Squad 9 room, the escrow hold; a Squad 10 room has no escrow (callout 11) | CP-MONEY-M01, CP-MONEY-U04; K67 | Booking Components → PayPal arrow (T17) |
-| 7 | The quote expired before checkout; a new quote keeps the stay and the guests | PP-API-06 | |
+| 7 | The quote expired before checkout, or while the customer was on PayPal (callout 10); a new quote keeps the stay and the guests | PP-API-06 | |
 | 8 | Too few guests for the rooms: the Pay button stays off until the numbers fit | CP-BOOK-S02a evidence | |
-| 9 | PayPal declined or the customer left PayPal: PayPal's exact reason from `payment.failure_code` and `failure_message`; the order is `PAYMENT_FAILED` and nothing goes to the Provider Portal. `PAYMENT_FAILED` is final (T02 section 8.1), so Try again with PayPal creates a new order: `POST /api/order/orders` again with the same quote, or with a new quote (callout 7) if it has expired | CP-MONEY-M01 evidence: exact error, booking only after success | |
-| 10 | Back from PayPal: `POST /api/order/orders/{orderId}/capture` runs, then the booking page opens | CP-MONEY-M01, CP-MONEY-U04 | Status View (T38) |
+| 9 | PayPal declined: PayPal's exact reason from `payment.failure_code` and `failure_message`; the order is `PAYMENT_FAILED` and nothing goes to the Provider Portal. `PAYMENT_FAILED` is final (T02 section 8.1), so Try again with PayPal creates a new order: `POST /api/order/orders` again with the same quote, or with a new quote (callout 7) if it has expired | CP-MONEY-M01 evidence: exact error, booking only after success | |
+| 10 | Back from PayPal: `POST /api/order/orders/{orderId}/capture` runs, then the booking page opens. If the quote expired while the customer was on PayPal, the capture is refused with `QUOTE_EXPIRED` before PayPal is called, nothing is charged, and the page shows callout 7 (T03 section 5) | CP-MONEY-M01, CP-MONEY-U04 | Status View (T38) |
 | 11 | A Squad 10 room (`quote_snapshot.room_squad_code`): `payment.mode` is `PARTNER_COLLECTED` and there is no escrow, so the text under Pay leaves out the hold until check-in. The rest of the checkout is the same | CP SRS section 3 (cross-ecosystem PMS); K63 | |
+| 12 | The customer cancelled on PayPal and came back through PayPal's cancel link: the page says that nothing was charged and calls nothing, and Try again works as in callout 9. The order stays `PAYMENT_PENDING` until the job of T03 section 5 marks it `PAYMENT_FAILED` (`NOT_APPROVED`) 5 minutes after the quote expired; a customer who closes the tab on PayPal ends the same way. Same screen as T48 section 1, callout 6 | CP-MONEY-M01 | |
 
 ## 2. The booking page after payment
 
@@ -87,7 +88,7 @@ Linh, a Standard customer in Vietnam, books the stay that T51 later reviews.
 3. The booking page shows "Waiting for the hotel" with the money held (section 2, callouts 1 to 3). The booking is in Pending and Active (section 3, callout 2).
 4. The receptionist approves; the page shows Confirmed and Linh gets the email (section 2, callouts 6 and 4). CP-MONEY-S01, CP-MONEY-U02.
 5. On 24 December the escrow is paid to the hotel and Cancel is gone (section 2, callout 10). On 25 December the card offers Write a review (section 3, callout 4); Linh writes it in T51's form, so after check-out the booking goes to Past, not Not Reviewed (callouts 5 and 6). CP-BOOK-S02b.
-6. Variants: if the last room had gone while Linh paid, the booking page would show the refund (section 2, callout 7). If Linh had cancelled before 24 December, the dialog and "Cancellation requested" would appear (section 3, callouts 7 and 8), and the refund would show in the Cancelled tab (callout 10). For a Squad 10 room such as Sakura Inn in Osaka, the same screens apply except for the money: there is no escrow, so the text under Pay and the payment box, tracker and refund of the booking page follow callout 11 of sections 1 and 2. If Squad 10 does not answer, the 30-minute choice appears (section 2, callout 8).
+6. Variants: if the last room had gone while Linh paid, the booking page would show the refund (section 2, callout 7). If Linh had cancelled before 24 December, the dialog and "Cancellation requested" would appear (section 3, callouts 7 and 8), and the refund would show in the Cancelled tab (callout 10). For a Squad 10 room such as Sakura Inn in Osaka, the same screens apply except for the money: there is no escrow, so the text under Pay and the payment box, tracker and refund of the booking page follow callout 11 of sections 1 and 2. If Squad 10 does not answer, the 30-minute choice appears (section 2, callout 8). If Linh had cancelled on PayPal, the checkout would say that nothing was charged and offer Try again (section 1, callout 12).
 
 Every step uses only the screens above and the endpoints of T03 section 5.
 
@@ -110,6 +111,7 @@ Every step uses only the screens above and the endpoints of T03 section 5.
 | 3 | The PMS states (`OUTCOME_UNKNOWN`, the 30-minute choice) and the Squad 10 money copy (`PARTNER_COLLECTED`, callout 11 of sections 1 and 2) are provisional until the PMS contract (T66) is merged | Dat (T66) |
 | 4 | Cancellation refunds show the full amount paid; whether PP refunds gross or net is T03 open point 5 | PP and CP |
 | 5 | Mobile layouts are not drawn; the two columns of the checkout stack into one | Dat |
+| 6 | Cancel on PayPal (section 1, callout 12) follows the job proposed in T03 section 5, found in the cross-check with T48 (#177). premium-service has the same gap (T48 open point 2) and needs the same rule in T10 | Dat (T03), Bach (T10) |
 
 ## 🔗 Liên kết kiến thức
 - [[design-rationales/frontend-design-rationales/01-ui-styles-rationale|UI style rationale]]

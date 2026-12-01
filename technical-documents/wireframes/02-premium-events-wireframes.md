@@ -32,7 +32,7 @@ Page: Premium page, for a signed-in customer. Feature box: Premium Components, w
 | 4 | Back from PayPal, the page calls `POST /api/premium/purchases/{purchaseId}/capture` and waits | CP-SUB-S01 | Status View (T38) |
 | 5 | The capture fails: the purchase becomes `FAILED` with PayPal's message in `failure_message`; `membership` does not change, so no benefit is given | CP-SUB-S01 | Status View |
 | 6 | The customer cancels on PayPal: nothing is captured (open point 2) | CP-SUB-S01 | |
-| 7 | The capture succeeds: one transaction sets the purchase `CAPTURED` and the membership `PREMIUM` until the last day of the year. No Pay button, because a second purchase is refused while the plan is active (open point 3) | CP-SUB-S01, S02 | |
+| 7 | The capture succeeds: one transaction sets the purchase `CAPTURED` and the membership `PREMIUM` until one year after capture (`validUntil` = capture date + 1 year − 1 day). No Pay button, because a second purchase is refused while the plan is active; CP-SUB-S02 does not ask for renewal ("Renewal and automatic-renewal features are not required") | CP-SUB-S01, S02 | |
 | 8 | The daily expiry job ends the plan after `validUntil` and requests the `MEMBERSHIP_EXPIRED` email. The page shows Standard and offers a new purchase | CP-SUB-S02 | |
 
 ## 2. Regional events and event details
@@ -82,7 +82,7 @@ Pages: admin event list and event form, for the `ADMIN` role. Admin accounts sig
 | 2 | New event opens the empty form; Save sends `POST /api/premium/admin/events` and the event is `PUBLISHED` at once | CP-EVENT-S01 | |
 | 3 | Edit opens the form with the saved values; Save sends `PUT /api/premium/admin/events/{eventId}`. Name up to 120 characters, summary up to 300, description shown only to Premium customers (T09 section 2.3). Every save deletes `premium:events:published` | CP-EVENT-S01 | Reusable text inputs |
 | 4 | Only Squad 9 cities, from `GET /api/search/cities` with `partnerSquad` false (N8, T26). premium-service checks the city again against `city_replica` | CP-EVENT-S01 | |
-| 5 | End date on or after the start date (`CHECK` in T09). New dates send `ADDED` again on `rs.event.favorite` for every active favorite, so PP moves the 60-day mark | CP-EVENT-S01, U01, U03 | |
+| 5 | End date on or after the start date (`CHECK` in T09). Save stays enabled: the check runs on submit, and the error is shown under End date with the values kept. New dates send `ADDED` again on `rs.event.favorite` for every active favorite, so PP moves the 60-day mark | CP-EVENT-S01, U01, U03 | |
 | 6 | Archive asks first. `DELETE /api/premium/admin/events/{eventId}` sets `ARCHIVED`; customers no longer see the event (open point 4) | CP-EVENT-S01 | Confirm dialog from Reusable |
 | 7 | Restore sends `POST /api/premium/admin/events/{eventId}/restore` and the event is `PUBLISHED` again | CP-EVENT-S01 | |
 | 8 | The save is refused, for example a city PP no longer supports: the error is shown and the form keeps the values | CP-EVENT-S01 | Status View |
@@ -91,7 +91,7 @@ Pages: admin event list and event form, for the `ADMIN` role. Admin accounts sig
 
 Linh, the customer of T47, T50 and T51, buys Premium and favorites the Hung King's Temple Festival, the event that T50's notification shows.
 
-1. On 10 January 2027 the admin creates Hung King's Temple Festival in Phu Tho, 10 to 12 April 2027 (section 4, callouts 2 to 5). The city comes from the Squad 9 list (callout 4). CP-EVENT-S01.
+1. On 10 January 2027 the admin creates Hung King's Temple Festival in Phu Tho, 12 to 14 April 2027 (section 4, callouts 2 to 5). The city comes from the Squad 9 list (callout 4). CP-EVENT-S01.
 2. On 15 January Linh, still Standard, opens Events and sees the offer (section 2, callout 7), then the Premium page (section 1, callout 1). The first payment is declined: the purchase is `FAILED` and the plan stays Standard (callout 5). Try again, approve on PayPal, and the capture succeeds: Premium until 14 January 2028 (callouts 3, 4 and 7). `cp.membership.changed` lets order-service ask for the Premium discount in later quotes (T47). CP-SUB-S01.
 3. On 20 January Linh opens Events (section 2, callout 1), reads the festival (callout 5) and favorites it (callout 3). The favorite goes to PP on `rs.event.favorite`. The event is more than 60 days away, so PP waits for the 60-day mark. CP-EVENT-M01, U01, U03.
 4. On 11 February the suggestion arrives as a toast and in the inbox (section 3, callout 6; T50 section 4). The favorites page shows Lotus Garden Hospitality and Hill View Homestay (callout 2). See all stays in Phu Tho opens the search of T50 (callout 3), where Linh books Lotus Garden Viet Tri. CP-EVENT-M02, M03, U02.
@@ -106,9 +106,9 @@ Every step uses only the screens above, the endpoints of T10 section 5, and the 
 
 | # | Point | Owner |
 |---|---|---|
-| 1 | The 60-day mark of a 10 April 2027 event is 9 February 2027, but the T50 notification and section 3 show the suggestion on 11 February. Either both screens move to 9 February, or the note says PP publishes later than the mark | Bach, Lam (T50) |
+| 1 | Closed: the festival starts on 12 April 2027 (CP SRS v1.2, CP-EVENT-U03), so the 60-day mark is 11 February 2027, as in T50 and `24-performance` (EV-13) | — |
 | 2 | Cancel on PayPal: T09 moves the purchase from `CREATED` to `FAILED` when the customer abandons, but T10 has no endpoint or job that tells premium-service about it. Proposal: a job marks `CREATED` purchases older than PayPal's order lifetime as `FAILED` | Bach (T09, T10) |
-| 3 | A second purchase is refused while the plan is active, so a customer cannot renew before the end date and loses Premium for the day after expiry. Confirm with the team, or allow a purchase that starts the day after `validUntil` | Bach |
+| 3 | Closed: refusing a second purchase while the plan is active meets CP-SUB-S02, "end Premium entitlement at annual expiry unless a new subscription is purchased ... Renewal and automatic-renewal features are not required" | — |
 | 4 | Archiving an event with active favorites: T09 and T10 do not say whether the favorites become `REMOVED`, whether PP gets `REMOVED`, and whether a waiting suggestion is withdrawn. The dialog in section 4 promises only that customers no longer see the event | Bach (T09, T10) |
 | 5 | Endpoint paths are still proposed (T10 open point 1). These screens use them unchanged, so the point can close once the frontend owners (T37, T38) and the gateway owner (T26) have seen this note | Bach, Lam (T26) |
 | 6 | Premium Components has no component diagram, so Event Card, Favorite Card and Event Row are template names proposed here, in the way T37 names Review Card | Bach |

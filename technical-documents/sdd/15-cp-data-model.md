@@ -8,7 +8,7 @@ status: in-review
 > [!abstract] Summary
 > Team 18's own data model for the report: the six CP services side by side in one Excalidraw file, `images/cp-erd-all-services.excalidraw.md`, with one legend and the two common tables drawn once. Each service ERD is copied from its owner's file without redrawing (K55), so this note does not repeat table columns. It states where each service keeps its data, which data is sharded and why, which data is copied between services through Kafka, how the services meet (the seams), and walks every requirement of CP SRS section 2 and section 3 to the entity and field that supports it (M1-P01). Links to the Provider Portal and the PMS are references by ID; the squad data model that joins both teams is T05 (#6).
 
-**Navigation:** ⬆ [[technical-documents/sdd/00-index|SDD]] · Issue: cps-customer-portal-master#37 · Conventions: [[technical-documents/sdd/04-data-model-conventions|Data model conventions]] · Squad model: T05 (#6, PR #126)
+**Navigation:** ⬆ [[technical-documents/sdd/00-index|SDD]] · Issue: cps-customer-portal-master#37 · Conventions: [[technical-documents/sdd/04-data-model-conventions|Data model conventions]] · Squad model: [[technical-documents/sdd/17-squad-data-model|T05]] (#6, PR #126)
 
 ## Contents
 1. The diagram
@@ -214,9 +214,9 @@ Patterns (K41): Database per Service, Sharding with a directory, Cache-aside (Re
 |---|---|---|
 | 1 | Closed on 29/11: T09 section 4 and T10 section 6 list `reason` and `changedAt` of `cp.membership.changed` (#107) | Bach (T09) |
 | 2 | Closed on 29/11: T25 section 4 (#134) and T02 section 4 (#136) list `status` of `cp.order.cancelled`, as T03 (#106) does | Dat (T03), Lam (T25) |
-| 3 | This file already uses T02's two renames from #126: `pms_booking_id` (K81) and the `customer_account` stub (T15). Until #126 is merged, T02's own note and ERD on `main` still say `pms_booking_ref` and draw the stub `customer` | Dat (T05, #126) |
+| 3 | Closed with #126: T02's own note and ERD use `pms_booking_id` (K81) and the `customer_account` stub (T15), as this file does | Dat (T05, #126) |
 | 4 | After this merges, an owner who changes a service ERD copies that service again into this file and into the squad file, in the same PR (K55) | Every owner |
-| 5 | The text ids of the three title texts in #126 have 10 characters (B6 asks for 8); this file uses `cpt36ttl`, `cpt36sub`, `cpt36frm` | Dat (T05) |
+| 5 | Closed with #126: the squad file is now built from this file, and every text id has 8 characters (B6) | Dat (T05) |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/04-data-model-conventions|Data model conventions of the squad]]

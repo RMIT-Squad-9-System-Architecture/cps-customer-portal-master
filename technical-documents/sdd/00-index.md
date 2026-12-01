@@ -38,6 +38,7 @@ aliases: [Software Design Description]
 | 23 | [[technical-documents/sdd/23-search-notification-gateway-report\|Search, Notification and Gateway Report Section]] | T28: responsibility and entities of search-service, notification-service and the entry point, with the room search, the partner-squad search through the PMS and the cancellation workflows, the search and notification section of the report (M1-D01, M1-P02) |
 | 24 | [[technical-documents/sdd/24-performance\|Performance]] | T29: two advantages and two limitations of the design for performance (city list cache, shared result pages, searches with dates, the API Gateway on every request), the Performance section of the report (M1-P03) |
 | 25 | [[technical-documents/sdd/25-premium-service-report\|Premium Service Report Section]] | T12: responsibility, entities, and the Premium purchase and event favorite workflows, the premium-service section of the report (M1-D01, M1-P02) |
+| 26 | [[technical-documents/sdd/26-extensibility-maintainability\|Extensibility and Maintainability]] | T13: two advantages and two limitations each for extensibility (Premium benefits through `cp.membership.changed`, one active-Premium check, a closed `MembershipTier`, a membership copy per consumer) and maintainability (database per service, one outbox procedure, PayPal called from two services, tracing an event suggestion), the two sections of the report (M1-P03) |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

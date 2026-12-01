@@ -121,7 +121,7 @@ The two squad-code columns keep different names because they mean different thin
 
 ## 7. Trace test
 
-T05 DoD: "trace booking, review and event favorite across both subsystems with no missing identifier, with every field name matching the API contract". Each row follows one message of the contract (Contract 1.0.0, PR #3 of `pps-api-contract`, branch `feature/contract-1.0.0`; PMS contract draft, pms-master PR #6). It checks that the identifier is stored on both sides, with the snake_case form of its contract name and the same type. Section 8 lists the non-key columns whose names differ from the contract.
+T05 DoD: "trace booking, review and event favorite across both subsystems with no missing identifier, with every field name matching the API contract". Each row follows one message of the contract (Contract 1.0.0, PR #3 of `pps-api-contract`, branch `feature/contract-1.0.0`, merged unchanged into `main` as d290c63 on 1/12; PMS contract draft, pms-master PR #6). It checks that the identifier is stored on both sides, with the snake_case form of its contract name and the same type. Section 8 lists the non-key columns whose names differ from the contract.
 
 ### 7.1 Booking
 

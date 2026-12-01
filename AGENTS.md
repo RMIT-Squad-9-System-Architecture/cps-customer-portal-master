@@ -17,7 +17,7 @@ Số liệu lấy lúc 22:56 ngày 26/11/2026 từ board, các PR và xác nhậ
 |---|---|
 | Milestone 1 | Active. M1 chạy một sprint (Sprint 1) từ 23/11 đến 04/12, nộp bài lúc 18:00 ngày 04/12/2026 |
 | Board | 60 task của M1 (T01 đến T56, T64 đến T67): 6 Done, 1 Staging, 11 Review, 4 In-Progress, 9 Sprint Backlog, 5 Documentation, 2 Retrospective Meeting, 22 Product Backlog. Sáu task quá hạn: T01, T08, T23 và T33 chờ PP review contract, T42 chưa có biên bản, T52 chờ merge PR #89 |
-| API contract 1.0.0 | CP đã viết xong phần của mình trong PR #3 của contract (T01, T08, T23, T33). Quân request changes 7 điểm ngày 26/11, PP chưa review. Merge khi PP approve (T24) |
+| API contract 1.0.0 | Cập nhật 02/12: PR #3 của contract đã merge vào `main` thành d290c63 lúc 14:54 ngày 01/12, sau khi Quân approve (29/11) và Hải approve thay PP trong comment lúc 14:38 ngày 01/12. T24 đã Done. T01 và T23 nằm ở Staging chờ Đạt sửa hai điểm của T47 (#48). Bốn góp ý đã nhận (ba của Hải, một của Quân) sẽ vào một PR contract tiếp theo, mở sau khi pms#6 merge |
 | PMS với Squad 10 | Kế hoạch draft 0.1 nằm ở PR #3 của `pms-master` (T64) và đang review. Squad 10 chưa phản hồi từ 24/11; phương án dự phòng là mock theo mục 9 của kế hoạch. Contract PMS (T65, T66) hạn 28/11 |
 | Data model | review-service (T34) và premium-service (T09) đã merge. search-service và notification-service (T25) đang review ở PR #93. order-service (T02) và identity-service (T15) chưa có bản nháp trên GitHub. Hạn bản hoàn chỉnh là 28/11 |
 | Sơ đồ C4 | Backend container diagram (T27) là bản nháp ở PR #94. Hai component diagram của frontend (T37, T38) đang làm |

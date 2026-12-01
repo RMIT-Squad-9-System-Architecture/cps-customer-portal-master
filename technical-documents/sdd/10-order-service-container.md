@@ -261,7 +261,7 @@ Draw the two group-level infrastructure arrows once in T27. No separate Kafka br
 | 4 | PMS identifiers, keys, creators, payment mode and topics | T66 with Squad 10; K63 is the current squad proposal, not final partner agreement |
 | 5 | Gross/net `funds.amount` and fee bearer | PP and CP to agree; T52 evidence does not establish settlement policy |
 | 6 | Unknown booking result and payment recovery | PP-API-09 repairs missed outcomes for known booking IDs; agree recovery when create response is lost before bookingId is known and when capture succeeds before local recording (T04/contract) |
-| 7 | Partner contract version | Recheck against latest PR #3/merged contract before review; snapshot branch is `feature/contract-1.0.0` |
+| 7 | Partner contract version | Closed on 2/12: contract 1.0.0 merged into `main` as d290c63 (contract PR #3), with the same text as `7fe521c`. The `rs.booking.*` topics and keys of section 6, PP-API-09 with `customerId`, the 500-character `reason`, `CancelledBy`, `FundsMovement`, `FundsStatus`, `Money` and the rule that PP accepts a quote that expires after `captured_at` match `main` |
 | 8 | Checkout that is never paid (section 5), proposed on 01/12 after the cross-check of T47 with T48 (#177) | T02 and T09 both fail a payment that the customer abandons, but neither T03 nor T10 said how. premium-service has the same gap (T48 open point 2); it has no quote, so T10 needs its own bound, for example the age of the PayPal order as T48 proposes. T04 does not draw the job yet: add it next to Booking Saga, as T11 draws premium-service's Expiry Job, or record why not. Owners: Dat (T03, T04), Bach (T10) |
 
 ## 11. Consistency check

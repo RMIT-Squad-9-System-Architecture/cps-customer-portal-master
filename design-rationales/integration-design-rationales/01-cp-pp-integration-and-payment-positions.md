@@ -41,7 +41,7 @@ status: accepted
 | I4 | Kafka cho mọi tương tác, trừ PP-API-01 và PP-API-09 | Đã chốt | PP đã đồng ý danh sách topic trong review; chờ xác nhận khối lượng. Tối 24/11 PP nhận một broker trên máy 4 và tên topic theo team sở hữu (K51, K52) |
 | I5 | Thiết kế ba nhóm bonus ở M1 | Đã chốt. Ở M2 cả ba là requirement gốc (K29) | Có trong data model D04 của PP: escrow (`escrow_transaction`), lịch thông báo mốc 60 ngày (`event_favorite_schedule`) và Full Text Search (`search_vector`) |
 | I6 | CP cung cấp favorite và thống kê rating từ Simplex (B16) | Đã chốt | Chờ PP xác nhận |
-| R-01 đến R-12 | Chấp nhận cả 12 mục review của PP (K18) | Đã chốt và đã viết vào PR #3 của contract (T01, T08, T23, T33); R-10 xác nhận ở kickoff | Chờ PP review PR #3 (Bach Luong Chi) |
+| R-01 đến R-12 | Chấp nhận cả 12 mục review của PP (K18) | Đã chốt và đã viết vào PR #3 của contract (T01, T08, T23, T33); R-10 xác nhận ở kickoff | Đã đồng ý: Hải approve thay PP lúc 14:38 ngày 01/12 (reviewer phía PP đổi từ Bach Luong Chi sang Neko Tran ngày 30/11), và PR #3 merge vào `main` của contract thành d290c63 lúc 14:54 cùng ngày |
 
 ## 3. I1: PayPal sandbox
 

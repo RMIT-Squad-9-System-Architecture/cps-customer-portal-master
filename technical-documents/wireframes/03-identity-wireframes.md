@@ -117,8 +117,8 @@ Linh lives in Vietnam. Minh uses Google.
 | # | Point | Owner |
 |---|---|---|
 | 1 | Closed on 30/11: finishing a Google sign-up signs the customer in at once (T16 sections 5 and 6) | Quan (T16) |
-| 2 | The frontend container diagram (T17, #145) draws Auth Components and Profile Components with the names used here, and its open point 2 records that these screens reuse Status View. Recheck when #145 merges | Quan (T17) |
-| 3 | Endpoints, error codes, link lifetimes and the avatar size come from T16 and T15 and are confirmed at the review of T16 (#140) | Quan |
+| 2 | The frontend container diagram (T17, #145) draws Auth Components and Profile Components with the names used here, and its open point 2 records that these screens reuse Status View. Closed on 30/11: #145 is merged with these names (`02-container-frontend.md` section 1) | Quan (T17) |
+| 3 | Endpoints, error codes, link lifetimes and the avatar size come from T16 and T15. Closed on 30/11: #140 is merged after Ngoc's review accepted them, and the gateway note took the public paths and `429 RATE_LIMITED` (#157, note 13 sections 2.2 and 2.4). Every callout path is in T16 section 5 (T16 CC-10) | Quan |
 | 4 | The account menu and the top bar are shared with T47, T48, T50 and T51 | Owners of the wireframes |
 | 5 | Mobile layouts are not drawn. M1 does not ask for wireframes; the M2 UX/UI rubric asks for responsive design on mobile and desktop at Good and Excellent | Quan, M2 |
 

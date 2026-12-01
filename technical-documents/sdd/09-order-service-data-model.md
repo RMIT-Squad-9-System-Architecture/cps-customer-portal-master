@@ -1,7 +1,7 @@
 ---
 tags: [sdd, data-model, order-service, milestone-1, pps]
 aliases: [Order Service Data Model, T02]
-status: draft
+status: in-review
 ---
 # 🗄️ Order Service — Data Model (T02)
 
@@ -31,7 +31,7 @@ The database has its own connection string, used only by order-service (BE-U03).
 
 ![Order service: data model](images/order-service-erd.excalidraw.svg)
 
-*Source: `images/order-service-erd.excalidraw.md`. Every table carries the tag `single database` (`order_db`, not sharded). Stubs outside the boundary show only the key: `customer` (identity-service), `membership` (premium-service), `review` (review-service) and the four Provider Portal tables `room_listing`, `booking_quote`, `reservation` and `provider_account` (PP data model D04, 24/11). `outbox_message` and `processed_message` are common tables with the same columns in every CP service, so the diagram names them in the boundary text instead of drawing them (conventions, section 7).*
+*Source: `images/order-service-erd.excalidraw.md`. Every table carries the tag `single database` (`order_db`, not sharded). Stubs outside the boundary show only the key: `customer_account` (identity-service), `membership` (premium-service), `review` (review-service) and the four Provider Portal tables `room_listing`, `booking_quote`, `reservation` and `provider_account` (PP data model D04, 24/11). `outbox_message` and `processed_message` are common tables with the same columns in every CP service, so the diagram names them in the boundary text instead of drawing them (conventions, section 7).*
 
 ## 2. Tables
 
@@ -69,14 +69,14 @@ One checkout of one quote. The order also stores the guest, the provider and the
 | customer_id | UUID | RF | Account ID from the token. Index `(customer_id, check_out)` serves the booking list | `customer.customerId` |
 | provider_id | UUID NULL | RF | From the `Booking` response; null until PP accepts the booking | `Booking.provider.providerId` |
 | booking_id | UUID NULL | RF,UK | PP's booking; null until PP accepts it | `Booking.bookingId` |
-| pms_booking_ref | VARCHAR(64) NULL | UK | Routing reference the PMS returns for a partner room; null for a Squad 9 room. The PMS also returns it with `OUTCOME_UNKNOWN` (K81); it stays null if the PMS never answered, and the outcome is then matched by `orderId`. Not `RF` until the PMS has a data model. Name provisional until T66 | PMS contract (T66) |
+| pms_booking_id | VARCHAR(64) NULL | UK | PMS booking reference: the ID the PMS gives the booking of a partner room in its routing record; null for a Squad 9 room. The PMS also returns it with `OUTCOME_UNKNOWN` (K81); it stays null if the PMS never answered, and the outcome is then matched by `orderId`. Same name and type as PP's `reservation.pms_booking_id`, which holds the same reference for a booking that the PMS brings to a Squad 9 room (agreed with Team 17 on 29/11, #6). Not `RF` until the PMS has a data model. Proposed until Squad 10 confirms the PMS contract (T66) | `pmsBookingId` (PMS contract, T66) |
 | status | ENUM(PAYMENT_PENDING, PAYMENT_FAILED, PAID, PENDING_APPROVAL, CONFIRMED, CANCELLATION_REQUESTED, CANCELLED, REJECTED) | | State machine in section 8.1. The three values of `BookingStatus` keep their contract names | `Booking.status`, `BookingOutcome.status` |
 | rejection_code | VARCHAR(40) NULL | | Error code when PP refuses the booking after the capture, for example `NOT_ENOUGH_ROOMS` or `QUOTE_EXPIRED` (K67) | `error.code` |
 | check_in, check_out | DATE | | Same as the quote. Copied so that the booking list is served by one index; `check_out` is the final booking date (B9) | `checkIn`, `checkOut` |
 | quantity | SMALLINT | | Same as the quote | `quantity` |
 | adults | SMALLINT | | `CHECK (adults >= 1)` | `adults` |
 | children | SMALLINT | | `CHECK (children >= 0)` and `CHECK (quantity <= adults + children)` (CP-BOOK-S02a) | `children` |
-| guest | JSONB | | `fullName`, `email`, `phone`, `countryCode`, prefilled from the profile and confirmed in the booking form (N2). Never updated afterwards. The only customer fields that leave CP, also through the PMS | `customer.fullName`, `.email`, `.phone`, `.countryCode` |
+| guest | JSONB | | `fullName`, `email`, `phone`, `countryCode`, confirmed in the booking form (N2). The customer types `fullName` there, because registration collects no name (CP-REG-S01) and identity-service stores none (T15); `email`, `phone` and `countryCode` are prefilled from `customer_account`. Never updated afterwards. The only customer fields that leave CP, also through the PMS | `customer.fullName`, `.email`, `.phone`, `.countryCode` |
 | stay_snapshot | JSONB NULL | | `provider` (`providerId`, `name`), `branch` (`BranchRef` with its `city` and `timeZone`), `roomId` and `roomName` copied from the `Booking` response, plus the room's public image URL from the search result (K49, display only). Null until PP accepts | `Booking.provider`, `.branch`, `.roomName` |
 | cancelled_by | ENUM(CUSTOMER, RECEPTIONIST) NULL | | Set when the order is `CANCELLED` | `cancelledBy` |
 | cancellation_reason | VARCHAR(500) NULL | | Shown to the customer | `reason`, `cancellationReason` |
@@ -204,7 +204,7 @@ Duplicates. A message can arrive twice (contract 8.3).
 | `reviewed_provider_replica` | review-service to order-service | Kafka | `cp.review.created`, `cp.review.archived` |
 | `customer_order` status, `funds_movement` | PP (or the PMS) to order-service | Kafka at Ultimo, REST CP-API-04 at Simplex and Medium; PP-API-09 repairs a missed outcome of a Squad 9 room, while for a partner room CP only waits for `pms.booking.outcome` (K82) | `rs.booking.outcome`, `pms.booking.outcome` |
 | `quote_snapshot`, `stay_snapshot` | PP (or the PMS) to order-service | Snapshot taken once from the response | Not updated |
-| `guest` | Booking form, prefilled from the profile | Snapshot (N2) | Not updated |
+| `guest` | Booking form: `fullName` typed by the customer, the other three prefilled from the account | Snapshot (N2) | Not updated |
 
 ## 5. Redis keys
 
@@ -263,7 +263,7 @@ None. The booking list reads one customer through one index, the quote is short-
 
 **Envelope** (contract 8.2): the booking request uses `orderId` as Kafka key; outcomes are de-duplicated by `outcomeId` (`correlationId`); for each internal event consumed, the envelope `messageId` is recorded in `processed_message.message_id`.
 
-**Columns with no contract field** (internal to order-service): `quote_snapshot.customer_id`, `created_at`; `customer_order.rejection_code`, `version`, `created_at`, `updated_at`; `payment.payment_id`, `paypal_order_id`, `authorization_id`, `failure_code`, `failure_message`, `refund_id`, `refund_failure_reason`, `refunded_at`, `created_at`, `updated_at`; `funds_movement.movement_id`, `updated_at`; `booking_outcome.received_at`; the `updated_at` and `source_changed_at` of the replicas. `room_squad_code` and `pms_booking_ref` belong to the PMS contract (T66), not to contract 1.0.0.
+**Columns with no contract field** (internal to order-service): `quote_snapshot.customer_id`, `created_at`; `customer_order.rejection_code`, `version`, `created_at`, `updated_at`; `payment.payment_id`, `paypal_order_id`, `authorization_id`, `failure_code`, `failure_message`, `refund_id`, `refund_failure_reason`, `refunded_at`, `created_at`, `updated_at`; `funds_movement.movement_id`, `updated_at`; `booking_outcome.received_at`; the `updated_at` and `source_changed_at` of the replicas. `room_squad_code` and `pms_booking_id` belong to the PMS contract (T66), not to contract 1.0.0.
 
 ## 7. Requirement walk-through (M1-P01)
 
@@ -285,7 +285,7 @@ Requirement IDs and wording from `CustomerPortalSRS_v1.2.pdf`, section 2.7 and s
 | CP-MONEY-U04 escrow, five operations (bonus in M1) | 1 authorize: `payment.authorization_id`, `AUTHORIZED`. 2 capture: `payment_reference`, `captured_at`, `CAPTURED_HELD`. 3 release: `funds_movement` `ESCROW_RELEASE` on the check-in day (K48). 4 payout: PP only, not stored by CP. 5 refund: `funds_movement` `ESCROW_REFUND`, or `payment` `REFUND_*` when CP refunds its own capture. A failed capture stays `FAILED` with the order `PAYMENT_FAILED`, never `PAID` |
 | Section 3, booking references and inventory outcomes | `customer_order.booking_id`, `released_quantity` |
 | Section 3, Premium room discounts; Medium evidence "the selected discount is honored" | `membership_replica`; `quote_snapshot.discount`, `total`; `payment.amount` equal to `total` |
-| Section 3, cross-ecosystem PMS: only squad-agreed customer fields | `customer_order.guest` holds the four agreed fields; membership, passport and birthday are never sent; `quote_snapshot.room_squad_code`, `customer_order.pms_booking_ref`, `payment.mode` `PARTNER_COLLECTED` |
+| Section 3, cross-ecosystem PMS: only squad-agreed customer fields | `customer_order.guest` holds the four agreed fields; membership, passport and birthday are never sent; `quote_snapshot.room_squad_code`, `customer_order.pms_booking_id`, `payment.mode` `PARTNER_COLLECTED` |
 | BE-U09 booking a room of the other squad through the PMS | Same tables, with `room_squad_code` `SQUAD-10` and topics `pms.booking.*` |
 | BE-U03 database per service | `order_db` used only by order-service; every reference to another service is `RF` |
 
@@ -384,12 +384,12 @@ A booking that is still waiting for PP (`PAID`, `PENDING_APPROVAL`, `CANCELLATIO
 
 | # | Point | Who confirms |
 |---|---|---|
-| 1 | `room_squad_code`, `pms_booking_ref`, `PARTNER_COLLECTED`, `OUTCOME_UNKNOWN`, the results `CREATED` and `FAILED` (K81, K83) and the `pms.booking.*` topic names are provisional | Dat in the PMS contract (T66), with Squad 10 |
+| 1 | `room_squad_code`, `pms_booking_id`, `PARTNER_COLLECTED`, `OUTCOME_UNKNOWN`, the outcome `CREATE_RESOLVED` with its results `CREATED` and `FAILED` and their `failureCode` (K81, K83, K88) and the `pms.booking.*` topic names are provisional | Dat in the PMS contract (T66), with Squad 10 |
 | 2 | `membership_replica` drops old events by `changedAt`. Closed on 29/11: in the post-merge review of PR #100 (27/11), the owner of T09 and T10 confirmed that `reason` and `changedAt` are in the payload of `cp.membership.changed` (PR #107), with `changedAt` taken from the commit time of the membership row. The column keeps the name `source_changed_at` (TIMESTAMPTZ), in the role of the conventions' `source_version` (section 2.6) | Owner of T09 and T10 |
 | 3 | Payload of `cp.order.confirmed` and `cp.order.cancelled` follows the proposal in T25. Closed on 29/11: section 4 lists the same fields as T25 section 4 and T03 section 6 (PR #106), including `status` of `cp.order.cancelled`, which T25 added in PR #134 | Dat in the container description (T03), Lam (T25) |
-| 4 | The identity-service stub is named `customer` until T15 names the account table | Owner of T15 |
+| 4 | The identity-service stub is `customer_account`, the name T15 posted on #16 on 29/11; check it again when the T15 PR (#127) is merged | Owner of T15 |
 | 5 | The Provider Portal stubs use the table names of PP's D04 data model on 24/11 | Lead, when PP renames a table |
-| 6 | PP's stub for CP's order is named `order`; the real name is `customer_order` | Lead sends the name to PP after merge |
+| 6 | PP's stub for CP's order is named `order`; the real name `customer_order` was sent to PP on #6 on 29/11, and PP renames it in its ERD v03 | Team 17, in the squad data model (T05) |
 | 7 | Thread 5 answer (25/11) and K47: the Decisions Log still lists thread 5 as unanswered | Lead |
 
 ## 🔗 Liên kết kiến thức

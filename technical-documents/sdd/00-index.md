@@ -29,12 +29,18 @@ aliases: [Software Design Description]
 | 14 | [[technical-documents/sdd/14-identity-service-data-model\|Identity Service Data Model]] | T15: customer_account sharded by country of residence, directory and login identifiers, lockout, tokens, avatar, shard move |
 | 15 | [[technical-documents/sdd/15-cp-data-model\|CP Data Model]] | T36: overall CP data model, the six service ERDs side by side with one legend and the common tables, shard keys, Kafka copies, seams, requirement walk-through |
 | 16 | [[technical-documents/sdd/16-review-service-report\|Review Service Report Section]] | T39: responsibility, entities, and the write-review and rating-statistics workflows, the review-service section of the report (M1-D01, M1-P02) |
+| 17 | [[technical-documents/sdd/17-squad-data-model\|Squad Data Model]] | T05: CP and PP in one Excalidraw file with one legend, cross-team references, data copied between the teams, PMS columns proposed to Squad 10, trace test of booking, review and event favorite |
 | 18 | [[technical-documents/sdd/18-identity-service-container\|Identity Service Container]] | T16: container description of identity-service, input for the backend container diagram (T27) |
 | 19 | [[technical-documents/sdd/19-identity-service-report\|Identity Service Report Section]] | T18: responsibility, entities, and the registration, sign-in, Google sign-up and profile workflows, the identity-service section of the report (M1-D01, M1-P02) |
 | 20 | [[technical-documents/sdd/20-security\|Security]] | T19: two advantages and two limitations of the design for security, the Security section of the report (M1-P03) |
+<<<<<<< HEAD
 | 22 | [[technical-documents/sdd/22-order-service-report\|Order Service Report Section]] | T06: responsibility, entities, and the checkout and booking workflows of a Squad 9 room, a Squad 10 room through the PMS, and the booking list with a cancellation, the order-service section of the report (M1-D01, M1-P02) |
+=======
+| 21 | [[technical-documents/sdd/21-resilience\|Resilience]] | T07: two advantages and two limitations of the design for resilience (outbox, booking saga and refund, single Kafka broker, PMS path), the Resilience section of the report (M1-P03) |
+>>>>>>> origin/main
 | 23 | [[technical-documents/sdd/23-search-notification-gateway-report\|Search, Notification and Gateway Report Section]] | T28: responsibility and entities of search-service, notification-service and the entry point, with the room search, the partner-squad search through the PMS and the cancellation workflows, the search and notification section of the report (M1-D01, M1-P02) |
 | 24 | [[technical-documents/sdd/24-performance\|Performance]] | T29: two advantages and two limitations of the design for performance (city list cache, shared result pages, searches with dates, the API Gateway on every request), the Performance section of the report (M1-P03) |
+| 25 | [[technical-documents/sdd/25-premium-service-report\|Premium Service Report Section]] | T12: responsibility, entities, and the Premium purchase and event favorite workflows, the premium-service section of the report (M1-D01, M1-P02) |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]

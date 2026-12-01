@@ -34,22 +34,22 @@ source: "T19 (#20); M1-P03; five-part frame in c4-rules/04 section 1; K41"
 
 Every piece of evidence must be visible in a submitted diagram, the data model, the contract or the SRS (DoD item 3).
 
-| ID | Evidence | Where it must appear | Status on 30/11 |
+| ID | Evidence | Where it must appear | Status on 01/12 |
 |---|---|---|---|
 | EV-01 | Token Revocation Store; "Writes revoked tokens"; "Checks token revocation" from the API Gateway and from the Microservices group | T27 backend container diagram | On `main` |
-| EV-02 | Order Security Filter, "Checks every token itself: decrypts the JWE, checks revocation, requires the CUSTOMER role" | T04 component diagram | PR #142, not merged |
-| EV-03 | Premium Security Filter, "Re-checks the JWE and token revocation" | T11 component diagram | PR #115, not merged |
+| EV-02 | Order Security Filter, "Checks every token itself: decrypts the JWE, checks revocation, requires the CUSTOMER role" | T04 component diagram | On `main` (#142 merged): the same text is in the Order Security Filter box of `03-component-order-service` |
+| EV-03 | Premium Security Filter, "Re-checks the JWE and token revocation" | T11 component diagram | On `main` (#115 merged): the Premium Security Filter box of `04-component-premium-service` says "Re-checks the JWE and token revocation; reads the account ID and role and enforces CUSTOMER or ADMIN access", so the quoted part matches |
 | EV-04 | `identity:login:fail:{customerId}`, `account_lock.locked_until`, `refresh_token.revoked_at`, `revoked:{jti}` | T15 ERD and note, T36 | On `main` |
 | EV-05 | "Reads/Writes shard routing and failed-login counters"; "Reads/Writes request counters"; "first token check" on the API Gateway | T27 | On `main` |
 | EV-06 | CP-LOGIN-M01 to M04 | CP SRS v1.2, section 2.2 | Present |
-| EV-07 | 20 sign-in requests a minute per address (RL-1), 15-minute access token, token signed with the identity-service private key before encryption | Explanation only, not evidence; from T26 section 2.4 and T16 section 6 | RL-1 on `main`; T16 in review (#140) |
+| EV-07 | 20 sign-in requests a minute per address (RL-1), 15-minute access token, token signed with the identity-service private key before encryption | Explanation only, not evidence; from T26 section 2.4 and T16 section 6 | On `main`: RL-1 in note 13 section 2.4, and T16 section 6 (#140) |
 
 ## 4. Open points
 
 | # | Point | Owner | Action |
 |---|---|---|---|
-| 1 | EV-02 and EV-03 quote diagrams that are still in review | Quan | Recheck the box texts when #142 and #115 merge |
-| 2 | Resilience (T07) also looks at single points in the design | Dat, Quan | Check that no point is told twice |
+| 1 | EV-02 and EV-03 quote the T04 and T11 component diagrams | Quan | Closed on 01/12: #142 and #115 are merged and both box texts on `main` match the quotes (section 3) |
+| 2 | Resilience (T07) also looks at single points in the design | Dat, Quan | Closed on 30/11: T07 (#147, `21-resilience.md`) covers the outbox, the booking saga, the single Kafka broker and paid orders left pending. None of them is a point of this note, and this note names no single point of failure |
 
 ## 🔗 Related notes
 - [[technical-documents/sdd/19-identity-service-report|Identity report section (T18)]]

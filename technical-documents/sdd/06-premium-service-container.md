@@ -49,7 +49,7 @@ premium-service owns the Premium and Event block of CP SRS section 2.5. It:
 | Own bookings, payments for bookings or escrow | order-service (R2-A) |
 | Own reviews or rating statistics | review-service; PMS rating sharing is also review-service (K57) |
 | Own email delivery or the WebSocket connection to the browser | notification-service |
-| Store customer profiles or issue tokens | identity-service; `accountId` and `role` arrive as JWE claims (N1) |
+| Store customer profiles or issue tokens | identity-service; `accountId`, `role` and `email` arrive as JWE claims (N1, T16 section 6) |
 | Connect to the PMS | K36, K57 and K61 name search-service and order-service for CP |
 
 ## 3. Technology and data stores
@@ -93,7 +93,7 @@ Token check, following O2 in `c4-rules/01` and K32:
 | Step | Who | Check |
 |---|---|---|
 | 1 | API Gateway | Decrypts the JWE, checks expiry and revocation in `Token Revocation Store`, then routes `/api/premium/**` |
-| 2 | Premium Security Filter inside premium-service | Checks the JWE and revocation again, then reads `accountId` and `role` from the claims. Role `ADMIN` for `/api/premium/admin/**`, role `CUSTOMER` for the other paths |
+| 2 | Premium Security Filter inside premium-service | Checks the JWE and revocation again, then reads `accountId` and `role` from the claims, and `email` to keep `membership.contact_email` current (T16 section 6). Role `ADMIN` for `/api/premium/admin/**`, role `CUSTOMER` for the other paths |
 | 3 | Event logic | For `/api/premium/events/**` and `/api/premium/favorites`, reads the active-Premium state from `Premium Database` in the same request. A favorite is accepted only while Premium is active (CP-EVENT-M01) |
 
 The filter is a component on T11, not a separate container on T27. Requests authenticated with a partner API key do not reach premium-service: the Provider Portal enters CP through the gateway's partner route (`/api/v1/partner`) at Simplex and Medium, and the event flow at Ultimo runs over Kafka, as section 8 describes.
@@ -105,9 +105,11 @@ Topic names come from the API contract. Topics shared with PP keep the `rs.` pre
 | Direction | Topic | Key | Payload | Created by | Purpose |
 |---|---|---|---|---|---|
 | Publishes to PP | `rs.event.favorite` | `eventId` | `EventFavorite` with `favoriteId`, `action` (`ADDED` or `REMOVED`), event fields, `favoritedAt` and `searchLink` | premium-service, as agreed for both event topics | CP-EVENT-U01; an admin date change resends `ADDED` with the new dates |
-| Consumes from PP | `rs.event.notification` | `eventId` | `EventSuggestion` with `favoriteId`, `providers` and `generatedAt` | premium-service | CP-EVENT-U02; a dedicated consumer stores the suggestion in `event_suggestion_replica` and requests a notification only when the favorite is still active and Premium is still valid |
+| Consumes from PP | `rs.event.notification` | `eventId` | `EventSuggestion` with `favoriteId`, `providers` and `generatedAt` | premium-service | CP-EVENT-U02; a dedicated consumer stores the suggestion in `event_suggestion_replica` and requests a notification only when the favorite is still active and Premium is still valid, reading the favorite with `SELECT ... FOR UPDATE` so the check and a concurrent removal serialize (K71) |
 | Publishes to order-service | `cp.membership.changed` | `customerId` | `customerId`, `tier`, `validUntil`, `reason` (`PURCHASED` or `EXPIRED`) and `changedAt`, as fixed in T09 section 4 | order-service (K54) | N3: order-service keeps `membership_replica` for discounted quotes; `changedAt` lets it drop a stale event |
-| Publishes to notification-service | `cp.notification.requested` | `customerId` | `recipientId`, `type` (`EVENT_SUGGESTION` or `MEMBERSHIP_EXPIRED`), `channel` (`IN_APP` or `EMAIL`), `email`, `premiumValidUntil`, `title` and `data`, as proposed | notification-service (K54) | CP-EVENT-M03 and the expiry email of CP-SUB-S02; `premiumValidUntil` lets notification-service drop a suggestion that is stale when displayed (C6) |
+| Publishes to notification-service | `cp.notification.requested` | `customerId` | `recipientId`, `type` (`EVENT_SUGGESTION`, `EVENT_SUGGESTION_WITHDRAWN` or `MEMBERSHIP_EXPIRED`), `channel` (`IN_APP` or `EMAIL`), `email`, `premiumValidUntil`, `title` and `data`, as proposed | notification-service (K54) | CP-EVENT-M03 and CP-SUB-S02: requests event-suggestion notifications and the expiry email; `EVENT_SUGGESTION_WITHDRAWN` asks notification-service to drop matching waiting suggestions after favorite removal (K71). `premiumValidUntil` lets notification-service drop a suggestion that is stale when displayed (C6). |
+
+**`EVENT_SUGGESTION_WITHDRAWN` (K71).** The request includes the usual `recipientId` and `data.favoriteId` for the removed favorite; `channel` is `IN_APP`, and `premiumValidUntil`, `title` and `email` are omitted. When `DELETE /api/premium/events/{eventId}/favorite` removes a favorite, premium-service writes this request and the `rs.event.favorite` `REMOVED` message to `outbox_message` in the same database transaction. It uses `cp.notification.requested` with the same `customerId` key as `EVENT_SUGGESTION`. The relay sends `outbox_message` rows in `created_at` order, and the `rs.event.notification` consumer locks the `event_favorite` row before it checks it, so the withdrawal follows the suggestion it cancels on the same Kafka partition.
 
 Every published message is first written to `outbox_message` in the same transaction as the business change (K51). The consumer of `rs.event.notification` records each envelope `messageId` in `processed_message`, because delivery is at least once (T09 section 4). PP owns the dead-letter topic `rs.event.favorite.dlt` and reads it (R-09); premium-service does not publish to it or draw an arrow to it.
 
@@ -141,7 +143,7 @@ The container diagram shows the chosen level, Ultimo, so the Medium WebSocket is
 
 | From | To | Label |
 |---|---|---|
-| API Gateway | Premium Service | Routes `/api/premium/**` `[REST over HTTPS, JSON]` |
+| API Gateway | Premium Service | Routes `/api/premium/**` `[REST, JSON]` |
 | Premium Service | Service Discovery | Registers on start-up and sends heartbeats `[REST, JSON]` (via the Microservices group) |
 | Premium Service | Premium Database | Reads/writes memberships, purchases, events, favorites, suggestions, the city copy and the outbox |
 | Premium Service | Premium Cache | Reads/writes the published event list |
@@ -149,8 +151,8 @@ The container diagram shows the chosen level, Ultimo, so the Medium WebSocket is
 | Premium Service | Provider Portal | Sends event favorites `[Kafka over SASL, rs.event.favorite]` |
 | Provider Portal | Premium Service | Publishes event suggestions `[Kafka over SASL, rs.event.notification]` |
 | Premium Service | Provider Portal | Gets supported cities `[REST over HTTPS, JSON]` |
-| Premium Service | Order Service | Publishes membership changes `[Kafka, cp.membership.changed]` |
-| Premium Service | Notification Service | Requests event and expiry notifications `[Kafka, cp.notification.requested]` |
+| Premium Service | Order Service | Reports membership changes `[Kafka over SASL, cp.membership.changed]` |
+| Premium Service | Notification Service | Requests event and expiry notifications `[Kafka over SASL, cp.notification.requested]` |
 | Premium Service | PayPal | Creates and captures Premium payments `[REST over HTTPS, JSON]` |
 
 No Kafka broker box and no PMS arrow. The two group-level arrows to Service Discovery and Token Revocation Store are drawn once on T27, in the wording of `c4-rules/02` section 2.1; the rows above only state that premium-service uses them.
@@ -160,8 +162,8 @@ No Kafka broker box and no PMS arrow. The two group-level arrows to Service Disc
 | # | Point | Proposed handling |
 |---|---|---|
 | 1 | The endpoint paths in section 5 are not agreed by the team | `/api/premium/**` follows K58. Confirm the paths with Lam (T26) and the frontend owners (T37, T38) before T27 is drawn |
-| 2 | Payload fields of `cp.notification.requested` | `cp.membership.changed` is settled: `customerId`, `tier` and `validUntil` come from T09, and `reason` and `changedAt` are fixed in answer to open point 2 of T02 (T09 section 4). The fields of `cp.notification.requested` are still proposals; cross-check them with Lam (T25) during Staging |
-| 3 | Source of `membership.contact_email` | T09 left this open with the identity-service owner; the expiry email cannot be sent until it is confirmed |
+| 2 | Payload fields of `cp.notification.requested` | `cp.membership.changed` is settled: `customerId`, `tier` and `validUntil` come from T09, and `reason` and `changedAt` are fixed in answer to open point 2 of T02 (T09 section 4). K71 fixes `data.favoriteId` only; T10 proposes `channel = IN_APP` and omits `premiumValidUntil`, `title` and `email`. Other notification payload fields remain proposals; cross-check them with Lam (T25) during Staging |
+| 3 | Source of `membership.contact_email` | Closed on 30/11: Bach accepted the `email` claim proposed in T16 section 6 (#140). The filter of section 5 copies it into `membership.contact_email` on each authenticated call, so the daily expiry job reads the stored address and no lookup to identity-service is needed (CC-03) |
 | 4 | Instance count | MI-5 says to omit it; add it only if the team agrees to run more than one instance |
 
 ## 11. Consistency check
@@ -178,6 +180,8 @@ No Kafka broker box and no PMS arrow. The two group-level arrows to Service Disc
 | CC-08 | Redis boxes are `Premium Cache` and `Token Revocation Store` | K59, T09 section 5 | Same |
 | CC-09 | Single gateway prefix `/api/premium/**` | K58 | Same |
 | CC-10 | Database name, tables, cache key and topic key match the data model | [[technical-documents/sdd/05-premium-service-data-model\|T09]] | Same |
+| CC-11 | The withdrawal is ordered after the suggestion it cancels: the `rs.event.notification` consumer locks the favorite row, and the relay publishes `outbox_message` in `created_at` order | K71, T09 section 4 | Same |
+| CC-12 | The `email` claim is the source of `membership.contact_email`, a profile edit reissues it, and what remains is a lag on both sides | T16 sections 6 and 11, T09 section 2.1 | Same; the 15-minute lag of other sessions and the later refresh of the stored copy are accepted in T16 section 11 and T09 section 8 |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/05-premium-service-data-model|Premium service data model (T09)]]

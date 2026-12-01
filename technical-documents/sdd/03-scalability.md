@@ -35,10 +35,10 @@ Every piece of evidence must be visible in a submitted diagram, the data model, 
 
 | ID | Evidence | Where it must appear | Status |
 |---|---|---|---|
-| EV-01 | Three Review Shard databases and one Review Routing Database | T27 backend container diagram (one cylinder per shard, O4) | In the T35 relationships table for T27; check when T27 is drawn |
-| EV-02 | "Runs 2 instances registered with Service Discovery" | T27, `Review Service x 2` stack of two boxes, sentence in the top box (MI-1, MI-3) | In the T35 box text; check when T27 is drawn |
-| EV-03 | API Gateway → Service Discovery "Looks up healthy instances" | T27 (`c4-rules/02`, L2 Discovery mandatory) | Mandatory arrow; check when T27 is drawn |
-| EV-04 | Review Cache (Redis) with shard lookups and rating statistics | T27 | In the T35 relationships table |
+| EV-01 | Three Review Shard databases and one Review Routing Database | T27 backend container diagram (one cylinder per shard, O4) | On `main`: T27 draws Review Routing Database and Review Shard 1, 2 and 3 Database |
+| EV-02 | "Runs 2 instances registered with Service Discovery" | T27, `Review Service x 2` stack of two boxes, sentence in the top box (MI-1, MI-3) | On `main`: T27, top box of `Review Service x 2` |
+| EV-03 | API Gateway → Service Discovery "Looks up healthy instances" | T27 (`c4-rules/02`, L2 Discovery mandatory) | On `main`: T27 arrow "Looks up healthy instances" |
+| EV-04 | Review Cache (Redis) with shard lookups and rating statistics | T27 | On `main`: T27 Review Cache box, "Shard lookups, rating statistics and answers already sent" |
 | EV-05 | `provider_directory` (PK `provider_id`), `shard_load`, `customer_review`; shard key `provider_id` carried by every PP rating request | T36 CP data model, review-service boundary | On `main` in T34, sections 2 and 4; T36 copies it |
 | EV-06 | Every topic has 3 partitions; consumer group per consuming service | API contract `00-conventions.md` section 8.4 | On the contract's `main` |
 | EV-07 | CP-RATING-U02, BE-M07 | CP SRS 2.6.3, Common Requirements page 10 | Present |

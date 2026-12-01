@@ -132,7 +132,7 @@ Every name used in section 1 and where it appears.
 | 2 | Frontend names come from T17, which is in review (#145) | Quân (T17) | Closed on 1/12: T17 merged in #145, and every T17 name in 1.4 step 1 and section 2 is on the merged diagram (Bach's review on #148) |
 | 3 | `pms.*` topics, `PARTNER_COLLECTED`, `OUTCOME_UNKNOWN` and `CREATE_RESOLVED` are provisional | Dat (T66), with Squad 10 | Recheck 1.5 when the PMS contract is merged |
 | 4 | Customer endpoint paths are proposed in T03 section 5, not yet agreed with the frontend | Dat, Quân | Recheck the paths in 1.4 and 1.6 when the frontend calls are fixed (T03 open point 1) |
-| 5 | Contract 1.0.0 is not merged (contract PR #3) | Lam (T24) | Recheck topic and error names when it merges |
+| 5 | Contract 1.0.0 is not merged (contract PR #3) | Lam (T24) | Closed on 1/12: contract 1.0.0 merged in contract PR #3 (d290c63), and every topic, outcome and error name in section 2 and PP-API-09 `GET {PP}/bookings/{bookingId}` are on the contract's `main` |
 | 6 | `CREATE_RESOLVED` (1.5, steps 3 and 5) is in T02 only through PR #146 | Dat (T02) | Closed on 30/11: #146 merged, and T02 section 8.1 on `main` names `CREATE_RESOLVED` and the one refund per order |
 
 ## 🔗 Liên kết kiến thức

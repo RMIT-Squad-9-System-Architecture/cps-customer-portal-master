@@ -64,7 +64,7 @@ Pages: provider page and room page, both open to guests. Feature boxes: Search C
 | 4 | Room details from `GET /api/search/providers/{providerId}/rooms/{roomId}` (PP-API-05). The first image is the cover. The browser loads images straight from the Provider Portal's storage | CP-SEARCH-S03, PP-ROOM-S05 | |
 | 5 | Rooms left and guests per room come from `availableQuantity` and `maxGuests`. Adults and children are entered at checkout, where rooms may not exceed adults plus children (T47 section 1, callout 3) | CP-SEARCH-S03, CP-BOOK-S02a | Reusable select |
 | 6 | Book this room asks order-service for a quote (`POST /api/order/quotes`, T03) and opens the checkout of T47. A guest is asked to sign in first, because search is public and checkout is not | CP-BOOK-S01 | |
-| 7 | No room left for the chosen dates: the button is off and the page offers other dates. The quote stays the real availability check | CP-SEARCH-S03; K70 | |
+| 7 | No room left for the chosen dates: the button is off and the page offers other dates. The count holds no room: the quote checks the nights again before payment (PP-API-06, and K70 for a Squad 10 room) but holds nothing (T47 section 1, callout 2), and the Provider Portal checks the rooms again when it creates the booking, after payment, which can still end in a refund (PP-API-07, T47 section 2, callout 7) | CP-SEARCH-S03; K67, K70 | |
 
 ## 4. Notification inbox, toast and bell
 
@@ -75,7 +75,7 @@ Page: notification page, for a signed-in customer. Feature box: Notification Com
 | # | What it shows | Requirement | Reuses |
 |---|---|---|---|
 | 1 | The inbox from `GET /api/notification/notifications`: rows already `DELIVERED` or `READ`, newest first. An unread row (`DELIVERED`) has a dot and a dark frame; opening it calls `POST /api/notification/notifications/{notificationId}/read` | CP-EVENT-M03, CP-MONEY-U02 | Headless List with a Notification Card template |
-| 2 | `BOOKING_CANCELLED`, pushed at once: `title` and `body` as stored by notification-service, the reason and the refund state from `payload`, View booking opens `linkUrl`. The payload has no hotel name or dates, so the booking page shows them | CP-MONEY-M02, CP-MONEY-U02 | |
+| 2 | `BOOKING_CANCELLED`, pushed at once: `title` and `body` as stored by notification-service, the reason and the refund state from `payload`, View booking opens `linkUrl`, the booking page of T47 section 2. The refund state uses the labels of that page: Refund in progress, Refunded or Refund failed (T02 section 8.1). The chip is the refund state when the notice was sent: notification-service stores `payload` once and consumes no event when the refund ends, so View booking shows the current one. The payload has no hotel name or dates, so the booking page shows them | CP-MONEY-M02, CP-MONEY-U02 | |
 | 3 | `EVENT_SUGGESTION`: the event, its city and dates, and the two best-rated providers with name, branch, type, logo, rating and price per night. Only for an active Premium customer who still favorites the event | CP-EVENT-M02, M03, U02 | |
 | 4 | The button opens `searchLink`, the CP search of every provider in the event city | CP-EVENT-M03 | |
 | 5 | Older rows with `limit` and `cursor`. Rows are kept for 180 days (T25 section 2); only the two in-app types appear here, never emails | CP-EVENT-M03 | Headless List |
@@ -94,7 +94,7 @@ Linh, the customer of T47 and T51, finds the stay that T47 books and T51 reviews
 5. Linh opens the Deluxe Double Room (callout 4) and presses Book this room (callout 6). order-service makes the quote and T47's checkout opens, where Linh sets 2 adults and pays (T47 section 4, steps 1 and 2).
 6. Variant: had Linh picked Tokyo, search-service would have asked the PMS without dates, and every card would say that availability is checked when booking (section 1, callout 8). K70.
 7. In January Linh buys Premium and favorites the Hung King's Temple Festival (T48's slice). On 11 February 2027 the suggestion arrives over the WebSocket as a toast and in the inbox (section 4, callouts 3 and 6). See all stays in Phu Tho (callout 4) opens step 1 again with `cityCode=VN-PTO`. CP-EVENT-M03.
-8. Linh books Lotus Garden Viet Tri for 10 to 13 April. On 12 February the receptionist cancels: the toast appears at once, the bell shows 1, and the inbox row gives the refund of 96.00 USD as pending (callouts 2, 6 and 7). View booking opens T47's booking page. Had Linh been offline, the row would have waited as `PENDING` and arrived on the next connection (callout 8). CP-MONEY-M02, C6.
+8. Linh books Lotus Garden Viet Tri for 10 to 13 April. On 12 February the receptionist cancels: the toast appears at once, the bell shows 1, and the inbox row shows the refund of 96.00 USD as in progress (callouts 2, 6 and 7). View booking opens T47's booking page. Had Linh been offline, the row would have waited as `PENDING` and arrived on the next connection (callout 8). CP-MONEY-M02, C6.
 
 Every step uses only the screens above, the endpoints of T26 and the quote of T03.
 

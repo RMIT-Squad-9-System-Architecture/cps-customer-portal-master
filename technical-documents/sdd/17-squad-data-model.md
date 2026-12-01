@@ -6,7 +6,7 @@ status: in-review
 # 🗄️ Squad 9 — Squad Data Model (T05)
 
 > [!abstract] Summary
-> The data model of the whole squad for the Milestone 1 submission: the six Customer Portal services (Team 18) and the seven Provider Portal services (Team 17) in one Excalidraw file, `images/squad-erd.excalidraw.md`, with one legend and one copy of the common tables. Each team's ERD is copied from its own all-services file without redrawing, inside a frame that marks which team owns each table. Every link between the two subsystems is a reference by ID to a grey stub that names the service holding the real table. The trace test in section 7 follows a booking, a review and an event favorite across both subsystems: no identifier is missing, and every identifier has its contract name. It finds one gap on the PP side (withdrawn favorites) and some non-key columns whose names differ from the contract.
+> The data model of the whole squad for the Milestone 1 submission: the six Customer Portal services (Team 18) and the seven Provider Portal services (Team 17) in one Excalidraw file, `images/squad-erd.excalidraw.md`, with one legend and one copy of the common tables. Each team's ERD is copied from its own all-services file without redrawing, inside a frame that marks which team owns each table. Every link between the two subsystems is a reference by ID to a grey stub that names the service holding the real table. The trace test in section 7 follows a booking, a review and an event favorite across both subsystems: no identifier is missing, and every identifier has its contract name. All 21 rows pass: the one gap it found on the PP side, withdrawn favorites, was closed by PP on 30/11. Some non-key columns have names that differ from the contract. Section 12 records the cross-check of 02/12 against both `main` branches and the contracts.
 
 **Navigation:** ⬆ [[technical-documents/sdd/00-index|SDD]] · Issue: cps-customer-portal-master#6 · PR #126 · PP task: S2-04 (pps-provider-portal-master#33) · CP model: [[technical-documents/sdd/15-cp-data-model|T36]] · Conventions: [[technical-documents/sdd/04-data-model-conventions|Data model conventions]]
 
@@ -22,6 +22,7 @@ status: in-review
 9. Checks
 10. Design decisions and trade-offs
 11. Open points
+12. Cross-check on `main` (Staging)
 
 ## 1. The diagram
 
@@ -109,7 +110,7 @@ In each case the team that publishes the data owns it; the copy is never written
 
 ## 6. PMS columns, proposed and waiting for Squad 10
 
-Agreed with Team 17 on #6 (29/11). The names come from the PMS contract draft (pms-master PR #6, T66), which Squad 10 has not answered yet. In the drawing, both teams label the PMS booking reference and the squad-code columns `(proposed, waiting for Squad 10)`; CP also labels the value `PARTNER_COLLECTED` of `payment.mode`, as agreed on #6. PP did not label the same value of `reservation.payment_mode`, which #6 did not ask for.
+Agreed with Team 17 on #6 (29/11). The names come from the booking part of the PMS contract (pms-master PR #6, T66), which is still open because Squad 10 has not approved it. Team 17's part 3 of the PMS contract (pms-master PR #11, draft) uses the same `pmsBookingId` and `squadCode` (section 12). In the drawing, both teams label the PMS booking reference and the squad-code columns `(proposed, waiting for Squad 10)`; CP also labels the value `PARTNER_COLLECTED` of `payment.mode`, as agreed on #6. PP did not label the same value of `reservation.payment_mode`, which #6 did not ask for.
 
 | Item | Customer Portal | Provider Portal | PMS contract |
 |---|---|---|---|
@@ -157,9 +158,9 @@ T05 DoD: "trace booking, review and event favorite across both subsystems with n
 | E3 | | `event.city.cityCode`, `startDate`, `endDate`, `favoritedAt`, `searchLink` | `regional_event.city_code`, `start_date`, `end_date`; `event_favorite.favorited_at` | `event_favorite_schedule.city_code`, `start_date`, `end_date`, `favorited_at`, `search_link` | Pass |
 | E4 | Suggestion, PP-API-12 `EventSuggestion` | `favoriteId` | `event_suggestion_replica.favorite_id` (`PK,FK`) | `event_suggestion.favorite_id` (`FK,UK`) | Pass |
 | E5 | | `providers[].providerId`, `generatedAt` | `event_suggestion_replica.providers` (`JSONB`), `generated_at` | `suggested_provider.provider_id` (`RF`), `event_suggestion.generated_at` | Pass |
-| E6 | Withdrawal, CP-API-05 with `action` `REMOVED` (K71) | `favoriteId` | `event_favorite.status` `REMOVED`, `removed_at` | `event_favorite_schedule.status` has no value for a cancelled schedule (`SCHEDULED`, `AWAITING_TOP_PROVIDERS`, `PUBLISHED`, `SKIPPED_EVENT_ENDED`, `DEAD_LETTERED`) | **Finding for PP**: the contract says "`REMOVED`, not yet published: cancel the scheduled publication". The model does not show whether PP deletes the row or keeps it with a new status (open point 1) |
+| E6 | Withdrawal, CP-API-05 with `action` `REMOVED` (K71) | `favoriteId` | `event_favorite.status` `REMOVED`, `removed_at` | `event_favorite_schedule.favorite_id`: a schedule that is not yet published is deleted; a published one is kept and the message is ignored | Pass. The contract says "`REMOVED`, not yet published: cancel the scheduled publication". On 30/11 PP chose to delete the row, so `status` needs no new value and the ERD does not change (PQ-66, Tran Nhat Minh; PP `17d9f86`, field guide 08 section 3.1). This closes the finding of 29/11 (section 12) |
 
-Result: 20 of 21 rows pass. In E6 the identifier is present on both sides, but PP's model has no state for a favorite withdrawn before publication. No identifier is missing, and every identifier has the snake_case form of its contract name and the same type on both sides.
+Result: 21 of 21 rows pass. No identifier is missing, and every identifier has the snake_case form of its contract name and the same type on both sides. On 29/11, E6 was a finding for PP, because PP's model had no state for a favorite withdrawn before publication; PP closed it on 30/11 without changing the ERD.
 
 Checked again against PP `main` at `bb86693` (30/11): the PP changes listed in section 2 do not touch any column in these rows. `booking_quote.quote_id` and `room_id`, `pms_forwarded_booking.pms_booking_id` and `partner_squad_code`, and the whole Event Notification Service are the same as before, so the results do not change.
 
@@ -200,11 +201,37 @@ The conventions require contract names for keys (section 6: "PK: `<entity>_id`, 
 
 | # | Point | Owner |
 |---|---|---|
-| 1 | E6: how PP's Event Notification records a favorite withdrawn before publication (contract: `REMOVED` cancels the scheduled publication). Either a status value or "row deleted" in field guide 08 | Bach Luong Chi (PP) |
+| 1 | Closed on 30/11: E6, how PP's Event Notification records a favorite withdrawn before publication. PP deletes the row of a schedule that is not yet published, so no status value is added and the ERD does not change (PQ-66, PP `17d9f86`, field guide 08 section 3.1) | Bach Luong Chi (PP) |
 | 2 | PP's PQ-46, PQ-54 and PQ-62 are not drawn (PP #103) and are still open on PP `main` at `bb86693`. When PP approves them and updates its all-services file, T05 copies the PP part again, as it did on 30/11 for D18 | Bach Luong Chi, Dat |
-| 3 | PMS items of section 6 stay proposed until Squad 10 answers the PMS contract (T66) | Dat (T66) |
+| 3 | PMS items of section 6 stay proposed until Squad 10 approves the booking part of the PMS contract (T66, pms-master PR #6) | Dat (T66) |
 | 4 | Non-key name differences of section 8: owners decide whether to rename. No change is needed for the trace test | PP owners, Ngoc (T34) |
 | 5 | The same file goes into both team folders of the submission (#33 (T32)) | Dat |
+
+## 12. Cross-check on `main` (Staging)
+
+T05 DoD: "Merged into `main` and cross-checked with the related parts owned by others". #126 was merged on 01/12 as `80baa6c`. On 02/12 the squad file on CP `main` (`2f55647`) was compared with the current version of each source, element by element by id, with the script of section 9.
+
+| # | Compared with | Version checked | Result |
+|---|---|---|---|
+| 1 | Overall CP ERD, `images/cp-erd-all-services.excalidraw.md` (T36, #37) | CP `main` `2f55647`. The file last changed in `cdfc1b2` (29/11), before the copy | Match. 753 of its 777 elements are in the squad file at the same place; the other 24 are the title, subtitle and common tables removed in section 2. The 26 copied elements that differ are the changes of section 2: the legend, the height of the CP frame, the labels of the two PP stub frames, the six PP stub labels and the three tables that get a PMS row. In those tables, the 21 row stripes below the new row are moved down by one row and are otherwise the same |
+| 2 | The six CP service ERDs: T02, T09, T15, T25 (search and notification), T34 | CP `main` `2f55647`. Last changes on 29/11: `bfd4c2b`, `9d630c7`, `8d6e548`, `f0cd6b7`, `2537f7f` | Match. Every table, line and stub of each service ERD is in T36 with the same text; only the per-service titles and legends differ. No open CP pull request changes an ERD |
+| 3 | CP data model notes changed after the copy: T02 (note 09), T09 (05), T15 (14), T25 (07) | CP `main` `2f55647` | No new table, column or enum value. The changes are rules (K88, K90, a checkout that is never paid, the order of the K71 outbox) and wording. `payment.failure_code` gets the value `NOT_APPROVED`, but it is a `VARCHAR`, not an enum |
+| 4 | PP all-services ERD, `01-provider-portal-erd-all-services-v02.excalidraw.md` | PP `main` `0119044`. The file last changed in `343ba6d`, which is part of the copied `bb86693` | Match. 1,135 of its 1,166 elements are in the squad file, moved by one offset; the other 31 are PP's title, subtitle and legend. The 8 copied elements that differ are the four CP stub labels, the labels of the three CP stub frames and the note on the common tables (section 2) |
+| 5 | PP's seven per-service ERDs | PP `main` `0119044`, unchanged since `bb86693` | Match with PP's all-services file: same tables, columns and keys; only titles, layout and per-service legends differ. The Excalidraw files PP changed after `bb86693` are C4 and sequence diagrams, not ERDs |
+| 6 | PP field guides changed after `bb86693`: 03 Catalogue, 04 Search, 05 PMS Integration, 08 Event Notification | PP `80615b2`, `17d9f86`, `46ecadb`, `e8815ff`, `2ffc583`, `33489f1` | No table or column change. The changes are rules on existing columns: 1 to 10 room images (R16); at most one `PENDING_PAYMENT` subscription per provider, by a partial unique index that the ERD does not draw (D18-16); closed-key rows of `pms_forwarded_booking` (D18-14); the `ALL` amenity search; providers search rooms too (CL-04). Field guide 08 answers E6 (below) |
+| 7 | Common tables `outbox_message` and `processed_message` | T36 and PP's legend file | Same columns, types and keys on both sides, so one copy is still right |
+| 8 | Contract 1.0.0 | `squad-9-room-scanner-api-contract` `main` `d290c63`, no open pull request | Every contract field named in sections 4 to 8 exists with that name: PP-API-06, -07, -10, -11 and -12, CP-API-01 to -03 and CP-API-05 (`favoriteId` as `correlationId`, key `eventId`). `PaymentMode` is still `SIMULATED`, `DIRECT`, `ESCROW` |
+| 9 | PMS contract | pms-master `main` `33fcc45` (part 1, search); PR #6 at `9b1248b` (part 2, booking, T66, open); PR #11 at `c8b51d9` (part 3, Team 17, open) | `squadCode` has the pattern `^SQUAD-[0-9]+$` (part 1, used by parts 2 and 3), so `VARCHAR(10)` holds it. `pmsBookingId` is "string, at most 64 characters" in part 2 and the key of PMS-API-13 and PMS-API-14 in part 3, which fill PP's `pms_forwarded_booking`. `PARTNER_COLLECTED` exists only in the PMS contract. The items of section 6 stay proposed |
+
+What the cross-check changed:
+
+| Change | Where | Source |
+|---|---|---|
+| E6 passes. PP deletes the schedule of a favorite withdrawn before publication, and a resent `ADDED` with new dates recomputes `due_at` and keeps `favorited_at`. PP rejected a `CANCELLED` status, so neither PP's ERD nor the squad file changes. This also answers the SM-13 point of Minh's review of #126 | Sections 7.3 and 11 (open point 1) | PQ-66, decided by Tran Nhat Minh on 30/11; PP `17d9f86`, field guide 08 section 3.1 |
+| The PMS sources name part 3 of the PMS contract | Section 6 | pms-master PR #11 |
+| Open points 4 and 6 of T02 closed: the identity stub is `customer_account` (T15, #127 merged), and PP's stub of CP's order is `customer_order` on PP `main` (PP #103) | Note 09, section 9 | Rows 1, 2 and 4 above |
+
+The diagram and its SVG do not change. Open points 2 to 5 of section 11 stay open: none of them depends on a part that changed.
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/04-data-model-conventions|Data model conventions of the squad]]

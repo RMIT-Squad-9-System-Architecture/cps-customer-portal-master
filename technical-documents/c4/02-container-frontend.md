@@ -22,6 +22,8 @@ status: draft
 5. Design decisions on the drawing
 6. Consistency check
 7. Open points
+8. Requirement trace
+9. Critic checklist
 
 ## 1. Spec: elements
 
@@ -61,15 +63,15 @@ Boundaries, outer to inner: `Frontend [Software System]`, `Components [Container
 |---|---|---|---|
 | Customer | Main | Searches, books, pays and reviews `[HTTPS]` | CP SRS 2 |
 | Admin | Main | Creates and manages regional events `[HTTPS]` | CP-EVENT-S01 |
-| Main | Browser Router | Sets up routing | |
-| Main | Page | Renders the current page | |
+| Main | Browser Router | Sets up routing | FE-L01 |
+| Main | Page | Renders the current page | FE-L01, FE-L02 |
 | Main | Auth Components | Restores the session at start-up | CP-LOGIN-U02, K68 |
 | Browser Router | Security | Checks page access | CP-LOGIN-S02 |
-| Browser Router | Layout | Wraps pages in the layout | |
+| Browser Router | Layout | Wraps pages in the layout | FE-M01 |
 | Security | State Management | Reads the signed-in session | K68 |
 | Layout | Profile Components | Renders the account menu | CP-LOGIN-M03 |
 | Layout | Notification Components | Renders the notification bell | CP-EVENT-M03 |
-| Page | Components group | Renders feature components | |
+| Page | Components group | Renders feature components | FE-M02 |
 | Review Components | Security | Checks that the customer is signed in | CP-RATING-S01, S02, S04 |
 | Auth Components | State Management | Saves the signed-in session | CP-LOGIN-S01, U01 |
 | Profile Components | State Management | Updates and clears the session | CP-PROFILE-S01, CP-LOGIN-M03 |
@@ -77,9 +79,9 @@ Boundaries, outer to inner: `Frontend [Software System]`, `Components [Container
 | Headless Components | Review Components | Renders each item with the passed template | FE-U01 |
 | Headless Components | Reusable | Uses atomic UI elements | FE-M01 |
 | Components group | Reusable | Uses atomic UI elements | FE-M01 |
-| Reusable | Assets | Loads images and icons | |
+| Reusable | Assets | Loads images and icons | FE-M01 |
 | Components group | HttpUtil | Sends REST requests | FE-L04, FE-S03 |
-| Components group | URL Config | Reads backend URL | |
+| Components group | URL Config | Reads backend URL | FE-S02, FE-L04 |
 | HttpUtil | Backend | Make API Calls `[REST over HTTPS, JSON]` | ARCH-D05 |
 | Notification Components | Backend | Opens the notification channel `[WebSocket, JSON]` | CP-MONEY-M02, CP-EVENT-M03 |
 | Auth Components | Backend | Starts Google sign-in `[HTTPS]` | CP-REG-U01, CP-LOGIN-U01 |
@@ -137,6 +139,7 @@ The style is headless components (D2): modularized components plus a shared head
 | Squad 10 Provider Portal appears as a Software System with one arrow | Rooms in the partner squad's cities come through the PMS, which keeps only their image URLs. The PMS contract says each URL points to "public images in the owning squad's storage", so the browser loads those images from Squad 10, not from Team 17 or the PMS. ARCH-D01 asks for directly used external systems. The legend says "A Partner system is the subsystem of the other team in the squad", and Squad 10 is another squad, so its box is a Software System. The PMS itself is not drawn here because only the backend talks to it (T27) |
 | API Gateway is not shown | It is inside `Backend [Software System]`; T27 draws the two arrows from Frontend to the gateway |
 | One line crossing | `Checks that the customer is signed in` crosses `Restores the session at start-up` at a right angle |
+| Technologies on the boxes: React Router, Redux, Axios, the browser's WebSocket | Why these, plus the build tool (Vite) and the language (TypeScript) that the drawing does not show: [[design-rationales/frontend-design-rationales/03-frontend-stack\|F2, proposed]] |
 
 **Coupling and cohesion.** Feature containers have no arrow to each other, so a change in one does not reach another; Page and Layout compose them. Shared concerns have one owner each: session (State Management, read through Security), HTTP (HttpUtil), base URL (URL Config), shared behaviour (Headless Components). The accepted costs are common coupling on the one session store, and a Layout that knows two feature containers (account menu and bell).
 
@@ -150,7 +153,7 @@ The style is headless components (D2): modularized components plus a shared head
 | PMS contract, search part (T65), `imageUrls` and `logoUrl` | Public URLs in the owning squad's storage that do not expire, so the browser loads Squad 10's images itself. `[HTTPS]` follows draft 0.2 (pms-master#7, merged on 30/11, section 3, open point 8; Group 20 accepted it for images, [[technical-documents/external-systems/01-pms-contract-search-operations\|copy in External Systems]]). T27 has no Squad 10 Provider Portal box because no backend service calls it |
 | K68 and T26 section 2.3 | Cookies, CSRF header, cities call at start-up, one refresh on `401` |
 | T16 section 5 (identity paths) | Match, merged in #140: `POST /api/identity/sessions`, `GET /api/identity/sso/google`, `GET /api/identity/me`, `DELETE /api/identity/sessions/current` and the refresh path. T16 closes its open point 4 (endpoint paths) against this diagram in #162 |
-| T12 section 5 (notification paths) and T03, T10 (order and premium paths) | Used as proposed |
+| Notification-service note (T26, `sdd/12`) section 5 (notification paths) and T03, T10 (order and premium paths) | Used as proposed |
 | T49 feature boxes | Auth Components and Profile Components, same names |
 | Every element has at least one relationship | Yes; feature containers also through the group arrows |
 | `c4-rules/` critic checklist: title, boundary labels, technology on every container, labels on every arrow, legend | Yes |
@@ -166,6 +169,83 @@ The style is headless components (D2): modularized components plus a shared head
 | 5 | Names of Search, Booking, Premium and Notification Components are new here; the wireframes and report sections of those features use the same names | Lam (T28, T50), Dat (T06, T47), Bach (T12, T48) |
 | 6 | Closed (#152): T37 sections 4, 5 and 7 now name Auth Components (save the session at sign-in) and Profile Components (update the display name, clear it at sign-out), and say the session comes back from `GET /api/identity/me` after a reload | Ngoc (T37), Quan |
 
+## 8. Requirement trace
+
+Each requirement that the frontend serves, mapped to the boxes and arrows of this diagram (M1-P02, `c4-rules/02` U2). The last column says how a reader finds the evidence. **Drawing** means a box text or an arrow on the drawing shows it. **Inside** means the work happens inside the feature container, so the drawing shows only the container; its component diagram, wireframe or report section shows the rest. Section 3 already traces FE-U01 and FE-U02 in detail.
+
+**Architecture and frontend rules (Common Requirements)**
+
+| Requirement | Where on the diagram | Evidence |
+|---|---|---|
+| ARCH-D01: one frontend container diagram; directly used external systems | This diagram; PayPal, Provider Portal and Squad 10 Provider Portal outside `Frontend`; Backend as one box | Drawing |
+| ARCH-D04: other subsystems and external systems drawn without internals | Backend, PayPal, Provider Portal and Squad 10 Provider Portal are single boxes; no feature container shows its inside | Drawing |
+| ARCH-D05: responsibility, technology and channel (REST, Socket, Kafka) | Every box has a description and `[Container: <technology>]`; HttpUtil → Backend `[REST over HTTPS, JSON]`; Notification Components → Backend `[WebSocket, JSON]`; the frontend uses no Kafka | Drawing |
+| ARCH-D06: consistent with the chosen frontend style | The Components group and Headless Components (headless style, D2); same names as T37, T38 and T27 (section 6) | Drawing |
+| FE-L01: UI, hook and service layers, also inside packages | Each feature container is one package with the three layers; T37 shows them for Review Components | Inside |
+| FE-L02, FE-L03: UI renders, hooks coordinate | Main → Page → Components group; no feature has an arrow to Backend except through its service layer (group → HttpUtil, and the WebSocket of Notification Components) | Drawing and inside |
+| FE-L04: backend calls in the service layer | Group → HttpUtil "Sends REST requests", group → URL Config "Reads backend URL", HttpUtil → Backend "Make API Calls" | Drawing |
+| FE-L05: global state in its own layer, reached through hooks | State Management is its own container; Auth Components save and Profile Components update the session; Security reads it, and Review Components ask Security instead of the store | Drawing |
+| FE-S02: utilities and configuration kept apart | URL Config, HttpUtil and Assets are containers outside the Components group | Drawing |
+| FE-S03: one REST helper for GET, POST, PUT, PATCH, DELETE with headers and bodies | HttpUtil `[Container: Axios]`, used by every feature through the group arrow | Drawing |
+| FE-M01: configurable display elements in a separate folder | Reusable, used by the group and by Headless Components; Assets behind Reusable | Drawing |
+| FE-M02, FE-M03: each component packaged with its UI, hook, service and styles | The seven feature containers of the Components group | Drawing |
+| FE-U01, FE-U02: headless for two common UI elements and two business components | Section 3; Review Components ↔ Headless Components, Headless Components → Reusable | Drawing |
+
+**Features (CP SRS v1.2; codes as named in A12 of the Decisions Log)**
+
+| Requirement | What the frontend does | Where on the diagram | Evidence |
+|---|---|---|---|
+| CP-REG-S01, S04 | Registration form with country of residence as a selectable list | Auth Components | Inside (T49) |
+| CP-REG-S03 | Activation page that the activation email links to | Auth Components ("activation") | Drawing |
+| CP-REG-M01 to M04 | Password, email and phone checks in the form before the call, with clear errors; the backend checks again | Auth Components; HttpUtil turns a `400` into one error shape | Inside |
+| CP-REG-U01, U02, CP-LOGIN-U01 | Google sign-in started as a page navigation; form for the missing registration fields | Auth Components → Backend "Starts Google sign-in `[HTTPS]`" | Drawing |
+| CP-LOGIN-S01 | Sign-in with email or phone and password | Auth Components → State Management "Saves the signed-in session"; group → HttpUtil | Drawing |
+| CP-LOGIN-M02, C1 | Message when the account is locked, with the password reset link | Auth Components ("password reset") | Drawing and inside |
+| CP-LOGIN-M03 | Sign-out clears the session | Layout → Profile Components "Renders the account menu"; Profile Components → State Management "Updates and clears the session" | Drawing |
+| CP-LOGIN-U02 | Session survives an expired access token and a reload | HttpUtil "refreshes an expired session once"; Main → Auth Components "Restores the session at start-up" | Drawing |
+| CP-LOGIN-U06 | Tells "service temporarily unavailable" (gateway `503`) apart from wrong credentials (`401`) | HttpUtil "turns HTTP errors into one error shape"; Auth Components show the message | Drawing |
+| CP-PROFILE-S01, M01 | Edit contact details, upload the avatar | Profile Components ("own profile, avatar") | Drawing |
+| CP-SEARCH-S01 to S03 | City, room type, keyword and service filters; results; room details with images | Search Components; Search Components → Provider Portal and → Squad 10 Provider Portal "Loads room images `[HTTPS]`" | Drawing |
+| CP-SEARCH-M01 (bonus) | Full-text query sent with `matchMode` (K14) | Search Components | Inside |
+| CP-SEARCH-M02, M03 | Lazy loading of providers; responsive desktop and mobile layout | Search Components | Inside (T50) |
+| CP-SUB-S01, S02 | Buy Premium through PayPal; show the membership status | Premium Components → PayPal "Redirects the browser to approve payments `[HTTPS]`" | Drawing |
+| CP-EVENT-S01, C5 | Admin area for events, reachable only with role ADMIN; event content only for Premium customers | Admin → Main; Browser Router → Security "Checks page access"; Premium Components ("event management for admins") | Drawing |
+| CP-EVENT-M01, M02 | Favorite an event | Premium Components ("events and favorites") | Drawing |
+| CP-EVENT-M03, U02, U03 | Real-time notification with the event, two providers and a link to the city search | Layout → Notification Components "Renders the notification bell"; Notification Components → Backend "Opens the notification channel `[WebSocket, JSON]`" | Drawing |
+| C6 | Notifications kept while offline appear on the next connection | Notification Components ("inbox"); the backend sends `PENDING` rows when the WebSocket opens (notification-service note, T26) | Drawing and inside |
+| CP-RATING-S01 to S04, M01 to M03 | Write, edit, list and delete reviews; provider statistics | Review Components → Security; Review Components ↔ Headless Components; T37 | Drawing |
+| CP-BOOK-S01, S02a | Rooms, adults and children, with rooms ≤ adults + children | Booking Components ("checkout") | Inside (T47) |
+| CP-BOOK-S02b | Bookings in three groups; Not Reviewed opens the review form | Booking Components ("booking list"); Page renders Review Components | Drawing and inside |
+| CP-MONEY-M01 | PayPal approval; the exact error cause when the payment fails | Booking Components → PayPal; HttpUtil error shape | Drawing |
+| CP-MONEY-M02b, CP-MONEY-U02 | Real-time notice when PP cancels a booking; outcome shown for the order | Notification Components → Backend `[WebSocket, JSON]`; Booking Components ("booking list") | Drawing |
+| CP-MONEY-M03, U03 | Customer cancellation; pending, cancelled and completed shown apart | Booking Components ("cancellation", "booking list") | Drawing and inside |
+
+## 9. Critic checklist
+
+The checklist of `c4-rules/02` section 5, run on the drawing as it is on main after #155 (28 arrows), plus the extra checks of `c4-rules/01` section 5 and `c4-rules/03` section 6.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Diagram set | One frontend container diagram, file stem `02-container-frontend` as in `c4-rules/02` section 1 |
+| 2 | Title | `Container Diagram: Frontend (Headless)` |
+| 3 | Boundary | `Frontend [Software System]` and `Components [Container Group]`, each named with its type in its lower left corner; no parent boundary, as in template 2.3 and T37, T38 |
+| 4 | All elements | Both roles (Customer, Admin); Backend and the three directly used external systems |
+| 5 | Container | Every box inside the boundary is `[Container: <technology>]`: React, React Router, Redux, Axios, Static Files |
+| 6 | Component | N/A (container diagram) |
+| 7 | L1 | N/A: L1 is for backend component diagrams |
+| 8 | L2 | N/A here: Service Discovery is on T27 |
+| 9 | Module | No feature container shows its inside |
+| 10 | Database | The frontend has no database; State Management says what it holds |
+| 11 | Text | Every box has a real description; no "Description", "Text" or "[]" left |
+| 12 | Arrows | All 28 arrows are labelled and bound at both ends; arrows to Backend, PayPal and the two Provider Portals name the protocol; in-process arrows have none, and the legend says so; labels match T37, T38 and T27 (section 6) |
+| 13 | Legend | Element types, solid and dashed frames, the in-process rule, the Partner system sentence and the lecturer's two group sentences |
+| 14 | Feature workflow | Section 4: book and pay, sign in, write a review |
+| — | Connectivity (`c4-rules/01` section 5) | Every element has a relationship: Assets through Reusable, features through the group arrows; State Management has arrows from Security, Auth Components and Profile Components |
+| — | Multi-instance (MI-1 to MI-10) | No container has more than one instance; the frontend runs in each browser |
+| — | Kafka | Not used by the frontend; no broker box |
+| — | Excalidraw file (`c4-rules/03` sections 1 and 6) | Uncompressed JSON, arrows bound, SVG exported next to the file, index row present |
+| — | Layout | One right-angle crossing (section 5) |
+
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]
 - [[technical-documents/c4/05-component-review-components|Review Components (T37)]]
@@ -174,4 +254,5 @@ The style is headless components (D2): modularized components plus a shared head
 - [[c4-rules/02-c4-level-rules|C4 Level Rules]]
 - [[c4-rules/03-excalidraw-c4-drawing|Excalidraw C4 Drawing]]
 - [[design-rationales/frontend-design-rationales/02-session-token-in-httponly-cookie|Session Token in an HttpOnly Cookie (F1)]]
+- [[design-rationales/frontend-design-rationales/03-frontend-stack|Frontend Stack (F2, proposed)]]
 - [[design-rationales/architecture-design-rationales/01-cp-architecture-levels-and-stack|CP Architecture Levels and Stack (D2 headless)]]

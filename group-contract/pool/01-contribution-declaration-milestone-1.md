@@ -33,9 +33,9 @@ Choices made in the file:
 |---|---|---|---|---|---|---|---|---|---|---|
 | Dat Tran Van | `trandat1305` | 3 | 8 | 1 | 3 | 3 | 6 / 5 | 21 | 7 | 17 / 0 / 0 |
 | Bach Nguyen | `bnt-R` | 2 | 5 | 2 | 4 | 3 | 6 / 0 | 8 | 7 | 50 / 0 / 0 |
-| Quan Le Dam | `damquan1001` | 2 | 8 | 2 | 4 | 9 | 7 / 4 | 16 | 14 | 27 / 0 / 0 |
-| Lam Dao Duc | `ddl0620` | 5 | 14 | 1 | 5 | 17 | 62 / 5 | 20 | 16 | 210 / 5 / 31 |
-| Ngoc Duong Bao | `ngocbduong` | 3 | 8 | 3 | 6 | 7 | 11 / 1 | 10 | 14 | 24 / 0 / 0 |
+| Quan Le Dam | `damquan1001` | 2 | 8 | 2 | 4 | 9 | 8 / 3 | 16 | 14 | 27 / 0 / 0 |
+| Lam Dao Duc | `ddl0620` | 5 | 14 | 1 | 5 | 17 | 64 / 4 | 22 | 16 | 214 / 5 / 35 |
+| Ngoc Duong Bao | `ngocbduong` | 3 | 8 | 3 | 6 | 7 | 12 / 1 | 14 | 14 | 25 / 0 / 0 |
 
 Area counts are lines in `Tasks` (tasks plus reviews). Every member has at least one task of their own in ERD (T02 and T05, T09, T15, T25, T34 and T36), so nobody risks 0 points on Data Model under the M1 rubric note, and every member has report sections of their own (T06 and T07, T12 and T13, T18 and T19, T28 to T30, T39 and T40).
 
@@ -47,11 +47,11 @@ GitHub Insights only counts commits on the default branch, so these must be merg
 |---|---|
 | Dat Tran Van | #126 (T05), #147 (T07), #148 (T06), #149 (T47); pms #6 (T66) |
 | Bach Nguyen | none |
-| Quan Le Dam | #155 (T17), #156 (T39 point 1), #162 (T16, T18, T19, T49 Staging), #163 (T31, this draft) |
-| Lam Dao Duc | #160 (T50, T51), #170 (T30); contract #3 (Contract 1.0.0: T01, T08, T23, T24, T33); pms #2 (T64), pms #10 (T64) |
+| Quan Le Dam | #155 (T17), #156 (T39 point 1), #162 (T16, T18, T19, T49 Staging) |
+| Lam Dao Duc | #160 (T50, T51), #170 (T30); contract #3 (Contract 1.0.0: T01, T08, T23, T24, T33); pms #2 (T64) |
 | Ngoc Duong Bao | #152 (T37) |
 
-M1 issues still open on 1/12, so `Date Completed` shows `open`: T01, T02, T04 to T08, T10 to T14, T16 to T19, T23, T24, T30 to T33, T39, T40, T42 to T51, T53, T55, T56, T64 to T72. Each owner closes the issue once its DoD is ticked; the rebuild on 3/12 then picks up the dates.
+M1 issues still open on 1/12, so `Date Completed` shows `open`: T01, T02, T05 to T08, T10 to T14, T16 to T19, T23, T24, T30 to T33, T39, T40, T42 to T51, T53, T55, T56, T64 to T72. Each owner closes the issue once its DoD is ticked; the rebuild on 3/12 then picks up the dates.
 
 ## 4. Steps to finish (DoD of #32)
 

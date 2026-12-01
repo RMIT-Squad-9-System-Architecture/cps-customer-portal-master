@@ -246,15 +246,16 @@ function fetchContributors(repo) {
     const base = a.rows ? a.rows[1] - a.rows[0] + 1 : 0;
     need[a.key] = Math.max(base, most, a.rows ? 0 : 1);
   }
-  // Insert from the bottom so the template rows above keep their numbers.
+  // Insert from the bottom so the template rows above keep their numbers. 'i+' copies the
+  // borders and fill of the row above, empty cells included (the template's area rows are empty).
   const blank = (n) => Array.from({ length: n }, () => []);
   const extraReport = need.report - 4;
-  if (extraReport > 0) ws.insertRows(43, blank(extraReport), 'i');
-  ws.insertRows(43 + Math.max(0, extraReport), blank(need.team), 'i');
+  if (extraReport > 0) ws.insertRows(43, blank(extraReport), 'i+');
+  ws.insertRows(43 + Math.max(0, extraReport), blank(need.team), 'i+');
   for (const a of [...AREAS].reverse()) {
     if (!a.rows || a.key === 'report') continue;
     const extra = need[a.key] - (a.rows[1] - a.rows[0] + 1);
-    if (extra > 0) ws.insertRows(a.rows[1] + 1, blank(extra), 'i');
+    if (extra > 0) ws.insertRows(a.rows[1] + 1, blank(extra), 'i+');
   }
 
   // Final layout.

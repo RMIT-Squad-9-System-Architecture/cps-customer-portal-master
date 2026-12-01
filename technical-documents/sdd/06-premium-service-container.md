@@ -119,7 +119,7 @@ Every published message is first written to `outbox_message` in the same transac
 |---|---|---|---|
 | Provider Portal | Send a favorite and receive a suggestion | `[Kafka over SASL, rs.event.favorite]` out; `[Kafka over SASL, rs.event.notification]` in | `[REST over HTTPS, JSON]` at Simplex and Medium; at Medium the answer arrives by `[WebSocket, JSON]` and can be fetched again with `GET {PP}/event-suggestions/{favoriteId}` (R-08) |
 | Provider Portal | Refresh the supported cities used to validate events | `[REST over HTTPS, JSON]` to `GET {PP}/locations/cities` once per day | Same; PP-API-01 stays REST at every level (K17) |
-| Provider Portal | Security and rate limits | Each subsystem has its own SASL/SCRAM user and topic ACLs; CP is limited to 5 event-suggestion requests per second (R-12) | At Simplex and Medium the partner key is checked at the gateway |
+| Provider Portal | Security and rate limits | Each service of a subsystem has its own SASL/SCRAM user over TLS and topic ACLs (contract conventions section 3, K75); CP is limited to 5 event-suggestion requests per second (R-12) | At Simplex and Medium the partner key is checked at the gateway |
 | PayPal sandbox | Create, approve and capture the Premium payment | `[REST over HTTPS, JSON]` through the shared `payment-client` | Same |
 | Order Service | Tell order-service that Premium was bought or expired | `[Kafka, cp.membership.changed]` | Same internal topic at every level (BE-U02) |
 | Notification Service | Ask for the in-app suggestion notification and the expiry email | `[Kafka, cp.notification.requested]` | Same internal topic at every level |

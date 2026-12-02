@@ -262,7 +262,7 @@ Draw the two group-level infrastructure arrows once in T27. No separate Kafka br
 | 5 | Gross/net `funds.amount` and fee bearer | PP and CP to agree; T52 evidence does not establish settlement policy |
 | 6 | Unknown booking result and payment recovery | PP-API-09 repairs missed outcomes for known booking IDs; agree recovery when create response is lost before bookingId is known and when capture succeeds before local recording (T04/contract) |
 | 7 | Partner contract version | Closed on 2/12: contract 1.0.0 merged into `main` as d290c63 (contract PR #3), with the same text as `7fe521c`. The `rs.booking.*` topics and keys of section 6, PP-API-09 with `customerId`, the 500-character `reason`, `CancelledBy`, `FundsMovement`, `FundsStatus`, `Money` and the rule that PP accepts a quote that expires after `captured_at` match `main` |
-| 8 | Checkout that is never paid (section 5), proposed on 01/12 after the cross-check of T47 with T48 (#177) | T02 and T09 both fail a payment that the customer abandons, but neither T03 nor T10 said how. premium-service has the same gap (T48 open point 2); it has no quote, so T10 needs its own bound, for example the age of the PayPal order as T48 proposes. T04 does not draw the job yet: add it next to Booking Saga, as T11 draws premium-service's Expiry Job, or record why not. Owners: Dat (T03, T04), Bach (T10) |
+| 8 | Checkout that is never paid (section 5), proposed on 01/12 after the cross-check of T47 with T48 (#177) | T02 and T09 both fail a payment that the customer abandons, but neither T03 nor T10 said how. premium-service: closed on 02/12 by T10 section 5 (#190), which ends a purchase that is never paid with Try again and a job 3 hours after `created_at`, since it has no quote; T48 open point 2 is closed with it. Still open: T04 does not draw the job yet. Add it next to Booking Saga, as T11 draws premium-service's Expiry Job, or record why not; T10 open point 6 asks the same of T11. Owner: Dat (T04) |
 
 ## 11. Consistency check
 
@@ -280,7 +280,7 @@ Desktop document-level check against the snapshot dated 27/11/2026, with CC-03 a
 | CC-08 | PMS booking and security | K36, K62–K64, T66 | Provisional; partner agreement pending |
 | CC-09 | Kafka receiver creates topics; outbox and deduplication | K51, K54, contract 8.3–8.4, T02 section 4 | Matches |
 | CC-10 | REST recovery for a known booking | PP-API-09, T02 section 4, T27 draft | Matches; unknown booking ID recovery open |
-| CC-11 | Checkout that is never paid | T02 sections 2.3 and 8.1, T47 section 1 callouts 7, 9, 10 and 12, T48 section 1 callout 6 | Matches for order-service; premium-service open (open point 8) |
+| CC-11 | Checkout that is never paid | T02 sections 2.3 and 8.1, T47 section 1 callouts 7, 9, 10 and 12, T48 section 1 callout 6, T10 section 5 and CC-13 | Matches. premium-service follows the same rules in T10 section 5; its time limit is the age of the purchase, and it does not read PayPal before it ends one, because it writes `APPROVED` before it calls PayPal |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/09-order-service-data-model|Order Service Data Model (T02)]]

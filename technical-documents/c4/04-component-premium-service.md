@@ -126,7 +126,7 @@ The `partner/` group sits inside `External API [Component Group]`, the part of t
 - In-process arrows omit protocols; database and cache arrows state purpose only; REST and Kafka arrows show their protocol and topic or data format.
 - Neighboring containers, partner systems and external systems are abstract; no internals are shown.
 - A Partner system is the subsystem of the other team in the squad.
-- The Kafka broker is not drawn. An arrow labelled `[Kafka over SASL, <topic>]` is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.
+- The Kafka broker is not drawn. An arrow labelled `[Kafka over SASL, <topic>]` is a message on that topic; every service connects to the broker with its own SASL/SCRAM user.
 - When we draw an arrow connects to a group, the 'from' container has a relationship to ALL inner group elements.
 - When we draw an arrow connects a group to an element, ALL elements in the group has a relationship the connected element.
 - Scope: every container and system that talks to Premium Service directly on the backend container diagram (T27). Service Discovery is not drawn; every service registers with it on T27.

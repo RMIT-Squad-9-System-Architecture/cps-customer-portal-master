@@ -404,7 +404,7 @@ Relationship from the caller or sender to the receiver ^01a85878
 
 A Partner system is the subsystem of the other team in the squad. ^8b20f3f8
 
-The Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user. ^7254e60a
+The Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every service connects to the broker with its own SASL/SCRAM user. ^7254e60a
 
 Text in [brackets] gives the protocol and the format or topic. In-process arrows, and arrows to databases and caches, give the purpose only. ^eaae8af7
 
@@ -11390,9 +11390,9 @@ Scope: every container and system that talks to Order Service directly on the ba
 			"updated": 1796000000000,
 			"link": null,
 			"locked": false,
-			"text": "The Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.",
-			"originalText": "The Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.",
-			"rawText": "The Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every subsystem connects to the broker with its own SASL/SCRAM user.",
+			"text": "The Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every service connects to the broker with its own SASL/SCRAM user.",
+			"originalText": "The Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every service connects to the broker with its own SASL/SCRAM user.",
+			"rawText": "The Kafka broker is not drawn. An arrow labelled [Kafka over SASL, <topic>] is a message on that topic; every service connects to the broker with its own SASL/SCRAM user.",
 			"fontSize": 15,
 			"fontFamily": 2,
 			"textAlign": "left",

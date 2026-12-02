@@ -7,7 +7,7 @@ source: "T18 (#19); M1-D01, M1-P02; K41"
 # Identity Service: report section (T18)
 
 > [!abstract] Scope
-> The identity-service section of the Milestone 1 report. It gives the service's responsibility and main entities (M1-D01), then traces registration, sign-in and the session across the diagrams (M1-P02), followed by Google sign-in and profile changes. Each part names the patterns it applies (K41). Names come from the backend container diagram, the data model and the frontend container diagram (T17, pull request #145, not merged yet; section 4, point 1). Section 2 shows where each name appears.
+> The identity-service section of the Milestone 1 report. It gives the service's responsibility and main entities (M1-D01), then traces registration, sign-in and the session across the diagrams (M1-P02), followed by Google sign-in and profile changes. Each part names the patterns it applies (K41). Names come from the backend container diagram, the data model and the frontend container diagram (T17). Section 2 shows where each name appears.
 
 **Navigation:** ⬆ [[technical-documents/sdd/00-index|SDD]] · Issue: cps-customer-portal-master#19 · Sources: [[technical-documents/sdd/14-identity-service-data-model|T15]] · [[technical-documents/sdd/18-identity-service-container|T16]] · [[technical-documents/c4/01-container-backend|T27]] · [[technical-documents/c4/02-container-frontend|T17]] · [[technical-documents/sdd/13-backend-infrastructure-container|T26]] · Security: [[technical-documents/sdd/20-security|T19]]
 
@@ -100,7 +100,7 @@ Patterns. One `login_identifier` table lets the same directory-based sharding ro
 
 ### 1.7 Profile, avatar and moving an account
 
-Profile Components read and save the customer's own account through the API Gateway; Identity Service acts only on the `accountId` in the token. An edit that keeps the shard updates `customer_account` and `customer_profile` in place, with a version check, and returns the saved account (CP-PROFILE-S01, U01). A new email address or phone number first replaces its `login_identifier` row, so a duplicate is rejected before anything else changes. An uploaded avatar is resized and compressed, stored in Avatar Storage and referenced by `customer_profile.avatar_object_key` (CP-PROFILE-M01). A new country of residence that maps to the other shard moves the account. Identity Service marks the `customer_directory` row `MIGRATING`, copies the account's rows to the target shard, points the directory at it and deletes the routing keys, then removes the old rows, recording each step in `shard_migration`. Profile reads and sign-in keep using the old shard until the switch, and edits are refused during the few seconds of the move (CP-PROFILE-U02).
+Profile Components read and save the customer's own account through the API Gateway; Identity Service acts only on the `accountId` in the token. An edit that keeps the shard updates `customer_account` and `customer_profile` in place, with a version check, and returns the saved account with a new access cookie that carries the saved display name, so a review written next shows that name (CP-PROFILE-S01, U01). A new email address or phone number first replaces its `login_identifier` row, so a duplicate is rejected before anything else changes. An uploaded avatar is resized and compressed, stored in Avatar Storage and referenced by `customer_profile.avatar_object_key` (CP-PROFILE-M01). A new country of residence that maps to the other shard moves the account. Identity Service marks the `customer_directory` row `MIGRATING`, copies the account's rows to the target shard, points the directory at it and deletes the routing keys, then removes the old rows, recording each step in `shard_migration`. Profile reads and sign-in keep using the old shard until the switch, and edits are refused during the few seconds of the move (CP-PROFILE-U02).
 
 Patterns. Because directory-based sharding keeps the location of an account in one directory row, moving the account changes that row and not the way other services identify the customer. Database per Service keeps all of these tables private to Identity Service.
 
@@ -116,9 +116,9 @@ Patterns. Because directory-based sharding keeps the location of an account in o
 | `customer_directory`, `login_identifier`, `country_shard_map`, `shard_migration`, `customer_account`, `customer_profile`, `sso_identity`, `email_link_token`, `account_lock`, `refresh_token`, `outbox_message`, `country_code`, `avatar_object_key` | T15 ERD (T36 copies it) |
 | `identity:route:email:{email}`, `identity:route:phone:{phone}`, `identity:login:fail:{customerId}`, `identity:sso:pending:{state}`, `revoked:{jti}` | T15 ERD, Redis boxes; T15 section 6 |
 | `accountId`, `idp`; clean-up job; outbox relay | T15 sections 2.5, 4.1, 4.4 and 10 |
-| Security Filter | Backend component diagrams (T04, T11) |
+| Security Filter | Backend component diagrams: Order Security Filter (T04) and Premium Security Filter (T11), both [Component: Spring Security] |
 | Page, Security, State Management, HttpUtil | Frontend container diagram (T17) and T37 frontend component diagram |
-| Auth Components, Profile Components | Frontend container diagram (T17), Components group (#145, not merged yet; point 1) |
+| Auth Components, Profile Components | Frontend container diagram (T17), Components group |
 
 ## 3. Patterns and where they appear
 
@@ -138,10 +138,10 @@ Patterns. Because directory-based sharding keeps the location of an account in o
 
 | # | Point | Owner | Action |
 |---|---|---|---|
-| 1 | The frontend container diagram (T17, #145) draws Auth Components and Profile Components with the names used here, and its Page, Security, State Management and HttpUtil match section 1. It is not merged yet | Quan (T17) | Recheck section 2 when #145 merges |
-| 2 | Token lifetimes, the signature check at the gateway and the endpoints come from T16, which is in review (#140). The signature check was accepted by the lead on #140 and still has to reach T26 | Quan (T16), Lam (T26) | Recheck section 1.5 after both merge |
-| 3 | The two rate limits are RL-1 and RL-2 of T26 section 2.4 | Lam (T28) | The gateway's report section gives the same numbers |
-| 4 | Security Filter texts come from T04 (#142) and T11 (#115), which are not merged | Quan | Recheck when they merge |
+| 1 | The frontend container diagram (T17, #145) draws Auth Components and Profile Components with the names used here, and its Page, Security, State Management and HttpUtil match section 1 | Quan (T17) | Closed on 30/11: #145 is merged, and section 2 matches `02-container-frontend.md` section 1 |
+| 2 | Token lifetimes, the signature check at the gateway and the endpoints come from T16 (#140). The signature check was accepted by the lead on #140 and had to reach T26 | Quan (T16), Lam (T26) | Closed on 30/11: #140 and #157 are merged. Section 1.5 matches T16 sections 5 and 6 and note 13 sections 2.3 to 2.5 (signature check, breaker probe after 10 seconds). Section 1.7 now names the new access cookie of a profile edit (T16 section 6) |
+| 3 | The two rate limits are RL-1 and RL-2 of T26 section 2.4 | Lam (T28) | Closed on 30/11: T28 (#153, `23-search-notification-gateway-report.md` section 1) gives 20 sign-in requests a minute and 5 for sign-up, activation and password reset |
+| 4 | Security Filter texts come from T04 (#142) and T11 (#115) | Quan | Closed on 01/12: #142 and #115 are merged. `03-component-order-service` draws Order Security Filter and `04-component-premium-service` draws Premium Security Filter, so the name check of section 2 is met for every name |
 
 ## 🔗 Related notes
 - [[technical-documents/sdd/14-identity-service-data-model|Identity service data model (T15)]]

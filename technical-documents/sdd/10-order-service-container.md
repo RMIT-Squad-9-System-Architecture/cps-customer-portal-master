@@ -38,7 +38,7 @@ The label and description follow the T27 draft. Draw the Security Filter only in
 
 1. Request a quote from the owning PP, directly or through PMS, using the local membership replica for eligible Squad 9 discounts (N3; PP-API-06). Keep the quote for 15 minutes; it does not reserve inventory.
 2. Validate checkout, including quantity <= adults + children and quote ownership/expiry. Store the guest and stay snapshots (N2; CP-BOOK-S01, CP-BOOK-S02a).
-3. Own booking payments, authorize and capture through PayPal before sending the booking request; use escrow for Squad 9 rooms (K47, K67). Refund its own capture on definitive create rejection. A retryable error or unknown outcome is not definitive rejection.
+3. Own booking payments, authorize and capture through PayPal before sending the booking request; use escrow for Squad 9 rooms (K47, K67). Refund its own capture on definitive create rejection. A retryable error or unknown outcome is not definitive rejection. Capture only while the quote is valid, and fail a checkout that the customer did not finish on PayPal (section 5).
 4. Coordinate booking and cancellation with PP (PP-API-07/08); record authoritative booking and funds outcomes (CP-API-04). PP releases or refunds local escrow according to K48. Under the proposed partner plan CP collects and refunds partner payments itself (K63, T66).
 5. Serve the customer's booking list and status, using the reviewed-provider replica (N4; CP-BOOK-S02b), and recover missed local outcomes via PP-API-09.
 6. Publish booking confirmation and cancellation events to notification-service (CP-MONEY-S01, CP-MONEY-M02b).
@@ -87,6 +87,13 @@ Gateway route: `/api/order/**` (K58). The following customer endpoints are propo
 | 3 | Order logic | Verify quote/order belongs to the authenticated customer; never trust a customer ID supplied by the browser as proof of ownership; enforce quote expiry, quantity and cancellation rules |
 
 At Simplex/Medium only, the partner callback `POST {CP}/booking-outcomes` (CP-API-04) enters via the separate `/api/v1/partner` gateway route with partner authentication at Medium. It is not a customer endpoint. At Ultimo `rs.booking.outcome` replaces this callback.
+
+**Checkout that is never paid.** When the customer cancels on PayPal, PayPal sends the browser back through the cancel link, and nothing calls Order Service. A customer who closes the tab on PayPal never comes back at all. Three rules end such an order:
+1. The checkout page says that nothing was charged and offers Try again (T47 section 1, callout 12). Try again, like any new checkout with the same quote while it is valid, sends `POST /api/order/orders`, which first ends every earlier `PAYMENT_PENDING` order of that quote, as described below, and creates the new order in the same transaction. A later `/capture` of an ended order is refused because the order is no longer `PAYMENT_PENDING`, and CP never authorized it, so nothing is taken. If the quote has an earlier order that is not `PAYMENT_FAILED` and cannot be ended, because it is paid or PayPal has already authorized its payment, the new order is refused with `409 QUOTE_IN_USE`. A quote is therefore paid at most once.
+2. `POST /api/order/orders/{orderId}/capture` refuses an order whose quote has expired with `409 QUOTE_EXPIRED`, before it calls PayPal. PP would reject the booking with `QUOTE_EXPIRED` anyway, because PP accepts only a quote that expires after `captured_at` (T02 section 2.3), so authorizing would take money only to refund it (K67). The page shows the expired price (T47 section 1, callout 7).
+3. A scheduled job runs every 5 minutes. It ends, as described below, every `PAYMENT_PENDING` order whose payment is still `CREATED` and whose quote expired more than 5 minutes ago: the customer closed the tab on PayPal or did not try again. After rule 2 no capture can start once the quote has expired, and the 5 minutes leave time for a capture that started just before. The job sends nothing to PP.
+
+Rules 1 and 3 end an order in the same way. A payment that is still `CREATED` in `order_db` does not prove that nothing happened at PayPal, because `/capture` calls PayPal before it writes the result (T06 section 1.4, step 5), and Order Service may stop in between. So Order Service first reads the PayPal order by `paypal_order_id`, and ends the order only when its payment is still `CREATED` and PayPal shows no authorization and no capture. It then sets the order to `PAYMENT_FAILED` and the payment to `FAILED` with `failure_code` `NOT_APPROVED`, in one transaction with the `customer_order.version` check (T02 section 8.1). Any other order is left for open point 6. `NOT_APPROVED` means that the customer did not finish the payment on PayPal: they cancelled, closed the tab, or approved and left before the return page loaded. In each case CP never authorized, so nothing was taken. A capture that is already running when the order is ended records `AUTHORIZED` with the same `version` check before it captures. That check fails, so the capture voids its authorization at PayPal and stops.
 
 ## 6. Kafka topics
 
@@ -254,7 +261,8 @@ Draw the two group-level infrastructure arrows once in T27. No separate Kafka br
 | 4 | PMS identifiers, keys, creators, payment mode and topics | T66 with Squad 10; K63 is the current squad proposal, not final partner agreement |
 | 5 | Gross/net `funds.amount` and fee bearer | PP and CP to agree; T52 evidence does not establish settlement policy |
 | 6 | Unknown booking result and payment recovery | PP-API-09 repairs missed outcomes for known booking IDs; agree recovery when create response is lost before bookingId is known and when capture succeeds before local recording (T04/contract) |
-| 7 | Partner contract version | Recheck against latest PR #3/merged contract before review; snapshot branch is `feature/contract-1.0.0` |
+| 7 | Partner contract version | Closed on 2/12: contract 1.0.0 merged into `main` as d290c63 (contract PR #3), with the same text as `7fe521c`. The `rs.booking.*` topics and keys of section 6, PP-API-09 with `customerId`, the 500-character `reason`, `CancelledBy`, `FundsMovement`, `FundsStatus`, `Money` and the rule that PP accepts a quote that expires after `captured_at` match `main` |
+| 8 | Checkout that is never paid (section 5), proposed on 01/12 after the cross-check of T47 with T48 (#177) | T02 and T09 both fail a payment that the customer abandons, but neither T03 nor T10 said how. premium-service has the same gap (T48 open point 2); it has no quote, so T10 needs its own bound, for example the age of the PayPal order as T48 proposes. T04 does not draw the job yet: add it next to Booking Saga, as T11 draws premium-service's Expiry Job, or record why not. Owners: Dat (T03, T04), Bach (T10) |
 
 ## 11. Consistency check
 
@@ -272,6 +280,7 @@ Desktop document-level check against the snapshot dated 27/11/2026, with CC-03 a
 | CC-08 | PMS booking and security | K36, K62–K64, T66 | Provisional; partner agreement pending |
 | CC-09 | Kafka receiver creates topics; outbox and deduplication | K51, K54, contract 8.3–8.4, T02 section 4 | Matches |
 | CC-10 | REST recovery for a known booking | PP-API-09, T02 section 4, T27 draft | Matches; unknown booking ID recovery open |
+| CC-11 | Checkout that is never paid | T02 sections 2.3 and 8.1, T47 section 1 callouts 7, 9, 10 and 12, T48 section 1 callout 6 | Matches for order-service; premium-service open (open point 8) |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/09-order-service-data-model|Order Service Data Model (T02)]]

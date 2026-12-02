@@ -189,7 +189,7 @@ The token format, claim names, cookie names and lifetimes are proposals of this 
 }
 ```
 
-Each message uses the contract envelope (conventions 8.2). The business change and the `outbox_message` row are committed in one transaction in the account's shard, so a stopped broker delays an email and loses none (K51). notification-service creates both topics with three partitions and 24-hour retention, and reads them in the group `cp-notification` (K54, T25 section 4, open point 5); it drops a redelivered `messageId` through `processed_message`. identity-service connects with its own SASL/SCRAM user over TLS, whose ACLs let it write these two topics and read none (K75, K78). It has no `processed_message`, because it consumes nothing.
+Each message uses the contract envelope (conventions 8.2). The business change and the `outbox_message` row are committed in one transaction in the account's shard, so a stopped broker delays an email and loses none (K51). notification-service creates both topics with three partitions, 24-hour retention and 1-hour segments, so a message is deleted about 25 hours after it is written (T26 notification note section 6), and reads them in the group `cp-notification` (K54, T25 section 4, open point 5); it drops a redelivered `messageId` through `processed_message`. identity-service connects with its own SASL/SCRAM user over TLS, whose ACLs let it write these two topics and read none (K75, K78). It has no `processed_message`, because it consumes nothing.
 
 ## 8. Connections to PP and external systems
 
@@ -253,21 +253,23 @@ These are the identity rows already on T27, unchanged. No Kafka broker box, and 
 | A completed Google sign-up signs the customer in at once | No second trip to Google, and the first JWE with a user ID is issued as soon as that ID exists (CP-LOGIN-U01) | The session rests on a Google check made before the form was filled in, up to 15 minutes earlier; whoever holds that browser in between can finish the sign-up |
 | A profile edit issues `cp_access` again in its own response | The browser that made the edit sends the new name and email at once, with no extra call and no change to the services that read the claims | Other signed-in sessions of the same account, for example on another device, keep the old `displayName` and `email` until their next refresh, at most 15 minutes; a review written there in that time is saved with the old name. Accepted: review-service copies the name when the review is created anyway, so earlier reviews keep the old name too (N6), and reaching every session would need a lookup per request or revoking all of the account's tokens |
 | Avatar served through identity-service | MinIO stays private and the gateway remains the only entry | Each avatar read costs a service request |
-| Emails requested as events | Registration does not wait for, or fail with, the email provider | The link with its one-time token stays in the Kafka topic until the 24-hour retention removes it, and an email not sent in that time can be lost (open point 5) |
+| Emails requested as events | Registration does not wait for, or fail with, the email provider | The link with its one-time token stays in the Kafka topic until the 24-hour retention removes it (about 25 hours, with 1-hour segments), and an email not sent in that time can be lost (open point 5) |
 
 ## 12. Open points
 
 | # | Point | Proposed handling / owner |
 |---|---|---|
-| 1 | Public paths at the gateway (T26 open point 3) and three changes to its checks | Closed on 29/11: Lam (T26) accepted all on #140. The gateway opens exactly the paths section 5 marks "Public", `GET /api/identity/countries` included (RL-4); it verifies the token's signature, ignores `cp_access` on sign-in and refresh, and keeps the Google paths outside the password sign-in breaker (section 5). The T26 gateway note takes these words in a follow-up after this note is merged |
-| 2 | `email` claim for `membership.contact_email` (T09, T15 open point 5) | Proposed in section 6; Bach confirms for premium-service |
-| 3 | Lifetimes (T15 open point 3), token algorithms, claim and cookie names | Proposed in section 6; confirmed at the review of this note |
-| 4 | Endpoint paths | Confirm with the frontend (T17, wireframes T49) and the gateway (T26) |
-| 5 | Retention of `cp.account.registered` and `cp.account.locked` | Closed on 29/11: Lam (T25, T26) accepted 24 hours, the longest link lifetime, on #140. notification-service sets it when it creates the two topics (section 7). The T26 notification note takes it in the same follow-up |
+| 1 | Public paths at the gateway (T26 open point 3) and three changes to its checks | Closed on 29/11: Lam (T26) accepted all on #140. The gateway opens exactly the paths section 5 marks "Public", `GET /api/identity/countries` included (RL-4); it verifies the token's signature, ignores `cp_access` on sign-in and refresh, and keeps the Google paths outside the password sign-in breaker (section 5). The T26 gateway note took these words in #157 (note 13 sections 2.2 to 2.5, CC-12) |
+| 2 | `email` claim for `membership.contact_email` (T09, T15 open point 5) | Closed on 30/11: Bach (T09, T10) accepted on #140. premium-service copies the claim into `membership.contact_email` on each authenticated call, and the reissue after `PUT /api/identity/me` (section 6) keeps it current. T09 and T10 record it in their own follow-up |
+| 3 | Lifetimes (T15 open point 3), token algorithms, claim and cookie names | Closed on 30/11: Ngoc accepted the lifetimes and names of section 6 at the review of #140 |
+| 4 | Endpoint paths | Closed on 30/11: the paths of T17 (#145, workflows of its section 4), the wireframes T49 (#144) and the gateway route of T26 (#157) are those of section 5 |
+| 5 | Retention of `cp.account.registered` and `cp.account.locked` | Closed on 29/11: Lam (T25, T26) accepted 24 hours, the longest link lifetime, on #140. notification-service sets it when it creates the two topics (section 7). The T26 notification note took it in #157, with `segment.ms` of 1 hour so that Kafka does not keep a link for the 7-day default segment |
 
 ## 13. Consistency check
 
 Desktop document-level check on 29/11/2026 against `main` at f37c491 and contract 1.0.0 at 7fe521c (contract PR #3, not yet merged); no implementation or runtime tests are claimed.
+
+Staging re-check on 30/11/2026 against `main` at 72a993c, after #140, #145 and #157 were merged: CC-01 to CC-08 hold, CC-05 to CC-07 are updated below, and CC-09 and CC-10 are new. Documents only.
 
 | ID | Check | Source | Result |
 |---|---|---|---|
@@ -275,10 +277,12 @@ Desktop document-level check on 29/11/2026 against `main` at f37c491 and contrac
 | CC-02 | Responsibility of the service and the email and SSO dependencies | Bounded-context proposal, Identity row and R6 | Matches; the email goes through notification-service, as on T27 |
 | CC-03 | No synchronous call between CP services for customer data | N1, N2, N6 | Matches: claims and the booking form |
 | CC-04 | Databases, Redis keys, bucket, shard key | T15 sections 1, 3 and 6, K66 | Matches |
-| CC-05 | Topics, keys, payload fields, creator and group | T15 section 5, T25 section 4, T26 notification note section 6, K52, K54 | Matches; the retention of open point 5 reaches the notification note in the T26 follow-up |
-| CC-06 | Route, public paths, cookies, CSRF, rate limits, circuit breaker | T26 sections 2.2 to 2.5, K58, K68 | Matches, apart from the changes accepted in open point 1, which reach the gateway note in the T26 follow-up |
-| CC-07 | Claims `accountId`, `role`, `displayName` | T03, T10 and T35 token checks, T26 rule RL-5, N1 | Matches. T15 called the claim `customerId`; it is changed in the same pull request. The claims are issued again after a profile edit (section 6) |
+| CC-05 | Topics, keys, payload fields, creator and group | T15 section 5, T25 section 4, T26 notification note section 6, K52, K54 | Matches. Note 12 section 6 has the 24-hour retention, with `segment.ms` of 1 hour (#157) |
+| CC-06 | Route, public paths, cookies, CSRF, rate limits, circuit breaker | T26 sections 2.2 to 2.5, K58, K68 | Matches. Note 13 has the ten public paths, the signature check, the five paths that ignore `cp_access` and the breaker on password sign-in only (#157, CC-12 of note 13) |
+| CC-07 | Claims `accountId`, `role`, `displayName`, `email` | T03, T10 and T35 token checks, T26 rule RL-5, N1; `email` for premium-service (open point 2) | Matches. T15 called the claim `customerId`; it is changed in the same pull request. The claims are issued again after a profile edit (section 6) |
 | CC-08 | No identity API or topic with PP; customer fields of a booking | Contract `02-kafka-topics.md`, PP-API-07 `customer.*`, conventions section 9 | Matches: UUID `customerId`, E.164 phone, ISO country code; an SSO email may contain a dot (EXP-PP-06) |
+| CC-09 | Paths the frontend calls, session kept in `HttpOnly` cookies, session restored with `GET /api/identity/me` | T17 frontend container diagram (`02-container-frontend.md` sections 1, 4 and 5, #145) | Matches: `POST /api/identity/sessions`, `GET /api/identity/sso/google`, `GET /api/identity/me`, `DELETE /api/identity/sessions/current`; HttpUtil refreshes once, as section 6 expects |
+| CC-10 | Every endpoint and sign-in error code shown on the screens | T49 wireframes (`wireframes/03-identity-wireframes.md`, #144) | Matches section 5; the rate limit answer `429 RATE_LIMITED` is T26's |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/sdd/14-identity-service-data-model|Identity Service Data Model (T15)]]

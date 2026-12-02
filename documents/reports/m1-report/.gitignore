@@ -1,0 +1,13 @@
+# LaTeX build output (copy the final PDF to export/ by hand, see 00-index.md)
+build/
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.xdv
+*.synctex.gz
+main.pdf

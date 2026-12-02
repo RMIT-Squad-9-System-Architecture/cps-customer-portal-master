@@ -1,0 +1,49 @@
+% =============================================================================
+%  EEET2582/ISYS3461 -- Milestone 1 Team Report (Customer Portal)
+%  Task: T30 (#31). Format copied from the Provider Portal report
+%  (pps-provider-portal-master, documents/reports/m1-report), so both teams
+%  of Squad 9 submit the same layout.
+%
+%  SYNC RULE: every technical statement, table row and figure in this report
+%  comes from a note or diagram that is merged on main in this vault. Each
+%  block carries a "% SRC:" comment naming its note and task. Files in
+%  sections/ are copied word for word from section 1 ("Report text") of the
+%  sdd notes: change the note first, then re-sync. No source on main means
+%  \blocked{...}, never new text written here.
+%
+%  Build:  latexmk            (uses .latexmkrc: XeLaTeX, output in build/)
+%  Manual: xelatex main.tex   (run twice for TOC/LOF/LOT)
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+\input{metadata}
+\input{preamble}
+
+\begin{document}
+
+% ---------------- Front matter (fixed order) ----------------------------------
+\input{frontmatter/titlepage}
+\input{frontmatter/declaration}
+\input{frontmatter/abstract}
+\tableofcontents
+\listoffigures
+\listoftables
+\newpage
+
+% ---------------- Body (same order as the Provider Portal report) -------------
+\input{chapters/01-interpretation}
+\input{chapters/02-assumptions}
+\input{chapters/03-system-overview}
+\input{chapters/04-data-model}
+\input{chapters/05-backend-architecture}
+\input{chapters/06-frontend-architecture}
+\input{chapters/07-integration-pms}
+\input{chapters/08-deployment}
+\input{chapters/09-quality-attributes}
+\input{chapters/10-teamwork}
+
+% ---------------- Back matter (fixed order) -----------------------------------
+\input{backmatter/rubric-checklist}
+\input{backmatter/appendix}
+\input{backmatter/references}
+
+\end{document}

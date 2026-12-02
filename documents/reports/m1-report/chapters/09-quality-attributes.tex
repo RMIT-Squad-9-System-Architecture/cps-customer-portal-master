@@ -1,0 +1,64 @@
+% =============================================================================
+% Chapter 9 -- Quality Attributes and Trade-offs
+% SOURCES (two advantages and two limitations per attribute, M1-P03, five-part
+% frame of c4-rules/04 section 1, K41), each synced word for word into sections/:
+%   T13 sdd/26-extensibility-maintainability, section 1 -> sections/09-extensibility
+%                                            section 2 -> sections/09-maintainability
+%   T07 sdd/21-resilience                                  -> sections/09-resilience
+%   T40 sdd/03-scalability                                 -> sections/09-scalability
+%   T19 sdd/20-security                                    -> sections/09-security
+%   T29 sdd/24-performance                                 -> sections/09-performance
+% The summary table copies the "Claim" column of section 2 (five-part breakdown)
+% of each note.
+% =============================================================================
+\section{Quality Attributes and Trade-offs}
+\label{sec:quality}
+% SRC: "Claim" column of the five-part breakdown of sdd/26 (T13, section 3), sdd/21 (T07), sdd/03 (T40), sdd/20 (T19), sdd/24 (T29)
+\begin{table}[H]
+\centering
+\caption{Quality attribute trade-offs.}
+\label{tab:quality}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.8cm}X X@{}}
+\toprule
+\textbf{Attribute} & \textbf{Design decision / advantage} & \textbf{Limitation / trade-off} \\
+\midrule
+Maintainability & (1) A Premium data fault is fixed inside premium-service. (2) Lost or repeated messages are handled the same way in every service. & (1) A PayPal change is rebuilt, tested and released in two services. (2) A missing suggestion is traced across three services, PP and two topics. \\
+Extensibility & (1) A new Premium benefit in another service needs only a listener. (2) A Premium-only feature reuses one access check. & (1) A third tier rewrites types in both portals. (2) Each new consumer rebuilds the membership copy. \\
+Resilience & (1) No paid order loses its booking request when the broker or Order Service stops. (2) A paid booking the provider cannot take is refunded automatically, and a resend never reserves twice. & (1) The single Kafka broker is a single point of failure for bookings. (2) A customer can pay and wait without a room while the provider, the PMS or Squad 10 is unreachable. \\
+Scalability & (1) Storage grows by adding shards. (2) Two to three instances without code or contract changes. & (1) One popular provider cannot be split. (2) Routing database does not grow with shards. \\
+Security & (1) A signed-out token is refused inside the services too. (2) Guessing is capped per account and per address. & (1) Token contents depend on every checker keeping one secret. (2) A password reset does not end open sessions at once. \\
+Performance & (1) The search page waits for PP about once a day. (2) One stored page serves every customer who opens the same search within a minute. & (1) Most searches with dates wait for a Kafka round trip. (2) Every request spends time in one gateway instance and its Redis stores first. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Maintainability}
+\label{sec:qa-maintainability}
+% SRC: sdd/26-extensibility-maintainability section 2 (T13)
+\input{sections/09-maintainability}
+
+\subsection{Extensibility}
+\label{sec:qa-extensibility}
+% SRC: sdd/26-extensibility-maintainability section 1 (T13)
+\input{sections/09-extensibility}
+
+\subsection{Resilience}
+\label{sec:qa-resilience}
+% SRC: sdd/21-resilience section 1 (T07)
+\input{sections/09-resilience}
+
+\subsection{Scalability}
+\label{sec:qa-scalability}
+% SRC: sdd/03-scalability section 1 (T40)
+\input{sections/09-scalability}
+
+\subsection{Security}
+\label{sec:qa-security}
+% SRC: sdd/20-security section 1 (T19)
+\input{sections/09-security}
+
+\subsection{Performance}
+\label{sec:qa-performance}
+% SRC: sdd/24-performance section 1 (T29)
+\input{sections/09-performance}

@@ -1,0 +1,80 @@
+% =============================================================================
+% Chapter 5 -- Backend Architecture
+% SOURCES:
+%   technical-documents/c4/01-container-backend (T27)             FIG F04, F04-1, F04-2
+%   technical-documents/c4/03-component-order-service (T04)       FIG F05
+%   technical-documents/c4/04-component-premium-service (T11)     FIG F06
+%   design-rationales/architecture-design-rationales/03-be-component-diagram-selection (ARCH-D02)
+%   Service sections (M1-D01, M1-P02), each synced word for word into sections/:
+%     T18 sdd/19-identity-service-report               -> sections/05-identity-service
+%     T28 sdd/23-search-notification-gateway-report    -> sections/05-search-notification-gateway
+%     T12 sdd/25-premium-service-report                -> sections/05-premium-service
+%     T39 sdd/16-review-service-report                 -> sections/05-review-service
+%     T06 sdd/22-order-service-report                  -> sections/05-order-service
+%   Order of the service sections follows the CP SRS (2.1 to 2.7) and T36 section 8.
+% =============================================================================
+\section{Backend Architecture}
+\label{sec:backend}
+\subsection{C4 Container Diagram}
+% FIG F04: technical-documents/c4/01-container-backend.excalidraw.svg (T27)
+\reportfigure{c4-01-container-backend.png}{\textwidth}{C4 Container diagram of the Customer Portal backend.}{fig:container}
+% FIG F04-1, F04-2: the two views read with the container diagram (same note, not a second diagram)
+\reportfigure{c4-01-container-backend-view-1-sync.png}{\textwidth}{C4 Container diagram of the Customer Portal backend, view of the synchronous calls.}{fig:container-view-1}
+\reportfigure{c4-01-container-backend-view-2-kafka-data.png}{\textwidth}{C4 Container diagram of the Customer Portal backend, view of Kafka and the data stores.}{fig:container-view-2}
+% SRC: c4/01-container-backend sections 1, 3, 5, 6 and 8 (T27)
+\noindent\textbf{Explanatory note.} Figure~\ref{fig:container} is the one backend container diagram (ARCH-D01). It shows the API Gateway (Spring Cloud Gateway), Service Discovery (Eureka, two instances shared with the Provider Portal on Machine 4), the six Spring Boot microservices, their PostgreSQL databases and shards, the Redis stores, Avatar Storage on MinIO, the Frontend, the Provider Portal, the PMS, PayPal, Google Identity and the email provider. Identity Service and Review Service run two instances each and are drawn as two stacked boxes. The Kafka broker is not drawn: every arrow labelled \texttt{[Kafka over SASL, <topic>]} is a message on that topic. With 58 arrows the diagram is dense, so Figures~\ref{fig:container-view-1} and~\ref{fig:container-view-2} split it into its synchronous calls (22 arrows) and its Kafka messages and data stores (36 arrows); they keep every box and label of the diagram and are reading aids, not a second diagram. Four representative workflows can be traced on it (M1-P02):
+\begin{enumerate}
+\item \textbf{Find and book a room of the squad.} The Frontend calls the API Gateway, which checks the Token Revocation Store and routes \texttt{/api/search/**} to Search Service. Search Service reads the Search Cache and, on a miss, sends \texttt{rs.search.providers.request} to the Provider Portal and receives \texttt{rs.search.providers.response}. To book, the gateway routes \texttt{/api/order/**} to Order Service, which reads the customer's membership copy in the Order Database, asks the Provider Portal for a quote on \texttt{rs.booking.quote.request}, authorizes and captures the payment through PayPal into escrow, and sends \texttt{rs.booking.create.request}. When the receptionist approves, the Provider Portal sends \texttt{rs.booking.outcome}; Order Service reports \texttt{cp.order.confirmed}, and Notification Service writes the Notification Database and sends the email through the Email Provider.
+\item \textbf{Rating statistics for the Provider Portal.} The Provider Portal sends \texttt{rs.rating.statistics.request}. One of the two Review Service instances finds the provider's shard in the Review Cache, or in the Review Routing Database on a miss, reads only that shard, and answers on \texttt{rs.rating.statistics.response}. If one instance stops, the other one in the same consumer group answers.
+\item \textbf{Room of the partner squad.} For a city of Squad 10, Search Service sends \texttt{pms.search.providers.request} to the PMS instead of the Provider Portal, without dates, because the PMS copy has no availability. Order Service quotes and books the room through the PMS on \texttt{pms.booking.quote.request} and \texttt{pms.booking.create.request}, takes the payment into Squad 9's platform account, and receives \texttt{pms.booking.outcome}. The PMS asks Review Service for the ratings of shared providers on \texttt{pms.rating.summaries.request} and \texttt{pms.rating.reviews.request}.
+\item \textbf{Event favorite and notification.} A Premium customer favorites an event through \texttt{/api/premium/**}. Premium Service checks the membership in the Premium Database and sends \texttt{rs.event.favorite} to the Provider Portal, which later publishes \texttt{rs.event.notification}. Premium Service checks the favorite and the membership again and sends \texttt{cp.notification.requested}; Notification Service pushes the notification over the WebSocket the Frontend opened through the gateway, or keeps it in the inbox until the customer connects.
+\end{enumerate}
+The diagram shows the API Gateway, Service Discovery, Database per Service, sharding with a directory (Review Routing Database and Identity Directory Database), cache-aside, publish-subscribe for the \texttt{cp.*} events, request-reply over Kafka matched by \texttt{correlationId}, the transactional outbox and the booking saga.
+
+\subsection{C4 Component Diagrams}
+\label{sec:components}
+% SRC: be-component-diagram-selection sections 2 to 4 (why order-service and premium-service, ARCH-D02); K92
+ARCH-D02 asks for two services whose internal components communicate with each other and that also talk to the partner subsystem and to an external system. Order Service and Premium Service both do this directly: each calls the Provider Portal and PayPal itself, so the pair meets the requirement under any reading of it. Each diagram draws every container and system that the service talks to directly on the backend container diagram, with the box text of that diagram and no internals. Service Discovery is left out, because every service registers with it on the container diagram.
+
+% FIG F05: technical-documents/c4/03-component-order-service.excalidraw.svg (T04)
+\reportfigure{c4-03-component-order-service.png}{\textwidth}{C4 Component diagram -- Order Service.}{fig:component-order}
+% SRC: c4/03-component-order-service sections 5, 6, 7 and 9 (T04)
+\noindent\textbf{Explanatory note.} A request enters through the Order Security Filter, which decrypts the JWE and checks the Token Revocation Store and the CUSTOMER role; the Order Dispatcher routes it to the Checkout Controller or the Booking Controller. Controllers call the Internal Interface, which Booking Service implements, so they never reach a repository. Booking Service holds what the customer sees: the checks, the booking list and the local copies. Booking Saga holds every step that talks to the Provider Portal, the PMS or PayPal, so the compensating refund after a rejection lives in one place. Order Repository and Outbox Repository map rows of the Order Database to the Order Model; Outbox Relay reads only \texttt{outbox\_message}, so it never touches business tables. The \texttt{partner/} group serves the Provider Portal and the PMS with the same components: Partner Requester sends quote requests and matches the responses by \texttt{correlationId}, Partner Listener receives booking results and outcomes, and Booking Status Client reads a missing outcome from the Provider Portal over REST (PP-API-09). The squad of the room decides whether the \texttt{rs.*} or the \texttt{pms.*} topic is used.
+
+\emph{Workflow: book a Squad 9 room.} (1) The gateway routes \texttt{POST /api/order/quotes} through the filter and the dispatcher to the Checkout Controller. (2) Booking Service loads the membership copy and starts the quote in Booking Saga, which sends \texttt{rs.booking.quote.request} through Partner Requester and saves \texttt{quote\_snapshot}. (3) On \texttt{POST /api/order/orders/\{orderId\}/capture}, Booking Saga captures the payment through PayPal Client into the platform account and, in the same transaction, sets the order to \texttt{PAID} and saves \texttt{rs.booking.create.request} through Outbox Repository. (4) Outbox Relay sends the request; the answer arrives through Partner Listener and the order becomes \texttt{PENDING\_APPROVAL}. (5) When the receptionist approves, \texttt{BOOKING\_CONFIRMED} arrives on \texttt{rs.booking.outcome}; Booking Saga applies it once by \texttt{outcomeId}, sets \texttt{CONFIRMED} and saves \texttt{cp.order.confirmed}, which Outbox Relay publishes to Notification Service. If the Provider Portal answers \texttt{NOT\_ENOUGH\_ROOMS} or \texttt{QUOTE\_EXPIRED} after the capture, Booking Saga sets \texttt{REJECTED} and refunds its own capture through PayPal Client.
+
+Patterns on the diagram: Saga with compensation (Booking Saga), Transactional Outbox (Outbox Repository and Outbox Relay), request-reply over Kafka (Partner Requester), idempotent consumer (\texttt{booking\_outcome}, \texttt{processed\_message}), event-carried state transfer (Replica Listener keeps the membership copy), layered architecture with dependency inversion (controllers and listeners depend on interfaces, BE-M04), and gateway clients (PayPal Client, Booking Status Client).
+
+% FIG F06: technical-documents/c4/04-component-premium-service.excalidraw.svg (T11)
+\reportfigure{c4-04-component-premium-service.png}{\textwidth}{C4 Component diagram -- Premium Service.}{fig:component-premium}
+% SRC: c4/04-component-premium-service sections 1 and 2 (T11)
+\noindent\textbf{Explanatory note.} The Premium Security Filter re-checks the JWE and token revocation and enforces the CUSTOMER or ADMIN role; the Premium Dispatcher routes membership operations, customer event operations and admin event operations to three controllers. The controllers call the Internal Interface, implemented by Membership Service and Event Service in the \texttt{service/} group. Event Service asks Membership Service whether Premium is active before any Premium-only operation, so the access rule has one owner. Three repositories persist the Premium Database: Event Repository (events, the city copy, favorites, suggestions and consumed message IDs), Membership Repository (memberships and purchase attempts) and Outbox Repository. Event Service reads and writes the published event list in the Premium Cache. The \texttt{partner/} group holds Suggestion Listener, which consumes \texttt{rs.event.notification}, and City Client, which reads the Provider Portal's cities over REST once a day. PayPal Client creates and captures Premium payments, Expiry Job ends expired plans every day, and Outbox Relay publishes the favorites to the Provider Portal, \texttt{cp.membership.changed} to Order Service and \texttt{cp.notification.requested} to Notification Service.
+
+\emph{Workflow: favorite an event and receive a suggestion.} (1) The gateway routes the request under \texttt{/api/premium/**} through the filter and the dispatcher to the Event Controller. (2) Event Service checks active Premium through Membership Service, loads the event, and saves the favorite and its outbound message in \texttt{event\_favorite} and \texttt{outbox\_message} in one transaction. (3) Outbox Relay sends the favorite on \texttt{rs.event.favorite}. (4) The Provider Portal later publishes the two best-rated providers on \texttt{rs.event.notification}; Suggestion Listener calls the Partner Interface implemented by Event Service. (5) Event Service records the message ID in \texttt{processed\_message}, checks that the favorite still exists and Premium is still active, and saves the suggestion. (6) It saves \texttt{cp.notification.requested} in the outbox, and Outbox Relay sends it to Notification Service.
+
+\emph{Workflow: buy Premium.} Membership Service creates a PayPal order through PayPal Client and saves the attempt as \texttt{CREATED}; after the customer approves, it captures the payment. Only a successful capture sets the purchase to \texttt{CAPTURED}, updates \texttt{membership} and saves \texttt{cp.membership.changed}, all in one transaction, so a failed payment grants no benefit (CP-SUB-S01).
+
+\subsection{Identity Service}
+\label{sec:svc-identity}
+% SRC: sdd/19-identity-service-report section 1 (T18)
+\input{sections/05-identity-service}
+
+\subsection{Search, Notifications and the Entry Point}
+\label{sec:svc-search}
+% SRC: sdd/23-search-notification-gateway-report section 1 (T28)
+\input{sections/05-search-notification-gateway}
+
+\subsection{Premium Service}
+\label{sec:svc-premium}
+% SRC: sdd/25-premium-service-report section 1 (T12)
+\input{sections/05-premium-service}
+
+\subsection{Review Service}
+\label{sec:svc-review}
+% SRC: sdd/16-review-service-report section 1 (T39)
+\input{sections/05-review-service}
+
+\subsection{Order Service}
+\label{sec:svc-order}
+% SRC: sdd/22-order-service-report section 1 (T06)
+\input{sections/05-order-service}

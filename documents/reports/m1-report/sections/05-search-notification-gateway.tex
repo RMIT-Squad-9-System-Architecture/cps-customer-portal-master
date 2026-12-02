@@ -1,0 +1,156 @@
+% =============================================================================
+% SYNCED TEXT. Source: technical-documents/sdd/23-search-notification-gateway-report.md section 1 (T28, commit cc4bc8a)
+% Do not edit here: change the note in the vault, get it merged, then re-sync
+% this file from the note. Table captions and labels are added by the sync.
+% =============================================================================
+{\sloppy
+\subsubsection{Responsibility}
+\label{sec:srch-1-1}
+
+\textbf{Search Service} serves the customer's room search (CP SRS 2.4). The Provider Portal owns providers, rooms, prices and availability, so Search Service owns no database. It lists the cities a customer can search in, searches the providers of one city by provider name or room type with service filters, and returns the details of a provider, its room listings and the details of one room. Each search goes to the system that owns the city: the Provider Portal for Squad 9's cities in Vietnam and Thailand, and the shared PMS for Squad 10's cities in Korea and Japan (BE-U09). The public answers stay in the Search Cache for a short time (BE-M08). Search is open to guests, because a guest can already open a provider page, and nothing about the caller is read, shown or stored. Search Service does not check availability for a stay, quote or book: Order Service does, and the quote is the real availability check. It does not serve the reviews of the provider page either: Review Service does. On the backend container diagram it is one box, ``Forwards room searches to the Provider Portal, or to the PMS for cities of the partner squad, and caches cities and result pages.''
+
+\textbf{Notification Service} delivers what other services decide to send. It turns five event topics into emails and real-time in-app notifications: the activation and unlock emails of Identity Service, the booking confirmation email and the cancellation notice of Order Service, and the event suggestions and Premium expiry email of Premium Service (CP-REG-S03, CP-LOGIN-M02, CP-MONEY-S01, CP-MONEY-M02, CP-EVENT-M03, CP-SUB-S02). It keeps in-app notifications in an inbox while the customer is offline and sends them when the customer connects (C6). Every field it needs arrives in the event, so it calls no other service and never talks to the Provider Portal or the PMS. It does not decide who gets a message; the producer does, for example Premium Service sends a suggestion only for an active favorite and an active Premium plan.
+
+\textbf{The API Gateway} is the only way into the backend for the browser (BE-U05). On every request it checks the session cookie when there is one and, on writes, the CSRF token, applies the rate limits, finds a healthy instance in Service Discovery and routes \texttt{/\allowbreak{}api/\allowbreak{}\textless{}service\textgreater{}/\allowbreak{}**} to it. The five sign-in and session-refresh paths skip the cookie check, so an old cookie cannot block the request that replaces it. It holds no business rule and no service's data. Three Ultimo requirements live here:
+
+\begin{itemize}
+\item Rate limits (BE-U04). Counters in the Rate Limit Store use a sliding window. A guest on a public route may send 20 requests a second per IP address, and a signed-in customer 20 requests a second per account, which is more than twice what the busiest page sends when it opens. Sign-in allows 20 requests a minute per IP address, and sign-up (local and Google), activation and its resend, and password reset allow 5, because each of those can send an email. Above a limit the gateway answers \texttt{429 RATE\_\allowbreak{}LIMITED} with \texttt{Retry-\allowbreak{}After}.
+\item Unavailable destinations (BE-U07). The gateway routes only to instances that Service Discovery lists as \texttt{UP} and refreshes that list every 5 seconds. When the connection fails it tries one other instance, and only when the connection was never made, so a write is never applied twice. When no instance is left it answers \texttt{503 SERVICE\_\allowbreak{}UNAVAILABLE} with \texttt{Retry-\allowbreak{}After:\allowbreak{} 5}.
+\item Sign-in circuit breaker (BE-U08). Password sign-in (\texttt{POST /\allowbreak{}api/\allowbreak{}identity/\allowbreak{}sessions}) has one breaker for each of the two Identity Service instances. It opens when half of the last 10 calls failed or 80\% of them took longer than 2 seconds; while it is open, password sign-ins go to the other instance. After 10 seconds two trial calls decide whether the instance gets sign-ins again. Only when both breakers are open does the customer get \texttt{503 LOGIN\_\allowbreak{}UNAVAILABLE}, a message that differs from wrong credentials. A wrong password is a \texttt{4xx} answer and never opens a breaker. The three Google sign-in paths have no breaker, so a slow answer from Google cannot close password sign-in on a healthy instance.
+\end{itemize}
+
+\textbf{Service Discovery} runs 2 Eureka peers shared with the Provider Portal. A CP service registers only with CP's credentials and under a name that starts with \texttt{cp-}, so an untrusted process cannot add itself to CP's routes and a CP route never reaches a Provider Portal instance (BE-U06). An instance sends a heartbeat every 5 seconds, and its lease expires 15 seconds after the last one. \textbf{Kafka} is one broker on Machine 4, shared by CP, the Provider Portal and the PMS. Each CP service connects with its own SASL/SCRAM user over TLS, and its topic ACLs let it write only the topics it produces and read only those it consumes. The diagram draws no broker box: each arrow carries the names of its topics.
+
+\subsubsection{Main entities and relationships}
+\label{sec:srch-1-2}
+
+Search Service has no table. Its data model (``[Data Model - Crow's Foot ERD] Customer Portal - Search Service'') is the Search Cache in Redis, which holds whole contract objects as JSON, so no field is renamed between the Provider Portal, the PMS and the frontend.
+
+\begin{table}[H]
+\centering
+\caption{Search, notifications and the entry point: main entities and relationships.}
+\label{tab:srch-main-entities-and-relationships}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.21\hsize}X >{\raggedright\arraybackslash\hsize=1.12\hsize}X >{\raggedright\arraybackslash\hsize=0.44\hsize}X >{\raggedright\arraybackslash\hsize=1.24\hsize}X@{}}
+\toprule
+\textbf{Key} & \textbf{Value} & \textbf{Expiry} & \textbf{Relationship} \\
+\midrule
+\texttt{search:\allowbreak{}cities} & \texttt{CityRef[]}, the 12 cities of Squad 9 (PP-API-01) & 24 hours & Decides which city goes to the Provider Portal \\
+\texttt{search:\allowbreak{}providers:\allowbreak{}\{criteria\allowbreak{}Hash\}\allowbreak{}:\allowbreak{}\{cursor\}} & One \texttt{Provider\allowbreak{}Search\allowbreak{}Response} page (PP-API-02) & 60 seconds & One key per page; \texttt{cursor} is the \texttt{nextCursor} of the previous page, or \texttt{first} \\
+\texttt{search:\allowbreak{}provider:\allowbreak{}\{provider\allowbreak{}Id\}\allowbreak{}:\allowbreak{}\{city\allowbreak{}Code\}} & \texttt{Provider\allowbreak{}Details} (PP-API-03) & 60 seconds & Opened from a result by \texttt{providerId} \\
+\texttt{search:\allowbreak{}rooms:\allowbreak{}\{provider\allowbreak{}Id\}\allowbreak{}:\allowbreak{}\{criteria\allowbreak{}Hash\}\allowbreak{}:\allowbreak{}\{cursor\}} & One \texttt{Room\allowbreak{}Listings\allowbreak{}Response} page (PP-API-04) & 60 seconds & The rooms of one provider for the searched stay \\
+\texttt{search:\allowbreak{}room:\allowbreak{}\{room\allowbreak{}Id\}\allowbreak{}:\allowbreak{}\{stay\allowbreak{}Hash\}} & \texttt{RoomDetails} (PP-API-05) & 60 seconds & Opened from a room listing by \texttt{roomId} \\
+\texttt{search:\allowbreak{}pms:\allowbreak{}cities} & \texttt{CityRef[]} of Squad 10 (PMS-API-01) & 24 hours & Decides which city goes to the PMS \\
+\texttt{search:\allowbreak{}pms:\allowbreak{}providers:\allowbreak{}\{listing\allowbreak{}Hash\}\allowbreak{}:\allowbreak{}\{cursor\}}, \texttt{search:\allowbreak{}pms:\allowbreak{}provider:\allowbreak{}\{provider\allowbreak{}Id\}\allowbreak{}:\allowbreak{}\{city\allowbreak{}Code\}}, \texttt{search:\allowbreak{}pms:\allowbreak{}rooms:\allowbreak{}\{provider\allowbreak{}Id\}\allowbreak{}:\allowbreak{}\{listing\allowbreak{}Hash\}\allowbreak{}:\allowbreak{}\{cursor\}}, \texttt{search:\allowbreak{}pms:\allowbreak{}room:\allowbreak{}\{room\allowbreak{}Id\}} & The same four types from the PMS (PMS-API-02 to PMS-API-05) & 60 seconds & Same chain; \texttt{listingHash} and the room key leave out the stay, because PMS searches carry no dates \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\texttt{criteriaHash} is the SHA-256 of the normalised criteria (\texttt{cityCode}, \texttt{q} in lower case, the sorted filters, \texttt{matchMode}, the stay and \texttt{limit}), so two customers with the same search share one page. Quotes, bookings, reviews and anything about a customer are never cached.
+
+Notification Service owns \texttt{notification\_\allowbreak{}db} in PostgreSQL, which is not sharded (``[Data Model - Crow's Foot ERD] Customer Portal - Notification Service'').
+
+\begin{table}[H]
+\centering
+\caption{Search, notifications and the entry point: main entities and relationships (2).}
+\label{tab:srch-main-entities-and-relationships-2}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=0.50\hsize}X >{\raggedright\arraybackslash\hsize=1.29\hsize}X >{\raggedright\arraybackslash\hsize=1.21\hsize}X@{}}
+\toprule
+\textbf{Entity} & \textbf{What it holds} & \textbf{Relationships} \\
+\midrule
+\texttt{notification} & One message for one customer, whatever the channel: \texttt{channel} (\texttt{EMAIL} or \texttt{IN\_\allowbreak{}APP}), \texttt{type}, \texttt{title}, \texttt{body}, a \texttt{payload} snapshot of the event with the contract's field names, \texttt{link\_\allowbreak{}url} and \texttt{status} & Refers to the customer (\texttt{customer\_\allowbreak{}account} of Identity Service) by \texttt{customer\_\allowbreak{}id}, a dashed line because PostgreSQL cannot check another service's table. In-app rows with status \texttt{PENDING} are the inbox \\
+\texttt{email\_\allowbreak{}delivery} & The address and retry state of one email: \texttt{to\_\allowbreak{}email}, \texttt{status}, \texttt{attempt\_\allowbreak{}count}, \texttt{next\_\allowbreak{}attempt\_\allowbreak{}at} & Belongs to exactly one \texttt{EMAIL} notification, a foreign key inside \texttt{notification\_\allowbreak{}db} \\
+\texttt{processed\_\allowbreak{}message} & The \texttt{messageId} of every event already handled, per consumer group & Written in the same transaction as the \texttt{notification} row \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Email addresses are deleted after 30 days and notifications after 180 days. The activation and reset links carry a one-time token, so \texttt{link\_\allowbreak{}url} is cleared as soon as their email is sent or has failed.
+
+The API Gateway keeps its counters in the Rate Limit Store, which only the gateway reads and writes. It reads the Token Revocation Store, which only Identity Service writes, with a read-only user. Service Discovery keeps the registry of the six CP names: \texttt{cp-\allowbreak{}identity-\allowbreak{}service}, \texttt{cp-\allowbreak{}search-\allowbreak{}service}, \texttt{cp-\allowbreak{}order-\allowbreak{}service}, \texttt{cp-\allowbreak{}premium-\allowbreak{}service}, \texttt{cp-\allowbreak{}review-\allowbreak{}service} and \texttt{cp-\allowbreak{}notification-\allowbreak{}service}.
+
+\subsubsection{Feature coverage}
+\label{sec:srch-1-3}
+
+\begin{table}[H]
+\centering
+\caption{Search, notifications and the entry point: feature coverage.}
+\label{tab:srch-feature-coverage}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=1.17\hsize}X >{\raggedright\arraybackslash\hsize=0.83\hsize}X@{}}
+\toprule
+\textbf{Requirement} & \textbf{Where it is covered} \\
+\midrule
+CP-SEARCH-S01 search at a selected city by room type or provider name, case-insensitive substring & Workflow \ref{sec:srch-1-4}, steps 1 and 2; \texttt{matchMode} \texttt{ALL} \\
+CP-SEARCH-S02 send the term to PP and show the providers & Workflow \ref{sec:srch-1-4}, step 5 \\
+CP-SEARCH-S03 filters on services, provider room listings, room details & Workflow \ref{sec:srch-1-4}, steps 2 and 7; \texttt{search:\allowbreak{}provider:\allowbreak{}*}, \texttt{search:\allowbreak{}rooms:\allowbreak{}*}, \texttt{search:\allowbreak{}room:\allowbreak{}*} \\
+CP-SEARCH-M01 full-text search with OR semantics (a bonus in Milestone 1) & Workflow \ref{sec:srch-1-4}, step 2; \texttt{matchMode} \texttt{ANY}, ordered by \texttt{matchScore} \\
+CP-SEARCH-M02 lazy loading & Workflow \ref{sec:srch-1-4}, step 6; one cache key per \texttt{cursor} \\
+CP-SEARCH-M03 responsive interface with classifications & Search Components (``Room search, filters, results and room details'') \\
+BE-M08 cached data with an access path and expiry & Section \ref{sec:srch-1-2}; workflow \ref{sec:srch-1-4}, steps 4 to 6 \\
+INT-U01 to INT-U03 Kafka request and response with resend & Workflow \ref{sec:srch-1-4}, step 5 \\
+BE-U09 rooms of the partner squad through the PMS & Workflow \ref{sec:srch-1-5} \\
+BE-U04 to BE-U08 rate limits, gateway, discovery, unavailable destinations, circuit breaker & Section \ref{sec:srch-1-1}; workflow \ref{sec:srch-1-4}, step 3 \\
+CP-LOGIN-M03, CP-LOGIN-M04 revoked tokens rejected, dedicated store & Workflow \ref{sec:srch-1-4}, step 3; Token Revocation Store \\
+CP-REG-S03, CP-LOGIN-M02, CP-MONEY-S01, CP-SUB-S02 emails & Workflow \ref{sec:srch-1-6}, step 5; \texttt{email\_\allowbreak{}delivery} \\
+CP-MONEY-M02 real-time cancellation (Medium), CP-MONEY-U02 refund shown to the customer & Workflow \ref{sec:srch-1-6}, steps 1 to 4; \texttt{payload.\allowbreak{}funds} \\
+CP-EVENT-M03, CP-EVENT-U02 event suggestion only to eligible Premium customers & Workflow \ref{sec:srch-1-6}, step 4; \texttt{premium\_\allowbreak{}valid\_\allowbreak{}until} \\
+C6 inbox for customers who are offline & Workflow \ref{sec:srch-1-6}, step 4; \texttt{notification} rows with status \texttt{PENDING} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Workflow: a customer searches for a room in a Squad 9 city}
+\label{sec:srch-1-4}
+
+Steps 1, 2, 6 and 7 follow ``Container Diagram: Frontend (Headless)''. Steps 1 and 3 to 7 follow ``Container Diagram: Backend (Microservices)'' and the Search Service data model.
+
+\begin{enumerate}
+\item The customer opens the app. Main sets up Browser Router and renders Page, and HttpUtil calls \texttt{GET /\allowbreak{}api/\allowbreak{}search/\allowbreak{}cities}, which also gives the browser the CSRF cookie before its first write. Search Service answers from \texttt{search:\allowbreak{}cities} and \texttt{search:\allowbreak{}pms:\allowbreak{}cities}; about once a day \texttt{search:\allowbreak{}cities} has expired, and Search Service asks the Provider Portal again over REST (``Gets supported cities''). The list holds the cities of both squads, and Squad 10's cities have \texttt{partnerSquad} set to true.
+\item Page renders Search Components. The customer picks Da Nang (\texttt{VN-\allowbreak{}DAD}), types ``Double Bed Free WiFi Hotel'', keeps the full-text mode (\texttt{matchMode} \texttt{ANY}), ticks Private Bathroom, and searches 24 to 27 December 2026 for 1 room. Search Components read the base URL from URL Config, and HttpUtil sends \texttt{GET /\allowbreak{}api/\allowbreak{}search/\allowbreak{}providers} with \texttt{cityCode}, \texttt{q}, \texttt{matchMode}, \texttt{amenities}, \texttt{checkIn}, \texttt{checkOut} and \texttt{rooms} to the Backend (``Make API Calls'', REST over HTTPS, JSON). A signed-in customer's browser adds the HttpOnly session cookie; a guest sends none.
+\item The API Gateway counts the request in the Rate Limit Store. If the session cookie is present, it decrypts the JWE, verifies its signature and checks the Token Revocation Store; an invalid, revoked or expired token gets \texttt{401}, and HttpUtil refreshes the session once and repeats the call. A guest passes, because \texttt{/\allowbreak{}api/\allowbreak{}search/\allowbreak{}**} is a public route for \texttt{GET}. The gateway looks up a healthy Search Service instance in Service Discovery and routes \texttt{/\allowbreak{}api/\allowbreak{}search/\allowbreak{}**} to it with a 60-second timeout.
+\item Search Service checks the token again when one is present. It finds \texttt{VN-\allowbreak{}DAD} in \texttt{search:\allowbreak{}cities}, so the Provider Portal is the source. It builds the \texttt{criteriaHash} and reads \texttt{search:\allowbreak{}providers:\allowbreak{}\{criteria\allowbreak{}Hash\}\allowbreak{}:\allowbreak{}first} from the Search Cache (``Reads/Writes cities and result pages''). On a hit the page goes back at once.
+\item On a miss, Search Service publishes a \texttt{Provider\allowbreak{}Search\allowbreak{}Request} on \texttt{rs.\allowbreak{}search.\allowbreak{}providers.\allowbreak{}request}, keyed by \texttt{cityCode}, with a new \texttt{correlationId} (``Searches providers and rooms''). The Provider Portal searches the words and the filter with OR and answers on \texttt{rs.\allowbreak{}search.\allowbreak{}providers.\allowbreak{}response} with the same \texttt{correlationId} (``Returns search results''). If no answer arrives within 10 seconds, Search Service resends after 2, 4 and 8 seconds with the same \texttt{correlationId}. After the fourth attempt it answers \texttt{503 SEARCH\_\allowbreak{}UNAVAILABLE} with \texttt{retryable} true; the worst case is 54 seconds, inside the gateway's 60 seconds, so the gateway never cuts a search that is still being resent. While it waits, Search Service holds no request thread.
+\item Search Service stores the page for 60 seconds and returns it. Sunrise Residence comes first, with all four terms and filters matched (\texttt{matchScore} 4). When the customer scrolls to the end, Search Components ask for the next page with its \texttt{nextCursor}, which is cached under its own key (CP-SEARCH-M02).
+\item Show rooms opens the provider page: \texttt{GET /\allowbreak{}api/\allowbreak{}search/\allowbreak{}providers/\allowbreak{}\{provider\allowbreak{}Id\}} (PP-API-03, cached as \texttt{search:\allowbreak{}provider:\allowbreak{}*}), then its rooms for the stay on \texttt{rs.\allowbreak{}search.\allowbreak{}rooms.\allowbreak{}request} (PP-API-04, \texttt{search:\allowbreak{}rooms:\allowbreak{}*}) and the chosen room (PP-API-05, \texttt{search:\allowbreak{}room:\allowbreak{}*}). Search Components load the room images straight from the Provider Portal's storage (``Loads room images''). The ratings and reviews on that page come from Review Service, and Book this room continues in Booking Components and Order Service.
+\end{enumerate}
+
+Patterns. The frontend keeps every REST call to the backend in HttpUtil, a Facade over the HTTP client: Search Components never add a cookie, a CSRF header or an error rule themselves (FE-S03). The API Gateway pattern gives one entry point, and its checks run as a Chain of Responsibility: the session check, the CSRF check and the rate limit each either answer (\texttt{401}, \texttt{403}, \texttt{429}) or pass the request to the next check and then to the route. The Service Discovery pattern lets the gateway route by name to a healthy instance. Cache-aside keeps repeated searches off the Provider Portal; a stale page lasts at most 60 seconds and cannot cause a wrong booking, because the Provider Portal checks availability and price again at the quote. Request and reply over Kafka, matched by correlation ID, with retries after 2, 4 and 8 seconds, follows the squad contract (INT-U02, INT-U03). The Search Cache connects only to Search Service (Database per Service).
+
+\subsubsection{Workflow: a customer finds a room of the partner squad through the PMS}
+\label{sec:srch-1-5}
+
+This workflow follows the two PMS arrows of Search Service on ``Container Diagram: Backend (Microservices)'', the arrow from Search Components to Squad 10 Provider Portal on ``Container Diagram: Frontend (Headless)'' (step 6), the \texttt{search:\allowbreak{}pms:\allowbreak{}*} keys of the Search Service data model and the search part of the PMS contract. The PMS runs on Machine 5 and is shared by both squads; its module Listing Search, which answers these searches, is built by Team 18 (K61).
+
+\begin{enumerate}
+\item The city list of step 1 above also holds Squad 10's cities, read from \texttt{search:\allowbreak{}pms:\allowbreak{}cities}. About once a day Search Service asks the PMS for them on \texttt{pms.\allowbreak{}search.\allowbreak{}cities.\allowbreak{}request} (PMS-API-01) and gets them on \texttt{pms.\allowbreak{}search.\allowbreak{}cities.\allowbreak{}response}.
+\item The customer picks Tokyo (\texttt{JP-\allowbreak{}TYO}), ticks Double Bed and searches 24 to 27 December. The request reaches Search Service exactly as in steps 2 and 3 above.
+\item Search Service finds \texttt{JP-\allowbreak{}TYO} in \texttt{search:\allowbreak{}pms:\allowbreak{}cities}, so the PMS is the source. Each search reads one source only, so a slow partner squad never slows down a search in Squad 9's cities. The PMS copy holds static listings without availability, so Search Service drops \texttt{checkIn}, \texttt{checkOut} and \texttt{rooms} (K70). It reads \texttt{search:\allowbreak{}pms:\allowbreak{}providers:\allowbreak{}\{listing\allowbreak{}Hash\}\allowbreak{}:\allowbreak{}first}, a key without the stay, so customers who search the same criteria for different nights share one page.
+\item On a miss, Search Service publishes a \texttt{Provider\allowbreak{}Search\allowbreak{}Request} on \texttt{pms.\allowbreak{}search.\allowbreak{}providers.\allowbreak{}request} to Squad 9's own broker, with \texttt{squadCode} \texttt{SQUAD-\allowbreak{}9} in the envelope (``Searches the partner squad's providers and rooms''). The PMS connects to that broker with its own SASL/SCRAM user, which may use only \texttt{pms.\allowbreak{}*} topics and only from Machine 5.
+\item Listing Search answers from the PMS copy and asks no Provider Portal, so it aims to answer within one second. It returns only Squad 10's listings, because Squad 9 gets its own rooms from its own Provider Portal, and it leaves out every listing whose provider's PMS subscription has ended, even before the job that withdraws such listings has run. In \texttt{ALL} mode a room type and every ticked amenity must be on the same listing, as in Squad 9's cities. The answer arrives on \texttt{pms.\allowbreak{}search.\allowbreak{}providers.\allowbreak{}response} (``Returns partner-squad search results'') in the same \texttt{Provider\allowbreak{}Search\allowbreak{}Response} type that the Provider Portal uses, with \texttt{squadCode} \texttt{SQUAD-\allowbreak{}10} on each provider. \texttt{available\allowbreak{}Quantity} is the listed number of rooms, prices are base prices and \texttt{has\allowbreak{}Premium\allowbreak{}Discount} is false.
+\item Search Service caches the page for 60 seconds and returns it. Search Components show ``Sakura Hotel: 10 Double rooms, from 120 USD a night'' with ``Availability is checked when you book''. The provider page and its rooms come the same way on \texttt{pms.\allowbreak{}search.\allowbreak{}providers.\allowbreak{}request} with \texttt{providerId} and on \texttt{pms.\allowbreak{}search.\allowbreak{}rooms.\allowbreak{}request} (PMS-API-03 to PMS-API-05), cached under \texttt{search:\allowbreak{}pms:\allowbreak{}provider:\allowbreak{}*}, \texttt{search:\allowbreak{}pms:\allowbreak{}rooms:\allowbreak{}*} and \texttt{search:\allowbreak{}pms:\allowbreak{}room:\allowbreak{}*}. The image URLs in these answers point to Squad 10's storage, so Search Components load the photos of Sakura Hotel's rooms from Squad 10 Provider Portal (``Loads room images''), not from Team 17's Provider Portal or the PMS.
+\item Book this room sends the quote through Order Service and the PMS to Squad 10's Provider Portal, which checks the chosen nights before the customer pays. If 9 of the 10 Double rooms are booked for those nights, the quote for 2 rooms fails with \texttt{NOT\_\allowbreak{}ENOUGH\_\allowbreak{}ROOMS} and the customer has paid nothing. The booking itself is traced in the order-service section.
+\end{enumerate}
+
+If the PMS cannot answer after four attempts, the customer gets \texttt{503 SEARCH\_\allowbreak{}UNAVAILABLE} and can search again; Search Service never turns a timeout into an empty list, so ``no room matches'' and ``search again'' stay apart. A provider whose subscription ended a moment ago can stay on a cached page for up to 60 seconds, but the PMS refuses its quote with \texttt{ROOM\_\allowbreak{}NOT\_\allowbreak{}FOUND}, so nobody can pay for it.
+
+Patterns. Choosing the source by city is the Strategy pattern: the Provider Portal and the PMS answer the same request and response types (K64), so Search Service picks one requester from the city list and the rest of the search, the cache and the frontend do not change. The PMS keeps a copy of the shared listings and answers from it, so a search never waits for Squad 10's Provider Portal, and the quote stays the one place where availability is decided. Cache-aside with a key that leaves out the stay shares pages across customers. Request and reply over Kafka with a correlation ID crosses the squads through the PMS's own restricted user.
+
+\subsubsection{Workflow: a cancellation reaches the customer}
+\label{sec:srch-1-6}
+
+Steps 1 and 4 follow ``Container Diagram: Frontend (Headless)''. Steps 1 to 5 follow ``Container Diagram: Backend (Microservices)'' and the Notification Service data model.
+
+\begin{enumerate}
+\item After sign-in, Layout renders Notification Components as the bell, and they open one WebSocket per browser tab at \texttt{/\allowbreak{}api/\allowbreak{}notification/\allowbreak{}ws} through the API Gateway (``Opens the notification channel'', WebSocket and JSON). The gateway checks the session, the revocation and the \texttt{Origin} of the page, because browsers apply no CORS rule to WebSockets, and routes the upgrade to a Notification Service instance. Notification Service checks the token again and binds the session to the customer's account.
+\item The receptionist cancels the booking because the room is under maintenance. The Provider Portal sends \texttt{rs.\allowbreak{}booking.\allowbreak{}outcome} to Order Service, which publishes \texttt{cp.\allowbreak{}order.\allowbreak{}cancelled} with the refund state (``Reports booking results'').
+\item Notification Service reads the event in the consumer group \texttt{cp-\allowbreak{}notification}. In one transaction on the Notification Database (``Reads/Writes notifications and email deliveries'') it inserts the event's \texttt{messageId} into \texttt{processed\_\allowbreak{}message} and writes a \texttt{notification} row with \texttt{channel} \texttt{IN\_\allowbreak{}APP}, \texttt{type} \texttt{BOOKING\_\allowbreak{}CANCELLED} and a \texttt{payload} holding \texttt{bookingId}, \texttt{cancelledBy}, \texttt{reason} and \texttt{funds}. If Kafka delivers the same event again, the insert into \texttt{processed\_\allowbreak{}message} fails and nothing new is created.
+\item If the customer has an open WebSocket, the row is pushed at once and becomes \texttt{DELIVERED}: Notification Components show a toast on the current page with the title ``Your booking was cancelled'' and the body ``The hotel cancelled your booking. A refund of 200.00 USD is on its way.'', and raise the count on the bell. If the customer is offline, the row waits as \texttt{PENDING}; on the next connection every pending row is sent, oldest first, except event suggestions whose Premium has ended, which become \texttt{DROPPED} (CP-EVENT-U02).
+\item Emails take the same path with an \texttt{email\_\allowbreak{}delivery} row. A booking confirmation from \texttt{cp.\allowbreak{}order.\allowbreak{}confirmed} is sent to the Email Provider over SMTP (``Sends emails''). A failed attempt is retried after 1, 5 and 30 minutes, then the email is marked \texttt{FAILED}.
+\end{enumerate}
+
+If Notification Service stops, no notification is lost: the events stay in Kafka until a row is written, the browser reconnects through the gateway, and pending rows arrive late, not never. The one exception is a stop of more than 24 hours. The two account topics keep a message for about 25 hours, because the activation link lasts 24 hours, so activation and lock emails written in that time are not sent. The customer then asks for a new activation link, and a lock ends after 15 minutes anyway.
+
+Patterns. Publish and subscribe on \texttt{cp.\allowbreak{}*} topics (the Observer idea between services): Order Service publishes that a booking was cancelled and does not know who reacts, so a new kind of message needs no change in Order Service. The idempotent consumer, with \texttt{processed\_\allowbreak{}message}, makes a redelivered event harmless. The inbox is persistent asynchronous communication: a message waits in the Notification Database until the receiver is connected, so an offline customer still sees the cancellation. Emails retry with growing waits, so a short outage of the Email Provider delays an email instead of losing it.
+\par}

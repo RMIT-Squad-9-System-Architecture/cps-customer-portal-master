@@ -1,0 +1,64 @@
+% =============================================================================
+% Chapter 1 -- Interpretation of the Problem
+% SOURCES:
+%   assignment-requirements/milestone-1/01-milestone-1-overview (brief, rubric)
+%   design-rationales/architecture-design-rationales/01-cp-architecture-levels-and-stack (D1, D2)
+%   group-contract/02-project-charter-milestone-1 (T14), sections 2 and 3.1
+%   assignment-requirements/lecturer-answers/01-squad-9-clarification-answers (thread 3, 23/11)
+%   Canvas Project Discussion threads 8 and 9; design-rationales/01-decisions-log
+%   (K10, K24, K29, K36, K44, K45, K67)
+% =============================================================================
+\section{Interpretation of the Problem}
+\label{sec:interp}
+% SRC: M1 brief; CP SRS v1.2 section 1; charter (T14) section 3.1; Common Requirements section 1
+RoomScanner is a travel accommodation booking platform built by one squad of two teams. Team 17 builds the Provider Portal, where accommodation providers manage rooms, availability and bookings. Our team, Team 18, designs the Customer Portal, where travellers find, book, pay for and review rooms \cite{common,cpsrs}. Squad 9 works in the South East Asia sub-region and offers rooms in Vietnam and Thailand. The lecturer confirmed that the two countries are the countries where the accommodation is located, not the customer's country of residence \cite{forum}.
+
+The Customer Portal covers the seven feature areas of the Customer Portal SRS: registration (2.1), login and session handling (2.2), profile management (2.3), room search and room details (2.4), Premium membership and regional events (2.5), customer reviews and rating statistics (2.6), and booking, payment and booking outcomes (2.7) \cite{cpsrs}. The Customer Portal owns no room data. It asks the Provider Portal for search results, quotes and bookings, and answers the Provider Portal's requests for rating statistics and reviews. A shared Property Management System (PMS), built with Squad 10 (Teams 19 and 20, Korea and Japan), lets customers of each squad find and book the rooms of the other squad \cite{common}.
+
+Milestone 1 asks for the design only: a report with the data model, the C4 diagrams of the frontend and the backend, the squad data model, and a justification of two advantages and two limitations for each of six qualities (M1-D01, M1-P01 to M1-P03). The deployment stage is not required for Milestone 1 \cite{common}.
+
+\subsection{Grade Target and Scope}
+% SRC: architecture-level rationale D1, D2; charter (T14) section 3.1; lecturer answer of 23/11 (thread 3, question 3b)
+We target the Ultimo level in every area. The lecturer confirmed that a Milestone 1 design at Ultimo is marked on its own, even if Milestone 2 does not implement every Ultimo feature \cite{forum}.
+\begin{table}[H]
+\centering
+\caption{Target level per area.}
+\label{tab:scope}
+\small
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}X L{3.0cm}@{}}
+\toprule
+\textbf{Area} & \textbf{Ultimo target} & \textbf{Requirement IDs} \\
+\midrule
+Backend & Six Spring Boot microservices (identity, search, notification, premium, review, order), each with its own PostgreSQL database or Redis store; Kafka between services; accounts sharded by country and reviews sharded by provider; API Gateway with rate limits, first token check and a circuit breaker for login; Service Discovery with credentials (Section~\ref{sec:backend}) & BE-U01--BE-U09 \\
+Frontend & React with headless components: UI, hook and service layers in every feature, a shared headless container used by two common UI elements and two business components (Section~\ref{sec:frontend}) & FE-U01, FE-U02 \\
+Integration & Kafka request and response with the Provider Portal, matched by \texttt{correlationId} and resent with the same ID; PMS shared with Squad 10 over Kafka (Section~\ref{sec:integration}) & INT-U01--INT-U03, BE-U09 \\
+Teamwork & GitHub Project board with every stage, checkbox Definition of Done with a test and a review on every task, typed API contract with JSON examples (Section~\ref{sec:teamwork}) & TW-U01--TW-U06 \\
+Deployment (Milestone 2 plan) & Five machines with Docker; Machine 4 shared with the Provider Portal for Kafka, the API Gateway and Service Discovery; Machine 5 for the PMS (Section~\ref{sec:deploy}) & DEP-U01--DEP-U06 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The three bonus groups announced on 19 November (escrow payment, the two-month event notification and Full Text Search) are designed in this milestone, because they become original requirements in Milestone 2.
+
+\subsection{Deviations from the Brief, and Rationale}
+% SRC: design-rationales/01-decisions-log (K10, K24, K29, K36, K45, K67); lecturer answers of 23/11 (thread 3), 26/11 (thread 8), 28/11 (thread 9); M1 brief edited 19/11
+The brief leaves several points open. The table lists how we read each one and the lecturer's answer or brief text that supports the reading. Appendix~\ref{sec:proof-email} quotes the answers.
+\begin{table}[H]
+\centering
+\caption{Deviations and agreed interpretations with rationale.}
+\label{tab:deviation}
+\small
+\begin{tabularx}{\textwidth}{@{}L{3.0cm}X L{4.2cm}@{}}
+\toprule
+\textbf{Decision} & \textbf{Interpretation} & \textbf{Rationale / source} \\
+\midrule
+Two countries & Vietnam and Thailand are the countries where the rooms are. A customer may live anywhere; the country of residence is only the shard key of the account & Lecturer, thread 3, 23/11 \\
+PMS connection & The Customer Portal connects to the PMS itself: Search Service finds the partner squad's rooms, Order Service books them, and Review Service answers the PMS's rating requests & Lecturer, thread 3, 23/11: ``the Customer Portal needs to get the rooms provided by the other Squad from your PMS'' \\
+Pay first, then book & A quote does not hold the room. Order Service captures the payment, then creates the booking, and refunds automatically if the room is gone & Lecturer, thread 8, 26/11: ``either way is acceptable'' \\
+Squad data model & One merged model of both teams, the same file in both team folders, with each service inside its own boundary & Brief edited 19/11; lecturer, thread 9, 28/11; lecturer's reply of 23/11 to Team 17 (``I prefer a merged version'') \\
+ERD notation & Both teams use one notation (crow's foot, key columns PK, FK, UK, SK, RF, dashed reference lines) & Lecturer, 23/11: use the notation ``consistently across the Data Model'' \\
+Bonus features & Escrow, the two-month event notification and Full Text Search are designed now & Bonus announcement, 19/11 \\
+Number of machines & The design plans five machines; two machines would also be accepted at a lower Deployment mark & Lecturer, thread 3, 23/11 \\
+\bottomrule
+\end{tabularx}
+\end{table}

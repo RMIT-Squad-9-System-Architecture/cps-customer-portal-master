@@ -1,0 +1,196 @@
+\providecommand{\tx}[1]{\nolinkurl{#1}}
+\providecommand{\wsgap}[1]{\phantomsection\label{gap:w6-#1}\textbf{Gap W6-#1.}}
+\providecommand{\gapref}[1]{\hyperref[gap:w6-#1]{W6-#1}}
+\section{Premium Service}\label{ch:premium}
+
+Chương này mô tả \texttt{premium-service}: bán gói Premium, kết thúc gói khi hết hạn, và quản lý sự kiện vùng kèm danh sách yêu thích. Thứ tự các bước của người dùng nằm ở \autoref{ch:j8} và \autoref{ch:j9}. Chương này giữ dữ liệu, quy tắc và cách xử lý lỗi.
+
+\subsection{Ai cũng phải biết}
+
+\begin{knowbox}
+\textbf{Việc của service, một câu.} Premium Service bán gói Premium một năm (USD 100) qua PayPal, kết thúc gói khi hết hạn, cho admin tạo sự kiện vùng, và cho khách đang có Premium đánh dấu yêu thích sự kiện để nhận gợi ý hai nhà cung cấp tốt nhất từ Provider Portal (CP-SUB-S01, CP-SUB-S02, CP-EVENT-S01 đến M03). \src{sdd/06 mục 2; sdd/25 mục 1.1}
+
+\textbf{Ví dụ.} Linh mua Premium, một năm sau gói tự kết thúc. Giữa chừng Linh yêu thích Hung King's Temple Festival ở Phú Thọ và nhận gợi ý Lotus Garden Hospitality và Hill View Homestay. \src{wireframes T48 mục 5}
+
+\textbf{Sở hữu.} Gói thành viên (\texttt{membership}), mọi lần mua (\texttt{premium\_purchase}), sự kiện vùng, yêu thích. Một database \texttt{premium\_db}, không shard vì dữ liệu Premium không phải Primary Resource (BE-M07). \src{sdd/05 mục 1 và 3}
+
+\textbf{Không sở hữu.} Đặt phòng và tiền đặt phòng (Order Service), review và thống kê rating (Review Service), gửi email và WebSocket (Notification Service), hồ sơ khách và token (Identity Service). Không nối PMS. \src{sdd/06 mục 2; K57, K61}
+
+\textbf{Bản sao cục bộ.} \texttt{city\_replica} (các thành phố PP hỗ trợ, làm mới mỗi 24 giờ bằng REST) và \texttt{event\_suggestion\_replica} (gợi ý PP gửi về). Chiều ngược lại, Order Service giữ bản sao gói Premium của khách qua \texttt{cp.membership.changed}. \src{sdd/05 mục 2.4, 2.6, 4}
+
+\textbf{Ba quy tắc chính.}
+\begin{enumerate}
+\item Khách chỉ được hưởng Premium sau khi PayPal capture thành công. Gói đổi trạng thái trong cùng một transaction với việc ghi \texttt{CAPTURED}. \src{sdd/05 mục 7}
+\item Mọi message ra Kafka đi qua \texttt{outbox\_message}, ghi cùng transaction với thay đổi nghiệp vụ (K51). \src{sdd/05 mục 4}
+\item Gợi ý chỉ được chuyển tiếp khi yêu thích còn \texttt{ACTIVE} và Premium còn hiệu lực lúc nhận (CP-EVENT-U02). \src{sdd/05 mục 2.6}
+\end{enumerate}
+\end{knowbox}
+
+\wfig{w6-premium-neighbours.png}{0.95\textwidth}{Các thành phần Premium Service nói chuyện trực tiếp (sdd/06 mục 9, c4/04). Service Discovery và Token Revocation Store là hai mũi tên cấp nhóm trên T27, không vẽ lại ở đây.}{fig:w6-premium-neighbours}
+
+\begin{examplebox}
+Khi Linh mua xong, Premium Service không gọi Order Service. Nó ghi \tx{cp.membership.changed} vào outbox, và Order Service tự cập nhật bản sao gói của Linh. Lần báo giá sau, giá giảm Premium đến từ bản sao đó.
+\end{examplebox}
+
+\subsection{Dữ liệu và ERD}
+
+\wfig{premium-erd.png}{\textwidth}{ERD của premium-service (sdd/05, images/premium-service-erd). Mọi bảng mang nhãn \emph{single database}. \texttt{customer\_account} là bảng giả của Identity Service.}{fig:w6-premium-erd}
+
+\begin{longtable}{@{}L{3.2cm}L{3.2cm}L{8.2cm}@{}}
+\caption{Bảng của premium-service và lý do khóa (sdd/05 mục 2).}\label{tab:w6-premium-tables}\\
+\toprule Bảng & Khóa & Lý do \\ \midrule \endfirsthead
+\toprule Bảng & Khóa & Lý do \\ \midrule \endhead
+\tx{membership} & PK \tx{customer_id}; cột \tx{version} & Một dòng cho mỗi khách. \tx{version} là khóa lạc quan để job hết hạn và một lần mua không ghi đè nhau. Premium đang hiệu lực khi \tx{tier} là \tx{PREMIUM} và ngày chưa quá \tx{valid_until}. \\
+\tx{premium_purchase} & PK \tx{purchase_id}; UK \tx{paypal_order_id}; chỉ mục unique một phần trên \tx{customer_id} khi \tx{status} là \tx{CREATED} hoặc \tx{APPROVED} & Giữ mọi lần mua, kể cả lần lỗi. Chỉ mục một phần bảo đảm mỗi khách có tối đa một lần mua đang mở, kể cả khi hai tab cùng bắt đầu. \\
+\tx{regional_event} & PK \tx{event_id}; FK \tx{city_code}; \tx{CHECK (end_date >= start_date)} & Sự kiện do admin tạo. \tx{description} chỉ đọc sau khi kiểm tra Premium còn hiệu lực. \\
+\tx{city_replica} & PK \tx{city_code} & Bản sao thành phố PP hỗ trợ, để khóa ngoại giới hạn thành phố của sự kiện. \\
+\tx{event_favorite} & PK \tx{favorite_id}; UK \tx{event_id} cùng \tx{customer_id} khi \tx{ACTIVE} & \tx{favorite_id} đồng thời là \tx{correlationId} gửi PP, nên PP không biết danh tính khách. \\
+\tx{event_suggestion_replica} & PK và FK \tx{favorite_id} & Một gợi ý cho mỗi yêu thích. Khóa chính từ chối gợi ý thứ hai dưới \tx{messageId} khác. \\
+\tx{outbox_message}, \tx{processed_message} & (bảng chung của mọi service CP) & Ghi message gửi đi cùng transaction; ghi \tx{messageId} đã xử lý để consumer bỏ qua bản lặp. \\
+\end{longtable}
+\src{sdd/05 mục 2, 4, 8.2}
+
+\subsection{Thành phần và các tầng}
+
+Premium Service là một service phân tầng. Controller nhận request, Internal Interface định nghĩa thao tác, Service cài đặt, Repository truy cập database, Model và DTO mang dữ liệu. Tên dưới đây lấy từ sơ đồ component T11 (\autoref{fig:w6-premium-c4}).
+
+\begin{landscape}
+\wfig{c4-04-component-premium-service.png}{0.9\linewidth}{Component Diagram: Premium Service (c4/04, bản chính thức).}{fig:w6-premium-c4}
+\end{landscape}
+
+\begin{longtable}{@{}L{3.3cm}L{2.7cm}L{8.6cm}@{}}
+\caption{Thành phần của Premium Service theo tầng (c4/04 mục 1).}\label{tab:w6-premium-components}\\
+\toprule Thành phần & Tầng & Việc làm \\ \midrule \endfirsthead
+\toprule Thành phần & Tầng & Việc làm \\ \midrule \endhead
+Premium Security Filter & Bảo mật & Kiểm tra lại JWE và token revocation, đọc \tx{accountId} và vai trò, ép \tx{CUSTOMER} hoặc \tx{ADMIN}. \\
+Premium Dispatcher & Điều phối & Chuyển đường dẫn đã xác thực tới controller phù hợp. \\
+Membership Controller, Event Controller, Event Admin Controller & Controller & Gói và mua Premium; liệt kê, đọc, yêu thích sự kiện; quản lý sự kiện của admin. \\
+Internal Interface, Internal DTOs & Interface, DTO & Thao tác controller gọi, và dữ liệu request/response. \\
+Membership Service, Event Service & Service & Mua, kích hoạt, hết hạn gói; sự kiện, yêu thích, gợi ý, thành phố. Event Service hỏi Membership Service để kiểm tra Premium còn hiệu lực. \\
+Membership Repository, Event Repository, Outbox Repository & Repository & Đọc ghi \tx{membership} và \tx{premium_purchase}; các bảng sự kiện cùng \tx{processed_message}; \tx{outbox_message}. \\
+Premium Model & Model & Biểu diễn đối tượng của Premium Service. \\
+Partner Interface, Partner DTO In, Partner DTO Out & Interface, DTO (nhóm \tx{partner/}) & Phía nhận: \tx{EventSuggestion}, \tx{CityRef}. Phía gửi: \tx{EventFavorite}. \\
+Suggestion Listener & Listener Kafka & Consumer riêng của \tx{rs.event.notification}. \\
+City Client & Client REST & Lấy thành phố từ PP mỗi 24 giờ. \\
+PayPal Client & Client REST & Tạo và capture thanh toán qua PayPal Orders v2, trong thư viện \tx{payment-client} dùng chung. \\
+Expiry Job, Outbox Relay & Job, relay & Hằng ngày kết thúc các gói hết hạn; gửi message outbox đang chờ lên Kafka. \\
+\end{longtable}
+\src{c4/04 mục 1; sdd/06 mục 3}
+
+\subsection{API và sự kiện}
+
+\begin{longtable}{@{}L{1.6cm}L{5.9cm}L{2.9cm}L{3.8cm}@{}}
+\caption{Endpoint HTTP dưới \tx{/api/premium/**} (sdd/06 mục 5; đường dẫn còn là đề xuất, xem \gapref{1}).}\label{tab:w6-premium-api}\\
+\toprule Method & Path & Ai gọi & Việc \\ \midrule \endfirsthead
+\toprule Method & Path & Ai gọi & Việc \\ \midrule \endhead
+GET & \tx{/api/premium/membership} & Khách & Hạng và \tx{validUntil}. \\
+POST & \tx{/api/premium/purchases} & Khách & Tạo PayPal order USD 100. \\
+POST & \tx{/api/premium/purchases/{purchaseId}/capture} & Khách & Capture sau khi duyệt, kích hoạt Premium. \\
+GET & \tx{/api/premium/events}, \tx{/api/premium/events/{eventId}} & Premium đang hiệu lực & Danh sách và mô tả đầy đủ. \\
+POST, DELETE & \tx{/api/premium/events/{eventId}/favorite} & Premium đang hiệu lực & Thêm hoặc bỏ yêu thích. \\
+GET & \tx{/api/premium/favorites} & Premium đang hiệu lực & Yêu thích kèm gợi ý, kể cả khi khách đã offline. \\
+GET, POST & \tx{/api/premium/admin/events} & Admin & Liệt kê, tạo. \\
+PUT, DELETE & \tx{/api/premium/admin/events/{eventId}} & Admin & Sửa, lưu trữ. \\
+POST & \tx{/api/premium/admin/events/{eventId}/restore} & Admin & Khôi phục về \tx{PUBLISHED}. \\
+\end{longtable}
+
+{\small\begin{longtable}{@{}L{4.4cm}L{1.5cm}L{5.0cm}L{3.7cm}@{}}
+\caption{Topic Kafka của premium-service (sdd/06 mục 6, sdd/05 mục 4; contract \texttt{cp-provided/03}).}\label{tab:w6-premium-topics}\\
+\toprule Topic & Hướng & Nội dung & Ghi chú \\ \midrule \endfirsthead
+\toprule Topic & Hướng & Nội dung & Ghi chú \\ \midrule \endhead
+\tx{rs.event.favorite} & Gửi PP & \tx{EventFavorite}, action \tx{ADDED} hoặc \tx{REMOVED}; key \tx{eventId} & CP tạo topic, 3 partition. Admin đổi ngày thì gửi lại \tx{ADDED} với ngày mới. \\
+\tx{rs.event.notification} & Nhận từ PP & \tx{EventSuggestion}; key \tx{eventId} & Nhóm consumer riêng của Premium Service. \\
+\tx{cp.membership.changed} & Gửi Order Service & \tx{customerId}, \tx{tier}, \tx{validUntil}, \tx{reason} (\tx{PURCHASED} hoặc \tx{EXPIRED}), \tx{changedAt} & Order Service tạo topic (K54). \\
+\tx{cp.notification.requested} & Gửi Notification Service & \tx{type} (ba loại: gợi ý, thu hồi gợi ý, hết hạn Premium; tên ở sdd/06 mục 6) và \tx{channel} (\tx{IN_APP} hoặc \tx{EMAIL}) & Key \tx{customerId} là đề xuất. Các trường khác còn là đề xuất (\gapref{5}). \\
+\end{longtable}}
+
+PP còn được gọi bằng REST: \tx{GET {PP}/locations/cities} mỗi 24 giờ (PP-API-01, K17). Ở mức Simplex và Medium, lời yêu thích đi bằng \tx{POST {PP}/event-suggestions} và gợi ý quay về qua phản hồi hoặc WebSocket; sơ đồ chính thức chỉ vẽ mức Ultimo. \src{sdd/06 mục 7, 8}
+
+\subsection{Job và timer}
+
+\begin{longtable}{@{}L{3.4cm}L{3.8cm}L{7.4cm}@{}}
+\caption{Job và timer của premium-service.}\label{tab:w6-premium-jobs}\\
+\toprule Job & Chu kỳ & Việc làm \\ \midrule \endfirsthead
+\toprule Job & Chu kỳ & Việc làm \\ \midrule \endhead
+Expiry Job & Hằng ngày (giờ chạy chưa nói, xem \gapref{4}) & Kết thúc các gói quá hạn, ghi \tx{cp.membership.changed} và \tx{cp.notification.requested} \tx{MEMBERSHIP_EXPIRED} vào outbox cùng transaction. \\
+Job kết thúc lần mua chưa trả & Mỗi 15 phút & Đặt \tx{FAILED} cho mọi purchase còn \tx{CREATED} sau 3 giờ kể từ \tx{created_at}, với \tx{failure_message} \emph{Payment not finished on PayPal}. Giá trị 3 giờ là đề xuất, mọi giá trị đều an toàn. \\
+City Client & Mỗi 24 giờ & Làm mới \tx{city_replica} từ PP. \\
+Outbox Relay & Liên tục & Gửi theo thứ tự \tx{created_at}; \tx{created_at} dùng \tx{clock_timestamp()}. \\
+Cache \tx{premium:events:published} & Hết hạn sau 5 phút & Xóa khi admin tạo, sửa, lưu trữ hoặc khôi phục sự kiện. \\
+\end{longtable}
+\src{sdd/06 mục 5; sdd/05 mục 2.4, 4, 5; c4/04}
+
+\subsection{Trạng thái do service sở hữu}
+
+Bốn cột \texttt{status} có bảng chuyển trạng thái đầy đủ ở \autoref{ch:states}. Đây là phần cần nhớ.
+
+\wfig{w6-state-purchase.png}{0.92\textwidth}{Trạng thái của \texttt{premium\_purchase} (sdd/05 mục 8.1). \texttt{CAPTURED} và \texttt{FAILED} là trạng thái cuối, lần thử mới tạo dòng mới.}{fig:w6-state-purchase}
+
+\begin{longtable}{@{}L{3.8cm}L{4.2cm}L{6.6cm}@{}}
+\caption{Ba cột trạng thái còn lại (sdd/05 mục 8.1).}\label{tab:w6-premium-states}\\
+\toprule Cột & Chuyển & Khi nào \\ \midrule \endfirsthead
+\toprule Cột & Chuyển & Khi nào \\ \midrule \endhead
+\tx{regional_event.status} & \tx{PUBLISHED} sang \tx{ARCHIVED}, và ngược lại & Admin lưu trữ hoặc khôi phục. \\
+\tx{event_favorite.status} & \tx{ACTIVE} sang \tx{REMOVED} (cuối) & Khách bỏ yêu thích. Yêu thích lại tạo dòng mới. \\
+\tx{event_suggestion_replica.display_status} & Ghi một lần là \tx{FORWARDED} hoặc \tx{DROPPED} & \tx{DROPPED} khi yêu thích đã bị bỏ hoặc Premium đã hết hạn. \\
+\end{longtable}
+
+\subsection{Xử lý lỗi cục bộ và phần chất lượng}
+
+\begin{longtable}{@{}L{3.3cm}L{4.6cm}L{4.4cm}L{2.0cm}@{}}
+\caption{Lỗi cục bộ của premium-service.}\label{tab:w6-premium-failure}\\
+\toprule Lỗi & Service làm gì & Cơ chế & Nguồn \\ \midrule \endfirsthead
+\toprule Lỗi & Service làm gì & Cơ chế & Nguồn \\ \midrule \endhead
+Kafka ngừng & Message chờ trong outbox, gửi khi broker chạy lại & Transactional Outbox & K51 \\
+Message lặp & Consumer bỏ qua \tx{messageId} đã có; khóa chính của \tx{event_suggestion_replica} từ chối gợi ý thứ hai & Idempotent consumer & sdd/05 mục 4 \\
+Thanh toán lỗi & \tx{premium_purchase} thành \tx{FAILED}, \tx{membership} không đổi & Giữ mọi lần mua & sdd/05 mục 7 \\
+Hai request cùng lúc mua & Request thứ hai nhận \tx{409 PURCHASE_IN_PROGRESS}, PayPal order của nó không bao giờ bị capture & Chỉ mục unique một phần & sdd/06 mục 5 \\
+Mất bản sao cache & Mất cache không mất dữ liệu, đọc lại từ database & Cache-aside & sdd/05 mục 5 \\
+Thành phố PP mới & Có thể mất tới 24 giờ mới xuất hiện & Làm mới theo chu kỳ & sdd/05 mục 8.2 \\
+\end{longtable}
+
+Phần chất lượng của service: về mở rộng, một lợi ích Premium mới ở service khác chỉ cần thêm một listener của \tx{cp.membership.changed}, còn một tính năng Premium mới trong service tái dùng một chỗ kiểm tra quyền (Membership Service). Hạn chế là hạng thứ ba phải sửa kiểu \texttt{MembershipTier} ở cả hai portal, và mỗi service muốn dùng Premium phải tự giữ một bản sao có kiểm tra trùng và thứ tự. Về bảo trì, lỗi dữ liệu Premium được sửa trong service mà không dừng đặt phòng (database riêng, BE-U03). Hạn chế là hai service (Premium, Order) cùng gọi PayPal, và tìm nguyên nhân khi khách không nhận gợi ý phải lần theo ba service, PP và hai topic. \src{sdd/26 (Ext. advantage 1 và 2, limitation 1 và 2; Maint. advantage 1, limitation 1 và 2)}
+
+\subsection{Pattern và SOLID}
+
+\begin{longtable}{@{}L{3.6cm}L{6.7cm}L{4.3cm}@{}}
+\caption{Pattern áp dụng và vị trí (sdd/25 mục 3).}\label{tab:w6-premium-patterns}\\
+\toprule Pattern & Nằm ở đâu & Hình \\ \midrule \endfirsthead
+\toprule Pattern & Nằm ở đâu & Hình \\ \midrule \endhead
+Layered service & Controller, Internal Interface, Service, Repository, DTO & c4/04 \\
+API Gateway, Service Discovery & Mọi request vào, mọi service đăng ký & T27 \\
+Adapter & \tx{PayPal Client} trên PayPal Orders v2; Partner Interface cùng DTO In/Out trên payload của PP & c4/04 \\
+Repository & Membership, Event, Outbox Repository & c4/04 \\
+Transactional Outbox, Publish-subscribe & \tx{outbox_message}, Outbox Relay, bốn topic & sdd/05, T27 \\
+Idempotent consumer, Dedicated consumer & \tx{processed_message}; Suggestion Listener & sdd/05 mục 4 \\
+Cache-aside & \tx{premium:events:published} & sdd/05 mục 5 \\
+\end{longtable}
+
+\begin{gapbox}
+\textbf{Chưa chốt.} Không tài liệu nào gắn từng nguyên tắc SOLID với Premium Service. Khi thầy hỏi, người trả lời phải tự nối từ thành phần đã vẽ.\\
+\textbf{Đề xuất chung (giới hạn đã biết).} Dùng cách nối sau và ghi rõ là cách giải thích, không phải quyết định đã duyệt. Single Responsibility: Membership Service giữ mua và hết hạn, Event Service giữ sự kiện và gợi ý. Open/Closed: thêm lợi ích Premium mới bằng listener mới của \tx{cp.membership.changed}, không sửa Premium Service. Dependency Inversion và Interface Segregation: controller phụ thuộc Internal Interface, listener phụ thuộc Partner Interface, hai interface tách nhau. Hướng M2: giữ đúng ranh giới này khi viết code. \label{gap:w6-2}
+\end{gapbox}
+
+\subsection{Sự kiện build cho M2}
+
+Chỉ những điều tài liệu đã nói. Spring Boot 3 trên Java 21 với Spring Web, Security, Data JPA, Kafka, scheduling, Flyway cho từng database; thư viện \tx{payment-client} dùng chung với Order Service; chuỗi kết nối \tx{PREMIUM_DB_URL}; đăng ký Eureka kèm heartbeat; số instance chưa chốt (MI-5, xem \gapref{3}); Medium dùng Spring WebSocket STOMP client cho gợi ý từ PP. \src{sdd/06 mục 3, 4}
+
+\begin{gapbox}
+\textbf{Chưa chốt.} Đường dẫn endpoint \tx{/api/premium/**} là đề xuất cho tới khi chủ frontend (T37, T38) và chủ gateway (T26) xác nhận (sdd/06 mục 10 điểm 1). \\
+\textbf{Đề xuất chung.} Coi đường dẫn ở \autoref{tab:w6-premium-api} là danh sách chính thức cho M2, như đã làm với \tx{/api/review/**} (K58), và sửa cả bốn nơi (sdd/06, T48, T27, gateway) cùng lúc nếu đổi. \label{gap:w6-1}
+\end{gapbox}
+
+\begin{gapbox}
+\textbf{Chưa chốt.} Số instance của Premium Service chưa được chọn (sdd/06 mục 4). Hộp trên T27 không ghi số.\\
+\textbf{Đề xuất chung.} Giới hạn đã biết: chạy một instance ở M1. Hướng M2: nếu chạy hai, thêm số vào hộp, sơ đồ T11 và phần thảo luận cùng lúc (MI-9), và các consumer dùng chung một nhóm. \label{gap:w6-3}
+\end{gapbox}
+
+\begin{gapbox}
+\textbf{Chưa chốt.} Giờ và múi giờ chạy của Expiry Job không được nói. \tx{valid_until} là một ngày, mà T48 tính bằng ngày capture cộng một năm trừ một ngày.\\
+\textbf{Đề xuất chung.} Giới hạn đã biết: chạy mỗi ngày một lần sau nửa đêm theo một múi giờ cấu hình, và coi gói hết hạn khi ngày hiện tại vượt \tx{valid_until}. Hướng M2: đặt múi giờ làm biến cấu hình. \label{gap:w6-4}
+\end{gapbox}
+
+\begin{gapbox}
+\textbf{Chưa chốt.} Các trường của \tx{cp.notification.requested} ngoài \tx{data.favoriteId} còn là đề xuất, cần đối chiếu với Notification Service (sdd/06 mục 10 điểm 2).\\
+\textbf{Đề xuất chung.} Coi bảng ở \autoref{tab:w6-premium-topics} là hợp đồng nội bộ M2 và để Notification Service tạo topic như K54. \label{gap:w6-5}
+\end{gapbox}

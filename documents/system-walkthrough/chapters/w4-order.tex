@@ -1,0 +1,286 @@
+% W4: chapter 8, Order Service. Fragment, no documentclass.
+\providecommand{\code}[1]{{\def\UrlBigBreaks{\do\:\do\-\do\_\do\.\do\/}\path{#1}}}
+\providecommand{\codec}[1]{\texttt{\detokenize{#1}}}
+
+\section{Order Service}\label{ch:order}
+
+\subsection{Ai cũng phải biết}\label{sec:w4-order-know}
+
+\begin{knowbox}
+\textbf{Việc của service.} \code{order-service} giữ phía khách của một lần đặt phòng: báo giá, thanh toán, trạng thái booking cho đến ngày ở. Nó xin báo giá từ Provider Portal sở hữu phòng, thu tiền qua PayPal \emph{trước}, rồi mới gửi yêu cầu booking, và ghi lại mọi kết quả mà Provider Portal báo về. Nó không giữ phòng và không duyệt booking. \src{sdd/22 mục 1.1; sdd/10 mục 2; CP SRS 2.7}
+
+\begin{examplebox}
+Khách Linh Nguyen (Premium) chọn Deluxe Double Room của Sunrise Residence ở Đà Nẵng, 24 đến 27/12, 2 phòng. Order Service xin giá, Provider Portal trả tổng 243.00 USD sau giảm Premium. Linh trả qua PayPal. Chỉ sau khi tiền được capture, Order Service mới gửi yêu cầu giữ phòng. \src{ví dụ số liệu theo hợp đồng pp-provided/02, PP-API-06 và PP-API-07}
+\end{examplebox}
+
+\textbf{Sở hữu.} Báo giá (\code{quote_snapshot}), đơn (\code{customer_order}), thanh toán (\code{payment}), tiền PP chuyển (\code{funds_movement}), từng outcome đã áp dụng (\code{booking_outcome}), hai bảng outbox và \code{processed_message} chung cho mọi service. Tất cả nằm trong \code{order_db}, một PostgreSQL không shard. \src{sdd/09 mục 1 và 3}
+
+\textbf{Không sở hữu.} Phòng, reservation và việc lễ tân duyệt (Provider Portal); release escrow và refund escrow (Provider Portal); hồ sơ khách và việc thu hồi token (\code{identity-service}); Premium (\code{premium-service}); review (\code{review-service}); gửi email và WebSocket (\code{notification-service}); dữ liệu tìm kiếm (\code{search-service} và PMS). \src{sdd/10 mục 2}
+
+\textbf{Bản sao cục bộ.} \code{membership_replica} lấy từ \code{cp.membership.changed} của \code{premium-service}, dùng để tính giảm giá Premium khi xin báo giá. \code{reviewed_provider_replica} lấy từ \code{cp.review.created} và \code{cp.review.archived} của \code{review-service}, dùng để chia danh sách booking thành Not Reviewed và Past. \src{sdd/09 mục 2.6, 2.7 và 4}
+
+\textbf{Ba quy tắc chính.}
+\begin{enumerate}
+\item Trả tiền trước, đặt phòng sau. Báo giá không giữ phòng. Order Service authorize và capture tiền rồi mới gửi \code{rs.booking.create.request}. Nếu Provider Portal từ chối, Order Service tự refund phần capture của mình (K67).
+\item Mọi tin nhắn quan trọng đi ra qua bảng \code{outbox_message}, ghi cùng transaction với thay đổi nghiệp vụ. Broker dừng thì tin nhắn chờ trong bảng, không mất (K51).
+\item Mỗi thứ chỉ có tác dụng một lần. \code{orderId} là khóa idempotency của yêu cầu booking, \code{outcomeId} là khóa của mỗi outcome, và mỗi đơn của phòng Squad 10 chỉ được refund một lần (K83, K88).
+\end{enumerate}
+\src{sdd/10 mục 2 và 6; sdd/09 mục 4 và 8.1; sdd/21 mục 1}
+\end{knowbox}
+
+\wfig{w4-order-neighbours.png}{\textwidth}{Hàng xóm của Order Service trên backend container diagram. Broker Kafka không được vẽ. Nguồn: c4/01, c4/03 mục 3.1 và 4.}{fig:w4-order-neighbours}
+
+\subsection{Dữ liệu}\label{sec:w4-order-data}
+
+ERD chính thức của \code{order-service} nằm ở hình \ref{fig:w4-order-erd}, trên một trang ngang. Bảng \ref{tab:w4-order-tables} cho biết khóa và lý do của từng bảng.
+
+\begin{landscape}
+\wfig{order-erd.png}{0.68\linewidth}{ERD của \codec{order-service} (T02), Excalidraw. Bảng của service khác chỉ là stub xám. Nguồn: sdd/09 mục 1 và \codec{sdd/images/order-service-erd}.}{fig:w4-order-erd}
+\end{landscape}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{Các bảng của \texttt{order\_db}, khóa và lý do. Nguồn: sdd/09 mục 2 và 8.2.}\label{tab:w4-order-tables}
+\begin{tabularx}{\textwidth}{L{3.2cm}L{3.6cm}X}
+\toprule
+Bảng & Khóa chính và khóa đáng chú ý & Lý do \\
+\midrule
+\code{quote_snapshot} & PK \code{quote_id} (do Provider Portal cấp); \code{expires_at} sau 15 phút & Báo giá tồn tại trước đơn và hết hạn sau 15 phút, nên đơn chưa trả tiền không tạo ra bản ghi nửa vời. Số tiền thu bằng đúng \code{total} của báo giá. \\
+\code{customer_order} & PK \code{order_id}; \code{booking_id} UK, rỗng đến khi PP nhận; \code{version} khóa lạc quan; chỉ mục \code{(customer_id, check_out)} & \code{order_id} đồng thời là \code{Idempotency-Key} và key Kafka của yêu cầu booking. Đơn giữ ảnh chụp \code{guest} và \code{stay_snapshot} (JSONB) để lịch sử đúng sau khi PP đổi tên phòng. Một bảng chung cho phòng Squad 9 và Squad 10, phân biệt bằng \code{room_squad_code}. \\
+\code{payment} & PK \code{payment_id}; \code{order_id} UK; \code{paypal_order_id} UK & Đúng một dòng cho mỗi đơn. Checkout mới sau khi trả tiền lỗi tạo đơn mới. \\
+\code{funds_movement} & \code{(order_id, movement)} UK & Ghi tiền mà PP chuyển (ESCROW\_RELEASE, ESCROW\_REFUND). Một outcome có \code{occurredAt} cũ hơn không ghi đè dòng mới hơn. \\
+\code{booking_outcome} & PK \code{outcome_id} & Khóa chính làm cho một outcome chỉ được áp dụng một lần, dù đến qua REST hay Kafka. \\
+\code{membership_replica} & PK \code{customer_id}; \code{source_changed_at} & Bỏ sự kiện có \code{changedAt} cũ hơn hoặc bằng. Khách không có dòng được coi là STANDARD. \\
+\code{reviewed_provider_replica} & PK \code{(customer_id, provider_id)} & Mỗi khách chỉ review một provider một lần. Chèn khi \code{cp.review.created}, xóa khi \code{cp.review.archived}. \\
+\code{outbox_message}, \code{processed_message} & Cột giống nhau ở mọi service CP & Outbox gửi tin nhắn đã commit. \code{processed_message} chống xử lý lại sự kiện một chiều. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Không có bảng \code{escrow_hold}: trạng thái escrow được suy ra từ \code{payment} và \code{funds_movement}, nên hai nguồn không thể mâu thuẫn nhau. Không có Redis của riêng service. Service chỉ đọc kho thu hồi token của \code{identity-service}. \src{sdd/09 mục 5 và 8.2; sdd/10 mục 3}
+
+\begin{examplebox}
+Linh đặt phòng của Sunrise Residence. \code{quote_snapshot} giữ giá 45.00 USD mỗi đêm, \code{discount} 27.00 USD, \code{total} 243.00 USD. \code{customer_order} giữ tên và email của Linh tại thời điểm đặt. Hôm sau nếu Sunrise Residence đổi tên phòng, đơn của Linh vẫn hiện tên cũ. \src{sdd/09 mục 2.1 và 2.2; số liệu theo contract PP-API-06}
+\end{examplebox}
+
+\subsection{Thành phần và các lớp}\label{sec:w4-order-components}
+
+Sơ đồ component chính thức (T04) nằm ở hình \ref{fig:w4-order-c4}. Bảng \ref{tab:w4-order-layers} xếp các component vào sáu lớp mà quy tắc L1 yêu cầu.
+
+\begin{landscape}
+\wfig{c4-03-component-order-service.png}{0.9\linewidth}{Component Diagram: Order Service (Microservices), 22 component. Nguồn: c4/03.}{fig:w4-order-c4}
+\end{landscape}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{Component của Order Service theo lớp. Nguồn: c4/03 mục 3.2.}\label{tab:w4-order-layers}
+\begin{tabularx}{\textwidth}{L{2.4cm}L{4.4cm}X}
+\toprule
+Lớp & Component & Việc làm \\
+\midrule
+Controller & Checkout Controller, Booking Controller & Checkout: quotes, orders, capture. Booking: danh sách, chi tiết, hủy. Phía trước có Order Security Filter (kiểm tra JWE, thu hồi token, vai trò CUSTOMER) và Order Dispatcher. \\
+Service & Booking Service, Booking Saga & Booking Service giữ phần khách nhìn thấy: kiểm tra checkout, danh sách booking, bản sao cục bộ. Booking Saga giữ mọi bước nói chuyện với Provider Portal, PMS hoặc PayPal, kể cả refund bù. \\
+Repository & Order Repository, Outbox Repository & Order Repository đọc ghi mọi bảng trừ \code{outbox_message}. Outbox Repository chỉ giữ \code{outbox_message}, đúng thứ mà Outbox Relay đọc. \\
+Model & Order Model & Biểu diễn đối tượng của hệ thống. \\
+Interface & Internal Interface, Event Interface, Partner Interface & Controller và listener gọi interface, không gọi thẳng service. \\
+DTO & Internal DTOs, Event DTOs, Partner DTO In, Partner DTO Out & Request và response của \code{/api/order}, sự kiện nội bộ, và các kiểu của contract. \\
+Khác & Replica Listener, Partner Listener, Partner Requester, Booking Status Client, PayPal Client, Outbox Relay & Listener và Requester dùng Spring Kafka. Booking Status Client đọc trạng thái booking từ PP qua REST. PayPal Client dùng PayPal Orders v2. Outbox Relay gửi tin nhắn đã commit. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{API và sự kiện}\label{sec:w4-order-apis}
+
+Gateway route là \code{/api/order/**} (K58). Sáu endpoint dành cho khách trong bảng \ref{tab:w4-order-rest} mới là đề xuất trong T03 và chưa chốt với frontend (xem gap W4-2).
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{Endpoint khách của Order Service. Nguồn: sdd/10 mục 5.}\label{tab:w4-order-rest}
+\begin{tabularx}{\textwidth}{L{1.3cm}L{5.8cm}X}
+\toprule
+Method & Đường dẫn & Việc làm \\
+\midrule
+POST & \code{/api/order/quotes} & Xin và lưu báo giá \\
+POST & \code{/api/order/orders} & Kiểm tra checkout, tạo order và payment, bắt đầu duyệt trên PayPal \\
+POST & \code{/api/order/orders/{orderId}/capture} & Hoàn tất authorize và capture sau khi khách duyệt trên PayPal, bắt đầu gửi booking \\
+GET & \code{/api/order/orders} & Danh sách booking của khách, chia nhóm theo T02 mục 8.3 \\
+GET & \code{/api/order/orders/{orderId}} & Chi tiết đơn, booking, trạng thái payment và funds \\
+POST & \code{/api/order/orders/{orderId}/cancellation} & Yêu cầu hủy một booking hợp lệ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ba lớp kiểm tra: API Gateway đọc JWE trong cookie HttpOnly, kiểm tra hết hạn, thu hồi và token CSRF; Order Security Filter kiểm tra lại JWE và thu hồi, và yêu cầu vai trò CUSTOMER; logic của Order Service xác minh quote hoặc order thuộc về khách đang đăng nhập và không tin customer ID do trình duyệt gửi (K32, K68). \src{sdd/10 mục 5}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{Topic Kafka của Order Service. Receiver tạo topic với 3 partition. Nguồn: sdd/09 mục 4, sdd/10 mục 6, contract 02-kafka-topics.}\label{tab:w4-order-topics}
+\begin{tabularx}{\textwidth}{L{1.8cm}L{4.6cm}L{1.8cm}X}
+\toprule
+Hướng & Topic & Key & Ghi chú \\
+\midrule
+Gửi thẳng & \code{rs.booking.quote.request} & \code{roomId} & Không qua outbox, vì chưa có dòng nghiệp vụ nào được ghi trước câu trả lời \\
+Nhận & \code{rs.booking.quote.response} & \code{roomId} & Ghi vào \code{quote_snapshot} \\
+Outbox & \code{rs.booking.create.request} & \code{orderId} & Ghi trong transaction chuyển đơn sang PAID \\
+Nhận & \code{rs.booking.create.response} & \code{orderId} & PENDING\_APPROVAL, hoặc REJECTED kèm refund \\
+Outbox & \code{rs.booking.cancel.request} & \code{bookingId} & Khách hủy \\
+Nhận & \code{rs.booking.cancel.response} & \code{bookingId} & CANCELLED, hoặc đơn quay lại trạng thái trước \\
+Nhận & \code{rs.booking.outcome} & \code{bookingId} & Nhóm consumer \code{cp-order-booking-outcome} \\
+Gửi \& nhận & \code{pms.booking.*} (bảy topic) & xem chương \ref{ch:partners} & Phòng Squad 10, tên còn tạm thời \\
+Outbox & \code{cp.order.confirmed}, \code{cp.order.cancelled} & \code{orderId} & Cho \code{notification-service} \\
+Nhận & \code{cp.membership.changed}, \code{cp.review.created}, \code{cp.review.archived} & \code{customerId} & Điền hai bản sao cục bộ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ngoài Kafka có hai kênh REST. PP-API-09, \code{GET {PP}/bookings/{bookingId}?customerId={customerId}}, để sửa một outcome bị lỡ của phòng Squad 9. Và PayPal Orders v2 qua thư viện \code{payment-client} dùng chung (R2-A). Ở Simplex và Medium outcome đến qua \code{POST {CP}/booking-outcomes}, ở Ultimo \code{rs.booking.outcome} thay thế. \src{sdd/10 mục 3, 5 và 7; contract pp-provided/02}
+
+\subsection{Job và timer}\label{sec:w4-order-timers}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{Job và timer của Order Service. Nguồn ghi ở cột cuối.}\label{tab:w4-order-jobs}
+\begin{tabularx}{\textwidth}{L{3.6cm}L{4.6cm}X}
+\toprule
+Việc & Thời hạn & Nguồn và ghi chú \\
+\midrule
+Hạn của báo giá & 15 phút kể từ khi PP tạo báo giá; báo giá không giữ phòng & sdd/09 mục 2.1 \\
+Từ chối capture & \code{POST .../capture} bị từ chối với \code{409 QUOTE_EXPIRED} nếu báo giá đã hết hạn, trước khi gọi PayPal & sdd/10 mục 5, quy tắc 2 \\
+Job checkout không trả tiền & Chạy mỗi 5 phút. Kết thúc đơn PAYMENT\_PENDING có payment còn CREATED và báo giá hết hạn quá 5 phút, nhưng chỉ khi PayPal không có authorization hay capture. Không gửi gì cho PP & sdd/10 mục 5, quy tắc 3. T04 chưa vẽ job này (gap W4-6) \\
+Xóa báo giá cũ & Job hằng ngày xóa báo giá quá một ngày mà không có đơn nào dùng & sdd/09 mục 8.2 \\
+Chờ phản hồi Kafka & Chờ 10 giây mỗi lần, gửi lại sau 2, 4 và 8 giây với \code{messageId} mới, cùng \code{correlationId}, \code{attempt} tăng dần. Tối đa bốn lần & contract 00-conventions 8.3 \\
+Kết quả phòng Squad 10 chưa rõ & Sau 30 phút trang đơn mời khách chờ tiếp hoặc hủy để lấy refund & sdd/09 mục 8.1 \\
+Outbox Relay & Gửi lại các dòng đã commit khi broker trở lại; chưa nói chu kỳ quét & sdd/21 mục 1; chu kỳ: chưa nói \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Trạng thái do Order Service sở hữu}\label{sec:w4-order-states}
+
+Hình \ref{fig:w4-order-states} cho các bước chính của \code{customer_order.status}. Chương \ref{ch:states} gom mọi state machine vào một chỗ. Bảng \ref{tab:w4-order-status} liệt kê mọi bước, kể cả những bước không vẽ.
+
+\wfig{w4-order-states.png}{\textwidth}{Các bước chính của \texttt{customer\_order.status}. Nguồn: sdd/09 mục 8.1.}{fig:w4-order-states}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{Các bước của \texttt{customer\_order.status}. Nguồn: sdd/09 mục 8.1.}\label{tab:w4-order-status}
+\begin{tabularx}{\textwidth}{L{4.2cm}L{4.2cm}X}
+\toprule
+Từ & Sang & Khi nào \\
+\midrule
+(mới) & PAYMENT\_PENDING & Khách gửi checkout với báo giá còn hạn; dòng \code{payment} được tạo cùng transaction \\
+PAYMENT\_PENDING & PAYMENT\_FAILED & Authorize hoặc capture lỗi, hoặc khách không hoàn tất trên PayPal (đơn mới cùng báo giá, hoặc job 5 phút, kết thúc đơn cũ). Không gửi gì cho PP \\
+PAYMENT\_PENDING & PAID & Payment đạt CAPTURED\_HELD, CAPTURED hoặc SIMULATED\_ISSUED; yêu cầu booking ghi vào outbox cùng transaction \\
+PAID & PENDING\_APPROVAL & \code{Booking} response PENDING\_APPROVAL; \code{booking_id}, \code{provider_id}, \code{stay_snapshot} được ghi \\
+PAID & REJECTED & PP trả NOT\_ENOUGH\_ROOMS, QUOTE\_EXPIRED hoặc lỗi không thử lại được; Order Service refund phần capture. BOOKING\_UNAVAILABLE thử lại được: gửi lại cùng \code{orderId}, đơn vẫn PAID \\
+PENDING\_APPROVAL & CONFIRMED & Outcome BOOKING\_CONFIRMED; với phòng Squad 9, escrow vẫn được giữ \\
+PENDING\_APPROVAL, CONFIRMED & CANCELLATION\_REQUESTED & Khách hủy khi hôm nay, theo múi giờ chi nhánh, còn trước \code{check_in} \\
+CANCELLATION\_REQUESTED & CANCELLED & \code{Booking} response CANCELLED \\
+CANCELLATION\_REQUESTED & PENDING\_APPROVAL hoặc CONFIRMED & PP trả CHECK\_IN\_REACHED; đơn về CONFIRMED nếu đã có BOOKING\_CONFIRMED trong \code{booking_outcome} \\
+PENDING\_APPROVAL, CONFIRMED & CANCELLED & Lễ tân hủy: outcome BOOKING\_CANCELLED \\
+PAID & CANCELLATION\_REQUESTED & Chỉ phòng Squad 10 khi kết quả tạo chưa rõ: khách hủy bất cứ lúc nào (K84) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\code{payment.status} đi qua CREATED, AUTHORIZED, rồi CAPTURED\_HELD (phòng Squad 9, escrow) hoặc CAPTURED (phòng Squad 10), rồi REFUND\_PENDING và REFUNDED hoặc REFUND\_FAILED. Một payment REFUND\_FAILED quay lại REFUND\_PENDING khi được thử lại. Refund do PP làm với escrow không đổi \code{payment.status}, mà được ghi ở \code{funds_movement}. \src{sdd/09 mục 8.1}
+
+Danh sách booking của khách chia bốn nhóm bằng truy vấn trên \code{customer_order} (Pending and Active, Not Reviewed, Past, và tab Cancelled). Ngày hôm nay tính theo múi giờ chi nhánh trong \code{stay_snapshot}, và ngày cuối của booking là \code{check_out} (B9). Booking còn chờ PP ở lại Pending and Active dù đã qua ngày. \src{sdd/09 mục 8.3}
+
+\subsection{Xử lý lỗi cục bộ và phần đóng góp vào chất lượng}\label{sec:w4-order-failure}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{Lỗi mà Order Service tự xử lý. Hành trình đầy đủ ở chương \ref{ch:j4}.}\label{tab:w4-order-failure}
+\begin{tabularx}{\textwidth}{L{3.8cm}X L{2.6cm}}
+\toprule
+Lỗi & Order Service làm gì & Nguồn \\
+\midrule
+Broker dừng, hoặc Order Service dừng sau khi commit & Tin nhắn nằm trong \code{outbox_message}; Outbox Relay gửi sau khi broker hoặc service chạy lại. Gửi hai lần vô hại vì \code{orderId} là khóa idempotency & sdd/21 mục 1 \\
+PP từ chối booking đã trả tiền & Đơn thành REJECTED, Booking Saga refund phần capture qua PayPal Client & sdd/21 mục 1; sdd/09 8.1 \\
+PayPal từ chối & Đơn PAYMENT\_FAILED, khách thấy lý do chính xác từ \code{failure_message}, không gửi gì cho PP & sdd/22 mục 1.4 \\
+Outcome bị lỡ (phòng Squad 9) & Booking Status Client đọc PP-API-09 & sdd/22 mục 1.4 \\
+Kết quả tạo phòng Squad 10 chưa rõ & Đơn giữ PAID, không refund, không hủy; chờ \code{CREATE\_RESOLVED}. Xem chương \ref{ch:partners} & sdd/09 mục 8.1 \\
+Một outcome hoặc sự kiện đến hai lần & \code{booking_outcome} (khóa \code{outcome_id}) hoặc \code{processed_message} bỏ lần thứ hai; response thấy đơn đã chuyển tiếp nên không đổi gì & sdd/09 mục 4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Phần của Order Service trong chất lượng Resilience gồm hai ưu điểm và hai hạn chế (T07). Ưu điểm một là Transactional Outbox: một đơn đã trả tiền không bao giờ mất yêu cầu booking khi broker hoặc service dừng. Ưu điểm hai là Saga với refund bù, cùng khóa idempotency, nên một yêu cầu gửi lại không bao giờ giữ phòng hai lần. Hạn chế một là chỉ có một broker Kafka trên Machine 4: khi nó dừng, không khách nào bắt đầu được booking, vì quote không đi qua outbox, và khách chờ khoảng 54 giây trước khi thấy lỗi. Hạn chế hai là khách có thể đã trả tiền mà chưa có phòng hàng giờ, và với phòng Squad 10 lâu hơn tùy PMS và Squad 10. Phần còn lại của sáu chất lượng (Scalability, Performance, Security và các chất lượng khác) nằm ở chương \ref{ch:qualities}. Các tài liệu T07 không đưa ra số đo nào khác cho Order Service. \src{sdd/21 mục 1 và 2; 54 giây là phép tính từ contract 8.3 (10 giây $\times$ 4 lần cộng 2, 4, 8 giây), ghi trong T07 EV-08}
+
+\subsection{Pattern và SOLID: nằm ở đâu}\label{sec:w4-order-patterns}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{Pattern áp dụng trong Order Service. Nguồn: sdd/22 mục 3, c4/03 mục 9.}\label{tab:w4-order-patterns}
+\begin{tabularx}{\textwidth}{L{3.6cm}X}
+\toprule
+Pattern & Nằm ở đâu \\
+\midrule
+Saga với bước bù là refund & Booking Saga và PayPal Client; đi qua trạng thái PAID rồi REJECTED, \code{payment} qua REFUND\_PENDING \\
+Transactional Outbox & Booking Saga ghi qua Outbox Repository trong transaction nghiệp vụ; Outbox Relay gửi \\
+Request-reply qua Kafka & Partner Requester gửi \code{*.quote.request} và ghép \code{*.quote.response} theo \code{correlationId} \\
+Idempotent consumer & \code{booking_outcome.outcome_id}, \code{processed_message}, \code{customer_order.order_id} \\
+Event-carried state transfer & \code{membership_replica} và \code{reviewed_provider_replica} \\
+Gateway client & PayPal Client và Booking Status Client, mỗi cái che một API REST \\
+Content-based router & Booking Saga chọn topic theo \code{room_squad_code}: một nhóm \code{partner/} phục vụ cả Provider Portal và PMS \\
+Publish and subscribe & \code{cp.order.confirmed}, \code{cp.order.cancelled} \\
+Database per Service & \code{order_db}, chỉ Order Service đọc \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+SOLID: các tài liệu chỉ nói rõ hai nguyên lý. Dependency inversion nằm ở chỗ controller và listener phụ thuộc Internal Interface, Event Interface và Partner Interface, không phụ thuộc service (BE-M04). Single responsibility nằm ở việc tách Booking Service (phần khách nhìn thấy) khỏi Booking Saga (mọi bước nói chuyện với bên ngoài), nên refund bù nằm ở một nơi. Về open/closed, Liskov và interface segregation các tài liệu chưa nói. \src{c4/03 mục 7 và 9; sdd/22 mục 1.4}
+
+\begin{examplebox}
+Khi nhóm thêm phòng Squad 10, không có component mới nào: Booking Saga đọc \code{room_squad_code} của báo giá của Linh rồi chọn topic \code{pms.booking.*} thay cho \code{rs.booking.*}. \src{c4/03 mục 6 và 7}
+\end{examplebox}
+
+\subsection{Dữ kiện cho M2}\label{sec:w4-order-m2}
+
+Chỉ những điều tài liệu đã nói.
+\begin{itemize}
+\item Stack: Spring Boot 3, Java 21, Spring Web, Spring Security, Spring Data JPA, Spring Kafka, Flyway; thư viện \code{payment-client} dùng chung với \code{premium-service}. \src{sdd/10 mục 3}
+\item Một \code{order_db} PostgreSQL với chuỗi kết nối riêng; không cache; Eureka đăng ký có xác thực (BE-U06). \src{sdd/10 mục 3}
+\item Order Service tạo các topic \code{rs.booking.*.response}, \code{rs.booking.outcome}, \code{cp.membership.changed}, \code{cp.review.created} và \code{cp.review.archived}, mỗi topic 3 partition. \src{sdd/09 mục 4; contract 8.4}
+\item Quota: PP giới hạn 10 request mỗi giây cho mỗi partner key với API booking, 30 request mỗi giây cho outcome REST tại CP, và PP producer tối đa 5 MiB mỗi giây trên broker của CP. \src{sdd/10 mục 7; contract 03-quality-attributes}
+\item Số instance: không có số cố định. Nếu chạy nhiều instance, phải thống nhất cách định tuyến reply cho \code{correlationId} đang chờ và cách điều phối outbox (gap W4-5). \src{sdd/10 mục 4}
+\end{itemize}
+
+\subsection{Các điểm chưa chốt}
+
+\begin{gapbox}\label{gap:w4-1}
+\textbf{W4-1. Mất câu trả lời tạo booking của phòng Squad 9 trước khi biết \code{bookingId}.}
+(a) PP-API-09 cần \code{bookingId}, nhưng khi câu trả lời tạo bị mất thì chưa có \code{bookingId}. Tài liệu chưa nói cách tra cứu theo \code{orderId} (sdd/10 mục 10 điểm 6; c4/03 mục 10 điểm 1).
+(b) Đề xuất chung: coi đây là hạn chế đã biết. Order Service gửi lại tối đa bốn lần với cùng \code{orderId}, rồi giữ đơn PAID và chờ \code{rs.booking.outcome}. Hướng cho M2: đề nghị PP thêm cách tra cứu theo \code{orderId} vào contract.
+\end{gapbox}
+
+\begin{gapbox}\label{gap:w4-2}
+\textbf{W4-2. Tên endpoint của khách.}
+(a) K58 chỉ cố định tiền tố \code{/api/order/**}; sáu endpoint là đề xuất chưa chốt với frontend và gateway (sdd/10 mục 10 điểm 1).
+(b) Đề xuất chung: M2 dùng đúng sáu endpoint của T03 làm bản gốc; nếu đổi thì sửa T03 và hai nhãn Order Dispatcher của T04 cùng lúc.
+\end{gapbox}
+
+\begin{gapbox}\label{gap:w4-4}
+\textbf{W4-4. Số tiền gộp hay ròng của \code{funds.amount} và ai chịu phí.}
+(a) PP và CP chưa thống nhất; thử nghiệm sandbox cho thấy mất 3.98 USD phí PayPal trên một capture 100 USD đã refund (sdd/10 mục 10 điểm 5; sdd/21 EV-14, chỉ là bối cảnh).
+(b) Đề xuất chung: hạn chế đã biết, ở M1 CP chịu phí khi tự refund và hiển thị số tiền theo \code{funds.amount} đã nhận. Hướng cho M2: thống nhất chính sách đối soát với PP trước khi code màn hình hoàn tiền.
+\end{gapbox}
+
+\begin{gapbox}\label{gap:w4-5}
+\textbf{W4-5. Nhiều instance của Order Service.}
+(a) Tài liệu không cố định số instance, và chưa nói cách định tuyến reply cho \code{correlationId} đang chờ hay ai gửi outbox khi có hai instance (sdd/10 mục 4).
+(b) Đề xuất chung: hạn chế đã biết, M2 chạy một instance, đúng với T27. Nếu thêm instance, họp với Dat về T04 trước khi tuyên bố có xử lý dư thừa.
+\end{gapbox}
+
+\begin{gapbox}\label{gap:w4-6}
+\textbf{W4-6. Job checkout không trả tiền chưa có trên T04.}
+(a) T03 mô tả job 5 phút nhưng T04 chưa vẽ cạnh Booking Saga (sdd/10 mục 10 điểm 8).
+(b) Đề xuất chung: hạn chế đã biết trên sơ đồ, hành vi vẫn đúng như T03 mục 5. M2 xây job theo T03; sơ đồ được bổ sung hoặc ghi lý do không vẽ.
+\end{gapbox}
+
+\begin{gapbox}\label{gap:w4-8}
+\textbf{W4-8. Capture thành công ở PayPal nhưng Order Service chưa kịp ghi.}
+(a) Nếu Order Service dừng giữa lúc gọi PayPal và lúc ghi kết quả, đơn còn CREATED trong \code{order_db} dù PayPal đã capture. T03 giao các đơn như vậy cho điểm mở 6 và chưa nói cách xử lý (sdd/10 mục 5 và mục 10 điểm 6).
+(b) Đề xuất chung: hạn chế đã biết. Job 5 phút chỉ kết thúc đơn khi PayPal không có authorization hay capture; với đơn còn lại, M2 đọc PayPal order theo \code{paypal_order_id} rồi hoặc hoàn tất saga hoặc báo cho người vận hành, và không bao giờ tự đánh dấu FAILED.
+\end{gapbox}

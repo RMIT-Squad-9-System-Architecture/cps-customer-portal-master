@@ -1,0 +1,340 @@
+\providecommand{\wcode}[1]{{\urlstyle{tt}\path{#1}}}
+\providecommand{\cpath}[1]{{\urlstyle{tt}\path{#1}}}
+\section{Identity Service}\label{ch:identity}
+
+Chương này nói về \wcode{identity-service}, service giữ tài khoản khách và tài khoản admin của Customer Portal (CP SRS 2.1 đến 2.3). Thứ tự các bước của đăng ký và đăng nhập nằm ở chương J1 (\ref{ch:j1}) và J2 (\ref{ch:j2}). Luật, dữ liệu và cách xử lý lỗi của service nằm ở đây. Phần giao diện của các luồng này nằm ở chương Frontend (\ref{ch:frontend}).
+
+\subsection{Ai cũng phải biết}
+
+\begin{knowbox}
+\textbf{Việc của service.} Identity Service đăng ký khách (bằng email hoặc bằng Google), cho khách đăng nhập bằng email hoặc số điện thoại, phát và thu hồi token phiên, khóa tài khoản khi nhập sai mật khẩu nhiều lần, và giữ hồ sơ cùng ảnh đại diện. Nó là service duy nhất đọc mật khẩu và bảng tài khoản. \src{sdd/19 mục 1.1; sdd/18 mục 2}
+
+\textbf{Ví dụ.} Khách Linh sống ở Việt Nam đăng ký bằng email và số điện thoại, mở link kích hoạt trong email, rồi đăng nhập bằng số điện thoại. Khách Minh bấm Continue with Google, điền các trường còn thiếu và được đăng nhập ngay. \src{wireframes T49 mục 5}
+
+\textbf{Service sở hữu.} Tài khoản và hồ sơ (\wcode{customer_account}, \wcode{customer_profile}), liên kết Google (\wcode{sso_identity}), link email một lần (\wcode{email_link_token}), lịch sử khóa (\wcode{account_lock}), refresh token, thư mục tra shard (\wcode{customer_directory}, \wcode{login_identifier}, \wcode{country_shard_map}, \wcode{shard_migration}), cache định tuyến và bộ đếm đăng nhập sai (Identity Cache), kho token bị thu hồi (Token Revocation Store, chỉ Identity Service được ghi) và ảnh đại diện trong Avatar Storage. \src{sdd/14 mục 1}
+
+\textbf{Service không sở hữu.} Gửi email (Notification Service), giới hạn tốc độ, kiểm tra CSRF và circuit breaker đăng nhập (API Gateway), họ tên đầy đủ của người ở (Order Service, khách gõ trong form đặt phòng), Premium và review. Không có kết nối nào tới Provider Portal hay PMS. \src{sdd/18 mục 2 và 8; N2}
+
+\textbf{Bản sao cục bộ.} Không có. Service này không đọc topic nào, nên không giữ dữ liệu sao chép. Ngược lại, không service nào giữ bảng tài khoản: các service khác đọc \wcode{accountId}, \wcode{role}, tên hiển thị và \wcode{email} từ claim của JWE (N1, N6). \src{sdd/14 mục 5}
+
+\textbf{Ba luật chính.}
+\begin{enumerate}
+\item Tài khoản nằm ở shard của quốc gia cư trú, và một thư mục không chia shard cho biết shard nào. Không bao giờ quét cả hai shard để tìm một tài khoản (K66, CP-LOGIN-U03). \src{sdd/14 mục 3}
+\item Không service nào gọi Identity Service để hỏi về khách. Thông tin cần thiết đi theo token (N1, N6).
+\item Đăng nhập đóng cửa khi không kiểm tra được: nếu bộ đếm đăng nhập sai hoặc database của tài khoản không với tới được, trả 503 và không cho vào. 503 khác 401 (CP-LOGIN-U06). \src{sdd/18 mục 5; sdd/14 mục 4.2}
+\end{enumerate}
+\end{knowbox}
+
+\wfig{w3-identity-neighbours.png}{\textwidth}{Các nơi Identity Service nối tới. Nguồn: sdd/18 mục 9 và sơ đồ backend T27 (\texttt{c4/01}). Không có mũi tên tới PP, PMS, PayPal hay nhà cung cấp email.}{fig:w3-identity-neighbours}
+
+\begin{examplebox}
+Khách Linh đổi quốc gia cư trú sang Thái Lan trên trang profile. Quốc gia mới thuộc shard 2, nên Identity Service chuyển tài khoản của Linh sang Account Shard 2 Database và đổi một dòng trong thư mục. Các service khác không biết gì, vì chúng vẫn nhận \wcode{accountId} như cũ trong token. \src{sdd/14 mục 4.5; wireframes T49 mục 5 bước 6}
+\end{examplebox}
+
+\subsection{Dữ liệu và khóa}
+
+\subsubsection{Các kho dữ liệu}
+
+\begin{table}[H]\centering\small
+\caption{Kho dữ liệu của Identity Service (sdd/14 mục 1, sdd/18 mục 3).}\label{tab:w3-identity-stores}
+\begin{tabularx}{\textwidth}{L{3.6cm}L{2.6cm}X}
+\toprule
+Kho & Công nghệ & Nội dung \\\midrule
+\wcode{identity_directory} & PostgreSQL, không shard & \wcode{customer_directory}, \wcode{login_identifier}, \wcode{country_shard_map}, \wcode{shard_migration} \\
+\wcode{account_shard_1}, \wcode{account_shard_2} & PostgreSQL, shard theo \wcode{country_code} & \wcode{customer_account}, \wcode{customer_profile}, \wcode{sso_identity}, \wcode{email_link_token}, \wcode{account_lock}, \wcode{refresh_token}, \wcode{outbox_message} \\
+Identity Cache & Redis & Định tuyến shard, bộ đếm đăng nhập sai, dữ liệu Google đang chờ \\
+Token Revocation Store & Redis riêng (CP-LOGIN-M04) & \wcode{revoked:{jti}}; chỉ Identity Service ghi, gateway và mọi service đọc \\
+Avatar Storage & MinIO, bucket \wcode{cp-avatars} & Ảnh đại diện đã resize, theo object key \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mỗi database có chuỗi kết nối riêng chỉ Identity Service dùng (BE-U03). Hai instance của service dùng chung các kho này. \src{sdd/14 mục 1}
+
+\wfig{identity-erd.png}{\textwidth}{ERD của Identity Service (nguồn: \texttt{sdd/images/identity-service-erd.excalidraw.md}, sdd/14 mục 1). Bảng gắn nhãn \texttt{global (not sharded)} nằm trong \texttt{identity\_directory}. Bảng gắn \texttt{shard: 1 | 2} có một bản trong mỗi shard. \texttt{outbox\_message} là bảng chung của mọi service CP nên không vẽ.}{fig:w3-identity-erd}
+
+\subsubsection{Khóa và lý do}
+
+\begin{table}[H]\centering\small
+\caption{Bảng chính, khóa và lý do (sdd/14 mục 2 và 10).}\label{tab:w3-identity-keys}
+\begin{tabularx}{\textwidth}{L{3.1cm}L{3.3cm}X}
+\toprule
+Bảng & Khóa & Lý do \\\midrule
+\wcode{customer_directory} (global) & PK \wcode{customer_id}; \wcode{shard_id}; \wcode{status} \wcode{PENDING}, \wcode{ACTIVE}, \wcode{MIGRATING}; \wcode{lease_until} & Cho biết shard nào giữ tài khoản. \wcode{PENDING} và lease 2 phút cho phép job dọn dẹp xử lý đăng ký bị đứt giữa chừng \\
+\wcode{login_identifier} (global) & PK ghép (\wcode{identifier_type}, \wcode{identifier_value}); FK \wcode{customer_id} & Mỗi email, số điện thoại và Google \wcode{sub} là một dòng, nên duy nhất trên cả hai shard. Thêm loại định danh mới không đổi schema \\
+\wcode{country_shard_map} (global) & PK \wcode{country_code} & Bảng cố định xếp các quốc gia vào hai shard, và là danh sách quốc gia của form. Không sửa dòng đã có khách dùng \\
+\wcode{shard_migration} (global) & PK \wcode{migration_id}; \wcode{status} & Ghi từng bước chuyển shard để dừng giữa chừng vẫn tiếp tục hoặc rollback được \\
+\wcode{customer_account} (shard) & PK \wcode{customer_id}; SK \wcode{country_code}; \wcode{version} & \wcode{country_code} là khóa shard. \wcode{version} là khóa lạc quan: cập nhật muộn hơn nhận 409. \wcode{password_hash} null với tài khoản SSO \\
+\wcode{customer_profile} (shard) & PK và FK \wcode{customer_id} & Tách khỏi tài khoản để đăng nhập chỉ đọc một dòng. Dữ liệu cá nhân không rời CP, trừ tên hiển thị \\
+\wcode{sso_identity} (shard) & PK \wcode{customer_id}; UK ghép (\wcode{sso_provider}, \wcode{subject}) & Tối đa một danh tính Google cho mỗi tài khoản \\
+\wcode{email_link_token} (shard) & PK \wcode{token_id}; UK \wcode{token_hash}; \wcode{purpose} & Một bảng cho link kích hoạt và link đặt lại mật khẩu. Chỉ lưu SHA-256 của token, và token chỉ dùng được một lần (\wcode{used_at}) \\
+\wcode{account_lock} (shard) & PK \wcode{lock_id}; \wcode{locked_until}; \wcode{release_type} & Mỗi lần khóa là một dòng: ghi thời lượng và cách kết thúc (CP-LOGIN-M02) \\
+\wcode{refresh_token} (shard) & PK \wcode{token_id}; UK \wcode{token_hash}; \wcode{family_id}; \wcode{rotated_at}; \wcode{revoked_at} & \wcode{family_id} gom các token xoay từ một lần đăng nhập, nên dùng lại token cũ thì thu hồi cả họ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{examplebox}
+Khách Minh đăng ký bằng Google. Dòng \wcode{login_identifier} loại \wcode{GOOGLE_SUB} giữ \wcode{sub} của Google, nên lần sau Minh bấm Continue with Google, service tìm ra shard ngay mà không cần so email, vì email của Google có thể đổi còn \wcode{sub} thì không. \src{sdd/14 mục 3}
+\end{examplebox}
+
+\subsubsection{Chọn shard và định tuyến}
+
+\begin{table}[H]\centering\small
+\caption{Quyết định về shard (sdd/14 mục 3, K66).}\label{tab:w3-identity-shard}
+\begin{tabularx}{\textwidth}{L{3.3cm}XX}
+\toprule
+Việc & Quyết định & Lý do \\\midrule
+Khóa shard & \wcode{customer_account.country_code}, qua \wcode{country_shard_map} & Quyết định kickoff 4 (K66, B8). Đổi quốc gia có thể đổi shard, và cho thấy việc chuyển tài khoản của CP-PROFILE-U02 \\
+Số shard & Hai: \wcode{VN} ở shard 1, \wcode{TH} ở shard 2 & Hai quốc gia của Squad 9 (K44); sơ đồ T27 vẽ hai shard \\
+Đăng nhập bằng email hoặc số điện thoại & Redis \wcode{identity:route:email:*} hoặc \wcode{identity:route:phone:*}; hụt cache thì một truy vấn \wcode{login_identifier} nối \wcode{customer_directory}, rồi điền lại cache & Cả hai cách đều tới đúng shard mà không dò shard (CP-LOGIN-U03, U04). Việc định tuyến chỉ chọn shard, mật khẩu vẫn kiểm tra trong shard \\
+Request đã có token & Redis \wcode{identity:shard:{customerId}}; hụt thì đọc thư mục theo PK & Shard có thể đổi, nên token chỉ mang \wcode{accountId} chứ không mang shard \\
+Đăng nhập Google & \wcode{login_identifier} với \wcode{GOOGLE_SUB} & \wcode{sub} của Google không đổi, khác email \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{gapbox}\label{gap:w3-3}
+\textbf{Chưa chốt.} Quốc gia ngoài \wcode{VN} và \wcode{TH} thuộc shard nào trong dữ liệu seed của \wcode{country_shard_map}. sdd/14 mục 11 điểm 1 chỉ có đề xuất, chưa ghi quyết định.
+
+\textbf{Đề xuất chung.} Nhận đây là giới hạn đã biết: đa số khách ở Việt Nam hoặc Thái Lan nên các quốc gia khác dùng chung hai shard đó và gây lệch tải. Hướng M2: seed luân phiên shard 1 và 2 theo thứ tự bảng chữ cái, như đề xuất của sdd/14, rồi chỉ thêm quốc gia mới, không sửa dòng đã có.
+\end{gapbox}
+
+\subsection{Thành phần và các tầng}
+
+Không có sơ đồ component riêng cho Identity Service: M1 chỉ vẽ component cho Order Service, Premium Service và frontend (c4/03 đến c4/06). Bảng dưới nói chỗ mỗi tầng nằm theo những gì tài liệu đã ghi. Tên lớp cụ thể \emph{chưa nói}.
+
+\begin{table}[H]\centering\small
+\caption{Các tầng của Identity Service theo tài liệu (sdd/18 mục 3 và 5, sdd/19 mục 2).}\label{tab:w3-identity-layers}
+\begin{tabularx}{\textwidth}{L{3cm}X}
+\toprule
+Tầng & Nội dung đã có trong tài liệu \\\midrule
+Controller & Spring Web phục vụ 15 endpoint dưới \cpath{/api/identity/**} (bảng \ref{tab:w3-identity-api}) \\
+Security Filter & Chạy trước logic: giải mã JWE, kiểm tra chữ ký, hạn dùng, thu hồi, đọc \wcode{accountId} và \wcode{role} (O2, K32). Bỏ qua \wcode{cp_access} ở các đường đăng nhập, Google và refresh \\
+Service & Logic đăng ký, đăng nhập, khóa, phát và xoay token, hồ sơ, chuyển shard. Cổng OAuth2 client cho Google, Nimbus JOSE + JWT để ký và mã hóa, bcrypt hoặc Argon2id cho mật khẩu \\
+Repository & Spring Data JPA cho ba database, mỗi database một connection pool, chọn shard theo từng request; Spring Data Redis cho hai Redis; MinIO Java SDK cho avatar \\
+Model và DTO & Các bảng ở bảng \ref{tab:w3-identity-keys}; DTO của hợp đồng lỗi và payload hai topic; tên lớp \emph{chưa nói} \\
+Interface & Hợp đồng REST (đường dẫn, mã lỗi) và hai topic Kafka \\
+Job nền & Outbox relay, dọn các đăng ký chưa xong, tiếp tục các lần chuyển shard dang dở \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{API và sự kiện}
+
+\begin{table}[H]\centering\small
+\caption{Endpoint của Identity Service. Giới hạn là rule RL của gateway (sdd/18 mục 5; sdd/13 mục 2.4).}\label{tab:w3-identity-api}
+\begin{tabularx}{\textwidth}{L{1.4cm}L{5.4cm}L{2.4cm}X}
+\toprule
+Method & Đường dẫn & Truy cập & Việc \\\midrule
+GET & \cpath{/api/identity/countries} & Public, RL-4 & Danh sách quốc gia của form \\
+POST & \cpath{/api/identity/registrations} & Public, RL-2 & Đăng ký bằng email \\
+POST & \cpath{/api/identity/activations} & Public, RL-2 & Kích hoạt bằng \wcode{customerId} và token \\
+POST & \cpath{/api/identity/activations/resends} & Public, RL-2 & Gửi lại link; trả lời giống nhau dù email có tài khoản chờ hay không \\
+POST & \cpath{/api/identity/sessions} & Public, circuit breaker, RL-1 & Đăng nhập bằng email hoặc số điện thoại \\
+GET & \cpath{/api/identity/sso/google} & Public, RL-1 & Bắt đầu đăng nhập Google \\
+GET & \cpath{/api/identity/sso/google/callback} & Public, RL-1 & Google gọi về; đăng nhập hoặc hỏi trường còn thiếu \\
+POST & \cpath{/api/identity/sso/google/registrations} & Public, cần cookie \wcode{cp_sso}, RL-2 & Hoàn tất đăng ký Google và đăng nhập \\
+POST & \cpath{/api/identity/sessions/refresh} & Public, cần cookie refresh, RL-3 & Xoay refresh token, phát access token mới \\
+POST & \cpath{/api/identity/password-resets} & Public, RL-2 & Đặt mật khẩu mới bằng token của email khóa \\
+DELETE & \cpath{/api/identity/sessions/current} & Session, RL-5 & Đăng xuất \\
+GET & \cpath{/api/identity/me} & Session, RL-5 & Tài khoản và hồ sơ của chính mình \\
+PUT & \cpath{/api/identity/me} & Session, RL-5 & Sửa hồ sơ, có thể chuyển shard; đặt \wcode{cp_access} mới \\
+PUT & \cpath{/api/identity/me/avatar} & Session, RL-5 & Tải avatar lên \\
+GET & \cpath{/api/identity/me/avatar} & Session, RL-5 & Trả avatar đã resize (MinIO không mở ra trình duyệt) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các đường \cpath{/me} chỉ tác động lên \wcode{accountId} trong token. Không đường nào nhận ID tài khoản khác từ trình duyệt đã đăng nhập (sdd/18 mục 5).
+
+\begin{table}[H]\centering\small
+\caption{Trả lời của đăng nhập (CP-LOGIN-U06; sdd/18 mục 5).}\label{tab:w3-identity-errors}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+Trường hợp & Trả lời \\\midrule
+Định danh không tồn tại, sai mật khẩu, hoặc đăng nhập mật khẩu trên tài khoản SSO & \wcode{401 INVALID_CREDENTIALS} \\
+Tài khoản chưa kích hoạt & \wcode{403 ACCOUNT_NOT_ACTIVATED} \\
+Tài khoản đang khóa & \wcode{423 ACCOUNT_LOCKED} kèm \wcode{lockedUntil} \\
+Bộ đếm đăng nhập sai hoặc database tài khoản không với tới & \wcode{503 SERVICE_UNAVAILABLE}, \wcode{retryable} true, không cho vào \\
+Không còn instance khỏe, hoặc hai breaker cùng mở (từ gateway) & \wcode{503 LOGIN_UNAVAILABLE}, \wcode{retryable} true \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Circuit breaker không đếm 4xx là lỗi và đếm 5xx của service. Breaker chỉ bao \wcode{POST /api/identity/sessions}, nên Google chậm không đóng được đăng nhập bằng mật khẩu (sdd/18 mục 5).
+
+\begin{table}[H]\centering\small
+\caption{Hai topic Identity Service phát qua outbox (sdd/18 mục 7, sdd/14 mục 5). Service không đọc topic nào.}\label{tab:w3-identity-topics}
+\begin{tabularx}{\textwidth}{L{3.7cm}L{2.2cm}XL{2.6cm}}
+\toprule
+Topic & Key & Payload & Tác dụng \\\midrule
+\wcode{cp.account.registered} & \wcode{customerId} & \wcode{customerId}, \wcode{email}, \wcode{activationUrl}, \wcode{expiresAt} & Email kích hoạt; phát cả khi gửi lại \\
+\wcode{cp.account.locked} & \wcode{customerId} & \wcode{customerId}, \wcode{email}, \wcode{lockedUntil}, \wcode{resetUrl} & Email báo khóa kèm link đặt lại \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Thay đổi nghiệp vụ và dòng \wcode{outbox_message} được commit trong một transaction ở shard của tài khoản, nên broker dừng chỉ làm email đến chậm, không mất (K51). Notification Service tạo hai topic với 3 partition, giữ 24 giờ, segment 1 giờ, đọc trong group \wcode{cp-notification}, và bỏ \wcode{messageId} gửi lại bằng \wcode{processed_message}. Identity Service nối bằng user SASL/SCRAM riêng qua TLS, chỉ được ghi hai topic này (K75, K78). Đăng ký Google không phát gì, vì tài khoản active ngay. \src{sdd/18 mục 7}
+
+\subsection{Token và cookie}
+
+Định dạng token, tên claim, tên cookie và thời hạn đã được Ngọc chấp nhận ngày 30/11. Việc dùng cookie là quyết định K68. \src{sdd/18 mục 6 và 12 điểm 3}
+
+\begin{table}[H]\centering\small
+\caption{Claim của access token JWE (sdd/18 mục 6).}\label{tab:w3-identity-claims}
+\begin{tabularx}{\textwidth}{L{2.3cm}XL{4cm}}
+\toprule
+Claim & Giá trị & Ai đọc \\\midrule
+\wcode{jti} & ID token, khóa của việc thu hồi & Gateway và mọi Security Filter \\
+\wcode{accountId} & \wcode{customer_account.customer_id}, chuyển tiếp thành \wcode{customerId} & Gateway (RL-5) và mọi service (N1) \\
+\wcode{role} & \wcode{CUSTOMER} hoặc \wcode{ADMIN} & Các service (CP-LOGIN-S02, C5) \\
+\wcode{displayName} & Tùy chọn & review-service (N6) \\
+\wcode{email} & \wcode{customer_account.email} & premium-service cho \wcode{membership.contact\_email} \\
+\wcode{idp} & Chỉ phiên SSO: \wcode{provider}, \wcode{sub} và email của Google & Bằng chứng của CP-LOGIN-U01 \\
+\wcode{sid} & \wcode{refresh\_token.family\_id} & Identity Service khi đăng xuất \\
+\wcode{iat}, \wcode{exp} & Giờ phát và hạn & Gateway và mọi Security Filter \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Access token là JWT ký bằng khóa riêng của Identity Service (RS256), rồi mã hóa thành JWE (\wcode{dir}, A256GCM) bằng khóa chung của gateway và các service. Chỉ Identity Service giữ khóa riêng, nên service đọc được token cũng không tạo được token. Khóa là biến triển khai, không lưu trong vault. \src{sdd/18 mục 6}
+
+\begin{table}[H]\centering\small
+\caption{Cookie của phiên (sdd/18 mục 6).}\label{tab:w3-identity-cookies}
+\begin{tabularx}{\textwidth}{L{2cm}L{3.6cm}XL{2.8cm}}
+\toprule
+Cookie & Chứa & Thuộc tính & Thời hạn \\\midrule
+\wcode{cp_access} & JWE access token & \wcode{HttpOnly}, \wcode{Secure}, \wcode{SameSite=Strict}, \wcode{Path=/}, chỉ host \wcode{api-cp} & \wcode{Max-Age} ngắn hơn token 30 giây \\
+\wcode{cp_refresh} & Refresh token ngẫu nhiên và \wcode{customerId}; chỉ lưu hash & \wcode{HttpOnly}, \wcode{Secure}, \wcode{SameSite=Strict}, \wcode{Path=/api/identity/sessions/refresh} & 7 ngày \\
+\wcode{cp_sso} & \wcode{state}, \wcode{nonce} và PKCE verifier đã mã hóa & \wcode{HttpOnly}, \wcode{Secure}, \wcode{SameSite=Lax} (vì trình duyệt quay về từ Google), \wcode{Path=/api/identity/sso} & 15 phút \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Thời hạn khác: access token 15 phút, refresh token 7 ngày và xoay mỗi lần dùng, link kích hoạt 24 giờ, link đặt lại mật khẩu 1 giờ (sdd/18 mục 6). Thân trả lời sau đăng nhập hoặc refresh chỉ có ID tài khoản, role và tên hiển thị (K68). Mỗi lần sửa hồ sơ, \wcode{PUT /api/identity/me} đặt lại \wcode{cp_access} với tên và email mới nhưng giữ \wcode{exp} cũ, nên sửa hồ sơ không kéo dài phiên (sdd/18 mục 6).
+
+\subsection{Trạng thái, job và bộ đếm giờ}
+
+\wfig{w3-identity-states.png}{0.95\textwidth}{Trạng thái của \texttt{customer\_account.status}. Nguồn: sdd/14 mục 8. Tài khoản Google và tài khoản admin được seed bắt đầu ở ACTIVE.}{fig:w3-identity-states}
+
+\begin{table}[H]\centering\small
+\caption{Các máy trạng thái khác của service (sdd/14 mục 8).}\label{tab:w3-identity-states}
+\begin{tabularx}{\textwidth}{L{3.8cm}X}
+\toprule
+Trạng thái & Chuyển \\\midrule
+\wcode{customer_directory.status} & mới thành \wcode{PENDING} (bước 2 đăng ký); \wcode{PENDING} thành \wcode{ACTIVE} (bước 4, hoặc job dọn dẹp thấy có tài khoản) hoặc bị xóa (không có tài khoản sau lease); \wcode{ACTIVE} thành \wcode{MIGRATING} (bước 1 chuyển shard); \wcode{MIGRATING} thành \wcode{ACTIVE} (bước 3 hoặc rollback) \\
+\wcode{shard_migration.status} & \wcode{STARTED}, \wcode{COPIED}, \wcode{SWITCHED}, \wcode{COMPLETED}; \wcode{STARTED} hoặc \wcode{COPIED} có thể thành \wcode{FAILED}. \wcode{COMPLETED} và \wcode{FAILED} là trạng thái cuối \\
+\wcode{email_link_token}, \wcode{refresh_token} & Không có cột trạng thái. Đời của chúng đọc từ \wcode{used_at}, \wcode{rotated_at}, \wcode{revoked_at} và \wcode{expires_at} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Job và bộ đếm giờ. Cột nguồn là note trong sdd.}\label{tab:w3-identity-timers}
+\begin{tabularx}{\textwidth}{L{4.4cm}XL{1.8cm}}
+\toprule
+Việc & Mô tả & Nguồn \\\midrule
+Job dọn đăng ký chưa xong & Tìm dòng \wcode{PENDING} đã quá \wcode{lease_until} (2 phút sau lúc đặt chỗ). Nếu tài khoản đã có trong shard thì hoàn tất bước 4, nếu không thì xóa chỗ đặt để email dùng lại được & sdd/14 mục 4.1 \\
+Outbox relay & Phát \wcode{outbox_message} lên Kafka; dòng đã phát bị xóa & sdd/18 mục 4 và 11 \\
+Job tiếp tục chuyển shard & Tiếp tục các lần chuyển đang ở \wcode{COPIED} hoặc \wcode{SWITCHED} & sdd/14 mục 4.5 \\
+Cửa sổ đăng nhập sai & 5 lần sai trong 60 giây thì khóa 15 phút (\wcode{locked_until}) & sdd/14 mục 4.2 \\
+Khóa hết hạn & Lần đăng nhập đầu tiên sau \wcode{locked_until} giải khóa (\wcode{release_type EXPIRED}) & sdd/14 mục 4.2 \\
+Cache định tuyến & \wcode{identity:shard}, \wcode{identity:route:*} sống 24 giờ; \wcode{identity:sso:pending} sống 15 phút & sdd/14 mục 6 \\
+Heartbeat với Service Discovery & Mỗi 5 giây, tên app \wcode{cp-identity-service} & sdd/18 mục 3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cả hai instance đều chạy các job nền. Mỗi job khóa các dòng nó lấy, nên một dòng chỉ do một instance xử lý tại một lúc (sdd/18 mục 4).
+
+\subsubsection{Chuyển tài khoản sang shard khác}
+
+Khi khách đổi quốc gia sang shard khác, service làm bốn bước: (1) đặt \wcode{customer_directory.status} thành \wcode{MIGRATING} và ghi \wcode{shard_migration}; (2) copy các dòng tài khoản sang shard đích trong một transaction; (3) trỏ thư mục sang shard đích, xóa các khóa định tuyến Redis của tài khoản; (4) khi các \wcode{outbox_message} của tài khoản đã phát, xóa các dòng ở shard nguồn. Đến hết bước 3, đăng nhập và đọc profile vẫn dùng shard nguồn, còn sửa hồ sơ nhận 409 trong vài giây. Lỗi trước bước 3 thì xóa bản copy, đặt thư mục về \wcode{ACTIVE} và kết thúc ở \wcode{FAILED}. Avatar không phải chuyển vì key chứa \wcode{customerId}, không chứa shard. \src{sdd/14 mục 4.5}
+
+\subsection{Xử lý lỗi cục bộ}
+
+\begin{table}[H]\centering\small
+\caption{Khi một phụ thuộc không dùng được (sdd/18 mục 10).}\label{tab:w3-identity-fail}
+\begin{tabularx}{\textwidth}{L{4.4cm}X}
+\toprule
+Không dùng được & Ảnh hưởng \\\midrule
+Một instance Identity & Gateway dùng instance còn lại (sdd/13 mục 2.5) \\
+Identity Cache & Đăng nhập trả 503 vì không kiểm tra được bộ đếm; các định tuyến khác đọc thư mục \\
+Identity Directory Database & Đăng ký, đăng nhập Google và định tuyến khi hụt cache trả 503; đăng nhập mật khẩu vẫn chạy với tài khoản đã có route trong cache \\
+Một account shard & Tài khoản của shard đó không đăng nhập và không sửa được; shard kia chạy bình thường \\
+Token Revocation Store & Gateway trả \wcode{503 AUTH_STATE_UNAVAILABLE} cho request đã đăng nhập, kể cả đăng xuất \\
+Kafka & Đăng ký và khóa vẫn commit; sự kiện chờ trong \wcode{outbox_message}, email đến muộn \\
+Notification Service quá 24 giờ & Email kích hoạt hoặc khóa có thể rời topic trước khi được gửi. Khách xin link mới bằng \wcode{POST /api/identity/activations/resends}; khóa tự hết sau 15 phút \\
+Avatar Storage & Tải lên và hiển thị avatar lỗi; mọi thứ khác chạy \\
+Google Identity & Đăng nhập Google không dùng được; tài khoản cục bộ không bị ảnh hưởng \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Phần của Identity Service trong các chất lượng}
+
+Mỗi đoạn dưới đây là bằng chứng ngắn từ T19 (sdd/20) và các note của service. Chương chất lượng (\ref{ch:qualities}) có khung năm phần đầy đủ.
+
+\begin{table}[H]\centering\small
+\caption{Security của Identity Service: hai ưu điểm, hai hạn chế (sdd/20 mục 1).}\label{tab:w3-identity-quality}
+\begin{tabularx}{\textwidth}{L{2.6cm}XX}
+\toprule
+Mục & Bằng chứng trong thiết kế & Hệ quả \\\midrule
+Ưu điểm 1 & Token đã đăng xuất bị từ chối cả ở gateway lẫn trong service: Identity Service ghi \wcode{revoked:{jti}} vào Token Revocation Store, gateway và Security Filter đều kiểm tra (CP-LOGIN-M03, M04) & Một lớp bị bỏ qua không mở cửa cho phiên đã chết \\
+Ưu điểm 2 & Một bộ đếm \wcode{identity:login:fail:{customerId}} cho mỗi tài khoản, email và số điện thoại cộng chung; gateway giới hạn 20 request đăng nhập mỗi phút mỗi địa chỉ (CP-LOGIN-M02) & Đoán mật khẩu chậm và dễ bị phát hiện \\
+Hạn chế 1 & Mọi nơi kiểm tra token giữ cùng một khóa đối xứng; lộ khóa thì đọc được claim của mọi token bắt được, nhưng không giả được token vì token đã ký riêng & Đổi khóa chạm gateway và sáu service cùng lúc \\
+Hạn chế 2 & Đặt lại mật khẩu thu hồi refresh token nhưng không có bảng access token đã phát, nên access token cũ còn hiệu lực tối đa 15 phút & Người dùng đã đăng nhập từ trước vẫn thao tác được trong thời gian đó \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Phần của Identity Service trong các chất lượng khác theo các note: scalability nhờ chia hai shard và hai instance (sdd/14 mục 3, sdd/18 mục 4); performance nhờ cache định tuyến, vì hụt cache chỉ tốn một truy vấn thư mục (sdd/14 mục 6); resilience nhờ outbox và cách đóng cửa khi lỗi (bảng \ref{tab:w3-identity-fail}).
+
+\subsection{Pattern, SOLID và nơi chúng nằm}
+
+\begin{table}[H]\centering\small
+\caption{Pattern của Identity Service (sdd/19 mục 3, sdd/14 mục 10).}\label{tab:w3-identity-patterns}
+\begin{tabularx}{\textwidth}{L{3.6cm}XL{3.8cm}}
+\toprule
+Pattern & Nằm ở đâu & Mô hình hoặc sơ đồ \\\midrule
+API Gateway, Service Discovery & Một cổng vào và một instance khỏe cho đăng ký & T27 \\
+Directory-based sharding & Chọn shard theo quốc gia cư trú, định danh duy nhất trên cả hai shard & \wcode{customer_directory}, \wcode{login_identifier}, \wcode{country_shard_map} \\
+Transactional Outbox & Tài khoản và sự kiện commit cùng lúc & \wcode{outbox_message} \\
+Cache-aside & Route email và số điện thoại & \wcode{identity:route:*} \\
+Rate limiting, account lockout & Gateway và bộ đếm đăng nhập sai làm chậm việc đoán mật khẩu & Rate Limit Store; \wcode{account_lock} \\
+Token deny-list, defence in depth & Kiểm tra thu hồi ở gateway rồi ở Security Filter & Token Revocation Store \\
+Circuit Breaker & Gateway có một breaker cho mỗi instance Identity, chỉ cho đăng nhập mật khẩu; thử lại sau 10 giây & T27 \\
+Database per Service & Ba database và Identity Cache chỉ Identity Service dùng & Mũi tên tới các kho identity trên T27 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{gapbox}\label{gap:w3-5}
+\textbf{Chưa chốt.} Các note của Identity Service (sdd/14, 18, 19) liệt kê pattern nhưng không có bảng SOLID, vì M1 chỉ yêu cầu vẽ component diagram cho Order, Premium và frontend. Giảng viên đã nói sẽ hỏi về SOLID.
+
+\textbf{Đề xuất chung.} Nhận đây là giới hạn đã biết của note, và trả lời trong phỏng vấn bằng các điểm đã có trong thiết kế: Single Responsibility ở chỗ \wcode{customer_profile} tách khỏi \wcode{customer_account} và Security Filter tách khỏi logic đăng nhập; Dependency Inversion ở chỗ các service dựa vào claim của token chứ không gọi Identity Service (N1, N6). Hướng M2: khi viết code, đặt tên lớp theo các tầng ở bảng \ref{tab:w3-identity-layers} và ghi lại bảng SOLID cùng lúc.
+\end{gapbox}
+
+\subsection{Sự thật cho việc dựng ở M2}
+
+\begin{itemize}
+\item Runtime: Spring Boot 3, Java 21, Spring Web, Spring Security, Spring Data JPA, Spring Data Redis, Spring Kafka, Flyway, Eureka client (sdd/18 mục 3).
+\item Hai instance \wcode{Identity Service x 2}, không giữ HTTP session. Trạng thái nằm trong database, Redis và cookie \wcode{cp_sso}, nên instance nào cũng phục vụ được request kế tiếp (sdd/18 mục 4).
+\item Đăng ký với Service Discovery bằng tên \wcode{cp-identity-service}, có xác thực, heartbeat 5 giây (BE-U06; sdd/18 mục 3).
+\item Mỗi database một chuỗi kết nối riêng (BE-U03), sinh schema bằng Flyway.
+\item Google: OpenID Connect, authorization code flow với PKCE (sdd/18 mục 8).
+\item Seed tài khoản admin vì không có form đăng ký admin (C5).
+\item Người dùng Kafka riêng (SASL/SCRAM qua TLS), chỉ ghi hai topic (K75, K78).
+\item Tên đường dẫn, mã lỗi, thời hạn và tên cookie đã chốt ở sdd/18 mục 12. Mã lỗi của đăng ký, kích hoạt và đặt lại mật khẩu \emph{chưa nói}.
+\end{itemize}
+
+\begin{gapbox}\label{gap:w3-4}
+\textbf{Chưa chốt.} sdd/18 mục 5 chỉ liệt kê mã lỗi của đăng nhập. Mã lỗi khi email hoặc số điện thoại đã đăng ký, khi link kích hoạt hoặc link đặt lại hết hạn hay đã dùng, và khi dữ liệu Google chờ đã hết hạn chưa được ghi, dù wireframe T49 đã vẽ các thông báo này.
+
+\textbf{Đề xuất chung.} Nhận đây là giới hạn đã biết: hợp đồng lỗi dùng chung của CP đã có, nhưng bảng mã riêng của identity chưa đủ. Hướng M2: Quân thêm các mã còn thiếu vào sdd/18 mục 5 trước khi viết controller, theo đúng các màn hình của T49 mục 1 và 3.
+\end{gapbox}
+
+\subsection{Liên kết}
+
+Luồng từng bước: J1 (\ref{ch:j1}), J2 (\ref{ch:j2}). Giao diện: Frontend (\ref{ch:frontend}). Cổng vào, rate limit và breaker: API Gateway (\ref{ch:gateway}). Email do Notification Service gửi (\ref{ch:notification}). Mô hình dữ liệu tổng: \ref{ch:datamodel}. Security trong chương chất lượng: \ref{ch:qualities}.

@@ -1,0 +1,238 @@
+% Chapter 7: Search Service (writer W2)
+% w2 code macro: keeps spaces, allows line breaks after / . _ : - ,
+\ifdefined\wcode\else
+\ExplSyntaxOn
+\str_new:N \l__wtwo_code_str
+\NewDocumentCommand{\wcode}{m}{{\small\ttfamily
+ \str_set:Nx \l__wtwo_code_str {\detokenize{#1}}
+ \str_map_inline:Nn \l__wtwo_code_str
+  {\str_case:nnF {##1}
+   { {/}{/\allowbreak} {.}{.\allowbreak} {_}{_\allowbreak} {:}{:\allowbreak} {-}{-\allowbreak} {,}{,\allowbreak} {~}{\ \allowbreak} }
+   {##1}}}}
+\ExplSyntaxOff
+\fi
+\section{Search Service}
+\label{ch:search}
+
+\begin{knowbox}
+\textbf{Việc, trong một câu.} Search Service nhận yêu cầu tìm phòng của khách, hỏi hệ thống đang sở hữu thành phố đó (Provider Portal cho Squad 9, PMS cho Squad 10), giữ câu trả lời công khai trong Search Cache một thời gian ngắn rồi trả về qua API Gateway.\src{sdd/11 mục 2, CP SRS 2.4}
+
+\textbf{Ví dụ.} Khách Linh chọn Đà Nẵng và tìm \emph{Double Bed Free WiFi Hotel}. Search Service thấy \wcode{VN-DAD} thuộc danh sách thành phố của PP, hỏi PP qua Kafka rồi trả danh sách provider, Sunrise Residence đứng đầu.\src{sdd/23 mục 1.4, wireframes T50 mục 5}
+
+\textbf{Sở hữu.} Không có database. Dữ liệu duy nhất là Search Cache (Redis), gồm các bản sao có hạn dùng của câu trả lời công khai.\src{sdd/07 mục 1, BE-M08}
+
+\textbf{Không sở hữu.}
+\begin{itemize}
+\item Provider, phòng, giá và số phòng trống: thuộc Provider Portal (với phòng Squad 10 là bản sao của PMS, K37).
+\item Kiểm tra phòng trống cho một kỳ lưu trú, báo giá, đặt phòng: thuộc Order Service. Quote mới là bước kiểm tra phòng trống thật (PP-API-06, K70).
+\item Review và thống kê rating trên trang provider: thuộc Review Service.
+\item Thông báo và email: thuộc Notification Service.
+\item Bất cứ thông tin nào về người gọi. Câu trả lời giống nhau cho mọi người, nên dùng chung được trong cache.
+\end{itemize}
+\src{sdd/11 mục 2}
+
+\textbf{Bản sao cục bộ và nguồn.} Danh sách thành phố của PP (REST, PP-API-01) và của PMS (PMS-API-01), trang kết quả, chi tiết provider và phòng. Tất cả hết hạn sau 24 giờ (thành phố) hoặc 60 giây (phần còn lại) và đều đến từ PP hoặc PMS.\src{sdd/07 mục 2}
+
+\textbf{Ba luật chính.}
+\begin{enumerate}
+\item Mỗi lần tìm chỉ đọc một nguồn, chọn theo thành phố, nên PMS chậm không làm chậm thành phố của Squad 9.
+\item Phòng của Squad 10 được tìm không kèm ngày, và trang kết quả ghi \emph{Availability is checked when you book}. Quote mới quyết định còn phòng hay không.
+\item Hết 4 lần gửi mà không có câu trả lời thì trả \wcode{503 SEARCH_UNAVAILABLE}, không bao giờ biến timeout thành danh sách rỗng.
+\end{enumerate}
+\src{sdd/07 mục 3, sdd/11 mục 5 và 6, K64, K70}
+\end{knowbox}
+
+\wfig{w2-se-neighbours.png}{0.95\textwidth}{Các thành phần xung quanh Search Service. Danh sách thành phố của PP đi bằng REST (PP-API-01), phần còn lại đi bằng Kafka.}{fig:w2-se-neighbours}
+\src{sdd/11 mục 9, c4/01}
+
+\subsection{Dữ liệu và ERD}
+Search Service không có bảng nào, nên ERD chính thức chỉ có một hộp Redis liệt kê từng key, giá trị và hạn dùng. Hình không có đường nối vì không có khóa ngoại.
+
+\begin{landscape}
+\wfig{w2-erd-search.png}{0.6\linewidth}{ERD chính thức của Search Service: chỉ có Search Cache, không có bảng.}{fig:w2-se-erd}
+\end{landscape}
+\src{sdd/07, images/search-service-erd.excalidraw.svg}
+
+\begingroup\small
+\begin{longtable}{L{4.6cm}L{3.6cm}L{1.6cm}L{6.4cm}}
+\caption{Các key của Search Cache (sdd/07 mục 2)}\label{tab:w2-se-keys}\\
+\toprule Key & Giá trị, nguồn & Hạn & Lý do \\ \midrule \endfirsthead
+\toprule Key & Giá trị, nguồn & Hạn & Lý do \\ \midrule \endhead
+\wcode{search:cities} & \wcode{CityRef[]}, 12 thành phố của PP (PP-API-01, REST) & 24 giờ & Danh sách chỉ đổi khi squad đổi thành phố \\
+\wcode{search:providers:{criteriaHash}:{cursor}} & Một trang \wcode{ProviderSearchResponse} (PP-API-02) & 60 giây & Trang có giá và số phòng, lazy loading hỏi trang sau trong vài giây \\
+\wcode{search:provider:{providerId}:{cityCode}} & \wcode{ProviderDetails} (PP-API-03) & 60 giây & Có \wcode{availableQuantity} và \wcode{lowestPricePerNight} \\
+\wcode{search:rooms:{providerId}:{criteriaHash}:{cursor}} & Một trang \wcode{RoomListingsResponse} (PP-API-04) & 60 giây & Số phòng trống theo kỳ lưu trú \\
+\wcode{search:room:{roomId}:{stayHash}} & \wcode{RoomDetails} (PP-API-05) & 60 giây & Như trên \\
+\wcode{search:pms:cities} & \wcode{CityRef[]} của Squad 10 (PMS-API-01) & 24 giờ & Như \wcode{search:cities} \\
+\wcode{search:pms:providers:{listingHash}:{cursor}} & Trang provider, tìm không kèm ngày (PMS-API-02) & 60 giây & PMS không giữ số phòng trống. Phòng rút khỏi PMS biến mất trong một phút, khớp job rút phòng mỗi phút của PMS \\
+\wcode{search:pms:provider:{providerId}:{cityCode}} & \wcode{ProviderDetails} của provider Squad 10 (PMS-API-03) & 60 giây & \wcode{cityCode} nằm trong key vì PMS-API-03 chỉ trả các chi nhánh trong thành phố đó \\
+\wcode{search:pms:rooms:{providerId}:{listingHash}:{cursor}} & Trang phòng không kèm ngày (PMS-API-04) & 60 giây & Như trên \\
+\wcode{search:pms:room:{roomId}} & \wcode{RoomDetails} (PMS-API-05) & 60 giây & Bản sao PMS không có số phòng trống (PM6) nên key không có phần kỳ lưu trú \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begingroup\small
+\begin{longtable}{L{2.6cm}L{13.6cm}}
+\caption{Các phần của key (sdd/07 mục 2)}\label{tab:w2-se-hash}\\
+\toprule Phần & Ý nghĩa \\ \midrule \endfirsthead
+\toprule Phần & Ý nghĩa \\ \midrule \endhead
+\wcode{criteriaHash} & SHA-256 của yêu cầu đã chuẩn hóa: \wcode{cityCode}, \wcode{q} cắt khoảng trắng và viết thường, \wcode{roomTypes}, \wcode{providerCategories} và \wcode{amenities} đã sắp xếp, \wcode{matchMode}, \wcode{checkIn}, \wcode{checkOut}, \wcode{rooms}, \wcode{limit}. Hai khách tìm giống nhau dùng chung một trang \\
+\wcode{stayHash} & SHA-256 của \wcode{checkIn}, \wcode{checkOut}, \wcode{rooms} \\
+\wcode{listingHash} & \wcode{criteriaHash} bỏ \wcode{checkIn}, \wcode{checkOut}, \wcode{rooms}, cho các key \wcode{search:pms:*} \\
+\wcode{cursor} & Cursor đục của PP hoặc PMS, hoặc \wcode{first} cho trang đầu \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{examplebox}
+Hai gia đình cùng tìm Tokyo với cùng bộ lọc nhưng ngày khác nhau. Vì phòng Squad 10 tìm không kèm ngày, hai khách dùng chung một key \wcode{search:pms:providers:{listingHash}:first}. Với Đà Nẵng, ngày khác nhau cho \wcode{criteriaHash} khác nhau nên không chia sẻ trang.
+\end{examplebox}
+
+\textbf{Không cache.} Quote, booking, review, bình luận trên trang provider (đọc từ Review Service) và mọi thứ về khách. Nếu Search Cache bị lộ thì chỉ lộ dữ liệu danh mục công khai. Không shard: Search Service không sở hữu dữ liệu, và BE-M07 chỉ shard Primary Resource là review (sdd/07 mục 4). Hình ảnh của PP và PMS là URL công khai không hết hạn (K49), nên trang trong cache không bị vỡ ảnh.\src{sdd/07 mục 3 và 4}
+
+\subsection{Chọn nguồn theo thành phố}
+Khách luôn chọn một thành phố trước khi tìm (CP-SEARCH-S01). Search Service tra \wcode{cityCode} trong hai danh sách đã cache: thành phố có trong \wcode{search:cities} đi tới Provider Portal, thành phố có trong \wcode{search:pms:cities} đi tới PMS. Không có gì được viết cứng, nên thành phố mới của bất cứ squad nào không cần đổi CP. Hiện danh sách của Squad 9 có Việt Nam và Thái Lan, của Squad 10 có Hàn Quốc và Nhật Bản (K44, K50). Một thành phố phải thuộc đúng một squad, và điều này đúng vì mỗi squad phục vụ một vùng riêng.\src{sdd/07 mục 3 và 8}
+
+\subsection{API và kiểm tra token}
+\begingroup\small
+\begin{longtable}{L{4.4cm}L{9.0cm}L{2.8cm}}
+\caption{Endpoint của Search Service, route /api/search/**, mọi endpoint là GET và mở cho khách (sdd/11 mục 5)}\label{tab:w2-se-api}\\
+\toprule Path & Mục đích và nguồn & Yêu cầu \\ \midrule \endfirsthead
+\toprule Path & Mục đích và nguồn & Yêu cầu \\ \midrule \endhead
+\wcode{/api/search/cities} & Thành phố của cả hai squad, có \wcode{partnerSquad} true khi PMS trả lời cho thành phố đó (K70). Form tạo sự kiện của admin chỉ dùng thành phố của Squad 9 (N8). Nguồn PP-API-01 và PMS-API-01 & CP-SEARCH-S01, CP-EVENT-S01 \\
+\wcode{/api/search/providers} & Tìm provider trong một thành phố. Cũng là đích của link tìm theo thành phố trong thông báo sự kiện, gọi chỉ với \wcode{cityCode}. Nguồn PP-API-02 hoặc \wcode{pms.search.providers.request} không có ngày & S01, S02, S03, M01, M02, CP-EVENT-M03 \\
+\wcode{/api/search/providers/{providerId}} & Chi tiết provider cho trang provider (PP-API-03) & S03, M03 \\
+\wcode{/api/search/providers/{providerId}/rooms} & Một trang phòng của provider (PP-API-04) & S03 \\
+\wcode{/api/search/providers/{providerId}/rooms/{roomId}} & Chi tiết một phòng (PP-API-05). Path có \wcode{providerId} vì Kafka cần nó làm key của \wcode{rs.search.rooms.request} & S03 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Mọi lần gọi đều có \wcode{cityCode}, vì thành phố chọn nguồn. Các tham số khác giữ đúng tên field của contract: \wcode{q}, \wcode{roomTypes}, \wcode{providerCategories}, \wcode{amenities}, \wcode{matchMode}, \wcode{checkIn}, \wcode{checkOut}, \wcode{rooms}, \wcode{limit}, \wcode{cursor}, danh sách phân cách bằng dấu phẩy (contract conventions mục 4). Với thành phố của Squad 10, Search Service bỏ \wcode{checkIn}, \wcode{checkOut}, \wcode{rooms} trước khi hỏi PMS (K70). Các path này do owner của trang tìm kiếm xác nhận, và T50 mục 4 đã dùng đúng chúng, nên điểm mở 2 của sdd/11 được đóng ở T50.\src{sdd/11 mục 5 và 10, sdd/12 mục 10 điểm 2}
+
+\textbf{Vì sao tìm kiếm mở cho khách.} CP SRS 2.4 coi kết quả tìm là dữ liệu công khai. Khách đã mở được trang provider (T37 mục 7), nên khách phải tìm được provider đó. Không có thông tin nào về người gọi được đọc, hiển thị hay lưu.\src{sdd/11 mục 5}
+
+\begingroup\small
+\begin{longtable}{cL{3.4cm}L{11.8cm}}
+\caption{Kiểm tra token của Search Service (O2, K32, sdd/11 mục 5)}\label{tab:w2-se-token}\\
+\toprule Bước & Ai & Kiểm tra \\ \midrule \endfirsthead
+\toprule Bước & Ai & Kiểm tra \\ \midrule \endhead
+1 & API Gateway & \wcode{/api/search/**} là route công khai cho \texttt{GET}. Không có cookie thì đi qua như khách. Có cookie thì giải mã JWE, kiểm tra chữ ký, hạn và thu hồi trước, như mọi route. Token sai nhận \wcode{401} và frontend làm mới phiên (K68) \\
+2 & Search Security Filter trong Search Service & Chỉ cho \texttt{GET} trên \wcode{/api/search/**}. Nếu có JWE thì kiểm tra lại token và thu hồi như mọi service CP, nếu không thì coi là khách \\
+3 & Logic tìm kiếm & Không dùng danh tính. Cùng tiêu chí cho cùng câu trả lời với mọi người \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Kafka, REST và quy tắc gửi lại}
+\begingroup\small
+\begin{longtable}{L{1.6cm}L{4.6cm}L{2cm}L{6.7cm}L{1.3cm}}
+\caption{Topic của Search Service (sdd/11 mục 6, contract \texttt{02-kafka-topics.md}, K64)}\label{tab:w2-se-topics}\\
+\toprule Hướng & Topic & Key & Payload và mục đích & Tạo bởi \\ \midrule \endfirsthead
+\toprule Hướng & Topic & Key & Payload và mục đích & Tạo bởi \\ \midrule \endhead
+Gửi PP & \wcode{rs.search.providers.request} & \wcode{cityCode} & \wcode{ProviderSearchRequest}, thêm \wcode{providerId} cho chi tiết provider (PP-API-02, 03) & PP \\
+Nhận từ PP & \wcode{rs.search.providers.response} & \wcode{cityCode} & \wcode{ProviderSearchResponse}, khớp theo \wcode{correlationId} & Search \\
+Gửi PP & \wcode{rs.search.rooms.request} & \wcode{providerId} & \wcode{RoomListingsRequest}, thêm \wcode{roomId} cho chi tiết phòng (PP-API-04, 05) & PP \\
+Nhận từ PP & \wcode{rs.search.rooms.response} & \wcode{providerId} & \wcode{RoomListingsResponse} & Search \\
+Gửi PMS & \wcode{pms.search.cities.request} & \wcode{squadCode} & \wcode{CityListRequest}, object rỗng (PMS-API-01) & PMS \\
+Nhận từ PMS & \wcode{pms.search.cities.response} & \wcode{squadCode} & \wcode{CityListResponse} & Search \\
+Gửi PMS & \wcode{pms.search.providers.request} & \wcode{cityCode} & \wcode{ProviderSearchRequest} không có \wcode{checkIn}, \wcode{checkOut}, \wcode{rooms} (PMS-API-02, 03) & PMS \\
+Nhận từ PMS & \wcode{pms.search.providers.response} & \wcode{cityCode} & \wcode{ProviderSearchResponse} & Search \\
+Gửi PMS & \wcode{pms.search.rooms.request} & \wcode{providerId} & \wcode{RoomListingsRequest} không có ngày (PMS-API-04, 05) & PMS \\
+Nhận từ PMS & \wcode{pms.search.rooms.response} & \wcode{providerId} & \wcode{RoomListingsResponse} & Search \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Theo contract 8.4 bên consumer tạo topic, nên Search Service tạo hai topic \wcode{rs.search.*.response} với 3 partition, còn PP tạo hai topic request. Các topic \wcode{pms.*} theo PMS contract mục 4.2, và vẫn là bản tạm cho đến khi Squad 10 đồng ý.
+
+Search Service không phát hành sự kiện nào, nên không có \wcode{outbox_message}. Nó cũng không có \wcode{processed_message}, vì response được khớp với request đang chờ theo \wcode{correlationId}, response lặp hoặc lạ bị bỏ.
+
+\textbf{Quy tắc gửi lại (contract 8.2, 8.3, INT-U02, INT-U03).} Mọi message dùng envelope của contract với \wcode{replyTo} là topic response. Search Service chờ 10 giây. Khi hết giờ hoặc nhận \wcode{ERROR} có \wcode{retryable} true, nó gửi lại với \wcode{messageId} mới, cùng \wcode{correlationId}, \wcode{attempt} tăng 1, sau 2, 4 và 8 giây. Trường hợp xấu nhất là 54 giây trước khi lần gửi thứ tư thất bại, và đó là lý do gateway cho route này 60 giây. Message gửi PMS có thêm \wcode{squadCode} (K62). Danh sách thành phố của PP đi bằng REST bằng Spring \wcode{RestClient}, với \wcode{X-Partner-Id}, \wcode{X-Api-Key}, \wcode{X-Request-Id}, và PP-API-01 chỉ dùng REST ở mọi level (K17). Nếu PP trả \wcode{503 LOCATIONS_UNAVAILABLE} (K74), Search Service trả lỗi đó và hỏi lại ở request kế tiếp.\src{sdd/11 mục 3, 6 và 7}
+
+\begingroup\small
+\begin{longtable}{L{1.8cm}L{8.8cm}L{2.6cm}L{3cm}}
+\caption{Hành vi theo level tích hợp (sdd/11 mục 8)}\label{tab:w2-se-levels}\\
+\toprule Level & Tìm kiếm (PP-API-02 đến 05) & Thành phố & Phòng Squad 10 \\ \midrule \endfirsthead
+\toprule Level & Tìm kiếm (PP-API-02 đến 05) & Thành phố & Phòng Squad 10 \\ \midrule \endhead
+Simplex & REST trên HTTP, cho phép PP mock độc lập (INT-S02) & REST & Không cung cấp \\
+Medium & REST trên HTTPS tới PP thật với partner key (INT-M01, M03) & REST & Không cung cấp \\
+Ultimo & Kafka request và response (INT-U01 đến U03), level được thiết kế & REST (K17) & Kafka qua PMS (BE-U09) \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Thành phần, lớp, và công nghệ}
+Tài liệu của Search Service nêu công nghệ và ba thành phần: Search Controller (nhận request và trả \wcode{CompletableFuture}), thành phần Search Service (đọc cache trước, miss thì gửi Kafka và lưu kết quả) và Search Security Filter. Tài liệu chưa vẽ sơ đồ component riêng cho Search Service nên các lớp Repository, Model, Interface, DTO chưa được đặt tên. Contract đã cho sẵn các DTO: \wcode{ProviderSearchResponse}, \wcode{ProviderDetails}, \wcode{RoomListingsResponse}, \wcode{RoomDetails}, nên Search Service không ánh xạ lại field nào (sdd/07 mục 6).
+
+\begingroup\small
+\begin{longtable}{L{3cm}L{13.2cm}}
+\caption{Công nghệ của Search Service (sdd/11 mục 3)}\label{tab:w2-se-tech}\\
+\toprule Mục & Lựa chọn \\ \midrule \endfirsthead
+\toprule Mục & Lựa chọn \\ \midrule \endhead
+Runtime & Spring Boot 3, Java 21: Spring Web, Spring Security, Spring Kafka, Spring Data Redis, Eureka client. Không Spring Data JPA, không Flyway vì không có database \\
+Chờ Kafka & Request và reply bằng \wcode{ReplyingKafkaTemplate}. Controller trả \wcode{CompletableFuture}, nên một lần tìm đang chờ PP hay PMS không giữ request thread \\
+REST client & Spring \wcode{RestClient} cho PP-API-01 \\
+Cache & Search Cache, chỉ Search Service kết nối \\
+Thu hồi token & Đọc Token Revocation Store khi request có phiên \\
+Discovery & Đăng ký \wcode{cp-search-service} với heartbeat \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\textbf{Số instance.} Không có SRS hay quyết định nào cố định số instance của Search Service, nên hộp không ghi số (MI-5). Service không có trạng thái riêng: cache dùng chung, request Kafka đang chờ chỉ nằm trong bộ nhớ, nên instance khởi động lại chỉ mất các lần tìm đang chờ và khách tìm lại. Thêm instance thứ hai không cần sửa code. Mỗi instance đọc topic response trong consumer group đặt theo tên instance, nhận mọi response và chỉ giữ \wcode{correlationId} nó đang chờ.\src{sdd/11 mục 4}
+
+\subsection{Lỗi cục bộ}
+\begingroup\small
+\begin{longtable}{L{3.6cm}L{10.1cm}L{2.5cm}}
+\caption{Xử lý lỗi của Search Service}\label{tab:w2-se-fail}\\
+\toprule Lỗi & Service làm gì & Nguồn \\ \midrule \endfirsthead
+\toprule Lỗi & Service làm gì & Nguồn \\ \midrule \endhead
+PP hoặc PMS không trả lời sau 4 lần gửi & \wcode{503 SEARCH_UNAVAILABLE}, \wcode{retryable} true. Không bao giờ trả danh sách rỗng, nên \emph{không có phòng khớp} và \emph{hãy thử lại} luôn tách nhau & sdd/11 mục 5, sdd/23 mục 1.5 \\
+Instance Search khởi động lại giữa chừng & Mất các lần tìm đang chờ, khách tìm lại & sdd/11 mục 4 \\
+Trang cũ trong cache tối đa 60 giây & Không gây đặt sai: quote và booking không bao giờ cache, và PP (hoặc PMS) kiểm tra lại phòng và giá khi báo giá & sdd/07 mục 3 \\
+Provider Squad 10 vừa hết subscription & Có thể còn trên trang cache tới 60 giây, nhưng PMS từ chối quote bằng \wcode{ROOM_NOT_FOUND} & sdd/23 mục 1.5 \\
+PP trả \wcode{503 LOCATIONS_UNAVAILABLE} & Trả lỗi đó, hỏi lại ở request sau & sdd/11 mục 7, K74 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Chất lượng, pattern và SOLID}
+Phần của Search Service trong Performance (sdd/24): hai ưu điểm là danh sách thành phố 24 giờ và trang chia sẻ 60 giây (ví dụ link thông báo sự kiện ngày 11/02/2027 vào Hung King's Temple Festival ở Phú Thọ, \wcode{VN-PTO}), và một giới hạn là tìm có ngày hiếm khi trúng cache nên chờ một vòng Kafka tới 54 giây. Phần trong Scalability: service không trạng thái, thêm instance không cần sửa code (sdd/11 mục 4). Phần trong Resilience: không biến timeout thành danh sách rỗng.\src{sdd/24 mục 1, sdd/03, sdd/21}
+
+\begingroup\small
+\begin{longtable}{L{3.2cm}L{4cm}L{9.0cm}}
+\caption{Pattern của Search Service (sdd/23 mục 3) và cách đọc theo SOLID}\label{tab:w2-se-patterns}\\
+\toprule Pattern & Nằm ở đâu & Đọc theo SOLID (diễn giải của walkthrough) \\ \midrule \endfirsthead
+\toprule Pattern & Nằm ở đâu & Đọc theo SOLID (diễn giải của walkthrough) \\ \midrule \endhead
+Cache-aside & Search Cache, các key \wcode{search:*} & Single Responsibility: logic tìm không tự giữ dữ liệu, cache giữ bản sao có hạn \\
+Request và reply qua Kafka với correlation ID, retry với backoff & Các mũi tên \wcode{rs.search.*} và \wcode{pms.search.*} & Không gắn nguyên tắc SOLID cụ thể trong tài liệu \\
+Strategy, chọn nguồn theo thành phố & Mũi tên tới Provider Portal và PMS, K64 & Open/Closed: PP và PMS trả cùng kiểu request và response, nên thêm một nguồn không đổi cache hay frontend. Dependency Inversion: Search Service phụ thuộc vào kiểu contract chung \\
+Database per Service & Search Cache chỉ Search Service kết nối & Single Responsibility ở mức dữ liệu \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Những gì đã nói cho M2}
+\begin{itemize}
+\item Năm endpoint của bảng~\ref{tab:w2-se-api}, mười key của bảng~\ref{tab:w2-se-keys} và các topic của bảng~\ref{tab:w2-se-topics} là danh sách cần code. Feature tìm kiếm của M2 là T60 (sdd/11 mục 10).
+\item Chưa nói: thuật toán sắp xếp (kết quả giữ thứ tự của PP, K14, wireframes T50) và chi tiết các lớp Repository, Model.
+\end{itemize}
+
+\begin{gapbox}
+\textbf{Chưa chốt (gap:w2-5).} Mọi tên, key và bên tạo của sáu topic \wcode{pms.search.*} là đề xuất của Squad 9. Group 20 đã đồng ý làm câu trả lời ban đầu ngày 29/11 và Group 19 xác nhận cách đọc không có ngày và luật \wcode{ALL} ngày 30/11, nhưng Squad 10 chưa duyệt toàn bộ phần search (sdd/11 mục 10 điểm 3, sdd/23 mục 4 điểm 5).\\
+\textbf{Đề xuất chung.} Ghi là giới hạn đã biết. Hướng M2 là dùng đúng các tên này trong code, đặt tên topic ở một file cấu hình, và đổi một chỗ nếu Squad 10 đổi.\label{gap:w2-5}
+\end{gapbox}
+
+\begin{gapbox}
+\textbf{Chưa chốt (gap:w2-6).} Tài liệu nói \wcode{GET /api/search/cities} trả thành phố của cả hai squad và nói PP có thể trả \wcode{503 LOCATIONS_UNAVAILABLE}. Tài liệu chưa nói khi PMS không trả lời danh sách thành phố của Squad 10 thì form tìm kiếm nhận gì.\\
+\textbf{Đề xuất chung.} Ghi là giới hạn đã biết. Hướng M2 là trả các thành phố của Squad 9 từ cache và bỏ thành phố của Squad 10, vì mỗi lần tìm chỉ đọc một nguồn nên một nguồn lỗi không nên chặn nguồn kia.\label{gap:w2-6}
+\end{gapbox}
+
+\begin{gapbox}
+\textbf{Chưa chốt (gap:w2-7).} Rating và review của provider thuộc Squad 10 chưa chốt. Rating trong câu trả lời PMS chỉ là tạm cho đến khi phần Ratings của PMS contract được duyệt, và nơi lưu review của provider squad kia là điểm mở 6 của kế hoạch PMS (sdd/23 mục 4 điểm 4).\\
+\textbf{Đề xuất chung.} Ghi là giới hạn đã biết. Hướng M2 là trang provider của Squad 10 không hiển thị rating cho đến khi phần Ratings được duyệt.\label{gap:w2-7}
+\end{gapbox}
+
+\textbf{Xem thêm.} Hành trình tìm kiếm: \autoref{ch:j3}. Cổng và hạ tầng: \autoref{ch:gateway}. Review trên trang provider: \autoref{ch:review}. Báo giá sau khi chọn phòng: \autoref{ch:order}. Thông báo dẫn vào tìm theo thành phố: \autoref{ch:notification}, \autoref{ch:premium}. Đối tác: \autoref{ch:partners}.

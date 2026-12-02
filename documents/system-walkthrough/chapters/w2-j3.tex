@@ -1,0 +1,140 @@
+% Journey J3: Search and details (writer W2)
+\ifdefined\wcode\else
+\ExplSyntaxOn
+\str_new:N \l__wtwo_code_str
+\NewDocumentCommand{\wcode}{m}{{\small\ttfamily
+ \str_set:Nx \l__wtwo_code_str {\detokenize{#1}}
+ \str_map_inline:Nn \l__wtwo_code_str
+  {\str_case:nnF {##1}
+   { {/}{/\allowbreak} {.}{.\allowbreak} {_}{_\allowbreak} {:}{:\allowbreak} {-}{-\allowbreak} {,}{,\allowbreak} {~}{\ \allowbreak} }
+   {##1}}}}
+\ExplSyntaxOff
+\fi
+\section{J3: Tìm phòng và xem chi tiết (Squad 9 và Squad 10 qua PMS)}
+\label{ch:j3}
+
+\subsection{Câu chuyện}
+Khách Linh muốn ở Đà Nẵng từ 24 đến 27/12/2026. Linh mở trang tìm kiếm, chọn thành phố, gõ từ khóa và tích bộ lọc, rồi cuộn xem kết quả. Khi thấy một chỗ ưng ý, Linh mở trang provider để xem phòng. Trang tìm kiếm mở cho cả khách chưa đăng nhập. Nếu Linh chọn Tokyo thay vì Đà Nẵng, cùng màn hình đó sẽ hỏi PMS, vì Tokyo thuộc Squad 10.\src{wireframes T50 mục 5, sdd/11 mục 2}
+
+\wfig{w2-wf-search.png}{0.9\textwidth}{Wireframe T50: trang tìm kiếm trên desktop. Các số trên hình là callout 1 đến 8 trong bảng của T50 mục 1.}{fig:w2-j3-wireframe}
+\src{technical-documents/wireframes/04-search-provider-notifications-wireframes.md mục 1}
+
+\begin{examplebox}
+Linh chọn Da Nang (\wcode{VN-DAD}), gõ \emph{Double Bed Free WiFi Hotel}, tích Private Bathroom, giữ chế độ Any word (\wcode{matchMode=ANY}) và tìm phòng 24 đến 27/12/2026 cho 1 phòng. Sunrise Residence đứng đầu vì khớp 4 trên 4 (\wcode{matchScore} 4).\src{wireframes T50 mục 5 bước 1 và 2}
+\end{examplebox}
+
+\subsection{Đường thành công của một thành phố Squad 9}
+\wfig{w2-j3-squad9.png}{\textwidth}{Tìm kiếm ở Đà Nẵng. Mũi tên đậm là message Kafka. Câu trả lời cuối đi ngược qua API Gateway tới Frontend.}{fig:w2-j3-squad9}
+\src{sdd/23 mục 1.4, sdd/11 mục 5 và 6, sdd/07 mục 3}
+
+\begingroup\small
+\begin{longtable}{cL{15.2cm}}
+\caption{Các bước của hình~\ref{fig:w2-j3-squad9}}\label{tab:w2-j3-steps9}\\
+\toprule Bước & Việc xảy ra \\ \midrule \endfirsthead
+\toprule Bước & Việc xảy ra \\ \midrule \endhead
+0 & Khi ứng dụng mở, Frontend đã gọi \wcode{GET /api/search/cities}. Câu trả lời cũng làm trình duyệt nhận cookie CSRF trước khi gửi \wcode{POST} đầu tiên. Search Service trả danh sách từ \wcode{search:cities} và \wcode{search:pms:cities}. Khoảng một ngày một lần \wcode{search:cities} hết hạn và Search Service hỏi lại PP bằng REST (PP-API-01) \\
+1 & Frontend gửi \wcode{GET /api/search/providers} với \wcode{cityCode}, \wcode{q}, \wcode{matchMode}, \wcode{amenities}, \wcode{checkIn}, \wcode{checkOut}, \wcode{rooms}. Khách đã đăng nhập gửi thêm cookie phiên, khách thì không \\
+2 & Gateway đếm request trong Rate Limit Store (RL-4 cho khách, RL-5 cho tài khoản). Nếu có cookie, gateway giải mã JWE, kiểm tra chữ ký và Token Revocation Store. Token sai nhận \wcode{401} và HttpUtil làm mới phiên một lần rồi gọi lại. Khách đi qua vì \wcode{/api/search/**} là route công khai cho \wcode{GET}. Gateway tìm instance \wcode{cp-search-service} còn \wcode{UP} \\
+3 & Gateway chuyển request tới Search Service với timeout 60 giây \\
+4 & Search Service kiểm tra lại token nếu có. Nó thấy \wcode{VN-DAD} nằm trong \wcode{search:cities}, nên nguồn là Provider Portal. Nó tính \wcode{criteriaHash} và đọc \wcode{search:providers:{criteriaHash}:first}. Trúng cache thì trả ngay \\
+5 & Miss: Search Service gửi \wcode{ProviderSearchRequest} lên \wcode{rs.search.providers.request} (key \wcode{cityCode}) với \wcode{correlationId} mới \\
+6 & PP tìm từ khóa và bộ lọc bằng OR và trả lời trên \wcode{rs.search.providers.response} với cùng \wcode{correlationId}. Trong lúc chờ, Search Service không giữ request thread \\
+7 & Search Service lưu trang trong 60 giây và trả về. Khi khách cuộn tới cuối, Search Components hỏi trang tiếp theo với \wcode{nextCursor}, và trang đó có key riêng (CP-SEARCH-M02) \\
+8 & Show rooms mở trang provider: \wcode{GET /api/search/providers/{providerId}} (PP-API-03), rồi các phòng của kỳ lưu trú qua \wcode{rs.search.rooms.request} (PP-API-04) và phòng được chọn (PP-API-05). Ảnh phòng được tải thẳng từ kho của PP. Rating và review của trang này đến từ Review Service. Book this room chuyển sang Order Service \\
+\bottomrule
+\end{longtable}
+\endgroup
+\src{sdd/23 mục 1.4}
+
+\subsection{Đường thành công của một thành phố Squad 10}
+\wfig{w2-j3-squad10.png}{\textwidth}{Tìm kiếm ở Tokyo qua PMS. Search Service bỏ ngày trước khi hỏi.}{fig:w2-j3-squad10}
+\src{sdd/23 mục 1.5, sdd/07 mục 3, K64, K70}
+
+\begingroup\small
+\begin{longtable}{L{3.6cm}L{12.6cm}}
+\caption{Khác biệt của đường Squad 10}\label{tab:w2-j3-steps10}\\
+\toprule Điểm & Nội dung \\ \midrule \endfirsthead
+\toprule Điểm & Nội dung \\ \midrule \endhead
+Chọn nguồn & Search Service thấy \wcode{JP-TYO} trong \wcode{search:pms:cities}. Mỗi lần tìm chỉ đọc một nguồn, nên PMS chậm không làm chậm thành phố của Squad 9 \\
+Bỏ ngày & Bản sao của PMS chỉ có danh sách tĩnh, không có số phòng trống. Search Service bỏ \wcode{checkIn}, \wcode{checkOut}, \wcode{rooms} dù khách có chọn kỳ lưu trú (K70). Key cache là \wcode{search:pms:providers:{listingHash}:first}, nên khách tìm cùng tiêu chí cho ngày khác nhau dùng chung một trang \\
+Gửi và nhận & Search Service gửi \wcode{pms.search.providers.request} lên broker của Squad 9 với \wcode{squadCode} \wcode{SQUAD-9}. User của PMS chỉ dùng được topic \wcode{pms.*} và chỉ từ Machine 5 (K62) \\
+Trả lời của PMS & Module Listing Search trả lời từ bản sao nên không hỏi Provider Portal nào và nhắm trả lời trong một giây. Nó chỉ trả listing của Squad 10, bỏ listing của provider hết subscription PMS ngay cả khi job rút listing chưa chạy. Ở chế độ \wcode{ALL}, một loại phòng và mọi tiện nghi đã tích phải nằm trên cùng một listing. Câu trả lời dùng cùng kiểu \wcode{ProviderSearchResponse}, có \wcode{squadCode} \wcode{SQUAD-10} trên mỗi provider. \wcode{availableQuantity} là số phòng đã niêm yết, giá là giá gốc, \wcode{hasPremiumDiscount} là false \\
+Hiển thị & Thẻ kết quả ghi \emph{Availability is checked when you book}. Trang provider và phòng đến theo cùng cách (PMS-API-03 đến 05), ảnh tải từ kho của Squad 10, không từ Provider Portal của Team 17 hay PMS \\
+Sau đó & Book this room gửi quote qua Order Service và PMS tới Provider Portal của Squad 10, nơi kiểm tra các đêm đã chọn trước khi khách trả tiền \\
+\bottomrule
+\end{longtable}
+\endgroup
+\src{sdd/23 mục 1.5, sdd/07 mục 3}
+
+\begin{examplebox}
+Linh tìm Tokyo cho 24 đến 27/12 và thấy \emph{Sakura Hotel: 10 Double rooms, from 120 USD a night}. Nếu 9 phòng đã có người đặt cho các đêm đó, quote 2 phòng thất bại với \wcode{NOT_ENOUGH_ROOMS} và Linh chưa trả đồng nào.\src{sdd/07 mục 3, K70}
+\end{examplebox}
+
+\subsection{Dữ liệu được ghi}
+\begingroup\small
+\begin{longtable}{L{3.4cm}L{4.4cm}L{8.4cm}}
+\caption{Dữ liệu được ghi trong J3. Không có dòng nào trong database nào của CP.}\label{tab:w2-j3-written}\\
+\toprule Nơi ghi & Cái gì & Hạn và lý do \\ \midrule \endfirsthead
+\toprule Nơi ghi & Cái gì & Hạn và lý do \\ \midrule \endhead
+Rate Limit Store & Một bộ đếm cho request này, theo IP hoặc theo \wcode{accountId} & Hết cùng cửa sổ của luật (1 giây cho RL-4 và RL-5) \\
+Search Cache & Trang \wcode{ProviderSearchResponse}, \wcode{ProviderDetails}, \wcode{RoomListingsResponse} hoặc \wcode{RoomDetails}, dưới các key \wcode{search:*} và \wcode{search:pms:*} & 60 giây (24 giờ cho danh sách thành phố). Câu trả lời công khai nên dùng chung cho mọi khách \\
+Trình duyệt & Cookie \wcode{XSRF-TOKEN} do gateway đặt ở câu trả lời đầu tiên & Đọc được bằng script theo thiết kế, dùng cho các \wcode{POST} sau này \\
+Kafka & Request và response của PP hoặc PMS, mỗi message có \wcode{correlationId} & Không phải trạng thái của CP. Search Service không có \wcode{outbox_message} \\
+Token Revocation Store & Không ghi, chỉ đọc & Chỉ Identity Service ghi \\
+\bottomrule
+\end{longtable}
+\endgroup
+\src{sdd/13 mục 2.3 và 2.4, sdd/07 mục 2 và 5, sdd/11 mục 6}
+
+\subsection{Lỗi kỹ thuật}
+\wfig{w2-j3-timeout.png}{\textwidth}{PP hoặc PMS không trả lời: bốn lần gửi cùng correlationId, rồi 503 SEARCH\_UNAVAILABLE.}{fig:w2-j3-timeout}
+\src{sdd/11 mục 6, contract 8.3, INT-U02, INT-U03}
+
+\begingroup\small
+\begin{longtable}{L{2.8cm}L{3.4cm}L{2.6cm}L{2.8cm}L{2.3cm}}
+\caption{Lỗi kỹ thuật của J3}\label{tab:w2-j3-fail}\\
+\toprule Chuyện gì xảy ra & Hệ thống làm gì & Khách thấy gì & Cơ chế & Nguồn \\ \midrule \endfirsthead
+\toprule Chuyện gì xảy ra & Hệ thống làm gì & Khách thấy gì & Cơ chế & Nguồn \\ \midrule \endhead
+PP hoặc PMS không trả lời trong 10 giây & Gửi lại sau 2, 4, 8 giây với \wcode{messageId} mới, cùng \wcode{correlationId} & Trang đang chờ, tối đa 54 giây & Request và reply với retry và backoff & sdd/11 mục 6 \\
+Hết 4 lần mà không có trả lời & \wcode{503 SEARCH_UNAVAILABLE}, \wcode{retryable} true, không trả danh sách rỗng & Kết quả đã hiển thị giữ nguyên, nút Retry gọi lại danh sách. Câu \emph{không có phòng khớp} khác câu \emph{thử lại} & Status View của frontend & sdd/11 mục 5, T50 callout 7 \\
+PP hoặc PMS trả \wcode{ERROR} có \wcode{retryable} true & Gửi lại như khi hết giờ & Như trên & Cùng quy tắc gửi lại & sdd/11 mục 6 \\
+PP trả \wcode{503 LOCATIONS_UNAVAILABLE} cho danh sách thành phố & Trả lỗi và hỏi lại ở request kế tiếp & Form tìm chưa có danh sách thành phố & PP-API-01 chỉ REST (K17, K74) & sdd/11 mục 7 \\
+Không còn instance Search Service nào & Gateway trả \wcode{503 SERVICE_UNAVAILABLE}, \wcode{Retry-After: 5}, thử một instance khác nếu kết nối chưa tạo được & Thông báo thử lại sau & Service Discovery và LoadBalancer & sdd/13 mục 2.5 \\
+Instance Search khởi động lại giữa lúc chờ & Mất lần tìm đang chờ & Khách tìm lại & Request đang chờ chỉ nằm trong bộ nhớ & sdd/11 mục 4 \\
+Token hết hạn hoặc bị thu hồi & Gateway trả \wcode{401} & Frontend làm mới phiên một lần rồi gọi lại & HttpUtil và gateway & sdd/23 mục 1.4 bước 3 \\
+Token Revocation Store không trả lời trong 100 ms & Request có cookie nhận \wcode{503 AUTH_STATE_UNAVAILABLE}. Khách không cookie vẫn tìm được & Thông báo thử lại & Gateway không đoán & sdd/13 mục 2.3 \\
+Rate Limit Store hỏng & Gateway cho qua không đếm & Không thấy gì & Ghi log & sdd/13 mục 2.4 \\
+Trang cache cũ tối đa 60 giây (phòng đã hết) & Vẫn hiện phòng. Quote kiểm tra lại và từ chối & Quote thất bại trước khi trả tiền & Cache-aside, quote không bao giờ cache & sdd/07 mục 3 \\
+Provider Squad 10 vừa hết subscription & Có thể còn trên trang cache tối đa 60 giây & PMS từ chối quote bằng \wcode{ROOM_NOT_FOUND}, không ai trả tiền được & PMS kiểm tra khi báo giá & sdd/23 mục 1.5 \\
+Search Cache hỏng & Chưa nói & Chưa nói & Chưa nói & Gap \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Lạm dụng}
+\begingroup\small
+\begin{longtable}{L{2.8cm}L{3.4cm}L{2.6cm}L{2.8cm}L{2.3cm}}
+\caption{Lạm dụng trong J3}\label{tab:w2-j3-misuse}\\
+\toprule Hành vi & Hệ thống làm gì & Khách thấy gì & Cơ chế & Nguồn \\ \midrule \endfirsthead
+\toprule Hành vi & Hệ thống làm gì & Khách thấy gì & Cơ chế & Nguồn \\ \midrule \endhead
+Script gọi rất nhiều lần như khách ẩn danh & Vượt 20 request mỗi giây của một IP thì \wcode{429 RATE_LIMITED} với \wcode{Retry-After} & Thông báo chờ rồi gọi lại & RL-4 trong Rate Limit Store & sdd/13 mục 2.4 \\
+Cùng một tài khoản đã đăng nhập gọi quá 20 lần mỗi giây & \wcode{429 RATE_LIMITED} & Như trên & RL-5 theo \wcode{accountId} & sdd/13 mục 2.4 \\
+Gửi \wcode{POST}, \wcode{PUT}, \wcode{DELETE} vào \wcode{/api/search/**} & Search Security Filter chỉ cho \wcode{GET}. Gateway còn đòi CSRF token ở mọi thao tác ghi, thiếu thì \wcode{403}. Mã trả về của bộ lọc khi bị từ chối chưa nói & Lỗi & Hai lớp kiểm tra & sdd/11 mục 5, sdd/13 mục 2.3 \\
+Đưa cookie giả hoặc token đã thu hồi lên route công khai & Gateway vẫn giải mã và tra thu hồi khi có cookie, \wcode{401} nếu sai & Phiên được làm mới hoặc khách đi tiếp như khách & Kiểm tra chữ ký bằng public key của Identity Service & sdd/13 mục 2.3 \\
+Cố đọc dữ liệu cá nhân của provider hay khách qua tìm kiếm & Không có đường nào: chỉ DTO công khai của PP được cache, không có dữ liệu khách, email và số điện thoại đăng nhập của provider không bao giờ được gửi & Không thấy dữ liệu đó & Chỉ cache dữ liệu công khai & sdd/07 mục 3, T50 mục 3 callout 1 \\
+Gửi \wcode{checkIn}, \wcode{checkOut}, \wcode{rooms} cho thành phố Squad 10 để ép kiểm tra phòng trống & Search Service bỏ các tham số này trước khi hỏi PMS & Thẻ ghi \emph{Availability is checked when you book} & K70 & sdd/11 mục 5 \\
+Đặt theo một trang cũ đã hết phòng & Quote kiểm tra lại và từ chối trước khi trả tiền; PP còn kiểm tra khi tạo booking & Lỗi ở quote, khách chưa mất tiền & Quote không cache & sdd/07 mục 3, T50 mục 3 callout 7 \\
+Gửi \wcode{cityCode} không thuộc thành phố nào & Chưa nói & Chưa nói & Chưa nói & Gap \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{gapbox}
+\textbf{Chưa chốt (gap:w2-10).} Tài liệu chưa nói điều gì xảy ra khi Search Cache (Redis) hỏng, và khi \wcode{cityCode} không nằm trong danh sách nào của hai squad.\\
+\textbf{Đề xuất chung.} Ghi là giới hạn đã biết. Hướng M2 là nếu Search Cache hỏng thì Search Service coi mọi lần đọc là miss và hỏi thẳng PP hoặc PMS, vì cache chỉ là bản sao có hạn và mất nó chỉ làm chậm. Với \wcode{cityCode} lạ, Search Service trả lỗi \wcode{4xx} theo error object của contract và không hỏi nguồn nào.\label{gap:w2-10}
+\end{gapbox}
+
+Các gap liên quan đã nêu ở chương dịch vụ: danh sách thành phố khi PMS lỗi (gap:w2-6, \autoref{ch:search}), rating của provider Squad 10 (gap:w2-7), và topic \wcode{pms.search.*} còn tạm (gap:w2-5).
+
+\subsection{Chương dịch vụ liên quan}
+Quy tắc, dữ liệu và xử lý lỗi nằm ở các chương này, hành trình chỉ nêu thứ tự các bước. Search Service: \autoref{ch:search}. API Gateway, rate limit và Kafka: \autoref{ch:gateway}. Review trên trang provider: \autoref{ch:review}. Đặt phòng sau khi chọn phòng: \autoref{ch:order}, hành trình \autoref{ch:j4} cho Squad 9 và \autoref{ch:j5} cho Squad 10. PP và PMS ở ranh giới: \autoref{ch:partners}. Khách gõ từ khóa từ link thông báo sự kiện: \autoref{ch:j9}.

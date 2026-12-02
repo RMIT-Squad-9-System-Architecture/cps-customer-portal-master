@@ -1,0 +1,143 @@
+\section{J6: Hủy đặt phòng và hoàn tiền}\label{ch:j6}
+
+Chương này kể hai đường hủy: phòng của Squad 9 (Provider Portal hoàn escrow) và phòng của Squad 10 (Order Service tự hoàn khoản đã capture). Thứ tự bước nằm ở đây. Luật của máy trạng thái và của saga nằm ở chương Order Service (\ref{ch:order}), còn luật của Provider Portal và PMS ở chương đối tác (\ref{ch:partners}).
+
+\subsection{Câu chuyện}
+
+\begin{examplebox}
+Khách Linh đã đặt Deluxe Double Room ở Sunrise Residence Riverside, Đà Nẵng, nhận phòng ngày 24/12. Ngày 20/12 Linh đổi kế hoạch và bấm Cancel. Trang chuyển sang ``Cancellation requested'', rồi booking sang tab Cancelled với trạng thái hoàn tiền. Nếu Linh bấm Cancel từ ngày 24/12 thì không còn nút. Nguồn: wireframes T47 mục 3 và mục 4.
+\end{examplebox}
+
+Ba quy tắc quyết định luồng này:
+\begin{itemize}
+\item Khách chỉ hủy được khi hôm nay, tính theo múi giờ của branch trong \texttt{stay\_\allowbreak{}snapshot}, còn trước ngày \texttt{check\_\allowbreak{}in}. Khách hủy trước ngày đó luôn được hoàn tiền (K48; T02 mục 8.1; PP-API-08).
+\item Phòng của Squad 9: Provider Portal hủy booking, trả phòng và hoàn escrow. Order Service không hoàn tiền (sdd/10 mục 2; K48).
+\item Phòng của Squad 10: Squad 10 không giữ tiền, nên Order Service hoàn khoản đã capture của chính mình, đúng một lần cho mỗi đơn (K63; contract PMS phần 2 mục 3).
+\end{itemize}
+
+\wfig{w5-wf-my-bookings.png}{0.62\textwidth}{Trang My bookings (wireframe T47). Chú thích 7 là hộp thoại Cancel, chú thích 8 là \texttt{CANCELLATION\_\allowbreak{}REQUESTED}, chú thích 10 là tab Cancelled (wireframes T47 mục 3).}{fig:w5-wf-my-bookings}
+
+\subsection{Luồng thành công: phòng của Squad 9}
+
+\wfig{w5-j6-sq9.png}{\textwidth}{Khách hủy một booking của Squad 9 trước ngày check-in. Mũi tên dày là tin Kafka (sdd/10 mục 6; contract PP-API-08, PP-API-11).}{fig:w5-j6-sq9}
+
+\begin{enumerate}
+\item Khách xác nhận hộp thoại. Frontend gọi \texttt{POST /\allowbreak{}api/\allowbreak{}order/\allowbreak{}orders/\allowbreak{}\{orderId\}/\allowbreak{}cancellation}. Order Service kiểm tra đơn thuộc về khách và ngày hôm nay (theo múi giờ của branch) còn trước \texttt{check\_\allowbreak{}in} (T03 mục 5; T02 mục 8.1).
+\item Booking Saga đặt đơn ở \texttt{CANCELLATION\_\allowbreak{}REQUESTED} và ghi \texttt{rs.\allowbreak{}booking.\allowbreak{}cancel.\allowbreak{}request} vào \texttt{outbox\_\allowbreak{}message} (T06 1.6 bước 2).
+\item Outbox Relay gửi tin khóa \texttt{bookingId} tới Provider Portal (sdd/10 mục 6).
+\item Provider Portal hủy booking, trả phòng và bắt đầu hoàn escrow về phương thức thanh toán gốc, trong cùng một yêu cầu (contract PP-API-08).
+\item Provider Portal trả \texttt{rs.\allowbreak{}booking.\allowbreak{}cancel.\allowbreak{}response} với booking \texttt{CANCELLED}, \texttt{funds.\allowbreak{}status} \texttt{PENDING}. Provider Portal cũng gửi outcome \texttt{BOOKING\_\allowbreak{}CANCELLED} (contract PP-API-08, PP-API-11).
+\item Order Service đặt đơn \texttt{CANCELLED}, \texttt{cancelled\_\allowbreak{}by} \texttt{CUSTOMER}, và ghi \texttt{cp.\allowbreak{}order.\allowbreak{}cancelled} vào outbox. Order Service phát tin này khi đơn thật sự chuyển sang \texttt{CANCELLED}, không phải khi chỉ mới gửi yêu cầu hủy (sdd/10 mục 6).
+\item Notification Service đẩy thông báo qua WebSocket nếu khách đang trực tuyến, nếu không thì giữ trong inbox (sdd/10 mục 6).
+\item Khi tiền hoàn xong, Provider Portal gửi \texttt{FUNDS\_\allowbreak{}UPDATED} với \texttt{ESCROW\_\allowbreak{}REFUND}. Order Service cập nhật \texttt{funds\_\allowbreak{}movement} từ \texttt{PENDING} thành \texttt{SUCCEEDED} hoặc \texttt{FAILED} và không phát thêm thông báo hủy chỉ vì trạng thái hoàn tiền đổi (sdd/10 mục 6; T02 mục 2.4).
+\end{enumerate}
+
+\begin{table}[H]\centering\small
+\caption{Dữ liệu được ghi trong J6, phòng của Squad 9}\label{tab:w5-j6-data}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}L{1.1cm}L{4.2cm}XL{2.6cm}@{}}
+\toprule
+Bước & Bảng và cột & Giá trị & Nguồn \\
+\midrule
+2 & \texttt{customer\_\allowbreak{}order}, \texttt{outbox\_\allowbreak{}message} & Trạng thái \texttt{CANCELLATION\_\allowbreak{}REQUESTED} và tin \texttt{rs.\allowbreak{}booking.\allowbreak{}cancel.\allowbreak{}request}, cùng một transaction & T02 mục 8.1 \\
+6 & \texttt{customer\_\allowbreak{}order} & \texttt{CANCELLED}, \texttt{cancelled\_\allowbreak{}by}, \texttt{cancellation\_\allowbreak{}reason}, \texttt{released\_\allowbreak{}quantity} (chỉ để hiển thị, không dùng cho tiền) & T02 mục 2.2 \\
+6 & \texttt{outbox\_\allowbreak{}message} & Tin \texttt{cp.\allowbreak{}order.\allowbreak{}cancelled} & sdd/10 mục 6 \\
+8 & \texttt{funds\_\allowbreak{}movement} & Dòng \texttt{ESCROW\_\allowbreak{}REFUND}, \texttt{status} \texttt{PENDING} rồi \texttt{SUCCEEDED} hoặc \texttt{FAILED}, \texttt{failure\_\allowbreak{}reason} nếu lỗi. Outcome cũ hơn không ghi đè & T02 mục 2.4 \\
+8 & \texttt{booking\_\allowbreak{}outcome} & Mỗi outcome một dòng theo \texttt{outcome\_\allowbreak{}id} & T02 mục 2.5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trạng thái \texttt{payment} của phòng Squad 9 vẫn là \texttt{CAPTURED\_\allowbreak{}HELD}. Khách thấy ``Refund in progress'', ``Refunded'' hoặc ``Refund failed'' từ dòng \texttt{funds\_\allowbreak{}movement} (T02 mục 8.1).
+
+\begin{examplebox}
+Linh hủy ngày 20/12. Order Service đặt \texttt{CANCELLATION\_\allowbreak{}REQUESTED} và Linh vẫn thấy booking trong Pending and Active. Provider Portal trả lời, đơn sang \texttt{CANCELLED} và hiện trong tab Cancelled với ``1 room released'' và ``Refund in progress''. Vài giờ sau \texttt{FUNDS\_\allowbreak{}UPDATED} báo \texttt{SUCCEEDED}. Thầy lưu ý ở thread 8 rằng ngân hàng có thể trả tiền về sau vài giờ đến một ngày.
+\end{examplebox}
+
+\subsubsection{Lễ tân hủy}
+
+Khi lễ tân của Provider Portal hủy booking, Provider Portal gửi \texttt{BOOKING\_\allowbreak{}CANCELLED} trên \texttt{rs.\allowbreak{}booking.\allowbreak{}outcome}. Order Service áp dụng một lần, đặt \texttt{CANCELLED} với \texttt{cancelled\_\allowbreak{}by} \texttt{RECEPTIONIST}, ghi \texttt{cp.\allowbreak{}order.\allowbreak{}cancelled}, và Notification Service đẩy tin tới trình duyệt qua WebSocket nên khách thấy ngay (CP-MONEY-M02b; T06 1.6 bước 3). Từ ngày check-in, lễ tân chỉ hủy được khi escrow còn \texttt{HELD} hoặc \texttt{FAILED}. Tiền đã release thì Provider Portal khóa nút hủy (K48).
+
+\subsection{Luồng thành công: phòng của Squad 10}
+
+\wfig{w5-j6-sq10.png}{\textwidth}{Khách hủy một booking của Squad 10 khi chưa biết kết quả tạo booking. Ba nhánh của khung alt là ba câu trả lời có thể có của chủ phòng (K84, K88, K90; contract PMS phần 2 mục 8).}{fig:w5-j6-sq10}
+
+Order Service gửi \texttt{pms.\allowbreak{}booking.\allowbreak{}cancel.\allowbreak{}request} khóa \texttt{orderId} thay vì \texttt{bookingId}, để hủy được cả booking mà kết quả tạo còn chưa biết. Booking Relay chuyển lệnh hủy theo khóa tới Provider Portal của Squad 10 (contract PMS phần 2 mục 8).
+
+\begin{enumerate}
+\item Khách hủy. Đơn \texttt{PAID} (chưa biết kết quả) hoặc \texttt{PENDING\_\allowbreak{}APPROVAL}, \texttt{CONFIRMED} chuyển sang \texttt{CANCELLATION\_\allowbreak{}REQUESTED}, tin hủy nằm trong outbox. Với đơn \texttt{PAID} chưa biết kết quả, khách hủy được bất cứ lúc nào, và Order Service không bao giờ tự hủy (K84; T02 mục 8.1).
+\item Nếu Squad 10 giữ booking, Squad 10 hủy và trả \texttt{CANCELLED}. Đây là hủy bình thường, kết quả tạo là \texttt{CREATED}. Order Service đặt \texttt{CANCELLED} rồi hoàn khoản đã capture qua PayPal Client, một lần (contract PMS phần 2 mục 7 và 8; K63).
+\item Nếu Squad 10 chưa tạo booking, Squad 10 ghi khóa đã hủy để create đến muộn không tạo được booking. Hủy chỉ dứt khoát khi câu \texttt{BOOKING\_\allowbreak{}NOT\_\allowbreak{}FOUND} mang cờ \texttt{keyClosed} \texttt{true}. Lúc đó đơn \texttt{CANCELLED} và CP hoàn tiền một lần (K84; K88).
+\item Nếu câu \texttt{BOOKING\_\allowbreak{}NOT\_\allowbreak{}FOUND} không có cờ, PMS trả \texttt{OUTCOME\_\allowbreak{}UNKNOWN} và tiếp tục gửi lại lệnh hủy. Đơn ở \texttt{CANCELLATION\_\allowbreak{}REQUESTED}, CP chưa hoàn tiền (K90; T02 mục 8.1). Ở M1, Squad 10 chưa xác nhận sẽ gửi cờ này (xem gap \ref{gap:w5-5}).
+\end{enumerate}
+
+Ba tin có thể cùng kết thúc một đơn: câu trả lời hủy \texttt{CANCELLED} với \texttt{booking} null, \texttt{BOOKING\_\allowbreak{}CANCELLED} với \texttt{bookingId} null, và \texttt{CREATE\_\allowbreak{}RESOLVED} \texttt{FAILED} với \texttt{failureCode} \texttt{CANCELLED}. Chúng đi trên hai topic nên đến theo thứ tự bất kỳ. Tin đến đầu tiên đưa đơn sang \texttt{CANCELLED} và bắt đầu hoàn tiền, hai tin còn lại không đổi gì (T02 mục 8.1; contract PMS phần 2 mục 3).
+
+\begin{examplebox}
+Linh đã trả tiền cho một phòng Squad 10 nhưng PMS trả \texttt{OUTCOME\_\allowbreak{}UNKNOWN}. Sau 30 phút trang đơn hiện lựa chọn chờ tiếp hoặc hủy. Linh chọn hủy. Provider Portal của Squad 10 chưa từng tạo booking, nên khi có tin dứt khoát Order Service hoàn khoản đã capture qua PayPal một lần.
+\end{examplebox}
+
+\subsection{Lỗi kỹ thuật}
+
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}L{2.8cm}L{3.5cm}L{2.7cm}L{3.5cm}L{2.7cm}@{}}
+\caption{Lỗi kỹ thuật của J6}\label{tab:w5-j6-fail}\\
+\toprule
+Chuyện gì xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+\endfirsthead
+\toprule
+Chuyện gì xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Yêu cầu hủy đến Provider Portal khi ngày check-in đã tới & Provider Portal trả \texttt{CHECK\_\allowbreak{}IN\_\allowbreak{}REACHED}. Đơn quay về \texttt{CONFIRMED} nếu \texttt{booking\_\allowbreak{}outcome} có \texttt{BOOKING\_\allowbreak{}CONFIRMED}, nếu không thì về \texttt{PENDING\_\allowbreak{}APPROVAL} & Booking trở lại như trước, không còn Cancel & Máy trạng thái của \texttt{customer\_\allowbreak{}order} & PP-API-08; T02 mục 8.1; T47 mục 3 chú thích 9 \\
+Kafka ngừng khi khách vừa bấm hủy & Tin hủy nằm trong \texttt{outbox\_\allowbreak{}message} và được gửi khi Kafka chạy lại & ``Cancellation requested'' cho tới khi có câu trả lời & Transactional Outbox & T06 1.6; sdd/21 ưu điểm 1 \\
+Provider Portal không trả lời yêu cầu hủy & Gửi lại sau 2, 4, 8 giây (mỗi lần chờ 10 giây). Sau lần thứ tư báo lỗi, không suy ra yêu cầu bị từ chối & ``Cancellation requested'' & Request và reply qua Kafka, cùng \texttt{correlationId}. Booking Status Client đọc PP-API-09 khi thiếu outcome & T03 mục 6; T06 1.4 bước 8 \\
+Hoàn escrow thất bại ở Provider Portal & Booking vẫn \texttt{CANCELLED}, \texttt{funds.\allowbreak{}status} \texttt{FAILED} kèm \texttt{failureReason}. Lễ tân thử lại, mỗi lần gửi một \texttt{FUNDS\_\allowbreak{}UPDATED} mới & Refund failed kèm lý do & \texttt{funds\_\allowbreak{}movement.\allowbreak{}status} từ \texttt{FAILED} về \texttt{PENDING} & contract booking lifecycle; T02 mục 2.4 \\
+Hoàn tiền của chính CP thất bại (phòng Squad 10, hoặc đơn bị từ chối) & \texttt{payment.\allowbreak{}status} \texttt{REFUND\_\allowbreak{}FAILED}, rồi thử lại về \texttt{REFUND\_\allowbreak{}PENDING} & Refund failed kèm lý do & Trạng thái \texttt{payment}. Ai thử lại và bao lâu một lần thì tài liệu chưa nói & T02 mục 8.1 (gap \ref{gap:w5-4}) \\
+Hai tin cùng kết thúc một đơn Squad 10 & Hoàn tiền theo tin đầu tiên, các tin sau không đổi trạng thái hay khoản hoàn & Một khoản hoàn duy nhất & Đơn vào \texttt{CANCELLED} hoặc \texttt{REJECTED} một lần, \texttt{payment} chỉ chuyển sang \texttt{REFUND\_\allowbreak{}PENDING} khi đã captured & K88; contract PMS mục 3; T02 mục 8.1 \\
+Squad 10 trả \texttt{BOOKING\_\allowbreak{}NOT\_\allowbreak{}FOUND} không có \texttt{keyClosed} & Đơn giữ \texttt{CANCELLATION\_\allowbreak{}REQUESTED}, không hoàn tiền, PMS tiếp tục gửi lại lệnh hủy & Hủy đang chờ & Câu trả lời \texttt{OUTCOME\_\allowbreak{}UNKNOWN}, tin trần không kết thúc đơn & K90; contract PMS mục 8 \\
+Outcome đến muộn hoặc lặp & Áp dụng một lần theo \texttt{outcome\_\allowbreak{}id}. Outcome có \texttt{occurredAt} cũ hơn không ghi đè \texttt{funds\_\allowbreak{}movement} & Không đổi & Khóa chính \texttt{outcome\_\allowbreak{}id}, so sánh \texttt{occurred\_\allowbreak{}at} & T02 mục 2.4, 2.5 \\
+Mất \texttt{BOOKING\_\allowbreak{}CANCELLED} của phòng Squad 9 & Order Service đọc trạng thái booking qua PP-API-09 để vá & Đơn khớp lại với Provider Portal & \texttt{GET \{PP\}/\allowbreak{}bookings/\allowbreak{}\{bookingId\}?\allowbreak{}customerId=\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} & PP-API-09; T03 mục 7 \\
+\end{longtable}}
+
+\subsection{Lạm dụng}
+
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}L{2.8cm}L{3.5cm}L{2.5cm}L{3.7cm}L{2.7cm}@{}}
+\caption{Lạm dụng trong J6}\label{tab:w5-j6-misuse}\\
+\toprule
+Hành vi & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+\endfirsthead
+\toprule
+Hành vi & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Hủy đơn của khách khác & Order Service từ chối. Provider Portal cũng từ chối bằng \texttt{NOT\_\allowbreak{}BOOKING\_\allowbreak{}OWNER} nếu \texttt{customerId} hay \texttt{orderId} không thuộc booking & Lỗi từ chối & Kiểm tra chủ đơn ở cả hai nơi & T03 mục 5; PP-API-08 \\
+Hủy lần thứ hai cùng một booking & Trả kết quả đã lưu, không làm lại & Không đổi & Idempotency: \texttt{Idempotency-Key} \texttt{cancel-\{bookingId\}} cho Provider Portal, \texttt{orderId} cho PMS & PP-API-08; contract PMS mục 8 \\
+Hủy từ ngày check-in trở đi & Provider Portal từ chối \texttt{CHECK\_\allowbreak{}IN\_\allowbreak{}REACHED}. Khách Squad 9 không hủy được khi escrow đã release & Không còn nút Cancel & Ngày tính theo múi giờ branch, K48 & PP-API-08; K48 \\
+Hủy thiếu token hoặc thiếu CSRF & Bị từ chối ở API Gateway và Order Security Filter & Phải đăng nhập lại & Kiểm tra token hai lần, CSRF cho request đổi trạng thái & T03 mục 5; K68 \\
+\end{longtable}}
+
+\subsection{Thiết kế chưa chốt}
+
+\begin{gapbox}
+\textbf{Gap w5-4: ai thử lại hoàn tiền thất bại của CP, và hoàn bao nhiêu.} (a) Tài liệu để mở: \texttt{REFUND\_\allowbreak{}FAILED} chỉ ghi là ``Retried'', chưa nói ai thử lại và bao lâu một lần. Số tiền hoàn là gross hay net và ai chịu phí chưa chốt với PP. Phí capture của PayPal sandbox là 3.98 USD cho mỗi 100 USD bị hoàn (K67). (b) Đề xuất chung: ghi là giới hạn đã biết, khách thấy Refund failed kèm lý do và số tiền đầy đủ như wireframes. Hướng cho M2 là một job thử lại có giới hạn số lần cho \texttt{REFUND\_\allowbreak{}FAILED}, và chốt gross hay net với PP.
+\src{T02 mục 8.1; T03 mục 10 điểm 5; wireframes T47 mục 6 điểm 4; K67.}
+\label{gap:w5-4}
+\end{gapbox}
+
+\begin{gapbox}
+\textbf{Gap w5-5: Squad 10 chưa xác nhận cờ \texttt{keyClosed} cho lệnh hủy.} (a) Tài liệu để mở: ở M1, \texttt{BOOKING\_\allowbreak{}NOT\_\allowbreak{}FOUND} của Provider Portal Squad 10 không mang cờ, nên lệnh hủy khi chưa có booking vẫn chờ và CP chưa hoàn tiền. (b) Đề xuất chung: ghi là giới hạn đã biết. Khách vẫn thấy ``Cancellation requested'' và tiền không bị mất hay hoàn hai lần. Hướng cho M2 là chờ Team 20 lưu khóa đã đóng và xác nhận cờ, rồi chuyển cho Order Service xử lý như Squad 9.
+\src{K84, K90; T02 mục 8.1; contract PMS phần 2 mục 8; phần 3 mục 14 điểm 2.}
+\label{gap:w5-5}
+\end{gapbox}
+
+\subsection{Xem thêm}
+
+Máy trạng thái \texttt{customer\_\allowbreak{}order}, \texttt{payment} và \texttt{funds\_\allowbreak{}movement}: chương \ref{ch:order} và chương \ref{ch:states}. Provider Portal và PMS (hộp đen): chương \ref{ch:partners}. Thông báo hủy qua WebSocket: chương \ref{ch:notification}. Đặt phòng: J4 (\ref{ch:j4}) và J5 (\ref{ch:j5}). Ngày check-in và tiền được release: J7 (\ref{ch:j7}).

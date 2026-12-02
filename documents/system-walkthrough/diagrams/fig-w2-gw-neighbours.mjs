@@ -1,0 +1,17 @@
+import { Diagram, render } from './lib.mjs';
+const out = new URL('../figures/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const d = new Diagram({ width: 800, height: 470, title: 'API Gateway: neighbours', subtitle: 'Backend container view, Kafka drawn as topic names elsewhere' });
+d.box({ id: 'fe', x: 290, y: 80, w: 220, h: 70, name: 'Frontend' });
+d.box({ id: 'gw', x: 290, y: 210, w: 220, h: 90, name: 'API Gateway', kind: 'Container: Spring Cloud Gateway' });
+d.box({ id: 'rl', x: 20, y: 210, w: 160, h: 90, name: 'Rate Limit Store', kind: 'Container: Redis', shape: 'cyl' });
+d.box({ id: 'sd', x: 580, y: 210, w: 200, h: 90, name: 'Service Discovery x 2', kind: 'Container: Eureka' });
+d.box({ id: 'tr', x: 20, y: 360, w: 160, h: 90, name: 'Token Revocation Store', kind: 'Container: Redis', shape: 'cyl' });
+d.box({ id: 'sv', x: 290, y: 360, w: 220, h: 90, name: 'Six CP microservices', kind: 'Container: Spring Boot', desc: 'identity, search, order, premium, review, notification' });
+d.edge({ from: 'fe', to: 'gw', label: ['Make API Calls', '[REST over HTTPS, JSON]'], labelAt: [400, 180], labelWidth: 200 });
+d.edge({ from: 'gw', to: 'rl', label: ['Reads/Writes', 'request counters'], labelAt: [235, 255], labelWidth: 100 });
+d.edge({ from: 'gw', to: 'sd', label: ['Looks up healthy instances', '[REST, JSON]'], labelAt: [545, 255], labelWidth: 80 });
+d.edge({ from: 'gw', to: 'sv', label: ['Routes /api/<service>/**'], labelAt: [400, 330], labelWidth: 160 });
+d.edge({ from: 'gw', to: 'tr', via: [[250, 330]], label: ['Checks token revocation'], labelAt: [140, 330], labelWidth: 120 });
+d.edge({ from: 'sv', to: 'sd', via: [[680, 405]], label: ['Registers and sends heartbeats'], labelAt: [640, 340], labelWidth: 120 });
+d.edge({ from: 'sv', to: 'tr', label: ['Checks token revocation'], labelAt: [250, 400], labelWidth: 90 });
+render(d.toSVG(), out + 'w2-gw-neighbours.png', 800, 470);

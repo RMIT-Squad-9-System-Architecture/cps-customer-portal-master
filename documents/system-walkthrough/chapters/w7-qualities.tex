@@ -1,0 +1,125 @@
+% W7, chapter: six qualities, two advantages and two limitations each, five-part frame.
+% Sources: sdd/26 (Extensibility, Maintainability), sdd/21 (Resilience), sdd/03 (Scalability), sdd/20 (Security), sdd/24 (Performance),
+% c4-rules/04 section 1 (frame), K41. Evidence only from the system (diagrams, data model, contract, SRS).
+\makeatletter
+\providecommand{\cd}[1]{\texttt{\expandafter\w@cd@\detokenize{#1}\@nil}}
+\providecommand{\w@cd@}[1]{\ifx#1\@nil\else#1\if#1_\allowbreak\else\if#1.\allowbreak\else\if#1:\allowbreak\else\if#1/\allowbreak\else\if#1,\allowbreak\fi\fi\fi\fi\fi\expandafter\w@cd@\fi}
+\makeatother
+
+\section{Sáu thuộc tính chất lượng}
+\label{ch:qualities}
+
+Report M1 có sáu thuộc tính chất lượng: Maintainability, Extensibility, Resilience, Scalability, Security và Performance. Mỗi thuộc tính có hai ưu điểm và hai hạn chế. Chương này giữ nguyên nội dung các đoạn đã merge, rút gọn thành bảng để đọc nhanh và để học thuộc cấu trúc \src{sdd/26, sdd/21, sdd/03, sdd/20, sdd/24}.
+
+\begin{knowbox}
+Khung năm phần của giảng viên cho mọi đoạn biện minh \src{c4-rules/04 mục 1, K41}:
+\begin{enumerate}
+\item \textbf{Quality}: tên thuộc tính và hướng (ưu điểm hay hạn chế).
+\item \textbf{Claim}: một câu khẳng định một hướng, dùng chữ của glossary trong contract.
+\item \textbf{Evidence}: chỉ những thứ có thật trong hình hoặc kịch bản, như hộp, mũi tên, mô tả, bảng và yêu cầu.
+\item \textbf{Explanation}: cơ chế, kèm tên pattern, và tình huống giả định nếu cần.
+\item \textbf{Context}: công ty được gì hoặc mất gì, như khách, doanh thu, chi phí, thời gian ra thị trường, thời gian hoạt động, dữ liệu.
+\end{enumerate}
+Không trộn đánh đổi vào đoạn ưu điểm: đoạn ưu điểm không nhắc hạn chế, và đánh đổi nằm ở các đoạn hạn chế riêng. Bằng chứng chỉ lấy từ hệ thống, không lấy từ điều ta nghĩ ra.
+\end{knowbox}
+
+\begin{examplebox}
+Cách trả lời một câu hỏi phỏng vấn ``nêu một ưu điểm Performance'': nêu thuộc tính, nói một câu claim (``trang tìm kiếm chỉ chờ PP khoảng một lần mỗi ngày''), chỉ vào mũi tên Search Service tới Search Cache và khóa \cd{search:cities} 24 giờ, giải thích cache-aside, rồi nói khách vào được trang tìm kiếm ngay cả giờ cao điểm nên ít bỏ đi hơn.
+\end{examplebox}
+
+Mỗi bảng dưới đây có bốn dòng. Cột Evidence chỉ gồm thứ được vẽ hoặc ghi trong tài liệu. Các tình huống minh họa như Tet, Songkran, Phú Quốc chỉ là bối cảnh trong phần Explanation hoặc Context, không phải bằng chứng \src{sdd/03 mục 3 EV-08, sdd/21 mục 3 EV-13}.
+
+\newcommand{\qrow}[5]{#1 & #2 & #3 & #4 & #5\\\midrule}
+\newenvironment{qtable}[2]{%
+\par\footnotesize\setlength{\tabcolsep}{3pt}%
+\begin{longtable}{L{1.5cm}L{2.5cm}L{4.0cm}L{4.1cm}L{3.2cm}}
+\caption{#1}\label{#2}\\
+\toprule Đoạn & Claim & Evidence & Explanation và pattern & Context\\\midrule
+\endfirsthead
+\toprule Đoạn & Claim & Evidence & Explanation và pattern & Context\\\midrule
+\endhead}{%
+\bottomrule\end{longtable}\par\normalsize}
+
+\subsection{Maintainability}
+
+\begin{qtable}{Maintainability: hai ưu điểm và hai hạn chế}{tab:w7-q-maint}
+\qrow{Ưu điểm 1}{Lỗi dữ liệu Premium được sửa trong premium-service, không dừng booking và không chạm database của team khác}{BE-U03. Premium Database và mũi tên duy nhất từ Premium Service; Order Database chứa bản sao membership (T27). Tám bảng của \cd{premium_db} (T09). \cd{membership_replica} (T02)}{Database per Service. Giả định: migration \cd{event_favorite} hỏng, được khôi phục từ backup trong khi order-service vẫn gửi hạng Premium từ replica của nó}{Booking và giảm giá tiếp tục trong lúc khôi phục. Không mất doanh thu đặt phòng vì lỗi ở tính năng sự kiện}
+\qrow{Ưu điểm 2}{Thông điệp mất hoặc lặp được xử lý bằng cùng một quy trình ở mọi service}{\cd{outbox_message} và \cd{processed_message} có cùng cột ở mọi service CP (T09, T02). Outbox Repository và Outbox Relay trên T11 và T04. Envelope \cd{messageId}, \cd{correlationId}, \cd{type}, \cd{version} và giao ít nhất một lần (contract 8.2, 8.3)}{Transactional Outbox phía gửi, Idempotent Consumer phía nhận. Giả định: relay của premium-service dừng một giờ, dòng vẫn nằm trong outbox, và gửi tay thêm cũng bị order-service bỏ qua nhờ \cd{processed_message}}{Khách đã trả 100 USD vẫn nhận giảm giá Premium khi relay lỗi. Tránh chi phí hỗ trợ và hoàn tiền vì kích hoạt bị mất}
+\qrow{Hạn chế 1}{Đổi bên PayPal phải build, test và phát hành lại ở hai service}{Hai mũi tên tới PayPal từ Premium Service và Order Service (T27). Hai PayPal Client, đều ``through PayPal Orders v2'' (T11, T04)}{Gateway (client adapter) trong một thư viện \cd{payment-client} dùng chung, chạy trong từng service. Giả định: PayPal đổi định dạng báo lỗi capture hoặc đổi credential sandbox}{Cả hai nguồn doanh thu, Premium và đặt phòng, đều dựa vào PayPal. Sửa lỡ một service thì nguồn còn lại không thu được tiền cho đến bản phát hành thứ hai}
+\qrow{Hạn chế 2}{Tìm nguyên nhân khi khách không nhận gợi ý sự kiện phải lần theo ba service CP, PP và hai topic Kafka}{CP-EVENT-U01, U02, M03. Bốn mũi tên \cd{rs.event.favorite}, \cd{rs.event.notification}, \cd{cp.notification.requested} và kênh WebSocket (T27). \cd{display_status} là \cd{FORWARDED} hoặc \cd{DROPPED} (T09)}{Event-driven choreography, không thành phần nào sở hữu cả yêu cầu. Giả định: khách khiếu nại sự kiện Tet không có gợi ý, được lần theo \cd{correlationId}. Một dòng \cd{DROPPED} là hệ thống chạy đúng thiết kế nhưng khách thấy giống lỗi}{Mỗi khiếu nại về tính năng sự kiện mất thời gian hơn và có khi cần team khác. Chi phí hỗ trợ trên mỗi khách trả tiền tăng, và trả lời chậm có nguy cơ bị đòi hoàn tiền gói 100 USD}
+\end{qtable}
+\src{sdd/26 mục 2 và 3 (T13)}
+
+\subsection{Extensibility}
+
+\begin{qtable}{Extensibility: hai ưu điểm và hai hạn chế}{tab:w7-q-ext}
+\qrow{Ưu điểm 1}{Một lợi ích Premium mới ở service khác chỉ cần thêm một listener, không sửa service bán Premium}{SRS 2.5: Premium cho phép xem sự kiện vùng. ``Reports membership changed'' trên T27. Nội dung \cd{cp.membership.changed} (T09 mục 4). Replica Listener (T04). \cd{membership_replica} và \cd{quote_snapshot.membership_tier} (T02)}{Publish-subscribe với event-carried state transfer: Premium Service công bố mọi lần mua và hết hạn một lần, kèm toàn bộ trạng thái mới, và không biết ai nghe. Giả định: review-service thêm huy hiệu Premium bằng consumer group riêng}{Thêm lợi ích nhanh bằng tốc độ một team viết listener, nên gói 100 USD hấp dẫn hơn mà không đặt đường thanh toán, nơi sinh ra tiền, vào rủi ro}
+\qrow{Ưu điểm 2}{Mọi tính năng chỉ dành cho Premium trong premium-service dùng chung một chỗ kiểm tra quyền}{CP-EVENT-S01 và M01. Quy tắc Premium hiệu lực trong shared types của contract. ``Checks active Premium'' từ Event Service tới Membership Service và ba controller sau Premium Dispatcher (T11)}{Layered (N-Tier), Membership Service là chủ duy nhất của quy tắc. Giả định: thêm hướng dẫn du lịch chỉ dành cho Premium bằng Guide Controller và Guide Service mới}{Tính năng Premium mới ra nhanh hơn vì bắt đầu từ quy tắc đã chạy đúng, và mỗi khách nhận đúng thời hạn đã trả, tránh yêu cầu hoàn tiền và tặng nội dung trả phí}
+\qrow{Hạn chế 1}{Thêm hạng thành viên thứ ba phải viết lại kiểu dữ liệu ở cả hai portal}{\cd{MembershipTier} là \cd{STANDARD}, \cd{PREMIUM} trong shared types. PP-API-06 áp giảm giá khi tier là \cd{PREMIUM}. \cd{ENUM(STANDARD, PREMIUM)} trong T09 và hai lần trong T02}{Shared enumeration trong published language của squad. Giả định: gói ``Premium Lite'' cần đổi enum ở ba bảng, đổi contract qua PR liên team, PP viết lại luật và ba bên phát hành đúng thứ tự}{Một kế hoạch giá mới là một đợt phát hành của cả squad, nên RoomScanner ra thị trường chậm hơn với cách thu tiền mới}
+\qrow{Hạn chế 2}{Mỗi service thêm lợi ích Premium phải tự dựng bản sao membership, kèm kiểm tra trùng và thứ tự}{Replica Listener, Event DTO, Event Interface (T04). \cd{source_changed_at}, \cd{processed_message}, quote là \cd{STANDARD} khi không có dòng replica (T02). Sự kiện chỉ gửi khi mua hoặc hết hạn (T09)}{Event-carried state transfer chỉ điền bản sao từ sự kiện mới. Giả định: review-service thêm huy hiệu sau khi ra mắt, khách mua trước đó không có dòng nên bị coi là Standard cho đến khi đổi gói hoặc có backfill}{Mỗi lợi ích Premium tốn hơn bản thân tính năng. Nếu quên backfill, những khách trả tiền sớm nhất không thấy lợi ích mình đã trả}
+\end{qtable}
+\src{sdd/26 mục 1 và 3 (T13)}
+
+\subsection{Resilience}
+
+\begin{qtable}{Resilience: hai ưu điểm và hai hạn chế}{tab:w7-q-res}
+\qrow{Ưu điểm 1}{Broker ngừng hoặc Order Service sập không làm đơn đã trả tiền mất yêu cầu đặt phòng, hay booking đã xác nhận mất email}{Order Database ``Orders, payments, the outbox and copies of membership and reviews'' (T27). Booking Saga ``Saves booking, cancellation and notification messages'' qua Outbox Repository, Outbox Relay ``Publishes committed outbox messages'' (T04). \cd{PAYMENT_PENDING} sang \cd{PAID} ghi \cd{rs.booking.create.request} trong cùng transaction (T02). \cd{orderId} là idempotency key (contract). \cd{processed_message} (T25)}{Transactional Outbox: đơn, payment và thông điệp commit cùng nhau, relay chỉ gửi dòng đã commit và chạy tiếp sau khi broker hoặc service khởi động lại. Giả định: broker Machine 4 khởi động lại khi khách trả tiền cho một homestay ở Hội An}{RoomScanner khởi động lại broker hoặc deploy Order Service bất cứ lúc nào mà không tìm thấy đơn đã trả không tới nhà cung cấp, không tốn công đối soát tay và khách không trả tiền cho phòng khách sạn chưa hề nhận}
+\qrow{Ưu điểm 2}{Khi nhà cung cấp không nhận được booking đã trả tiền, khách được hoàn tiền mà không ai phải can thiệp, và yêu cầu gửi lại không giữ phòng hai lần}{Câu saga trong \cd{pp-provided/02-booking-payment.md} và mục 7 của contract. \cd{PAID} sang \cd{REJECTED}, \cd{CAPTURED_HELD} sang \cd{REFUND_PENDING} sang \cd{REFUNDED}, \cd{REFUND_FAILED} thử lại (T02). ``Authorizes, captures and refunds booking payments'' (T27). Booking Saga (T04)}{Saga với hoàn tiền là compensating transaction, idempotency key \cd{orderId} chặn lặp. Phòng Squad 10 qua PMS đi cùng các bước và CP tự hoàn tiền vì Squad 10 không giữ escrow. Giả định: hai khách trả cho phòng deluxe cuối cùng ở Đà Nẵng}{Khách thua cuộc đua giành phòng cuối không phải đòi tiền. Lễ tân không phải hủy đặt trùng. RoomScanner tránh tranh chấp thanh toán khi cao điểm như Tet}
+\qrow{Hạn chế 1}{Một Kafka broker của squad là điểm hỏng duy nhất: khi nó dừng, không khách nào bắt đầu được booking}{DEP-U04. Contract 8.4 ``Both teams use one Kafka broker on Machine 4''. Chú thích T27 và các mũi tên Kafka tới PP và PMS. Báo giá ``Sent without the outbox'' (T02). Thời gian chờ ở contract 8.3}{Request-reply qua Kafka không có đường thứ hai. Khách hỏi giá chờ 10 giây mỗi lần trong bốn lần, nghỉ 2, 4, 8 giây, nên thấy lỗi sau gần một phút. Một broker giữ một bản cho mỗi partition. Chỉ một broker vì DEP-U04 cho một máy}{Trong lúc broker dừng RoomScanner không bán được phòng nào ở Việt Nam hay Thái Lan, khách của Squad 10 không đặt được phòng Squad 9 qua PMS, và khách chờ cả phút có thể sang trang khác}
+\qrow{Hạn chế 2}{Khách có thể đã trả tiền mà vẫn chưa có phòng trong nhiều giờ, và với phòng đối tác thì lâu bằng thời gian PMS hoặc Squad 10 không liên lạc được}{\cd{PAID} là trạng thái chờ và nằm nhóm Pending and Active (T02). Kết quả đối tác chưa biết thì đơn ở \cd{PAID} và CP không hoàn tiền. PP-BOOK-S02 ``no automatic expiry''. Hộp PMS và các mũi tên \cd{pms.booking.*} (T27). Booking Status Client chỉ đọc PP (T04)}{Saga bỏ giao dịch xuyên suốt, nên CP, PayPal và nhà cung cấp chỉ nhất quán về sau. PMS trả \cd{OUTCOME_UNKNOWN} thì CP không được hoàn tiền vì Squad 10 có thể đã đặt, và PMS không có tra cứu trạng thái. Ngân hàng có thể hoàn tiền trễ vài giờ đến một ngày}{RoomScanner giữ tiền khách mà không có booking, kéo theo khiếu nại và công hỗ trợ, và nền tảng trả phí PayPal cho mỗi capture bị hoàn (3,98 USD trên 100 USD trong thử nghiệm sandbox)}
+\end{qtable}
+\src{sdd/21 mục 1 đến 3 (T07). Con số 3,98 USD là ngữ cảnh đo ở sandbox, không phải bằng chứng của sơ đồ (EV-14).}
+
+\subsection{Scalability}
+
+\begin{qtable}{Scalability: hai ưu điểm và hai hạn chế}{tab:w7-q-scale}
+\qrow{Ưu điểm 1}{Dung lượng review lớn lên bằng cách thêm shard, không phải đổi sang database lớn hơn}{CP-RATING-U02, BE-M07. Ba Review Shard Database và một Review Routing Database (T27). \cd{provider_directory}, \cd{shard_load}, khóa shard \cd{provider_id} (T34, T36)}{Directory-based sharding: provider mới vào shard ít review nhất. Shard thứ tư chỉ cần database mới và một dòng \cd{shard_load}, không provider nào phải chuyển. Giả định: khách sạn mới ở Việt Nam hoặc Thái Lan nhận review đầu tiên}{RoomScanner mua thêm dung lượng từng database một, và trang rating không chậm đi khi số review tăng, nên khách so sánh khách sạn trước khi đặt không thấy trang chậm}
+\qrow{Ưu điểm 2}{Review-service lên từ hai lên ba instance mà không đổi code hay contract}{``Runs 2 instances registered with Service Discovery'' và ``Looks up healthy instances'' (T27). Mọi topic có 3 partition, hai instance cùng một consumer group (contract 8.4)}{Service Discovery cho HTTP và competing consumers cho Kafka: instance thứ ba đăng ký, gateway định tuyến tới nó và Kafka cho nó một partition mỗi topic request. Không instance nào giữ dữ liệu riêng: JWE theo từng yêu cầu, Review Cache chung điền bằng cache-aside}{RoomScanner chỉ trả thêm một instance vào mùa cao điểm như Tet và Songkran, và PP vẫn nhận thống kê rating nhanh khi hiển thị kết quả tìm phòng cho nhà cung cấp (PP-SEARCH-S02)}
+\qrow{Hạn chế 1}{Tải của một provider rất đông không thể chia ra nhiều shard}{\cd{provider_id} là khóa chính của \cd{provider_directory} (T36). Thống kê tính từ một shard (CP-API-01)}{Directory pattern ánh xạ cả provider tới một shard. Resort lớn ở Phú Quốc làm shard của nó đầy trong khi hai shard kia nhàn rỗi, và chuyển nó sang shard khác không giúp vì vẫn là một database}{Provider bán nhiều phòng nhất thường chậm trang rating đầu tiên khi RoomScanner lớn lên. Giữ nhanh cần công việc thêm, như bảng thống kê tính sẵn, lấy thời gian của các tính năng khác}
+\qrow{Hạn chế 2}{Review Routing Database không lớn lên cùng các shard}{Một Review Routing Database cạnh ba shard (T27). Nó giữ \cd{provider_directory}, \cd{shard_load} và một dòng \cd{customer_review} cho mỗi review (T36)}{Mọi review mới hoặc bị xóa đều ghi vào database này, mọi lần Redis miss đều đọc nó, và ba dòng \cd{shard_load} bị tranh chấp trước khi kích thước \cd{customer_review} thành vấn đề. Thêm shard không giúp}{Nó thành trần của review-service. Tách sau này nghĩa là đổi thiết kế định tuyến và di chuyển chỉ mục khách trong lúc khách đang viết review, tốn thời gian và đặt tính năng review vào nguy cơ ngừng}
+\end{qtable}
+\src{sdd/03 mục 1 và 2 (T40)}
+
+\subsection{Security}
+
+\begin{qtable}{Security: hai ưu điểm và hai hạn chế}{tab:w7-q-sec}
+\qrow{Ưu điểm 1}{Token đã đăng xuất bị từ chối cả bên trong các service, không chỉ ở cửa vào}{CP-LOGIN-M03, M04. Token Revocation Store với ``Writes revoked tokens'' và hai mũi tên ``Checks token revocation'' (T27). Order Security Filter (T04)}{Defence in depth với token deny-list: token chép từ máy dùng chung bị gateway từ chối, và yêu cầu vào Order Service không qua gateway vẫn gặp filter giải mã JWE, kiểm tra thu hồi và đòi vai trò khách. Giả định: khách đăng xuất trên máy tính của khách sạn}{Một lớp bị bỏ qua hoặc cấu hình sai không mở booking, thanh toán và dữ liệu cá nhân cho phiên đã chết. RoomScanner tránh booking và hủy gian lận, và khách vẫn sẵn sàng trả tiền trên nền tảng}
+\qrow{Ưu điểm 2}{Đoán mật khẩu bị chặn theo từng tài khoản, dù dùng định danh nào, và theo từng địa chỉ}{CP-LOGIN-M02. \cd{identity:login:fail:{customerId}} cửa sổ 60 giây, \cd{account_lock.locked_until} (T15). Identity Cache và Rate Limit Store trên T27}{Khóa tài khoản và rate limit ở gateway chạy trên khóa khác nhau. Email và điện thoại cộng chung một bộ đếm: lần thất bại thứ năm trong 60 giây khóa 15 phút và gửi email đặt lại. Thử một mật khẩu phổ biến trên nhiều tài khoản từ một địa chỉ thì gặp giới hạn 20 yêu cầu đăng nhập mỗi phút của địa chỉ đó}{Chiếm tài khoản, kèm số hộ chiếu và booking bên trong, trở nên chậm và dễ bị phát hiện. RoomScanner tốn ít hơn cho việc khôi phục tài khoản bị trộm và hoàn tiền booking tạo qua chúng}
+\qrow{Hạn chế 1}{Nội dung token của mọi khách chỉ được giữ kín khi mọi nơi kiểm tra token giữ cùng một khóa bí mật}{CP-LOGIN-M01 yêu cầu JWE. API Gateway kiểm tra token đầu tiên, Order Security Filter giải mã JWE và Premium Security Filter kiểm tra lại (T27, T04, T11)}{Kiểm tra cục bộ token tự chứa với direct encryption, nên gateway và sáu service giữ một khóa đối xứng. Khóa lộ ở một nơi thì kẻ giữ nó đọc được ID tài khoản, vai trò, email, tên hiển thị và danh tính Google từ mọi token bắt được, nhưng không tạo được token vì Identity Service ký bằng khóa riêng trước khi mã hóa. Đổi khóa là đổi bảy container cùng lúc}{RoomScanner phải báo khách là dữ liệu danh tính bị lộ và chạy một bản phát hành khẩn, tốn niềm tin của khách và thời gian dành cho tính năng}
+\qrow{Hạn chế 2}{Đặt lại mật khẩu không cắt ngay phiên của người đang đăng nhập}{\cd{refresh_token} có \cd{revoked_at}, nhưng không có bảng nào ghi các access token đã cấp, và Token Revocation Store chỉ giữ ID Identity Service ghi vào, \cd{revoked:{jti}} (T15). ``Writes revoked tokens'' (T27)}{Access token ngắn hạn kèm refresh token xoay vòng và deny-list chỉ chặn được access token khi biết ID. Đặt lại mật khẩu thu hồi mọi refresh token nhưng gateway và các Security Filter vẫn nhận access token của kẻ lạ tới 15 phút. Trong thời gian đó kẻ này đọc được hồ sơ có số hộ chiếu, đổi email liên hệ hoặc xin hủy booking}{Khách tin tài khoản đã an toàn vẫn có thể mất booking hoặc bị chép dữ liệu cá nhân, và RoomScanner gánh hoàn tiền và khiếu nại}
+\end{qtable}
+\src{sdd/20 mục 1 và 2 (T19). RL-1 và thời hạn 15 phút của access token là phần giải thích lấy từ sdd/13 mục 2.4 và T16 mục 6, không phải bằng chứng.}
+
+\subsection{Performance}
+
+\begin{qtable}{Performance: hai ưu điểm và hai hạn chế}{tab:w7-q-perf}
+\qrow{Ưu điểm 1}{Trang tìm kiếm chờ PP khoảng một lần mỗi ngày thay vì mỗi lượt truy cập}{CP-SEARCH-S01. PP-API-01 cache được 24 giờ (contract). ``Reads/Writes cities and result pages'' tới Search Cache (T27). \cd{search:cities} hạn 24 giờ (T25). BE-M08}{Cache-aside: đọc Search Cache trước, chỉ khi thiếu hoặc hết hạn mới gọi PP và lưu lại 24 giờ. Lượt vào khác được trả từ Redis}{Gần như mọi khách chọn thành phố và bắt đầu tìm ngay cả giờ cao điểm, ít khách bỏ đi trước khi tìm và RoomScanner giữ được booking mà trang đầu chậm sẽ làm mất}
+\qrow{Ưu điểm 2}{Khách mở cùng một tìm kiếm trong vòng một phút được phục vụ từ một trang đã lưu, nên PP trả lời tìm kiếm đó khoảng một lần mỗi phút thay vì mỗi khách}{CP-EVENT-M03 (liên kết mở tìm kiếm theo thành phố) và CP-EVENT-U03 (thông báo cùng ngày). \cd{search:providers:{criteriaHash}:{cursor}} hạn 60 giây, hash chỉ từ tiêu chí, liên kết sự kiện chỉ điền \cd{cityCode} (T25)}{Cache-aside với khóa mọi bên gọi cùng dùng. Ví dụ: ngày 11/02/2027, hai tháng trước Hung King's Temple Festival ở Phú Thọ (\cd{VN-PTO}), mọi khách Premium đã favorite sớm nhận thông báo. Lượt nhấp đầu điền trang, các lượt trong 60 giây đọc cùng trang, và trang cuộn chia sẻ cùng \cd{cursor}}{Khách Premium, người trả tiền cho gợi ý này, thấy phòng của thành phố lễ hội ngay khi chạm thông báo, đúng lúc sẵn sàng đặt nhất. Gói Premium giữ lời hứa và RoomScanner biến nhiều thông báo thành booking hơn}
+\qrow{Hạn chế 1}{Phần lớn tìm kiếm có ngày phải chờ một vòng Kafka tới PP vì cache hiếm khi có trang đó}{CP-SEARCH-S01. \cd{checkIn}, \cd{checkOut}, \cd{rooms} nằm trong \cd{criteriaHash}, trang hạn 60 giây (T25). Hai cặp mũi tên \cd{rs.search.*} (T27). Contract 8.3: chờ 10 giây, gửi lại sau 2, 4, 8 giây, bốn lần}{Cache-aside chỉ có ích khi khóa lặp lại, mà ngày hoặc bộ lọc khác nhau cho khóa khác nhau. Mỗi miss là request-reply qua Kafka: ghi vào broker, PP đọc, tìm trong shard của nó, ghi câu trả lời, và Search Service khớp \cd{correlationId}. PP chậm thì chờ tối đa 10 giây trước lần gửi lại và 54 giây trước khi báo lỗi}{Khách nhập ngày là khách sắp đặt. Lúc Tet, trang kết quả mất vài giây khiến một số khách sang trang khác, nên RoomScanner mất booking từ những khách sẵn sàng trả tiền nhất}
+\qrow{Hạn chế 2}{Mọi yêu cầu vào CP đều mất thời gian ở một instance API Gateway và các kho Redis của nó trước khi service nào bắt đầu}{BE-U04, BE-U05. Một hộp API Gateway và câu chú thích về nhiều instance. Mô tả gateway. ``Reads/Writes request counters'', ``Checks token revocation'' (gateway và nhóm Microservices), ``checked on every signed-in request'', ``Opens the notification channel'' (T27)}{API Gateway pattern: cuộc gọi nào cũng trả phí bộ đếm rate limit, cuộc gọi đã đăng nhập bị kiểm tra thu hồi hai lần, và cùng instance giữ mọi kênh thông báo. Cao điểm thì yêu cầu xếp hàng ở đây và thêm instance service không rút ngắn hàng}{Tìm kiếm, checkout và danh sách booking chậm cùng nhau, khách ở bước thanh toán chờ lâu bằng khách đang xem khách sạn, và RoomScanner có nguy cơ mất booking ở bước cuối từ những khách đã chọn xong phòng}
+\end{qtable}
+\src{sdd/24 mục 1 và 2 (T29). 54 giây tính từ 10+2+10+4+10+8+10 giây (EV-17), cùng con số với T26.}
+
+\begin{gapbox}
+\textbf{Số instance của Order Service và của gateway.} Hình T27 vẽ Order Service và API Gateway là một hộp (MI-5) và tài liệu nói Order Service chạy một instance, nên một sự cố của nó dừng checkout cho đến khi chạy lại \src{sdd/21 mục 6, sdd/13 mục 2.1, sdd/10 mục 4}. Các tài liệu chưa nói kế hoạch tăng số instance ở M2. Note của container Order Service nói rằng nếu có nhiều instance thì phải thống nhất cách định tuyến câu trả lời cho các correlation ID đang chờ và việc điều phối outbox, và các tài liệu chưa chốt hai điểm này \src{sdd/10 mục 4}. Đề xuất chung: coi là giới hạn đã biết của thiết kế M1. Khi trả lời, nói rằng outbox và offset của Kafka giữ thông điệp trong lúc Order Service khởi động lại, và gateway không giữ session, bộ đếm nằm trong Redis, nên instance thứ hai của gateway không cần đổi code \src{sdd/13 mục 2.1}. Hướng M2: chỉ thêm instance thứ hai của Order Service sau khi hai điểm trên được chốt trong T04.
+label{gap:w7-3}
+\end{gapbox}
+
+\subsection{Bảng nhớ nhanh}
+
+\begin{table}[H]
+\centering\small
+\caption{Mỗi thuộc tính, mỗi hướng, một câu}\label{tab:w7-q-summary}
+\begin{tabularx}{\textwidth}{L{2.4cm}XX}
+\toprule
+Thuộc tính & Hai ưu điểm & Hai hạn chế\\
+\midrule
+Maintainability & Sửa dữ liệu Premium trong một service; một quy trình outbox và idempotent consumer cho mọi service & PayPal đổi phải phát hành ở hai service; truy vết gợi ý sự kiện qua ba service, PP và hai topic\\
+Extensibility & Thêm lợi ích Premium bằng một listener; một chỗ kiểm tra Premium & Hạng thứ ba viết lại kiểu ở hai portal; mỗi consumer dựng lại bản sao membership\\
+Resilience & Outbox giữ đơn đã trả tiền; saga hoàn tiền tự động & Một Kafka broker; trả tiền mà chờ phòng, nhất là phòng đối tác\\
+Scalability & Thêm shard review; thêm instance review-service & Provider đông không tách được; routing database không lớn cùng shard\\
+Security & Token đã đăng xuất bị từ chối ở trong service; chặn đoán mật khẩu theo tài khoản và theo địa chỉ & Một khóa JWE dùng chung; đặt lại mật khẩu không cắt ngay access token\\
+Performance & Danh sách thành phố 24 giờ; trang kết quả dùng chung 60 giây & Tìm kiếm có ngày chờ Kafka; mọi yêu cầu qua một gateway\\
+\bottomrule
+\end{tabularx}
+\end{table}

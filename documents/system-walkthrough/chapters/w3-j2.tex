@@ -1,0 +1,140 @@
+\providecommand{\wcode}[1]{{\urlstyle{tt}\path{#1}}}
+\providecommand{\cpath}[1]{{\urlstyle{tt}\path{#1}}}
+\section{J2: Đăng nhập, phiên, khóa tài khoản và hồ sơ}\label{ch:j2}
+
+Chương này kể lại cuộc sống của một phiên đăng nhập: đăng nhập, dùng phiên, làm mới, đăng xuất, bị khóa vì nhập sai mật khẩu, rồi sửa hồ sơ. Thứ tự các bước nằm ở đây. Luật, bảng dữ liệu và cách xử lý lỗi nằm ở chương Identity Service (\ref{ch:identity}). Cách frontend giữ phiên nằm ở chương Frontend (\ref{ch:frontend}). J1 (\ref{ch:j1}) là bước trước đó.
+
+\subsection{Câu chuyện}
+
+\begin{examplebox}
+Khách Linh đăng nhập bằng số điện thoại. Vài tuần sau, vào một buổi tối, Linh gõ sai mật khẩu năm lần trong 60 giây. Lần đầu trang báo thông tin sai, rồi tài khoản bị khóa và trang hiện giờ hết khóa. Linh mở link trong email báo khóa, đặt mật khẩu mới và đăng nhập lại. Trên trang hồ sơ, Linh đặt tên hiển thị và ảnh đại diện, đổi quốc gia sang Thái Lan, rồi đăng xuất từ menu tài khoản. Nguồn: wireframes T49 mục 5 bước 3 đến 7.
+\end{examplebox}
+
+\wfig{w3-wf-sign-in.png}{0.8\textwidth}{Trang đăng nhập và các thông báo (wireframe T49 mục 2): 3 là sai thông tin, 4 là chưa kích hoạt, 5 là bị khóa, 6 là vượt giới hạn tốc độ, 7 là đăng nhập tạm thời không dùng được.}{fig:w3-wf-sign-in}
+
+\subsection{Luồng thành công}
+
+\subsubsection{Đăng nhập}
+
+\wfig{w3-j2-seq.png}{\textwidth}{Đăng nhập bằng số điện thoại. Mũi tên đứt là trả lời. Nguồn: sdd/14 mục 4.2, sdd/18 mục 5 và 6, sdd/19 mục 1.5.}{fig:w3-j2-seq}
+
+Các bước đánh số theo hình \ref{fig:w3-j2-seq}.
+
+\begin{enumerate}
+\item Auth Components gửi số điện thoại (có mã quốc gia) và mật khẩu bằng \wcode{POST /api/identity/sessions} qua HttpUtil (CP-LOGIN-S01).
+\item API Gateway kiểm tra CSRF, áp giới hạn đăng nhập của một địa chỉ IP (20 request trong 60 giây, RL-1) và chuyển tới instance Identity Service có breaker đăng nhập chưa mở. Với đường này gateway không đọc cookie \wcode{cp_access}, để cookie cũ không giải mã được thì cũng không chặn request thay thế nó (sdd/18 mục 5; sdd/19 mục 1.5).
+\item Identity Service đọc \wcode{identity:route:phone:{phone}} trong Identity Cache.
+\item Cache trả \wcode{\{shardId, customerId\}}. Nếu hụt, service đọc \wcode{login_identifier} nối \wcode{customer_directory} rồi điền lại khóa (CP-LOGIN-U03, U04).
+\item Service đọc \wcode{customer_account} chỉ trong shard đó, không dò shard kia. Tài khoản chưa kích hoạt hoặc tài khoản Google không đăng nhập được bằng mật khẩu.
+\item Service kiểm tra mật khẩu với \wcode{password_hash}.
+\item Mật khẩu đúng thì xóa bộ đếm \wcode{identity:login:fail:{customerId}}.
+\item Service ghi một dòng \wcode{refresh_token} loại \wcode{LOCAL}.
+\item Service tạo access token JWT, ký bằng khóa riêng rồi mã hóa thành JWE, mang \wcode{accountId}, \wcode{role}, tên hiển thị, \wcode{email}, \wcode{jti}, \wcode{sid}.
+\item Trả lời đặt hai cookie \wcode{cp_access} và \wcode{cp_refresh}. Thân chỉ chứa ID tài khoản, role và tên hiển thị (K68; CP-LOGIN-S02, M01, U02).
+\item Auth Components lưu ba giá trị đó vào State Management. Security đọc nó để chặn trang.
+\end{enumerate}
+
+Email đăng nhập chạy giống hệt, chỉ khác khóa là \wcode{identity:route:email:{email}}. Đăng nhập Google dùng \wcode{login_identifier} loại \wcode{GOOGLE_SUB} và cấp cùng hai cookie, với claim \wcode{idp} trong access token (sdd/14 mục 4.4; CP-LOGIN-U01).
+
+\begin{table}[H]\centering\small
+\caption{Dữ liệu được ghi khi đăng nhập.}\label{tab:w3-j2-data}
+\begin{tabularx}{\textwidth}{L{1.5cm}L{4.2cm}XL{2.2cm}}
+\toprule
+Bước & Nơi ghi & Ghi gì & Nguồn \\\midrule
+3--4 & Identity Cache & Hụt cache thì điền lại \wcode{identity:route:phone:{phone}} (sống 24 giờ) & sdd/14 mục 6 \\
+7 & Identity Cache & Xóa \wcode{identity:login:fail:{customerId}} & sdd/14 mục 4.2 \\
+8 & Account Shard Database & \wcode{refresh_token}: \wcode{token_hash}, \wcode{family_id}, \wcode{session_type LOCAL}, \wcode{issued_at}, \wcode{expires_at} (7 ngày) & sdd/14 mục 2.10 \\
+10 & Trình duyệt & \wcode{cp_access} (15 phút, \wcode{Max-Age} ngắn hơn 30 giây), \wcode{cp_refresh} (7 ngày) & sdd/18 mục 6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Dùng phiên, làm mới và đăng xuất}
+
+\wfig{w3-j2-session.png}{\textwidth}{Làm mới phiên và đăng xuất. Nguồn: sdd/14 mục 4.3, sdd/18 mục 6, sdd/19 mục 1.5 bước 6 và 7.}{fig:w3-j2-session}
+
+\begin{enumerate}
+\item Mỗi request sau đó mang \wcode{cp_access}. API Gateway giải mã JWE, kiểm tra chữ ký, hạn dùng và tra \wcode{jti} trong Token Revocation Store. Security Filter của service nhận request kiểm tra lại (bước 1 và 2 của hình; sdd/18 mục 5).
+\item Khi access token hết hạn và request nhận \wcode{401}, HttpUtil xin làm mới đúng một lần (bước 3 và 4).
+\item Refresh token còn dùng được thì Identity Service đặt \wcode{rotated_at} và ghi token mới trong cùng \wcode{family_id}, rồi đặt cookie mới (bước 5). Refresh token đã xoay hoặc đã thu hồi mà bị dùng lại nghĩa là có thể bị đánh cắp: service thu hồi cả họ, trả \wcode{401} và xóa hai cookie (bước 6).
+\item Khi đăng xuất, bước 7 đến 10: service ghi \wcode{revoked:{jti}} vào Token Revocation Store với TTL bằng thời gian còn lại của access token, đặt \wcode{revoked_at} cho các refresh token của họ \wcode{sid}, và xóa hai cookie. Nhờ vậy bản sao token bị từ chối ở mọi nơi (CP-LOGIN-M03, M04).
+\end{enumerate}
+
+\begin{examplebox}
+Khách Linh đăng xuất trên máy tính của khách sạn. Identity Service ghi \wcode{jti} của token vào Token Revocation Store. Một người sao chép được cookie từ trình duyệt đó vẫn bị API Gateway từ chối, và nếu gửi thẳng vào Order Service thì Order Security Filter cũng từ chối. Nguồn: sdd/20 mục 1 (ưu điểm 1).
+\end{examplebox}
+
+\subsubsection{Khóa tài khoản và đặt lại mật khẩu}
+
+\wfig{w3-j2-fail.png}{\textwidth}{Năm lần sai mật khẩu, khóa và đặt lại. Nguồn: sdd/14 mục 4.2, sdd/18 mục 7, sdd/19 mục 1.5 bước 4.}{fig:w3-j2-fail}
+
+Mỗi lần sai, service thêm thời điểm vào \wcode{identity:login:fail:{customerId}}. Khóa này theo tài khoản, nên sai bằng email và sai bằng số điện thoại cộng chung (CP-LOGIN-M02). Lần sai thứ năm trong 60 giây chạy một transaction ở shard: \wcode{customer_account.status} thành \wcode{LOCKED}, thêm một \wcode{account_lock} 15 phút, một \wcode{email_link_token} loại \wcode{PASSWORD_RESET} và \wcode{outbox_message} của \wcode{cp.account.locked}. Notification Service gửi email có \wcode{lockedUntil} và \wcode{resetUrl}. Khi khách dùng link, \wcode{POST /api/identity/password-resets} đặt \wcode{password_hash} mới, giải khóa với \wcode{release_type PASSWORD_RESET}, đánh dấu token đã dùng và thu hồi mọi refresh token của tài khoản. Nếu khách không làm gì, lần đăng nhập đầu tiên sau \wcode{locked_until} giải khóa với \wcode{EXPIRED}. \src{sdd/14 mục 4.2 và 2.9}
+
+Không có link quên mật khẩu riêng: link đặt lại chỉ đến cùng email khóa (quyết định C1). Trang đăng nhập cũng không hiện còn mấy lần thử, vì ngưỡng 5 lần trong 60 giây sẽ giúp kẻ tấn công canh nhịp. \src{wireframes T49 mục 6}
+
+\subsubsection{Hồ sơ và ảnh đại diện}
+
+\begin{itemize}
+\item \wcode{GET /api/identity/me} đọc tài khoản và hồ sơ, luôn theo \wcode{accountId} của token. \wcode{PUT /api/identity/me} sửa tài khoản và \wcode{customer_profile} trong shard, kiểm tra \wcode{version}, và trả lại dòng đã lưu. Trả lời đặt \wcode{cp_access} mới với tên và email mới, giữ \wcode{exp} cũ, nên một review viết ngay sau đó mang tên mới (CP-PROFILE-S01, U01; sdd/18 mục 6).
+\item Email hoặc số điện thoại mới thay dòng \wcode{login_identifier} trong transaction global trước, nên trùng bị từ chối trước khi shard đổi (sdd/14 mục 4.5).
+\item Avatar được resize 256 x 256 và nén WebP khi tải lên. Key mới được lưu trước, sau đó mới xóa object cũ (CP-PROFILE-M01; sdd/14 mục 6).
+\item Quốc gia mới cùng shard thì cập nhật tại chỗ. Quốc gia ở shard kia thì chuyển tài khoản bốn bước (chương \ref{ch:identity}); trong lúc đó đọc và đăng nhập vẫn dùng shard cũ, còn sửa nhận 409 vài giây (CP-PROFILE-U02).
+\end{itemize}
+
+\subsection{Lỗi kỹ thuật}
+
+\begin{table}[H]\centering\small
+\caption{Lỗi kỹ thuật của J2.}\label{tab:w3-j2-fail}
+\begin{tabularx}{\textwidth}{L{2.6cm}L{3.5cm}L{2.7cm}L{2.2cm}L{1.9cm}}
+\toprule
+Chuyện xảy ra & Hệ thống làm gì & Khách thấy gì & Cơ chế & Nguồn \\\midrule
+Identity Cache dừng & Đăng nhập trả \wcode{503 SERVICE_UNAVAILABLE}, không cho vào vì không kiểm tra được bộ đếm. Định tuyến khác đọc thư mục & Thông báo đăng nhập tạm thời không dùng được, khác thông báo sai mật khẩu & Đóng cửa khi lỗi & sdd/14 mục 4.2; sdd/18 mục 5 \\
+Một account shard dừng & Tài khoản của shard đó không đăng nhập hay sửa được; shard kia chạy bình thường & \wcode{503} & Database per shard & sdd/18 mục 10 \\
+Một instance Identity dừng hoặc breaker mở & Gateway dùng instance còn lại, thử lại instance lỗi sau 10 giây. Cả hai mở thì \wcode{503 LOGIN_UNAVAILABLE} & Đăng nhập tạm thời không dùng được & Circuit Breaker cho mỗi instance & sdd/19 mục 1.5; sdd/18 mục 5 \\
+Token Revocation Store dừng & Gateway trả \wcode{503 AUTH_STATE_UNAVAILABLE} cho request đã đăng nhập, kể cả đăng xuất & Thông báo tạm thời không dùng được & Không bỏ qua kiểm tra thu hồi & sdd/18 mục 10 \\
+Google Identity dừng & Đăng nhập Google không dùng được; breaker mật khẩu không bị ảnh hưởng & Chỉ nút Google lỗi & Breaker chỉ bao \wcode{POST /sessions} & sdd/18 mục 5 và 10 \\
+Làm mới bị từ chối bằng \wcode{401} & Backend xóa cả hai cookie phiên & Tiếp tục như khách ở các route công khai; trang báo không làm mới được phiên & Xóa cookie bằng \wcode{Max-Age=0} & sdd/18 mục 6; wireframes T49 mục 2 chú thích 8 \\
+Hai tab làm mới cùng lúc & Tab thứ hai bị coi là dùng lại, thu hồi cả họ và \wcode{401} xóa cả cookie của tab đầu & Bị đăng xuất ngay & Phát hiện dùng lại token xoay & sdd/18 mục 11 \\
+Sửa hồ sơ trong lúc chuyển shard & Từ chối vài giây & \wcode{409}, chờ & Trạng thái \wcode{MIGRATING} & sdd/14 mục 4.5; wireframes T49 mục 4 chú thích 7 \\
+Hai instance sửa cùng tài khoản & Lần cập nhật sau nhận 409 & \wcode{409} & Khóa lạc quan \wcode{version} & sdd/14 mục 2.5 \\
+Tải avatar lỗi hoặc Avatar Storage dừng & Ảnh cũ giữ nguyên; mọi thứ khác chạy & Thông báo tải ảnh lỗi & Lưu key mới rồi xóa cũ & sdd/18 mục 10; wireframes T49 mục 4 chú thích 8 \\
+Notification Service dừng quá 24 giờ & Email khóa có thể mất; khóa tự hết sau 15 phút & Không nhận email, chờ hết khóa & \wcode{locked_until} & sdd/18 mục 10 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Lạm dụng và dùng sai}
+
+\begin{table}[H]\centering\small
+\caption{Lạm dụng và dùng sai trong J2.}\label{tab:w3-j2-misuse}
+\begin{tabularx}{\textwidth}{L{2.8cm}L{3.5cm}L{2.5cm}L{2.4cm}L{1.6cm}}
+\toprule
+Chuyện xảy ra & Hệ thống làm gì & Khách thấy gì & Cơ chế & Nguồn \\\midrule
+Sai mật khẩu hoặc định danh không có & Cùng một mã cho mọi trường hợp & \wcode{401 INVALID_CREDENTIALS}, một thông báo & Không lộ tài khoản có tồn tại & sdd/18 mục 5; wireframes T49 mục 6 \\
+Đăng nhập mật khẩu trên tài khoản Google & Từ chối như sai thông tin & \wcode{401 INVALID_CREDENTIALS} & \wcode{account_type SSO} & sdd/18 mục 5 \\
+Đoán mật khẩu của một khách, đổi qua lại email và số điện thoại & Hai cách cộng vào một bộ đếm; lần thứ năm trong 60 giây khóa 15 phút và gửi email & \wcode{423 ACCOUNT_LOCKED} & Bộ đếm theo tài khoản & CP-LOGIN-M02; sdd/20 mục 1 \\
+Thử một mật khẩu thông dụng trên nhiều tài khoản từ một địa chỉ & Không chạm ngưỡng từng tài khoản nhưng gặp giới hạn của gateway & \wcode{429 RATE_LIMITED} & RL-1, 20 request trong 60 giây & sdd/20 mục 1; sdd/19 mục 1.5 \\
+Dùng lại refresh token đã xoay & Thu hồi cả họ, yêu cầu đăng nhập lại & \wcode{401}, đăng nhập lại & \wcode{family_id}, \wcode{rotated_at} & sdd/14 mục 4.3 \\
+Dùng access token sau khi đăng xuất & Gateway và Security Filter từ chối & \wcode{401} & \wcode{revoked:{jti}} & sdd/20 mục 1 \\
+Access token cũ sau khi đặt lại mật khẩu & Vẫn dùng được tối đa 15 phút vì \wcode{jti} không được lưu. Refresh token đã bị thu hồi & Không thấy gì & Hạn chế đã biết & sdd/20 mục 1 (hạn chế 2); sdd/18 mục 11 \\
+Lấy ID tài khoản khác trên \wcode{/me} & Đường \wcode{/me} chỉ dùng \wcode{accountId} của token, không có tham số ID & Không áp dụng & Kiểm tra trong logic & sdd/18 mục 5 \\
+Đổi email sang email đã có & Dòng \wcode{login_identifier} trùng bị từ chối trước khi shard đổi & Thông báo email đã dùng & Khóa chính ghép & sdd/14 mục 4.5; wireframes T49 mục 4 chú thích 6 \\
+Cookie \wcode{cp_access} cũ không giải mã được chặn đăng nhập & Các đường đăng nhập, Google và refresh bỏ qua cookie này & Đăng nhập bình thường & Gateway và Security Filter bỏ qua & sdd/18 mục 5 \\
+Phiên ở thiết bị khác sau khi sửa hồ sơ & Giữ tên và email cũ trong claim tới lần làm mới tiếp, tối đa 15 phút & Review viết ở đó trong lúc ấy mang tên cũ & Chấp nhận, review chép tên lúc tạo & sdd/18 mục 11 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Thiết kế chưa chốt}
+
+\begin{gapbox}\label{gap:w3-6}
+\textbf{Chưa chốt.} Lần đăng nhập sai thứ năm trả mã nào. sdd/18 mục 5 nói tài khoản đang khóa trả \wcode{423 ACCOUNT\_LOCKED}, còn sdd/14 mục 4.2 nói lần sai thứ năm tạo khóa trong cùng transaction. Tài liệu không nói chính request thứ năm nhận \wcode{401} hay \wcode{423}. Wireframe T49 mục 5 bước 4 kể hai bước liên tiếp: thông báo sai thông tin rồi thông báo khóa.
+
+\textbf{Đề xuất chung.} Nhận đây là giới hạn đã biết của note. Hướng M2: request thứ năm đã tạo khóa nên trả \wcode{423 ACCOUNT_LOCKED} kèm \wcode{lockedUntil}, để khách thấy giờ hết khóa ngay, và Quân ghi dòng này vào sdd/18 mục 5 trước khi viết controller.
+\end{gapbox}
+
+Mã lỗi của đặt lại mật khẩu khi link hết hạn hoặc đã dùng cũng chưa nói (gap \ref{gap:w3-4}).
+
+\subsection{Liên kết}
+
+Luật, dữ liệu và xử lý lỗi: Identity Service (\ref{ch:identity}). Giao diện: Frontend (\ref{ch:frontend}). Kiểm tra token, CSRF, breaker và giới hạn tốc độ: API Gateway (\ref{ch:gateway}). Email khóa: Notification Service (\ref{ch:notification}). Token đi vào Order Security Filter: Order Service (\ref{ch:order}). Security là một chất lượng: \ref{ch:qualities}.

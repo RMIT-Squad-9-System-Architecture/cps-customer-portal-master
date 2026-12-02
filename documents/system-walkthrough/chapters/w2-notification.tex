@@ -1,0 +1,236 @@
+% Chapter 11: Notification Service (writer W2)
+\ifdefined\wcode\else
+\ExplSyntaxOn
+\str_new:N \l__wtwo_code_str
+\NewDocumentCommand{\wcode}{m}{{\small\ttfamily
+ \str_set:Nx \l__wtwo_code_str {\detokenize{#1}}
+ \str_map_inline:Nn \l__wtwo_code_str
+  {\str_case:nnF {##1}
+   { {/}{/\allowbreak} {.}{.\allowbreak} {_}{_\allowbreak} {:}{:\allowbreak} {-}{-\allowbreak} {,}{,\allowbreak} {~}{\ \allowbreak} }
+   {##1}}}}
+\ExplSyntaxOff
+\fi
+\section{Notification Service}
+\label{ch:notification}
+
+\begin{knowbox}
+\textbf{Việc, trong một câu.} Notification Service biến sự kiện của các service khác thành email và thông báo thời gian thực trong ứng dụng, và giữ thông báo trong hộp thư cho khách đang offline.\src{sdd/12 mục 2, R4-A, C6}
+
+\textbf{Ví dụ.} Khách Linh đã đặt Lotus Garden Viet Tri. Lễ tân hủy phòng, Order Service phát \wcode{cp.order.cancelled}, và Notification Service đẩy ngay một toast \emph{Your booking was cancelled} qua WebSocket, kèm tiền hoàn 96.00 USD đang xử lý. Nếu Linh đang offline, thông báo nằm chờ và đến ở lần kết nối sau.\src{sdd/12 mục 5, wireframes T50 mục 5 bước 8}
+
+\textbf{Sở hữu.} Cơ sở dữ liệu \wcode{notification_db} (PostgreSQL, không shard) với ba bảng \wcode{notification}, \wcode{email_delivery}, \wcode{processed_message}. Các WebSocket session đang mở nằm trong bộ nhớ của instance.\src{sdd/08 mục 1, sdd/12 mục 3}
+
+\textbf{Không sở hữu.}
+\begin{itemize}
+\item Quyết định ai nhận thông báo: do bên phát (Premium Service chỉ gửi gợi ý cho favorite còn hiệu lực và Premium còn hạn, Order Service chỉ phát trạng thái đã xác nhận hoặc đã hủy).
+\item Hồ sơ khách: thuộc Identity Service. Notification Service chỉ giữ địa chỉ của từng email, xóa sau 30 ngày.
+\item Phát hành hay thu hồi token: thuộc Identity Service.
+\item Kết nối với PP hay PMS: không có. Gợi ý sự kiện của PP đến qua Premium Service.
+\end{itemize}
+\src{sdd/12 mục 2}
+
+\textbf{Bản sao cục bộ.} Không có Redis và không có bản sao dữ liệu của service khác. Mọi field cần thiết đều nằm trong event (N7), nên service không gọi ai. Ảnh chụp \wcode{payload} và \wcode{to_email} được chép từ event lúc nó đến và không bao giờ cập nhật.\src{sdd/08 mục 4 và 5}
+
+\textbf{Ba luật chính.}
+\begin{enumerate}
+\item Mỗi message Kafka được xử lý đúng một lần về hiệu lực: bảng \wcode{processed_message} và dòng \wcode{notification} ghi trong cùng một transaction.
+\item Dòng \wcode{IN_APP} bắt đầu là \wcode{PENDING}, được đẩy ngay nếu khách đang có WebSocket, ngược lại chờ trong hộp thư.
+\item Email thất bại được thử lại sau 1, 5 và 30 phút rồi mới đánh dấu \wcode{FAILED}.
+\end{enumerate}
+\src{sdd/08 mục 4 và 7, sdd/12 mục 6}
+\end{knowbox}
+
+\wfig{w2-no-neighbours.png}{0.95\textwidth}{Các thành phần xung quanh Notification Service. Service chỉ đọc topic cp.* và không ghi topic nào.}{fig:w2-no-neighbours}
+\src{sdd/12 mục 9, c4/01}
+
+\subsection{Dữ liệu và ERD}
+\begin{landscape}
+\wfig{w2-erd-notification.png}{0.78\linewidth}{ERD chính thức của Notification Service. customer\_account là stub của Identity Service. processed\_message là bảng chung, được nêu trong ghi chú của hình.}{fig:w2-no-erd}
+\end{landscape}
+\src{sdd/08 mục 1, images/notification-service-erd.excalidraw.svg}
+
+\begingroup\small
+\begin{longtable}{L{1cm}L{3.3cm}L{11.9cm}}
+\caption{Bảng notification (sdd/08 mục 2.1)}\label{tab:w2-no-notification}\\
+\toprule Khóa & Cột & Luật và lý do \\ \midrule \endfirsthead
+\toprule Khóa & Cột & Luật và lý do \\ \midrule \endhead
+PK & \wcode{notification_id} & UUID \\
+RF & \wcode{customer_id} & Người nhận, là \wcode{customerId} của event (hoặc \wcode{recipientId} trong \wcode{cp.notification.requested}). Đường nét đứt tới stub \wcode{customer_account}, vì PostgreSQL không kiểm được bảng của service khác. Index \wcode{(customer_id, status, created_at DESC)} cho hộp thư \\
+ & \wcode{channel} & \wcode{ENUM(EMAIL, IN_APP)} \\
+ & \wcode{type} & \wcode{ACCOUNT_ACTIVATION, ACCOUNT_LOCKED, BOOKING_CONFIRMED, BOOKING_CANCELLED, EVENT_SUGGESTION, MEMBERSHIP_EXPIRED}. Loại mới chỉ thêm một giá trị \\
+ & \wcode{title}, \wcode{body} & Tiêu đề và nội dung đã render. Với kích hoạt và khóa tài khoản, \wcode{body} chứa chỗ giữ \wcode{{link}} thay vì link, nên token dùng một lần không bao giờ nằm trong \wcode{body} \\
+ & \wcode{payload} & JSONB, ảnh chụp dữ liệu event mà frontend hiển thị, dùng tên field của contract. Không bao giờ chứa link kích hoạt hay đặt lại \\
+ & \wcode{link_url} & Nơi thông báo mở tới. Với kích hoạt và khóa tài khoản nó là link có token một lần, chỉ giữ trong lúc email chờ gửi và đặt null trong transaction chuyển \wcode{email_delivery} sang \wcode{SENT} hoặc \wcode{FAILED} \\
+ & \wcode{source_topic}, \wcode{source_message_id} & Topic và \wcode{messageId} của event, để truy vết \\
+ & \wcode{status} & \wcode{PENDING, SENT, DELIVERED, READ, FAILED, DROPPED}, xem hình~\ref{fig:w2-no-states} \\
+ & \wcode{premium_valid_until} & DATE, chỉ cho \wcode{EVENT_SUGGESTION}. Gợi ý còn chờ sau ngày này bị bỏ (CP-EVENT-U02) \\
+ & \wcode{created_at}, \wcode{delivered_at}, \wcode{read_at} & Thời điểm tạo, đẩy tới WebSocket (chỉ \wcode{IN_APP}), và khách mở \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begingroup\small
+\begin{longtable}{L{1.5cm}L{3.4cm}L{11.3cm}}
+\caption{Bảng email\_delivery (sdd/08 mục 2.2). Chỉ dòng EMAIL mới có.}\label{tab:w2-no-email}\\
+\toprule Khóa & Cột & Luật và lý do \\ \midrule \endfirsthead
+\toprule Khóa & Cột & Luật và lý do \\ \midrule \endhead
+PK & \wcode{delivery_id} & UUID \\
+FK, UK & \wcode{notification_id} & Một email cho một notification, đường nét liền tới \wcode{notification} \\
+ & \wcode{to_email} & Lấy từ event, nên service không hỏi service khác (N7) \\
+ & \wcode{status} & \wcode{QUEUED, SENT, FAILED}. Index \wcode{(status, next_attempt_at)} cho job gửi lại \\
+ & \wcode{attempt_count}, \wcode{next_attempt_at} & Lần đầu rồi thử lại sau 1, 5 và 30 phút. \wcode{next_attempt_at} là null khi đã \wcode{SENT} hoặc \wcode{FAILED} \\
+ & \wcode{provider_message_id}, \wcode{last_error}, \wcode{sent_at}, \wcode{updated_at} & ID do email provider trả, lỗi cuối, thời điểm gửi, thời điểm cập nhật \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\textbf{Thời gian giữ dữ liệu.} Dòng \wcode{email_delivery} (có địa chỉ email) xóa sau 30 ngày, dòng \wcode{notification} xóa sau 180 ngày. Link kích hoạt và đặt lại không giữ lâu như vậy: \wcode{link_url} được xóa ngay khi email \wcode{SENT} hoặc \wcode{FAILED}, tối đa khoảng 36 phút sau event.\src{sdd/08 mục 2.2}
+
+\textbf{Không shard.} BE-M07 chỉ shard Primary Resource là review. Hộp thư đọc theo \wcode{customer_id} có index, còn job gửi lại đọc \wcode{email_delivery} theo \wcode{status} và \wcode{next_attempt_at}.\src{sdd/08 mục 3}
+
+\begin{examplebox}
+Khách Linh nhận email xác nhận đặt phòng. Notification Service tạo một dòng \wcode{notification} (\wcode{EMAIL}, \wcode{BOOKING_CONFIRMED}, \wcode{PENDING}) và một dòng \wcode{email_delivery} (\wcode{QUEUED}, địa chỉ lấy từ \wcode{guestEmail} của event). Email provider nhận thư thì cả hai thành \wcode{SENT} trong cùng một transaction.
+\end{examplebox}
+
+\subsection{Trạng thái do service sở hữu}
+\wfig{w2-no-states.png}{0.95\textwidth}{Trạng thái của notification.status và email\_delivery.status. SENT, FAILED, DROPPED, READ là trạng thái cuối.}{fig:w2-no-states}
+\src{sdd/08 mục 7}
+
+Transaction chuyển \wcode{email_delivery} sang \wcode{SENT} hoặc \wcode{FAILED} cũng chuyển dòng \wcode{notification} của nó sang cùng trạng thái, và với \wcode{ACCOUNT_ACTIVATION}, \wcode{ACCOUNT_LOCKED} thì đặt \wcode{link_url} bằng null.
+
+\subsection{Topic Kafka}
+Notification Service đọc năm topic nội bộ \wcode{cp.*} trong consumer group \wcode{cp-notification} và không ghi topic nào. Theo K54 bên consumer tạo topic \wcode{cp.*}, nên service tạo cả năm với 3 partition.
+
+\begingroup\small
+\begin{longtable}{L{3.1cm}L{1.9cm}L{1.7cm}L{7.5cm}L{2cm}}
+\caption{Năm topic được đọc (sdd/12 mục 6, sdd/08 mục 4)}\label{tab:w2-no-topics}\\
+\toprule Topic & Bên phát & Key & Kết quả & Yêu cầu \\ \midrule \endfirsthead
+\toprule Topic & Bên phát & Key & Kết quả & Yêu cầu \\ \midrule \endhead
+\wcode{cp.account.registered} & identity-service & \wcode{customerId} & Email \wcode{ACCOUNT_ACTIVATION} (field \wcode{customerId, email, activationUrl, expiresAt}) & CP-REG-S03 \\
+\wcode{cp.account.locked} & identity-service & \wcode{customerId} & Email \wcode{ACCOUNT_LOCKED} kèm link đặt lại (\wcode{lockedUntil, resetUrl}) & CP-LOGIN-M02, C1 \\
+\wcode{cp.order.confirmed} & order-service & \wcode{orderId} & Email \wcode{BOOKING_CONFIRMED} tới \wcode{guestEmail} & CP-MONEY-S01 \\
+\wcode{cp.order.cancelled} & order-service & \wcode{orderId} & In-app \wcode{BOOKING_CANCELLED}, đẩy ngay (\wcode{status, cancelledBy, reason, funds}) & CP-MONEY-M02, U02 \\
+\wcode{cp.notification.requested} & premium-service & \wcode{customerId}, trong payload là \wcode{recipientId} & In-app \wcode{EVENT_SUGGESTION}; email \wcode{MEMBERSHIP_EXPIRED}; \wcode{EVENT_SUGGESTION_WITHDRAWN} không tạo dòng mà chuyển các gợi ý đang chờ của \wcode{data.favoriteId} sang \wcode{DROPPED} (K71) & CP-EVENT-M03, U02, CP-SUB-S02 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\textbf{Retention của hai topic tài khoản.} Notification Service tạo \wcode{cp.account.registered} và \wcode{cp.account.locked} với \wcode{retention.ms} 24 giờ, bằng thời hạn link kích hoạt, và \wcode{segment.ms} 1 giờ, vì Kafka chỉ xóa cả segment. Một message bị xóa khoảng 25 giờ sau khi ghi, khi link đã hết hạn. Nếu Notification Service dừng quá thời gian đó thì các email này không được gửi. Khách xin link kích hoạt mới bằng \wcode{POST /api/identity/activations/resends}, và một lần khóa tự hết sau 15 phút. Ba topic còn lại giữ retention mặc định của broker.\src{sdd/12 mục 4 và 6}
+
+\textbf{Luật giao message.} Trước khi xử lý message, consumer chèn \wcode{(message_id, consumer_group)} vào \wcode{processed_message} trong cùng transaction với dòng \wcode{notification}, nên event giao lại không tạo gì mới. Không có \wcode{outbox_message} vì service không phát hành gì. Gợi ý và lệnh rút gợi ý dùng cùng key trên cùng topic, nên vào cùng partition theo thứ tự premium-service ghi, và lệnh rút không bao giờ vượt mặt gợi ý nó hủy (K71). Service dùng user Kafka SASL/SCRAM riêng qua TLS, chỉ được đọc và tạo năm topic và dùng group \wcode{cp-notification}, không được ghi topic nào (K75, K78).\src{sdd/12 mục 6, sdd/08 mục 4}
+
+\subsection{API, WebSocket và kiểm tra token}
+\begingroup\small
+\begin{longtable}{L{1.2cm}L{4.8cm}L{8.0cm}L{2.2cm}}
+\caption{Endpoint, route /api/notification/**, chỉ cho khách đã đăng nhập (sdd/12 mục 5)}\label{tab:w2-no-api}\\
+\toprule Method & Path & Mục đích & Yêu cầu \\ \midrule \endfirsthead
+\toprule Method & Path & Mục đích & Yêu cầu \\ \midrule \endhead
+GET & \wcode{/api/notification/ws} & Mở WebSocket (HTTP upgrade). Khi kết nối, các dòng \wcode{PENDING} in-app của khách được gửi, cũ nhất trước, trừ gợi ý có Premium đã hết hạn thì thành \wcode{DROPPED}. Gợi ý bị rút đã là \wcode{DROPPED} khi lệnh rút đến (K71) & CP-MONEY-M02, CP-EVENT-M03, C6 \\
+GET & \wcode{/api/notification/notifications} & Chuông: thông báo in-app đã \wcode{DELIVERED} hoặc \wcode{READ}, mới nhất trước, có \wcode{limit} và \wcode{cursor} & CP-EVENT-M03, CP-MONEY-U02 \\
+GET & \wcode{/api/notification/notifications/unread-count} & Số dòng \wcode{DELIVERED}, cho huy hiệu của chuông & CP-EVENT-M03 \\
+POST & \wcode{/api/notification/notifications/{notificationId}/read} & Đánh dấu một thông báo \wcode{READ} & CP-EVENT-M03 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Mỗi message trên WebSocket là một JSON object có các field \wcode{notificationId}, \wcode{type}, \wcode{title}, \wcode{body}, \wcode{payload}, \wcode{linkUrl}, \wcode{createdAt}. Trình duyệt không gửi gì lên socket, mà đánh dấu đã đọc bằng \wcode{POST} ở trên. Các path này đã được T50 mục 4 dùng nguyên văn.\src{sdd/12 mục 5 và 10}
+
+\begingroup\small
+\begin{longtable}{cL{3.6cm}L{11.6cm}}
+\caption{Kiểm tra token của Notification Service (O2, K32, K68)}\label{tab:w2-no-token}\\
+\toprule Bước & Ai & Kiểm tra \\ \midrule \endfirsthead
+\toprule Bước & Ai & Kiểm tra \\ \midrule \endhead
+1 & API Gateway & Đọc JWE từ cookie, giải mã, kiểm tra chữ ký, hạn và thu hồi. Với \wcode{POST} kiểm tra thêm CSRF token. Với WebSocket upgrade kiểm tra \wcode{Origin} là frontend CP. Rồi định tuyến tới \wcode{lb:ws://cp-notification-service} \\
+2 & Notification Security Filter & Kiểm tra lại JWE và thu hồi, yêu cầu vai trò \wcode{CUSTOMER}. Khi upgrade gắn WebSocket session với \wcode{accountId} của token và đóng session khi token hết hạn. Frontend làm mới phiên rồi kết nối lại, thứ gì đến trong lúc đó nằm chờ \wcode{PENDING} \\
+3 & Logic thông báo & Chỉ đọc, đếm và đánh dấu các dòng có \wcode{customer_id} bằng \wcode{accountId} của người gọi \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\wfig{w2-no-push.png}{0.95\textwidth}{Khách kết nối WebSocket và nhận các dòng đang chờ.}{fig:w2-no-push}
+\src{sdd/12 mục 5, sdd/08 mục 4}
+
+\subsection{Công nghệ, instance, việc định kỳ}
+\begingroup\small
+\begin{longtable}{L{3cm}L{13.2cm}}
+\caption{Công nghệ của Notification Service (sdd/12 mục 3)}\label{tab:w2-no-tech}\\
+\toprule Mục & Lựa chọn \\ \midrule \endfirsthead
+\toprule Mục & Lựa chọn \\ \midrule \endhead
+Runtime & Spring Boot 3, Java 21: Spring Web, Spring WebSocket, Spring Security, Spring Data JPA, Spring Kafka, Spring Mail, Spring scheduling cho job gửi lại email, Flyway, Eureka client \\
+WebSocket & Handler Spring WebSocket tại \wcode{/api/notification/ws}, WebSocket thường, một JSON cho mỗi thông báo. Session đang mở giữ trong bộ nhớ instance theo \wcode{accountId}. Khách mở nhiều tab có nhiều session và tab nào cũng nhận push \\
+Database & \wcode{notification_db} với connection string riêng chỉ service này dùng (BE-U03) \\
+Email & Email Provider, một SMTP relay dùng STARTTLS cổng 587. Nhà cung cấp được chọn khi cấu hình M2. Host và thông tin đăng nhập là biến triển khai \\
+Discovery & Đăng ký \wcode{cp-notification-service} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Job định kỳ duy nhất tài liệu nêu là job gửi lại email, đọc \wcode{email_delivery} theo \wcode{(status, next_attempt_at)} và thử lại sau 1, 5, 30 phút. Dưới góc nhìn các lớp, tài liệu cho biết có Notification Security Filter, handler WebSocket và job scheduling. Các lớp Controller, Service, Repository, Model, DTO của service này chưa được vẽ thành sơ đồ component và chưa được đặt tên.
+
+\textbf{Số instance.} Một instance, nên hộp không ghi số (MI-5). Session WebSocket nằm trong bộ nhớ instance, nên với một instance mọi push đều tìm thấy session. Nếu service dừng thì không thông báo nào mất: event nằm lại trong Kafka vì consumer chỉ commit offset sau khi ghi dòng, WebSocket đóng, frontend kết nối lại qua gateway (gateway trả \wcode{503} khi chưa có instance nào đăng ký) và ở lần kết nối kế tiếp mọi dòng \wcode{PENDING} được gửi. Thông báo đến muộn chứ không mất. Ngoại lệ duy nhất là dừng quá 24 giờ, như đã nêu ở phần retention.\src{sdd/12 mục 4}
+
+\subsection{Lỗi cục bộ, chất lượng, pattern}
+\begingroup\small
+\begin{longtable}{L{3.6cm}L{10.2cm}L{2.4cm}}
+\caption{Xử lý lỗi của Notification Service}\label{tab:w2-no-fail}\\
+\toprule Lỗi & Service làm gì & Nguồn \\ \midrule \endfirsthead
+\toprule Lỗi & Service làm gì & Nguồn \\ \midrule \endhead
+Email provider từ chối hoặc không trả lời & Gửi lại sau 1, 5, 30 phút, rồi \wcode{FAILED} & sdd/08 mục 2.2 và 7 \\
+Event Kafka được giao lại & Insert vào \wcode{processed_message} lỗi, không tạo dòng mới & sdd/08 mục 4 \\
+Khách offline & Dòng \wcode{IN_APP} nằm \wcode{PENDING}, gửi khi kết nối & sdd/12 mục 5 \\
+Premium hết hạn trong lúc gợi ý chờ & Dòng thành \wcode{DROPPED} khi khách kết nối & sdd/12 mục 5 \\
+Khách bỏ favorite khi gợi ý đang chờ & Lệnh \wcode{EVENT_SUGGESTION_WITHDRAWN} chuyển gợi ý sang \wcode{DROPPED} & K71 \\
+Notification Service dừng & Event nằm lại Kafka, gửi muộn, trừ stop quá 24 giờ với email kích hoạt và khóa & sdd/12 mục 4 và 6 \\
+Token hết hạn khi socket đang mở & Service đóng session, frontend làm mới phiên và kết nối lại & sdd/12 mục 5 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Phần trong các chất lượng: Resilience (inbox và event nằm lại trong Kafka khi service dừng, email gửi lại với thời gian tăng dần), Scalability (một instance, chưa thiết kế instance thứ hai) và Security (kiểm tra token hai lần, link một lần bị xóa sau khi gửi).\src{sdd/12 mục 4, sdd/08 mục 9, sdd/21}
+
+\begingroup\small
+\begin{longtable}{L{3.2cm}L{4cm}L{9.0cm}}
+\caption{Pattern của Notification Service (sdd/23 mục 3) và cách đọc theo SOLID}\label{tab:w2-no-patterns}\\
+\toprule Pattern & Nằm ở đâu & Đọc theo SOLID (diễn giải của walkthrough) \\ \midrule \endfirsthead
+\toprule Pattern & Nằm ở đâu & Đọc theo SOLID (diễn giải của walkthrough) \\ \midrule \endhead
+Publish và subscribe trên \wcode{cp.*} & Các mũi tên \wcode{cp.*} vào Notification Service & Open/Closed: Order Service phát rằng booking bị hủy mà không biết ai phản ứng, nên thêm loại thông báo mới không đổi Order Service \\
+Idempotent consumer & \wcode{processed_message} & Không gắn nguyên tắc SOLID cụ thể trong tài liệu \\
+Persistent asynchronous communication (inbox) & \wcode{notification} với \wcode{PENDING} & Không gắn nguyên tắc SOLID cụ thể trong tài liệu \\
+Retry với backoff & \wcode{email_delivery} & Single Responsibility: bảng retry tách khỏi bảng thông báo \\
+Database per Service & \wcode{notification_db} chỉ service này dùng & Single Responsibility ở mức dữ liệu \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begingroup\small
+\begin{longtable}{L{3.6cm}L{6.3cm}L{6.3cm}}
+\caption{Quyết định thiết kế của Notification Service (sdd/08 mục 9)}\label{tab:w2-no-trade}\\
+\toprule Quyết định & Ưu điểm & Giới hạn \\ \midrule \endfirsthead
+\toprule Quyết định & Ưu điểm & Giới hạn \\ \midrule \endhead
+Một bảng \wcode{notification} cho mọi kênh và loại & Một truy vấn hộp thư, loại mới chỉ thêm một giá trị \wcode{type} & Cột như \wcode{premium_valid_until} chỉ áp dụng cho một loại \\
+\wcode{email_delivery} tách riêng & Địa chỉ email xóa sau 30 ngày trong khi notification còn lại, job gửi lại đọc bảng nhỏ & Hai lần ghi cho mỗi email \\
+Ảnh chụp trong \wcode{payload} & Hộp thư hiện đúng thứ khách đã nhận, không gọi service nào & Đổi tên provider về sau không đến thông báo đã lưu \\
+Hộp thư trong PostgreSQL, session trong bộ nhớ & Khởi động lại không mất thông báo & Khởi động lại đóng session của instance, khách kết nối lại \\
+Xóa link kích hoạt và đặt lại sau khi gửi & Bản sao database hoặc backup sau khi gửi không chứa token dùng được & Support không đọc lại được link, ví dụ khi khách nói chưa nhận email \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Những gì đã nói cho M2}
+\begin{itemize}
+\item Bốn endpoint của bảng~\ref{tab:w2-no-api}, năm topic của bảng~\ref{tab:w2-no-topics}, hai bảng và \wcode{processed_message} là danh sách cần code.
+\item Quy tắc idempotent: chèn \wcode{processed_message} cùng transaction với \wcode{notification}. Quy tắc retry email: 1, 5, 30 phút. Retention 24 giờ và \wcode{segment.ms} 1 giờ cho hai topic tài khoản.
+\item Chưa nói: nhà cung cấp email cụ thể, nội dung mẫu của email, cách gửi push khi có nhiều instance.
+\end{itemize}
+
+\begin{gapbox}
+\textbf{Chưa chốt (gap:w2-8).} Notification Service chạy một instance vì session WebSocket nằm trong bộ nhớ. Một instance thứ hai cần cách chuyển push tới instance đang giữ session của khách, và M1 chưa thiết kế điều này (sdd/12 mục 4).\\
+\textbf{Đề xuất chung.} Ghi là giới hạn đã biết của một instance. Hướng M2 là giữ một instance. Nếu cần hai, mỗi instance đọc một topic chung trong consumer group đặt theo tên instance, như cách Search Service nhận response, và chỉ đẩy cho các session mà nó đang giữ.\label{gap:w2-8}
+\end{gapbox}
+
+\begin{gapbox}
+\textbf{Chưa chốt (gap:w2-9).} Nhà cung cấp email chưa được chọn. Tài liệu chỉ nói đó là một SMTP relay dùng STARTTLS cổng 587 và được chọn khi cấu hình M2 (sdd/12 mục 3).\\
+\textbf{Đề xuất chung.} Giới hạn đã biết. Hướng M2 là đọc host, cổng, user và mật khẩu từ biến triển khai để đổi nhà cung cấp mà không sửa code, và dùng một SMTP thử nghiệm khi phát triển.\label{gap:w2-9}
+\end{gapbox}
+
+\textbf{Xem thêm.} Hành trình gửi thông báo: các chương hành trình dùng chúng như \autoref{ch:j1}, \autoref{ch:j6}, \autoref{ch:j8}, \autoref{ch:j9}. Cổng và WebSocket: \autoref{ch:gateway}. Bên phát: \autoref{ch:identity}, \autoref{ch:order}, \autoref{ch:premium}. Chuông ở frontend: \autoref{ch:frontend}.

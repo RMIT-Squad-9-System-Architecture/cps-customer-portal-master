@@ -1,0 +1,111 @@
+\providecommand{\wcode}[1]{{\urlstyle{tt}\path{#1}}}
+\providecommand{\cpath}[1]{{\urlstyle{tt}\path{#1}}}
+\section{J1: Đăng ký và kích hoạt tài khoản}\label{ch:j1}
+
+Chương này kể lại một lần đăng ký bằng email và số điện thoại, đến lúc khách mở link kích hoạt, rồi nói rõ điều gì xảy ra khi có lỗi hoặc khi ai đó lạm dụng luồng. Thứ tự các bước nằm ở đây. Luật, bảng dữ liệu và cách xử lý lỗi của service nằm ở chương Identity Service (\ref{ch:identity}). Phần giao diện nằm ở chương Frontend (\ref{ch:frontend}).
+
+\subsection{Câu chuyện}
+
+\begin{examplebox}
+Khách Linh sống ở Việt Nam muốn đặt phòng. Linh mở trang đăng ký, gõ nhầm một email có dấu chấm trước dấu @ và thấy lỗi ngay dưới ô nhập. Linh sửa, chọn quốc gia cư trú từ danh sách (không phải mã vùng điện thoại), gõ mật khẩu cho đủ các luật hiện bên cạnh, và bấm đăng ký. Trang báo kiểm tra email. Linh mở link trong email và thấy tài khoản đã active. Nguồn: wireframes T49 mục 5 bước 1 và 2.
+\end{examplebox}
+
+\wfig{w3-wf-sign-up.png}{0.8\textwidth}{Trang đăng ký và trang kích hoạt (wireframe T49 mục 1). Chú thích 4 là danh sách quốc gia từ \texttt{GET /api/identity/countries}, 7 là trang kiểm tra email có nút gửi lại, 9 là link đã dùng hoặc hết hạn.}{fig:w3-wf-sign-up}
+
+Khách Minh dùng Google thì đi một nhánh khác, nói ở mục \ref{sec:w3-j1-google}.
+
+\subsection{Luồng thành công}
+
+\wfig{w3-j1-seq.png}{\textwidth}{Luồng đăng ký và kích hoạt. Mũi tên đậm là tin Kafka. Nguồn: sdd/14 mục 4.1, sdd/19 mục 1.4, sdd/18 mục 5 và 7.}{fig:w3-j1-seq}
+
+Các bước đánh số theo hình \ref{fig:w3-j1-seq}.
+
+\begin{enumerate}
+\item Auth Components tải danh sách quốc gia, kiểm tra email, số điện thoại và mật khẩu rồi mới gửi. HttpUtil gửi \wcode{POST /api/identity/registrations} tới API Gateway kèm header CSRF (CP-REG-S04, M01 đến M04; sdd/19 mục 1.4 bước 1).
+\item API Gateway kiểm tra CSRF, đếm request trong Rate Limit Store theo giới hạn đăng ký của một địa chỉ IP (5 request trong 60 giây, RL-2), tìm instance Identity Service khỏe qua Service Discovery và chuyển \cpath{/api/identity/**}. Request này không cần phiên (sdd/19 mục 1.4 bước 2).
+\item Identity Service kiểm tra lại mọi trường, nên request bỏ qua frontend vẫn nhận cùng lỗi (CP-REG-M04).
+\item Trong một transaction ở Identity Directory Database, service giữ chỗ: dòng \wcode{customer_directory} trạng thái \wcode{PENDING} với \wcode{lease_until} là hai phút sau, shard lấy từ \wcode{country_shard_map}, và hai dòng \wcode{login_identifier} cho email và số điện thoại. Email hoặc số điện thoại đã có thì vi phạm khóa chính và đăng ký bị từ chối (CP-REG-S02, U03).
+\item Trong một transaction ở Account Shard Database đã chọn, service ghi \wcode{customer_account} (\wcode{PENDING_ACTIVATION}), \wcode{customer_profile}, một \wcode{email_link_token} loại \wcode{ACTIVATION} và \wcode{outbox_message} cho \wcode{cp.account.registered}.
+\item Service đánh dấu dòng thư mục là \wcode{ACTIVE} và xóa lease, rồi trả lời để trang hiện kiểm tra email.
+\item Outbox relay phát \wcode{cp.account.registered} (key \wcode{customerId}). Notification Service gửi email kích hoạt qua Email Provider (CP-REG-S03).
+\item Khi khách mở link, link mở một trang của frontend, trang này gửi \wcode{customerId} và token bằng \wcode{POST /api/identity/activations}. Gửi bằng POST để máy quét thư theo link không dùng hết token (sdd/18 mục 6).
+\item API Gateway kiểm tra như bước 2 và chuyển tới Identity Service.
+\item Identity Service đánh dấu token đã dùng, đặt \wcode{activated_at}, và tài khoản thành \wcode{ACTIVE}. Từ giờ đăng nhập bằng mật khẩu mới được phép (CP-REG-S03).
+\end{enumerate}
+
+\begin{table}[H]\centering\small
+\caption{Dữ liệu được ghi trong J1.}\label{tab:w3-j1-data}
+\begin{tabularx}{\textwidth}{L{1.5cm}L{4.2cm}XL{2.2cm}}
+\toprule
+Bước & Nơi ghi & Ghi gì & Nguồn \\\midrule
+4 & Identity Directory Database & \wcode{customer_directory} (\wcode{PENDING}, \wcode{shard_id}, \wcode{lease_until}); hai dòng \wcode{login_identifier} (\wcode{EMAIL}, \wcode{PHONE}) & sdd/14 mục 4.1 \\
+5 & Account Shard Database & \wcode{customer_account} (\wcode{PENDING_ACTIVATION}, \wcode{country_code}, \wcode{password_hash}), \wcode{customer_profile} (\wcode{birthday}, \wcode{passport_number} tùy chọn), \wcode{email_link_token} (\wcode{ACTIVATION}, chỉ lưu hash của token), \wcode{outbox_message} & sdd/14 mục 2 và 4.1 \\
+6 & Identity Directory Database & \wcode{customer_directory.status} thành \wcode{ACTIVE}, xóa \wcode{lease_until} & sdd/14 mục 4.1 \\
+7 & Kafka và Notification Service & \wcode{cp.account.registered} với \wcode{customerId}, \wcode{email}, \wcode{activationUrl}, \wcode{expiresAt}. Link kích hoạt hết hạn sau 24 giờ & sdd/18 mục 6 và 7 \\
+10 & Account Shard Database & \wcode{email_link_token.used_at}, \wcode{customer_account.activated_at}, \wcode{status} thành \wcode{ACTIVE} & sdd/14 mục 2.5, 2.8 và 8 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Nhánh đăng ký bằng Google}\label{sec:w3-j1-google}
+
+\begin{examplebox}
+Khách Minh bấm Continue with Google. Lần đầu, Identity Service chưa có \wcode{sub} của Minh, nên trang hỏi thêm số điện thoại, quốc gia cư trú, ngày sinh và hộ chiếu tùy chọn. Minh điền xong và được đăng nhập ngay, không phải quay lại Google. Nguồn: wireframes T49 mục 5 bước 8.
+\end{examplebox}
+
+Auth Components chuyển trình duyệt tới \wcode{GET /api/identity/sso/google}. Identity Service chuyển tiếp sang Google Identity (OpenID Connect, authorization code với PKCE). Khi Google gọi về, Google \wcode{sub} chưa có trong \wcode{login_identifier}, nên các claim chờ trong \wcode{identity:sso:pending:{state}} (15 phút) trong khi frontend hỏi trường còn thiếu. Sau đó \wcode{POST /api/identity/sso/google/registrations} chạy đăng ký như ở bước 4 và 5, với \wcode{account_type SSO}, \wcode{password_hash} null, \wcode{status ACTIVE}, một dòng \wcode{sso_identity} và dòng \wcode{GOOGLE_SUB}. Không có email kích hoạt, nên không phát \wcode{cp.account.registered}. Cuối cùng service cấp phiên bằng hai cookie như ở J2 (\ref{ch:j2}). \src{sdd/14 mục 4.4; sdd/18 mục 5 và 6; sdd/19 mục 1.6}
+
+\subsection{Lỗi kỹ thuật}
+
+\wfig{w3-j1-fail.png}{0.95\textwidth}{Instance dừng giữa lúc đăng ký. Nguồn: sdd/14 mục 4.1 và 8.}{fig:w3-j1-fail}
+
+\begin{table}[H]\centering\small
+\caption{Lỗi kỹ thuật của J1.}\label{tab:w3-j1-fail}
+\begin{tabularx}{\textwidth}{L{2.7cm}L{3.6cm}L{2.9cm}L{2.3cm}L{1.6cm}}
+\toprule
+Chuyện xảy ra & Hệ thống làm gì & Khách thấy gì & Cơ chế & Nguồn \\\midrule
+Instance dừng giữa bước 4 và 6 & Job dọn dẹp tìm dòng \wcode{PENDING} đã quá lease. Có tài khoản trong shard thì hoàn tất bước 6, không có thì xóa chỗ giữ & Nếu chưa xong, đăng ký lại bằng cùng email được & Lease 2 phút, job dọn dẹp & sdd/14 4.1 \\
+Kafka dừng & Đăng ký vẫn commit; sự kiện chờ trong \wcode{outbox\_message}; email đến muộn & Trang vẫn báo kiểm tra email; email đến chậm & Transactional Outbox & sdd/18 mục 10; K51 \\
+Notification Service dừng quá 24 giờ & Email có thể rời topic trước khi gửi (retention 24 giờ, segment 1 giờ) & Không nhận được email; bấm gửi lại link & \wcode{POST /api/identity/activations/resends} & sdd/18 mục 10 và 12 \\
+Identity Directory Database dừng & Đăng ký trả 503 & Thông báo tạm thời không dùng được & Đóng cửa khi lỗi & sdd/18 mục 10 \\
+Account shard dừng & Tài khoản của shard đó không đăng nhập, không sửa; đăng ký vào shard đó chưa nói & chưa nói & chưa nói & sdd/18 mục 10 \\
+Vượt giới hạn tốc độ & Gateway trả \wcode{429 RATE_LIMITED} kèm \wcode{Retry-After} & Thông báo chờ & Rate Limit Store, RL-2 & wireframes T49 mục 2 \\
+Link kích hoạt hết hạn hoặc đã dùng & Token chỉ dùng khi \wcode{used_at} null và còn hạn & Trang báo link đã dùng hoặc hết hạn, có nút xin link mới & \wcode{email_link_token}; resend & wireframes T49 mục 1 chú thích 9 \\
+Máy quét thư mở link & Link chỉ mở trang frontend, token được gửi bằng POST & Không ảnh hưởng & Hai bước & sdd/18 mục 6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Lạm dụng và dùng sai}
+
+\begin{table}[H]\centering\small
+\caption{Lạm dụng và dùng sai trong J1.}\label{tab:w3-j1-misuse}
+\begin{tabularx}{\textwidth}{L{2.8cm}L{3.5cm}L{2.5cm}L{2.5cm}L{1.6cm}}
+\toprule
+Chuyện xảy ra & Hệ thống làm gì & Khách thấy gì & Cơ chế & Nguồn \\\midrule
+Đăng ký với email hoặc số điện thoại đã có & Vi phạm khóa chính \wcode{login_identifier}, từ chối & Thông báo email hoặc số điện thoại đã dùng & Khóa chính ghép trên cả hai shard & CP-REG-S02; wireframes T49 mục 1 chú thích 6 \\
+Gửi request bỏ qua frontend với dữ liệu sai & Backend kiểm tra lại mọi trường & Cùng lỗi như frontend & Kiểm tra hai nơi & CP-REG-M04 \\
+Đăng ký hàng loạt từ một địa chỉ & Gateway giới hạn 5 request trong 60 giây & \wcode{429} & RL-2 & sdd/19 mục 1.4 \\
+Đăng nhập mật khẩu khi chưa kích hoạt & Từ chối, không cấp phiên & \wcode{403 ACCOUNT_NOT_ACTIVATED} kèm nút gửi lại & Trạng thái \wcode{PENDING_ACTIVATION} & sdd/18 mục 5 \\
+Dùng lại link kích hoạt & Token đã có \wcode{used_at}, không dùng lại được & Link đã dùng & Token một lần & sdd/14 mục 2.8 \\
+Dò xem email nào có tài khoản chờ bằng nút gửi lại & Trả lời giống nhau dù có hay không & Cùng một thông báo & Trả lời không phân biệt & sdd/18 mục 5 \\
+Đăng ký Google bằng email đã có tài khoản & Từ chối, không liên kết hai tài khoản & Thông báo email hoặc số điện thoại đã dùng & Ngoài phạm vi & sdd/14 mục 4.4; wireframes T49 mục 3 chú thích 7 \\
+Tìm cách đăng ký tài khoản admin & Không có form hay endpoint; admin được seed & Không có & Seed (C5) & sdd/14 mục 2.5 \\
+Để form Google chờ quá 15 phút & Dữ liệu chờ hết hạn, không tạo tài khoản & Thông báo dữ liệu Google đã hết hạn & Khóa Redis 15 phút & sdd/14 mục 6; wireframes T49 mục 3 chú thích 8 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Thiết kế chưa chốt}
+
+Mã lỗi của đăng ký, kích hoạt và đặt lại mật khẩu chưa được ghi trong sdd/18 mục 5, dù các màn hình đã vẽ thông báo tương ứng. Điểm này nằm ở gap \ref{gap:w3-4} của chương Identity Service. Đăng ký vào một account shard đang dừng cũng chưa nói trong tài liệu.
+
+\begin{gapbox}\label{gap:w3-7}
+\textbf{Chưa chốt.} Khi account shard đích của một đăng ký không dùng được, tài liệu chỉ nói tài khoản của shard đó không đăng nhập hay sửa được (sdd/18 mục 10). Nó không nói đăng ký mới vào shard đó trả lời gì và chỗ giữ trong thư mục xử lý ra sao.
+
+\textbf{Đề xuất chung.} Nhận đây là giới hạn đã biết. Hướng M2, nhất quán với cách đóng cửa khi lỗi của service: đăng ký vào shard đó trả 503 retryable, và job dọn dẹp đã có xóa chỗ giữ \wcode{PENDING} sau lease 2 phút, nên email vẫn dùng lại được.
+\end{gapbox}
+
+\subsection{Liên kết}
+
+Luật, dữ liệu và xử lý lỗi: Identity Service (\ref{ch:identity}). Giao diện: Frontend (\ref{ch:frontend}). Cổng vào, giới hạn tốc độ: API Gateway (\ref{ch:gateway}). Email kích hoạt: Notification Service (\ref{ch:notification}). Bước tiếp theo của khách: đăng nhập, J2 (\ref{ch:j2}).

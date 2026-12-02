@@ -1,6 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \input{metadata}
 \input{preamble}
+\newcommand{\inc}[1]{\InputIfFileExists{chapters/#1}{}{\textbf{[MISSING chapters/#1]}}}
 \begin{document}
 \begin{titlepage}
 \centering
@@ -11,9 +12,54 @@
 {\coursecode\ \coursename\par}\vspace{2cm}
 {\small \docversion\par}
 \end{titlepage}
+\inc{front-how-to-read.tex}
 \tableofcontents
 \listoffigures
 \listoftables
 \newpage
-\input{chapters/00-smoke}
+
+\part{Bức tranh tổng thể}
+\inc{w1-ch01-big-picture.tex}
+\inc{w1-ch02-brief.tex}
+\inc{w1-ch03-decisions.tex}
+\inc{w1-ch04-views.tex}
+
+\part{Các service}
+\inc{w2-gateway.tex}
+\inc{w3-identity.tex}
+\inc{w2-search.tex}
+\inc{w4-order.tex}
+\inc{w6-premium.tex}
+\inc{w6-review.tex}
+\inc{w2-notification.tex}
+\inc{w3-frontend.tex}
+\inc{w4-partners.tex}
+
+\part{Các hành trình}
+\inc{w3-j1.tex}
+\inc{w3-j2.tex}
+\inc{w2-j3.tex}
+\inc{w4-j4.tex}
+\inc{w5-j5.tex}
+\inc{w5-j6.tex}
+\inc{w5-j7.tex}
+\inc{w6-j8.tex}
+\inc{w6-j9.tex}
+\inc{w6-j10.tex}
+
+\part{Chủ đề xuyên suốt}
+\inc{w7-states.tex}
+\inc{w7-datamodel.tex}
+\inc{w7-qualities.tex}
+\inc{w7-patterns.tex}
+\inc{w7-m2map.tex}
+
+\part{Luyện phỏng vấn}
+\inc{d1-drill.tex}
+
+\appendix
+\part{Phụ lục}
+\inc{d2-app-reqs.tex}
+\inc{d2-app-gaps.tex}
+\inc{d2-app-glossary.tex}
 \end{document}

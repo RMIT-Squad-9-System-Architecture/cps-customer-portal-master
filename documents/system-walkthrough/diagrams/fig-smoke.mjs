@@ -1,0 +1,11 @@
+import { Seq, State, render } from './flow.mjs';
+const out = new URL('../figures/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const s = new Seq({ title: 'Smoke: book a room', participants: [{ id: 'fe', name: 'Frontend' }, { id: 'gw', name: 'API Gateway' }, { id: 'or', name: 'Order Service' }, { id: 'pp', name: 'PayPal', }], external: ['pp'] });
+s.msg('fe', 'gw', 'POST /orders').msg('gw', 'or', 'forward with JWT').begin('alt', 'room still free').msg('or', 'pp', 'create PayPal order').msg('pp', 'or', '201 approval link', { kind: 'ret' }).else('room taken').msg('or', 'fe', '409 ROOM_TAKEN', { kind: 'ret' }).end().msg('or', 'gw', 'OrderCreated', { kind: 'kafka' }).note(['or'], 'Order saved with state PENDING_PAYMENT').divider('15 minutes later').self('or', 'Hold timer expires');
+const W = s.toSVG().match(/width="(\d+)" height="(\d+)"/);
+render(s.toSVG(), out + 'smoke-seq.png', +W[1], +W[2]);
+const st = new State({ width: 700, height: 220, title: 'Smoke: order states' });
+st.start({ id: 's0', x: 40, y: 120 }).state({ id: 'a', x: 90, y: 95, name: 'PENDING' }).state({ id: 'b', x: 330, y: 95, name: 'CONFIRMED' }).endMark({ id: 'e', x: 640, y: 120 });
+st.edge({ from: 's0', to: 'a' }).edge({ from: 'a', to: 'b', label: ['paid'] }).edge({ from: 'b', to: 'e', label: ['checked out'] });
+render(st.toSVG(), out + 'smoke-state.png', 700, 220);
+console.log('done');

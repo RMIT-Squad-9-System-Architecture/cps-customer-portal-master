@@ -61,7 +61,7 @@ One attempt to buy Premium. Every attempt is kept, including failed ones.
 | paypal_order_id | VARCHAR(40) | UK | PayPal order created for this attempt | |
 | paypal_capture_id | VARCHAR(40) NULL | | Set when the capture succeeds | |
 | status | ENUM(CREATED, APPROVED, CAPTURED, FAILED) | | State machine in section 8 | |
-| failure_message | VARCHAR(500) NULL | | PayPal's error, shown to the customer | |
+| failure_message | VARCHAR(500) NULL | | PayPal's error, or "Payment not finished on PayPal" when a new purchase or the job ends an unfinished one (T10 section 5); shown to the customer | |
 | period_start | DATE NULL | | Filled only when `CAPTURED` | |
 | period_end | DATE NULL | | Filled only when `CAPTURED`; copied to `membership.valid_until` in the same transaction | |
 | created_at | TIMESTAMPTZ | | | |
@@ -243,8 +243,8 @@ Every `status` column has a state table (conventions, section 10). A row is writ
 | From | To | When |
 |---|---|---|
 | (new) | `CREATED` | Customer starts a purchase and the PayPal order is created |
-| `CREATED` | `APPROVED` | Customer approves on PayPal |
-| `CREATED` | `FAILED` | Customer abandons or PayPal rejects the order |
+| `CREATED` | `APPROVED` | Customer approves on PayPal and the return page calls `/capture`. Written only while the purchase is still `CREATED`, and before PayPal is asked to capture (T10 section 5, rule 2) |
+| `CREATED` | `FAILED` | PayPal rejects the order (PayPal's message), or the customer did not finish the payment on PayPal (cancelled, closed the tab, or approved and left before the return page loaded) and a new purchase of the same customer, or the job 3 hours after `created_at`, ends it; `failure_message` "Payment not finished on PayPal" (T10 section 5, rules 1 and 3) |
 | `APPROVED` | `CAPTURED` | Capture succeeds; `membership` is updated in the same transaction |
 | `APPROVED` | `FAILED` | Capture fails; `failure_message` is set |
 
@@ -284,6 +284,7 @@ The row is written once with its final status, so there is no later move.
 | Payment inside premium-service (R2-A, proposed, not yet approved) | Purchase and membership change commit together | PayPal credentials are held in two services (order-service also pays) |
 | Every purchase attempt is kept in `premium_purchase` | A failed payment provably grants no benefit | Failed attempts stay in the table |
 | No second purchase while Premium is active (C4) | One simple period per customer | A customer cannot renew early |
+| A purchase moves to `APPROVED` before PayPal is asked to capture (T10 section 5) | A purchase that is still `CREATED` was never captured, so a new purchase or the job can end it without reading PayPal | A stop during the capture leaves the purchase `APPROVED` until it is recovered (T10 open point 5) |
 | `city_replica` as a table, refreshed every 24 hours | An event can only use a city PP supports, checked by a foreign key | A new PP city can take up to 24 hours to appear |
 | `providers` stored as JSONB | Same field names as the contract, no mapping | Cannot be queried by provider without a later migration |
 | `contact_email` kept in `membership` | The daily expiry job can send an email without a token | Can lag behind a profile edit until the customer's next call to premium-service; the expiry email then goes to the last address seen. Accepted: identity-service reissues the claim after an edit (T16 section 6), and a lookup on each job run would need a token or a synchronous call (CC-03) |

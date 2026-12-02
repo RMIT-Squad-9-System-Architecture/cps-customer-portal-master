@@ -1,33 +1,60 @@
 % =============================================================================
 % Chapter 7 -- Integration and PMS
 % SOURCES:
-%   squad-9-room-scanner-api-contract (main, and 1.0.0 in contract PR #3)
-%   design-rationales/integration-design-rationales/ (R-01 to R-12, internal event payloads)
-%   technical-documents/sdd/13-backend-infrastructure-container (T26, Kafka topics of every arrow)
-%   pms-master: PMS plan (T64), PMS search contract (T65), PMS booking contract (T66)
-%   technical-documents/external-systems/01-pms-contract-search-operations (CP copy of T65)
+%   squad-9-room-scanner-api-contract main d290c63 (1.0.0): 00-conventions sections 1, 7, 8
+%   technical-documents/c4/01-container-backend section 4 (T27, every arrow with its topics)
+%   technical-documents/c4/01-container-backend section 6; c4/03-component-order-service section 5 C
+%   pms-master: PMS plan (T64), search contract (T65, merged 30/11), booking contract
+%   (T66, merged 02/12 as draft 0.1); Decisions Log K36, K57, K61, K62, K63, K70, K81
+%   Lecturer answer of 23/11 (thread 3): mock of the partner squad
 % =============================================================================
 \section{Integration and PMS}
 \label{sec:integration}
-% SRC: API contract 00-conventions (sections 8.3, 8.4); integration rationale
-\tofill{Kafka topics, request/response correlation, resend (INT-U01--INT-U03).}
+% SRC: API contract 00-conventions sections 1, 7, 8.1 to 8.4
+The two teams agreed their interfaces in a separate repository of the squad organisation, the API contract (version 1.0.0, merged on 1 December 2026). At Ultimo every interaction with the Provider Portal runs over Kafka, except two APIs that stay on REST at every level: the list of supported cities (PP-API-01) and the booking status lookup (PP-API-09). The rules are:
+\begin{itemize}
+\item \textbf{Topics (INT-U01).} A request and its response have their own topics, \texttt{rs.<domain>.<action>.request} and \texttt{.response}; one-way messages are \texttt{rs.<domain>.<event>}. Each team's internal topics start with \texttt{cp.} or \texttt{pp.}, and the other team's Kafka user has no access to them. Every topic has three partitions, so two or more instances of a consumer share the load, and one takes over when another fails.
+\item \textbf{Correlation (INT-U02).} Every message carries one envelope with \texttt{messageId}, \texttt{correlationId}, \texttt{type}, \texttt{version}, \texttt{source}, \texttt{replyTo} and \texttt{attempt}. The requester keeps a pending entry per \texttt{correlationId} and matches every response by it; a response with an unknown ID is logged and dropped.
+\item \textbf{Resend (INT-U03).} The requester waits 10 seconds. On a timeout or a retryable error it resends with a new \texttt{messageId}, the same \texttt{correlationId} and \texttt{attempt} increased by one, after 2, 4 and 8 seconds; after the fourth attempt the user sees the error. The responder handles each \texttt{correlationId} once and sends its stored answer again for a resend, and a booking is created with \texttt{orderId} as its idempotency key, so a resend never reserves rooms twice.
+\end{itemize}
+Each service connects to the broker with its own SASL/SCRAM user. Table~\ref{tab:messages} lists the messages between the Customer Portal, the Provider Portal and the PMS, as drawn on the backend container diagram.
 
-% SRC: API contract; sdd/13-backend-infrastructure-container (T26)
+% SRC: c4/01-container-backend section 4 (T27); API contract 02-kafka-topics
 \begin{table}[H]
 \centering
 \caption{Integration messages.}
 \label{tab:messages}
 \small
-\begin{tabularx}{\textwidth}{@{}L{3.2cm}L{3.0cm}X@{}}
+\begin{tabularx}{\textwidth}{@{}L{5.2cm}L{3.4cm}X@{}}
 \toprule
 \textbf{Topic / endpoint} & \textbf{Producer $\rightarrow$ Consumer} & \textbf{Purpose} \\
 \midrule
-\tofill{topic} & \tofill{A $\rightarrow$ B} & \tofill{purpose} \\
+\texttt{rs.search.providers.request}, \texttt{rs.search.rooms.request} and their responses & Search Service $\rightarrow$ PP, and back & Search providers and rooms (CP-SEARCH-S01 to S03) \\
+\texttt{GET /locations/cities} (REST, PP-API-01) & Search Service, Premium Service $\rightarrow$ PP & Supported cities \\
+\texttt{rs.booking.quote.request}, \texttt{.create.request}, \texttt{.cancel.request} and their responses & Order Service $\rightarrow$ PP, and back & Quote, book and cancel (CP-MONEY-U01, U03) \\
+\texttt{rs.booking.outcome} & PP $\rightarrow$ Order Service & Approval, cancellation and escrow movements (CP-MONEY-U02) \\
+\texttt{GET /bookings/\{bookingId\}} (REST, PP-API-09) & Order Service $\rightarrow$ PP & Read the status of a booking whose outcome is missing \\
+\texttt{rs.rating.*.request} and \texttt{.response} & PP $\rightarrow$ Review Service, and back & Rating statistics, summaries and reviews (CP-RATING-U01) \\
+\texttt{rs.booking.eligibility.request} and \texttt{.response} & Review Service $\rightarrow$ PP, and back & Whether a customer may review a provider (CP-RATING-S01) \\
+\texttt{rs.event.favorite} & Premium Service $\rightarrow$ PP & Event favorite with its city and dates (CP-EVENT-U01) \\
+\texttt{rs.event.notification} & PP $\rightarrow$ Premium Service & Suggestion of the two best-rated providers (CP-EVENT-U02) \\
+\texttt{pms.search.*}, \texttt{pms.booking.*}, \texttt{pms.rating.*} requests, responses and \texttt{pms.booking.outcome} & Search, Order and Review Service $\leftrightarrow$ PMS & Search, book and rate the partner squad's rooms (BE-U09) \\
+\texttt{cp.membership.changed} & Premium Service $\rightarrow$ Order Service & Membership copy for Premium discounts \\
+\texttt{cp.review.created}, \texttt{cp.review.archived} & Review Service $\rightarrow$ Order Service & Copy of reviewed providers for the booking list \\
+\texttt{cp.order.confirmed}, \texttt{cp.order.cancelled} & Order Service $\rightarrow$ Notification Service & Booking emails and real-time notifications \\
+\texttt{cp.account.registered}, \texttt{cp.account.locked} & Identity Service $\rightarrow$ Notification Service & Activation and unlock emails \\
+\texttt{cp.notification.requested} & Premium Service $\rightarrow$ Notification Service & Event and Premium expiry notifications \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Property Management System (PMS)}
 \label{sec:pms}
-% SRC: pms-master PMS plan (T64), PMS search contract (T65), PMS booking contract (T66); external-systems/01 (CP copy)
-\tofill{PMS shared with Squad 10 (Teams 19 and 20): CP connects through search and order (K36), the PMS keeps a copy (K37); search contract PMS-API-01 to PMS-API-05; booking relay and unknown outcomes; mock partner plan if Squad 10 is late \cite{forum}.}
+% SRC: c4/01-container-backend section 6 (T27); PMS plan (T64); PMS contract parts 1 and 2 (T65, T66); K36, K57, K61, K62, K63, K70, K81; lecturer answer of 23/11
+The PMS is shared by Squad 9 and Squad 10 (Teams 19 and 20, Korea and Japan) and runs on Machine 5 (DEP-U05). The lecturer requires every team of both squads to contribute to it and connect to it \cite{forum}. The squads split it into four modules, one per team: Team 18 builds Listing Search, Team 17 builds Booking Relay, and the two teams of Squad 10 build Listing Publication and Rating Sharing. The PMS connects to Squad 9's broker on Machine 4 with its own Kafka user, which may use only \texttt{pms.*} topics. The PMS keeps a copy of the rooms each squad shares, with their ratings, and answers searches itself. Three Customer Portal services connect to it:
+\begin{itemize}
+\item \textbf{Search Service} lists the partner squad's cities and searches its providers and rooms (PMS-API-01 to PMS-API-05 in the search part of the PMS contract, merged on 30 November). The search carries no dates, because the copy has no availability; the quote checks the nights before the customer pays.
+\item \textbf{Order Service} quotes, books and cancels the partner squad's rooms with the same saga as Provider Portal rooms. The customer pays into Squad 9's platform account, and Order Service refunds the payment itself if Squad 10 rejects or cancels. When the owning portal does not answer in time, the PMS answers \texttt{OUTCOME\_UNKNOWN}; the order stays paid and pending, without a refund, until the PMS sends the final outcome, because Squad 10 may already have made the booking.
+\item \textbf{Review Service} answers the PMS's requests for rating summaries and reviews of shared providers, as it answers the Provider Portal.
+\end{itemize}
+The booking part of the PMS contract was merged on 2 December as draft 0.1 at a fallback time announced to Squad 10, which had not yet approved it; its fields stay proposed until Squad 10 does. If Squad 10 is not ready in Milestone 2, the team will build a mock of the partner squad's system to show that the Customer Portal sends and receives the PMS messages, as the lecturer advised \cite{forum}.

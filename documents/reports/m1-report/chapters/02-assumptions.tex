@@ -1,27 +1,38 @@
 % =============================================================================
 % Chapter 2 -- Assumptions and Justification
 % SOURCES:
-%   design-rationales/01-decisions-log (rows decided by the team without a lecturer answer)
-%   design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions (R-01 to R-12)
+%   design-rationales/01-decisions-log (rows decided by the team without a lecturer answer:
+%     K15, K37, K47, K50, K51, K63, K66, K68, K70)
+%   design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions (R-04, R-12)
 %   assignment-requirements/lecturer-answers/ (answers that replaced an assumption)
 % RULE: an assumption still waiting for the lecturer is written as "assumption,
 %       awaiting lecturer confirmation" with its forum thread or email reference.
 % =============================================================================
 \section{Assumptions and Justification}
 \label{sec:assump}
-\textbf{Process:} prefer lecturer clarification, else official brief, else team assumption; record and cite.
+\textbf{Process:} we prefer a lecturer clarification, else the official brief, else a team assumption, and we record and cite each one. Points that the lecturer answered are in Table~\ref{tab:deviation}. The assumptions below are decisions the team made where neither the brief nor the lecturer gives an answer; none of them is waiting for the lecturer.
 
-% SRC: Decisions Log; integration rationale R-01 to R-12
+% SRC: Decisions Log rows named in the header; integration rationale section 10 (R-04, R-12)
 \begin{table}[H]
 \centering
 \caption{Assumptions.}
 \label{tab:assump}
 \small
-\begin{tabularx}{\textwidth}{@{}L{0.9cm}X L{3.2cm}@{}}
+\begin{tabularx}{\textwidth}{@{}L{0.9cm}X L{3.6cm}@{}}
 \toprule
 \textbf{ID} & \textbf{Assumption} & \textbf{Source} \\
 \midrule
-A1 & \tofill{assumption} & \tofill{source} \\
+A1 & The payment gateway is the PayPal sandbox. It supports authorize then capture, and holding money in the platform account for escrow & Team decision; PayPal sandbox spike of 25/11 \\
+A2 & Every paid booking at Ultimo uses escrow: the platform account holds the money until the check-in day, and the Provider Portal releases or refunds it. Escrow replaces the Medium direct payment, so the design shows one flow, not both & Common Requirements section 1 (``demonstrate the replacement rather than both versions''); PP-MONEY-U01 \\
+A3 & Accounts are sharded by the customer's country of residence, chosen at registration. A change of country moves the account to another shard & CP-REG-U03 names no key; team kickoff, 25/11 \\
+A4 & Google is the one SSO provider for registration and login & CP-REG-U01 asks for one provider; team kickoff, 25/11 \\
+A5 & The browser keeps no token. The access and refresh tokens travel in \texttt{HttpOnly}, \texttt{Secure}, \texttt{SameSite=Strict} cookies, and the API Gateway checks a CSRF token on every \texttt{POST}, \texttt{PUT} and \texttt{DELETE} & The SRS does not say where the browser keeps tokens; frontend rationale (session token in an HttpOnly cookie) \\
+A6 & The squad runs one Kafka broker on Machine 4, shared by both teams. Important messages are written to an outbox first, so they wait while the broker is down & DEP-U04 gives one machine; agreed with Team 17 on 24/11 \\
+A7 & The PMS keeps a copy of the rooms each squad shares, with their ratings, and answers searches itself. A booking is relayed to the Provider Portal that owns the room & Common Requirements section 1 (``a shared Property Management System (PMS) to store accommodations''); the lecturer asked the squads to write their own plan (23/11) \\
+A8 & A search for the partner squad's rooms is sent to the PMS without dates, because the PMS copy has no availability. The result shows the listed quantity and the base price, and the quote checks the nights before the customer pays & PMS plan; API contract (``the listed quantity when no dates are given'') \\
+A9 & A customer of Squad 9 who books a Squad 10 room pays into Squad 9's platform account, and Order Service refunds the payment itself if Squad 10 rejects or cancels the booking & PMS plan; proposed by Team 17 and accepted by Team 18 on 25/11 \\
+A10 & Cities are province-level codes of the form \texttt{VN-HAN}; the squad uses twelve cities, six in each country & API contract review R-04; agreed with Team 17 on 24/11 \\
+A11 & The Provider Portal's rate limits for calls from the Customer Portal are 50 search requests, 10 booking requests and 5 event suggestions per second, on a sliding window of one second & API contract review R-12 \\
 \bottomrule
 \end{tabularx}
 \end{table}

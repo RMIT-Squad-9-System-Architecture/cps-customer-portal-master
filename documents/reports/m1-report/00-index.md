@@ -28,10 +28,10 @@ aliases: [M1 Report LaTeX, M1 Report]
 ## 🔁 Quy tắc đồng bộ
 
 - Chữ trong `sections/` là bản chép của mục 1 trong note. Muốn sửa thì sửa note, merge, rồi chép lại vào report; không sửa thẳng trong `sections/`. Caption và label của bảng do bước chép thêm vào.
-- Phần chưa có trên `main` ghi `\blocked{...}` (chữ đỏ). Phần có nguồn nhưng chưa viết ghi `\tofill{...}`. Hình chưa có file hiện khung `[FIGURE PENDING]`, nên report luôn build được.
+- Phần chưa có trên `main` ghi `\blocked{...}` (chữ đỏ). Phần có nguồn nhưng chưa viết ghi `\tofill{...}`. Hình chưa có file hiện khung `[FIGURE PENDING]`, nên report luôn build được. Chương 8 không có sơ đồ deployment, vì Common Requirements mục 2 ghi deployment không bắt buộc ở M1 (lead chốt 02/12).
 - PNG trong `figures/` chụp từ file SVG đã commit cạnh mỗi `.excalidraw.md`, ở kích thước gốc (tối đa 6200 px chiều ngang) để zoom được trong PDF. Owner sửa sơ đồ thì chụp lại hình tương ứng.
 
-## 📊 Trạng thái các phần (01/12/2026, `main` tại 185a328)
+## 📊 Trạng thái các phần (02/12/2026, `main` tại 21d4c1e)
 
 | Phần trong report | Task | Note nguồn | Trạng thái |
 |---|---|---|---|
@@ -39,22 +39,23 @@ aliases: [M1 Report LaTeX, M1 Report]
 | 5.4 Search, Notifications and the Entry Point | T28 | `technical-documents/sdd/23-search-notification-gateway-report` | Đã chép (cc4bc8a) |
 | 5.5 Premium Service | T12 | `technical-documents/sdd/25-premium-service-report` | Đã chép (2995ae8, PR #158) |
 | 5.6 Review Service | T39 | `technical-documents/sdd/16-review-service-report` | Đã chép (4f7d41d) |
-| 5.7 Order Service | T06 | PR #148, chưa merge | `\blocked` |
-| 9.1 Maintainability, 9.2 Extensibility | T13 | Bach Nguyen đang viết | `\blocked` |
-| 9.3 Resilience | T07 | PR #147 (note 21), chưa merge | `\blocked` |
+| 5.7 Order Service | T06 | `technical-documents/sdd/22-order-service-report` | Đã chép (017b941) |
+| 9.1 Maintainability, 9.2 Extensibility | T13 | `technical-documents/sdd/26-extensibility-maintainability`, mục 2 và mục 1 | Đã chép (fedfebc) |
+| 9.3 Resilience | T07 | `technical-documents/sdd/21-resilience` | Đã chép (f3ef7cf) |
 | 9.4 Scalability | T40 | `technical-documents/sdd/03-scalability` | Đã chép (e891177) |
 | 9.5 Security | T19 | `technical-documents/sdd/20-security` | Đã chép (88142a8) |
 | 9.6 Performance | T29 | `technical-documents/sdd/24-performance` | Đã chép (4139b48) |
-| 4.4 Squad Data Model, integration deadline | T05 | #6, chưa merge | `\blocked` |
-| Các explanatory note, chương 1, 2, 3.2, 4.1 đến 4.3, 7, 8, 10, Abstract, Checklist, Appendix | T30 | Note ghi ở dòng `% SRC:` của từng khối | `\tofill` |
+| 4.4 Squad Data Model, integration deadline | T05 | `technical-documents/sdd/17-squad-data-model`; biên bản #44, #46; Canvas thread 9 | Đã viết (9e9d2f3) |
+| Các explanatory note, chương 1, 2, 3, 4.1 đến 4.3, 6, 7, 8, 10, Abstract, Checklist, Appendix | T30 | Note ghi ở dòng `% SRC:` của từng khối | Đã viết (02/12) |
+| Trang bìa: mã số sinh viên và tên School | T30 | Chưa có trong vault | `\tofill`, điền trước khi xuất PDF |
 
 ## 🖼️ Sổ hình
 
 | Hình | File trong `figures/` | Nguồn | Task |
 |---|---|---|---|
-| F01 | `c4-07-context.png` | `technical-documents/c4/07-context-customer-portal.excalidraw.svg` | K73 |
+| F01 | `c4-07-context.png` | `technical-documents/c4/07-context-customer-portal.excalidraw.svg`, đặt ở Appendix A (lead chốt 02/12) | K73 |
 | F02 | `erd-cp-all-services.png` | `technical-documents/sdd/images/cp-erd-all-services.excalidraw.svg` | T36 |
-| F03 | `erd-squad-merged.png` | Chưa có | T05 |
+| F03 | `erd-squad-merged.png` | `technical-documents/sdd/images/squad-erd.excalidraw.svg`; SVG cỡ gốc nằm trong folder nộp bài | T05 |
 | F04 | `c4-01-container-backend.png` | `technical-documents/c4/01-container-backend.excalidraw.svg` | T27 |
 | F04-1 | `c4-01-container-backend-view-1-sync.png` | `technical-documents/c4/01-container-backend-view-1-sync.excalidraw.svg` | T27 |
 | F04-2 | `c4-01-container-backend-view-2-kafka-data.png` | `technical-documents/c4/01-container-backend-view-2-kafka-data.excalidraw.svg` | T27 |
@@ -63,7 +64,6 @@ aliases: [M1 Report LaTeX, M1 Report]
 | F07 | `c4-02-container-frontend.png` | `technical-documents/c4/02-container-frontend.excalidraw.svg` | T17 |
 | F08 | `c4-05-component-review-components.png` | `technical-documents/c4/05-component-review-components.excalidraw.svg` | T37 |
 | F09 | `c4-06-component-headless-components.png` | `technical-documents/c4/06-component-headless-components.excalidraw.svg` | T38 |
-| F10 | `c4-deployment.png` | Chưa có sơ đồ deployment của CP | — |
 
 ## ✅ Kiểm tra trước khi xuất PDF
 

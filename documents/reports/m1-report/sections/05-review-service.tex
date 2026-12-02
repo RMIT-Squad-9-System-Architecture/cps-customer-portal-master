@@ -1,5 +1,5 @@
 % =============================================================================
-% SYNCED TEXT. Source: technical-documents/sdd/16-review-service-report.md section 1 (T39, commit 4f7d41d)
+% SYNCED TEXT. Source: technical-documents/sdd/16-review-service-report.md section 1 (T39, commit 6a0ba9a)
 % Do not edit here: change the note in the vault, get it merged, then re-sync
 % this file from the note. Table captions and labels are added by the sync.
 % =============================================================================
@@ -85,7 +85,7 @@ Patterns. The frontend follows the lecturer's layered and headless style: the UI
 This workflow follows the Kafka arrows between Provider Portal and Review Service on ``Container Diagram: Backend (Microservices)'', and the Review Cache keys and tables of the Review Service data model.
 
 \begin{enumerate}
-\item When the Provider Portal needs a provider's ratings, for example for its search results, it sends a statistics request on \texttt{rs.\allowbreak{}rating.\allowbreak{}statistics.\allowbreak{}request}. The Kafka key is \texttt{providerId}, and the envelope carries a \texttt{correlationId} (CP-RATING-U01).
+\item When the Provider Portal needs a provider's ratings, for example for the room search results it shows Accommodation Providers (PP-SEARCH-S02), it sends a statistics request on \texttt{rs.\allowbreak{}rating.\allowbreak{}statistics.\allowbreak{}request}. The Kafka key is \texttt{providerId}, and the envelope carries a \texttt{correlationId} (CP-RATING-U01).
 \item Both Review Service instances read the request topics in one consumer group, so one of them takes the message.
 \item If \texttt{review:\allowbreak{}answered:\allowbreak{}\{correlation\allowbreak{}Id\}} is already in the Review Cache, the request is a resend, and the stored answer is sent again unchanged (contract 8.3).
 \item Otherwise the instance reads \texttt{review:\allowbreak{}stats:\allowbreak{}\{provider\allowbreak{}Id\}\allowbreak{}:\allowbreak{}\{scope\}}. On a miss, it finds the shard (\texttt{review:\allowbreak{}shard:\allowbreak{}\{provider\allowbreak{}Id\}}, then \texttt{provider\_\allowbreak{}directory}) and calculates the statistics from \texttt{review} and \texttt{review\_\allowbreak{}selected\_\allowbreak{}option} in that one Review Shard Database (CP-RATING-U02). It then caches the result for 5 minutes. A provider without a directory row has no reviews, so the answer is zero counts and no shard is read.

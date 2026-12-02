@@ -1,5 +1,5 @@
 % =============================================================================
-% SYNCED TEXT. Source: technical-documents/sdd/25-premium-service-report.md section 1 (T12, commit 2995ae8)
+% SYNCED TEXT. Source: technical-documents/sdd/25-premium-service-report.md section 1 (T12, commit d961ec9)
 % Do not edit here: change the note in the vault, get it merged, then re-sync
 % this file from the note. Table captions and labels are added by the sync.
 % =============================================================================
@@ -67,7 +67,7 @@ CP-EVENT-U03 immediate or 60-day notification (bonus in Milestone 1) & Workflow 
 \subsubsection{Workflow: buying Premium}
 \label{sec:prm-1-4}
 
-Steps 1 and 4 follow the frontend container diagram and the backend container diagram. Steps 2, 3, 5 and 6 follow the Premium Service component diagram and the data model.
+Steps 1, 2 and 4 follow the frontend container diagram and the backend container diagram. Steps 2, 3, 5 and 6 follow the Premium Service component diagram and the data model.
 
 \begin{enumerate}
 \item The customer opens the Premium page. \texttt{Page} renders \texttt{Premium Components}, which read the session through \texttt{Security} and \texttt{State Management} and send every request through \texttt{HttpUtil}. The token stays in an HttpOnly cookie, so no page script handles it.

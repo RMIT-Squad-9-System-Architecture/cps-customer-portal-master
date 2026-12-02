@@ -4,23 +4,31 @@
 %   technical-documents/c4/02-container-frontend (T17)              FIG F07
 %   technical-documents/c4/05-component-review-components (T37)     FIG F08
 %   technical-documents/c4/06-component-headless-components (T38)   FIG F09
-%   design-rationales/frontend-design-rationales/ (session token in an HttpOnly cookie)
+%   design-rationales/frontend-design-rationales/02-session-token-in-httponly-cookie (K68)
 % =============================================================================
 \section{Frontend Architecture}
 \label{sec:frontend}
 \subsection{Frontend Container}
 % FIG F07: technical-documents/c4/02-container-frontend.excalidraw.svg (T17)
 \reportfigure{c4-02-container-frontend.png}{\textwidth}{C4 Container diagram of the Customer Portal frontend.}{fig:frontend-container}
-% SRC: c4/02-container-frontend (T17); frontend-design-rationales/02-session-token-in-httponly-cookie
-\noindent\textbf{Explanatory note.} \tofill{Layers UI / hook / service / state and where the token is kept.}
+% SRC: c4/02-container-frontend sections 1, 3, 4 and 5 (T17); frontend-design-rationales/02-session-token-in-httponly-cookie
+\noindent\textbf{Explanatory note.} The frontend is a React application in the headless-components style (FE-U01, FE-U02). Seven feature containers (Review, Auth, Profile, Notification, Booking, Premium and Search Components) form one group; they have no arrows to each other, and Page and Layout compose them. Shared concerns have one owner each: Security guards pages by sign-in and role, State Management (Redux) holds only the signed-in session, HttpUtil (Axios) is the one way to call the REST API, URL Config holds the backend URL, Headless Components hold shared behaviour, and Reusable with Assets holds the atomic UI elements. Inside every feature container the code is split into UI, hook and service layers; Figure~\ref{fig:frontend-review} shows them for Review Components.
+
+The browser keeps no token. After sign-in the backend sets the access and refresh tokens in \texttt{HttpOnly}, \texttt{Secure}, \texttt{SameSite=Strict} cookies and returns only the customer ID, role and display name, which Auth Components save in State Management. Script on the page cannot read the cookies, so a cross-site scripting fault cannot steal a token; HttpUtil sends the CSRF header on every request that changes data. After a reload, Auth Components restore the session with \texttt{GET /api/identity/me}.
+
+\emph{Workflow: book and pay for a room.} (1) Main sets up the Browser Router, asks Auth Components to restore the session and renders Page. (2) Search Components search through HttpUtil and \texttt{/api/search/**} on the Backend, and load room images from the Provider Portal, or from Squad 10's Provider Portal for a city of the partner squad. (3) For checkout, the Browser Router asks Security, which reads the session in State Management. (4) Booking Components create the order with \texttt{POST /api/order/orders} and send the browser to PayPal to approve. (5) PayPal returns the browser to the app, and Booking Components capture the payment; the booking list shows it as pending. (6) A later outcome is pushed over the WebSocket that Notification Components opened, and the bell in Layout shows it.
 
 \subsection{Frontend Component Diagrams}
+For a headless frontend, ARCH-D03 asks for a business-domain component and the headless component it uses. We chose the review feature (CP SRS 2.6) and its headless units.
+
 % FIG F08: technical-documents/c4/05-component-review-components.excalidraw.svg (T37)
 \reportfigure{c4-05-component-review-components.png}{\textwidth}{Frontend component diagram -- review components.}{fig:frontend-review}
-% SRC: c4/05-component-review-components (T37)
-\noindent\textbf{Explanatory note.} \tofill{Business components and layer responsibilities.}
+% SRC: c4/05-component-review-components sections 1 to 5 (T37)
+\noindent\textbf{Explanatory note.} Review Components is split into three sub-features, each with its own UI, hook and API component: Provider Reviews, My Reviews and Write Review. UI components render and raise events, hooks hold state and rules, and API components only call HTTP through HttpUtil and URL Config. Each of the eight review endpoints belongs to exactly one API component. Provider Review List and My Review List share one headless list: each passes its own loader and card template (Review Card or My Review Card), so the shared list never imports a business service or card. Review Form passes its star and option templates to the headless Star Rating and Option Picker. The review rules stay in this module: \texttt{useReviewForm} keeps only the two preset options of the star group of each subcategory score and validates the form (Overall 1 to 5 required, at most two options per subcategory, comment up to 1,000 words). Review data is not put in State Management, because no screen shares it; only the session is global, and the hooks read it through Security.
+
+\emph{Workflow: write a review.} Page renders Review Form for a provider. \texttt{useReviewEligibility} asks Security whether the customer is signed in, then asks the Review Submission API for eligibility, so the form appears only for an eligible customer. \texttt{useReviewForm} loads the preset options and passes them with the limit 2 to the headless Option Picker. On submit, the form is validated and the Review Submission API sends \texttt{POST /api/review/reviews} through HttpUtil to the Backend.
 
 % FIG F09: technical-documents/c4/06-component-headless-components.excalidraw.svg (T38)
 \reportfigure{c4-06-component-headless-components.png}{\textwidth}{Frontend component diagram -- headless components (UI / hook / service / state).}{fig:frontend-headless}
-% SRC: c4/06-component-headless-components (T38)
-\noindent\textbf{Explanatory note.} \tofill{Headless units the review feature uses (Headless List with Status View, Star Rating, Option Picker) and how templates are passed in.}
+% SRC: c4/06-component-headless-components sections 1 to 4 (T38)
+\noindent\textbf{Explanatory note.} Headless Components holds three headless units, each a hook with its default template, plus Status View for loading and error states. Headless List calls the loader it is given through \texttt{useListData} and renders each item with the item template it is given, passing the item and a \texttt{reload} function. Star Rating holds the value, hover and keyboard input in \texttt{useStarRating}. Option Picker shows the choices it is given, renders each with Option Chip by default, and \texttt{useOptionPicker} stops at the selection limit. No unit has a business word in its name, and none calls an API component, HttpUtil or the backend. This gives the two common UI elements (Star Rating, Option Picker) and the two business components that share templates and actions (Provider Review List and My Review List through Headless List) that FE-U01 asks for. The patterns are the headless component (logic in hooks, display in templates), Template Method (Headless List fixes the steps and the caller supplies the item template) and Strategy (the caller supplies the loader).

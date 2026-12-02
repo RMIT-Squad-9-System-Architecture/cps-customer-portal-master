@@ -1,11 +1,67 @@
-% SRC: assignment-requirements/lecturer-answers/ (answers used as requirements);
-%      Canvas discussion threads answered by staff; API contract (TW-U04 JSON examples)
+% SRC: technical-documents/c4/07-context-customer-portal (K73; in the Appendix by the lead's decision of 02/12);
+%      assignment-requirements/lecturer-answers/01-squad-9-clarification-answers (thread 3);
+%      Canvas Project Discussion threads 8 and 9 (canvas-call mirror, synced 02/12 17:11);
+%      API contract main d290c63: 00-conventions section 8.2, 02-kafka-topics (TW-U04)
 \section*{Appendix}
 \addcontentsline{toc}{section}{Appendix}
 \label{sec:appendix}
-\subsection*{Proof of lecturer clarifications}
-\label{sec:proof-email}
-\tofill{Screenshots of forum/email replies used as requirements, with one caption each.}
 
-\subsection*{A. API Contract Summary}
-\tofill{Endpoints / topics with JSON request-response examples (TW-U04).}
+\subsection*{A. System Context Diagram}
+\addcontentsline{toc}{subsection}{A. System Context Diagram}
+% FIG F01: technical-documents/c4/07-context-customer-portal.excalidraw.svg
+This diagram is not one of the six diagrams of Common Requirements 2.1. It was drawn for the Progress Meeting of 27 November and gives an overview before the container diagrams; every name on it follows the backend container diagram.
+\reportfigure{c4-07-context.png}{0.95\textwidth}{C4 System Context diagram of the Customer Portal.}{fig:context}
+\noindent\textbf{Explanatory note.} Following the lecturer's convention for microservices, the Customer Portal boundary is open and shows the Frontend and, inside the Backend, the API Gateway, Service Discovery and the six microservices. Two people use the system: the Customer, who searches, books, pays, reviews and buys Premium, and the Admin, who manages regional events. Around it are the Provider Portal of Team 17, the PMS shared with Squad 10, PayPal, Google Identity and the Email Provider. One arrow per direction sums up the calls between two elements; the Kafka arrows name their topic family with \texttt{*}, and the backend container diagram (Figure~\ref{fig:container}) lists every topic.
+
+\subsection*{B. Lecturer Clarifications Used as Requirements}
+\addcontentsline{toc}{subsection}{B. Lecturer Clarifications Used as Requirements}
+\label{sec:proof-email}
+The answers below are quoted from the Project Discussion board on Canvas \cite{forum}.
+
+\begin{itemize}
+\item \textbf{Thread 3, 23 November 2026, 16:51 (Tri Huynh), countries:} ``The countries are where your team provides `room booking services', thus it is where the accommodation is located.''
+\item \textbf{Thread 3, PMS:} ``The PMS would require every team in the participating Squads to contribute and connect to this PMS. For example, the Customer Portal needs to get the rooms provided by the other Squad from your PMS; the Provider Portal team must publish a room created in its platform to the PMS, so the customers in both squads can access that room.''
+\item \textbf{Thread 3, mock of the partner squad:} ``In case the partner team cannot finish the integration on time, you should build that mock application to prove your system can send/receive data to/from your squad application, but the integration is not finished. In this case, your team will earn the point.''
+\item \textbf{Thread 3, minutes:} ``the meeting minutes and retrospective meetings must be included in the corresponding column of your GitHub Project, NOT inside your GitHub repository''.
+\item \textbf{Thread 3, levels:} asked whether an Ultimo design in Milestone 1 is affected if Milestone 2 does not implement Ultimo: ``No, it won't be affected''.
+\item \textbf{Thread 3, deployment:} ``You can deploy in two machines and accept and lower Deployment mark. The 5 machines setting is for HD Deployment requirements.'' On Machine 4: ``The Kafka, API Gateway and Service Discovery have very low computing operations, but you may need to give decent storage space for Kafka.''
+\item \textbf{Thread 8, 26 November 2026, 13:49, holding the room while the customer pays:} ``either way is acceptable''.
+\item \textbf{Thread 9, 28 November 2026, 10:47, squad data model:} ``Every team submits one squad data model. I expect this data model to be the same on both teams.'' and ``you are required to document in your report the deadline that you gave to the other team for data model integration.''
+\end{itemize}
+
+\subsection*{C. API Contract Summary}
+\addcontentsline{toc}{subsection}{C. API Contract Summary}
+\label{sec:contract-summary}
+The API contract of Squad 9 (repository \texttt{squad-9-room-scanner-api-contract}, version 1.0.0) groups the APIs by the team that provides them, with request and response JSON examples (TW-U04). At Ultimo every Kafka message uses the envelope below; the payload is defined with each API.
+
+\begin{verbatim}
+{
+  "messageId": "1b6e9d3a-7c2f-4a8e-9d5b-2f0c6a3e8b17",
+  "correlationId": "f2a7c4e9-5b1d-4c3a-8e6f-9d2b0a5c7e38",
+  "type": "RatingStatisticsRequest",
+  "version": 1,
+  "source": "PP",
+  "replyTo": "rs.rating.statistics.response",
+  "attempt": 1,
+  "sentAt": "2026-11-19T08:30:00Z",
+  "payload": {
+    "providerId": "0b7f4c2e-5d1a-4e8b-9c3f-6a2d8e1b7f40",
+    "scope": "FULL"
+  }
+}
+\end{verbatim}
+
+\begin{table}[H]
+\centering
+\caption{APIs of the contract between the Customer Portal and the Provider Portal.}
+\label{tab:contract}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.2cm}X L{4.6cm}@{}}
+\toprule
+\textbf{Provided by} & \textbf{APIs} & \textbf{Ultimo transport} \\
+\midrule
+Customer Portal & Rating statistics of one provider, rating summaries of many providers and reviews of one provider (CP-API-01 to CP-API-03); receiving booking outcomes (CP-API-04); the two regional-event topics, which CP creates (CP-API-05) & \texttt{rs.rating.*}, \texttt{rs.booking.outcome}, \texttt{rs.event.favorite}, \texttt{rs.event.notification} \\
+Provider Portal & Supported cities (PP-API-01, REST only); provider search, provider details, room listings and room details (PP-API-02 to PP-API-05); price quote, create booking and customer cancellation (PP-API-06 to PP-API-08); booking status (PP-API-09, REST only); review eligibility (PP-API-10); booking outcome delivery (PP-API-11); event suggestions (PP-API-12) & \texttt{rs.search.*}, \texttt{rs.booking.*}, \texttt{rs.event.notification} \\
+\bottomrule
+\end{tabularx}
+\end{table}

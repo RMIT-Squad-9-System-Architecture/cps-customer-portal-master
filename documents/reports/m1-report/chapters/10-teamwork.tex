@@ -1,13 +1,23 @@
 % =============================================================================
 % Chapter 10 -- Teamwork and Process Evidence
 % SOURCES -- not a design chapter; evidence only:
-%   Customer-Portal-Board (org project 4): columns incl. Documentation,
-%   Retrospective Meeting and the progress-meeting column; stand-up minutes in
-%   Documentation issues (K40); group-contract/01-board-rules-and-definition-of-done;
-%   group-contract/02-project-charter-milestone-1 (T14); API contract repository;
-%   Contribution Declaration; Canvas thread 9 (integration deadline)
+%   Customer-Portal-Board (org project 4); AGENTS.md section 1 (board counts at 01:34, 02/12);
+%   minutes issues #42 (T41), #44 (T43), #45 (T44), #46 (T45), #47 (T46), #69 (T67), #55 (T54);
+%   group-contract/01-board-rules-and-definition-of-done; group-contract/02-project-charter (T14);
+%   API contract repository (PR #3 merged d290c63 on 01/12); Contribution Declaration (T31);
+%   lecturer answer of 23/11 (thread 3): minutes in the board columns
 % =============================================================================
 \section{Teamwork and Process Evidence}
 \label{sec:teamwork}
-% SRC: Customer-Portal-Board; group-contract/; API contract repository
-\tofill{GitHub Project board (columns incl. Documentation and Retrospective Meeting), DoD checkboxes, API contract repository, stand-up and retrospective evidence, Project Charter, Contribution Declaration.}
+% SRC: Customer-Portal-Board; group-contract/01 and 02; API contract repository; minutes issues
+All work of Squad 9 is in one GitHub organisation, \texttt{RMIT-Squad-9-System-Architecture}, which holds the Customer Portal repository (\texttt{cps-customer-portal-master}), the Provider Portal repository, the API contract repository and the PMS repository shared with Squad 10 (TW-S02).
+
+\paragraph{Project board.} Every task is an issue on the team's GitHub Project, Customer-Portal-Board, which has the stages of Common Requirements 4.1 (Product Backlog, Sprint Backlog, In-Progress, Review, Staging, Deployment, Done) and the record columns Documentation, Retrospective Meeting and a column for the Progress Meeting with the lecturer. From Sprint Backlog onwards every task has an assignee, a peer reviewer, a deadline, an estimate and its Definition of Done as checklist items, including a test item and a review item (TW-S03, TW-U01). On 2 December the board held 65 Milestone 1 tasks (T01 to T56 and T64 to T72), of which 35 were Done; the seven Milestone 2 tasks wait in the Product Backlog. The board rules say that a task moves through every column without skipping one and reaches Done only after its pull request is reviewed, merged and cross-checked in Staging.
+
+\paragraph{Pull requests and reviews.} Each member commits with their own GitHub account. A pull request names its issue, its peer reviewer reviews it item by item against the Definition of Done, and the owner answers every comment before the merge (TW-M02). By 2 December the Customer Portal repository had 116 merged pull requests.
+
+\paragraph{Meetings.} As the lecturer required, the minutes are kept on the board, not in the repository \cite{forum}. Stand-up minutes (did, do and blocks of every member, posted within 24 hours) are issues in the Documentation column: the kickoff and stand-up 1 of the week of 23 November (\#42), stand-up 2 of that week (\#44), and stand-ups 1 and 2 of the week of 30 November (\#46, \#47). The mid-sprint review and retrospective of 1 December (\#45) and the end-of-sprint review and retrospective (\#69) are in the Retrospective Meeting column. The team prepared and attended the Progress Meeting with the lecturer on 27 November (\#55). Waits on Team 17, Squad 10 or the lecturer are recorded under ``blocks'', for example the squad data model in Section~\ref{sec:squad-erd}.
+
+\paragraph{API contract.} The interfaces with the Provider Portal are typed in the API contract repository, with JSON request and response examples (TW-U04, Appendix~\ref{sec:contract-summary}). Version 1.0.0 was reviewed by both teams and merged on 1 December. The PMS contract with Squad 10 is kept in the PMS repository.
+
+\paragraph{Charter and contribution.} The Project Charter of Team 18, which sets the roles, success metrics, risks, milestones and team rules, and the Contribution Declaration are submitted in the team folder with this report \cite{common}. Each member owns at least one service, from its data model to its report section, and at least one of the six quality attributes, as listed in the charter.

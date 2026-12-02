@@ -1,15 +1,19 @@
 % =============================================================================
 % Chapter 8 -- Deployment Design
 % SOURCES:
-%   group-contract/02-project-charter-milestone-1 (T14), deployment paragraph
-%   design-rationales/01-decisions-log (machine allocation and shared machine 4 rows)
-%   No CP deployment diagram on main on 2026-12-01.
+%   Common Requirements v1.1 section 2: "The Deployment task stage is not required for Milestone 1"
+%   group-contract/02-project-charter-milestone-1 (T14), section 3.1 Deployment and 3.4 Sprint 4
+%   design-rationales/01-decisions-log (K09, K10, K51, K76)
+%   Lead's decision 02/12: short chapter, no deployment diagram (F10 removed)
 % =============================================================================
 \section{Deployment Design}
 \label{sec:deploy}
-% SRC: charter (T14) deployment paragraph; Decisions Log
-\tofill{Planned machine allocation for Milestone 2 (machine 4: Kafka, API Gateway and Service Discovery shared with the Provider Portal; machine 5: the PMS).}
-
-% FIG F10: deployment diagram (none on main)
-\reportfigure{c4-deployment.png}{\textwidth}{C4 Deployment diagram of the Customer Portal (Milestone 2 plan).}{fig:deployment}
-\noindent\textbf{Explanatory note.} \blocked{no Customer Portal deployment diagram on main; machines, containers per machine, backup, TLS, monitoring.}
+% SRC: Common Requirements section 2; charter (T14) section 3.1; Decisions Log K09, K10, K51, K76
+The deployment stage is not required for Milestone 1 \cite{common}, so this report gives the plan for Milestone 2 and no deployment diagram. The services run in Docker containers, with Docker Compose for development. For Milestone 2 the team plans the five-machine Ultimo allocation of DEP-U01:
+\begin{itemize}
+\item \textbf{Machines 1 and 2}: the Customer Portal microservices, with their databases and caches (DEP-U02).
+\item \textbf{Machine 3}: the frontend, apart from the backend machines (DEP-U03).
+\item \textbf{Machine 4}, shared with the Provider Portal team (DEP-U04): the one Kafka broker of the squad, Service Discovery (two Eureka instances used by both teams, one user per team) and one API Gateway per team. An edge proxy receives port 443 and sends each team's host name to that team's gateway. The lecturer confirmed that Kafka, the gateway and Service Discovery may share one machine if Kafka has enough storage \cite{forum}.
+\item \textbf{Machine 5}: the PMS shared by both teams and Squad 10, with its own database (DEP-U05).
+\end{itemize}
+The lecturer accepts a deployment on two machines at a lower Deployment mark \cite{forum}; the final number of machines is confirmed in Milestone 2, when the team deploys on the target machines and runs the integration tests with the Provider Portal and the PMS.

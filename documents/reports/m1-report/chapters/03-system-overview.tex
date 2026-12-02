@@ -1,22 +1,36 @@
 % =============================================================================
 % Chapter 3 -- System Overview
 % SOURCES:
-%   technical-documents/c4/07-context-customer-portal (C1, K73)         FIG F01
-%   design-rationales/architecture-design-rationales/02-cp-bounded-context-proposal (N1 to N8)
+%   design-rationales/architecture-design-rationales/02-cp-bounded-context-proposal (split A, R1 to R7)
 %   technical-documents/sdd/15-cp-data-model section 2 (T36, services and their data)
+%   technical-documents/c4/01-container-backend sections 3 and 8 (T27)
+%   The C4 System Context diagram (c4/07, K73) is not one of the six diagrams of
+%   Common Requirements 2.1; it is in the Appendix (lead's decision, 02/12).
 % =============================================================================
 \section{System Overview}
 \label{sec:overview}
-\subsection{C4 System Context Diagram}
-\label{sec:context}
-% SRC: technical-documents/c4/07-context-customer-portal
-\tofill{One sentence introducing the figure.}
-
-% FIG F01: technical-documents/c4/07-context-customer-portal.excalidraw.svg
-\reportfigure{c4-07-context.png}{0.95\textwidth}{C4 System Context diagram of the Customer Portal.}{fig:context}
-\noindent\textbf{Explanatory note.} \tofill{Actors (Customer, Admin), external systems (Provider Portal, PMS, PayPal, Google Identity, Email Provider) and key relationships.}
-
 \subsection{Service Decomposition}
 \label{sec:decomposition}
-% SRC: bounded-context proposal (N1 to N8); sdd/15-cp-data-model section 2 (T36)
-\tofill{Bounded contexts and the six microservices (identity, search, notification, premium, review, order) with the data each owns.}
+% SRC: bounded-context proposal sections 4 and 5 (split A); sdd/15-cp-data-model section 2 (T36)
+The backend is split into six microservices, one per bounded context. The team compared three splits (four, six and eight services) and chose six. Search is a separate service: it only reads, so it can be scaled alone without the payment saga, and customers can still search when order-service has a fault. Notification is a separate service: the frontend opens one WebSocket, the email credentials sit in one place, and the other services only publish events. Premium membership and regional events stay in one service, because the SRS groups them in section 2.5 and every event rule needs the Premium state, which is then read in the same database. Payment stays inside the service that takes the money (order-service for bookings, premium-service for the Premium plan), through one shared client library, so a payment and its order or purchase commit in one local transaction. Table~\ref{tab:services} lists the services and the data each one owns. The appendix shows the system context diagram with the same six services (Figure~\ref{fig:context}).
+
+\begin{table}[H]
+\centering
+\caption{Microservices of the Customer Portal and the data each owns.}
+\label{tab:services}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}X L{4.6cm}@{}}
+\toprule
+\textbf{Service} & \textbf{Responsibility (SRS section)} & \textbf{Data it owns} \\
+\midrule
+identity-service & Registration, local and Google login, tokens, profiles and avatars (2.1 to 2.3); runs 2 instances & \texttt{identity\_directory}, two account shards, Identity Cache, Token Revocation Store, Avatar Storage \\
+search-service & Room search and room details through the Provider Portal, or through the PMS for the partner squad's cities (2.4) & Search Cache only \\
+premium-service & Premium plan, regional events, event favorites sent to the Provider Portal (2.5) & \texttt{premium\_db}, Premium Cache \\
+review-service & Reviews and rating statistics, answers the Provider Portal and the PMS (2.6, section 3); runs 2 instances & \texttt{review\_routing}, three review shards, Review Cache \\
+order-service & Quotes, escrow payment and the booking saga through the Provider Portal or the PMS, booking outcomes (2.7) & \texttt{order\_db} \\
+notification-service & Emails, real-time in-app notifications and an inbox for offline customers & \texttt{notification\_db} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The services never share a database. A service that needs another service's data keeps a copy that the owner updates through Kafka: order-service keeps a copy of each customer's membership tier and of the providers the customer has reviewed. An API Gateway is the single entry for the frontend, and every service registers with Service Discovery (Section~\ref{sec:backend}).

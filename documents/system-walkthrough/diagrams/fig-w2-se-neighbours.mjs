@@ -11,9 +11,9 @@ d.box({ id: 'tr', x: 290, y: 400, w: 170, h: 80, name: 'Token Revocation Store',
 d.box({ id: 'pp', x: 640, y: 90, w: 150, h: 80, name: 'Provider Portal', kind: 'Software System', external: true });
 d.box({ id: 'pms', x: 640, y: 310, w: 150, h: 80, name: 'PMS', kind: 'Software System', external: true });
 d.edge({ from: 'gw', to: 'ss', label: ['Routes', '/api/search/**'], labelAt: [240, 255], labelWidth: 90 });
-d.edge({ from: 'ss', to: 'sd', label: ['Registers,', 'heartbeats'], labelAt: [375, 160], labelWidth: 80 });
+d.edge({ from: 'ss', to: 'sd', label: ['Registers on start-up', 'and sends heartbeats'], labelAt: [375, 160], labelWidth: 110 });
 d.edge({ from: 'ss', to: 'sc', label: ['Reads/Writes cities', 'and result pages'], labelAt: [150, 340], labelWidth: 120 });
 d.edge({ from: 'ss', to: 'tr', label: ['Checks token', 'revocation'], labelAt: [375, 345], labelWidth: 90 });
-d.edge({ from: 'ss', to: 'pp', label: ['rs.search.providers.request', 'rs.search.rooms.request', '[Kafka over SASL]'], labelAt: [550, 150], labelWidth: 170 });
+d.edge({ from: 'ss', to: 'pp', label: ['rs.search.providers.request', 'rs.search.rooms.request', '[Kafka over SASL]', 'Gets cities [REST over HTTPS, JSON]'], labelAt: [550, 150], labelWidth: 170 });
 d.edge({ from: 'ss', to: 'pms', label: ['pms.search.cities.request', 'pms.search.providers.request', 'pms.search.rooms.request', '[Kafka over SASL]'], labelAt: [550, 340], labelWidth: 175 });
 render(d.toSVG(), out + 'w2-se-neighbours.png', 800, 490);

@@ -1,0 +1,202 @@
+\section{Bảng yêu cầu và chương phủ yêu cầu}\label{app:reqs}
+Bảng này liệt kê từng yêu cầu của Customer Portal SRS v1.2 (62 dòng, đúng như số dòng ID trong tệp PDF) và của Common Requirements v1.1 (90 dòng). Mỗi dòng có mã yêu cầu, một câu nói yêu cầu đó nghĩa là gì, các chương của walkthrough nói về nó, và nguồn. Yêu cầu đánh dấu bonus nằm trong Amendments for Milestone 1 của SRS. Trong SRS, hai ID bị dùng lặp: \texttt{CP-BOOK-S02} xuất hiện ở hai dòng của bảng Simplex, và \texttt{CP-MONEY-M02} xuất hiện ở bảng Simplex và bảng Medium. Bảng giữ cả hai dòng và ghi rõ dòng nào.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{2.8cm}p{7.4cm}p{3.2cm}p{2.0cm}@{}}
+\caption{Yêu cầu, ý nghĩa và chương liên quan}\label{tab:d2-reqs}\\
+\toprule
+\textbf{Mã yêu cầu} & \textbf{Ý nghĩa} & \textbf{Chương} & \textbf{Nguồn} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Mã yêu cầu} & \textbf{Ý nghĩa} & \textbf{Chương} & \textbf{Nguồn} \\
+\midrule
+\endhead
+\multicolumn{4}{l}{\textbf{Customer Portal SRS v1.2, mục 2.1 Đăng ký khách hàng}} \\
+\midrule
+CP-REG-S01 & Cho khách đăng ký chỉ với email, số điện thoại, quốc gia cư trú, ngày sinh, mật khẩu, nhập lại mật khẩu và hộ chiếu tùy chọn. & \ref{ch:j1}, \ref{ch:identity} & SRS 2.1.1 \\
+CP-REG-S02 & Từ chối email đã đăng ký trong hệ thống này. & \ref{ch:j1}, \ref{ch:identity} & SRS 2.1.1 \\
+CP-REG-S03 & Gửi email kích hoạt, và chỉ cho đăng nhập bằng mật khẩu sau khi tài khoản được kích hoạt. & \ref{ch:j1}, \ref{ch:notification}, \ref{ch:identity} & SRS 2.1.1 \\
+CP-REG-S04 & Quốc gia cư trú là danh sách chọn, không đồng nhất với mã vùng điện thoại hay quốc gia của chỗ ở. & \ref{ch:j1} & SRS 2.1.1 \\
+CP-REG-M01 & Mật khẩu có ít nhất tám ký tự, gồm một số, một ký tự đặc biệt và một chữ hoa. & \ref{ch:j1} & SRS 2.1.2 \\
+CP-REG-M02 & Email phải đúng dạng local-part@domain, ngắn hơn 255 ký tự, đúng một ký tự @, domain có ít nhất một dấu chấm, chỉ chữ, số, gạch nối và gạch dưới. & \ref{ch:j1} & SRS 2.1.2 \\
+CP-REG-M03 & Số điện thoại gồm mã quay số quốc tế hợp lệ và dưới 13 chữ số, dùng cùng dạng khi đăng nhập bằng điện thoại. & \ref{ch:j1} & SRS 2.1.2 \\
+CP-REG-M04 & Kiểm tra các quy tắc trên ở cả frontend và backend, và báo lỗi rõ ràng. & \ref{ch:j1}, \ref{ch:identity} & SRS 2.1.2 \\
+CP-REG-U01 & Cho đăng ký bằng một nhà cung cấp SSO (Google, Microsoft hoặc Facebook) và dùng chính nhà cung cấp đó khi đăng nhập SSO. & \ref{ch:identity}, \ref{ch:j1}, \ref{ch:j2} & SRS 2.1.3 \\
+CP-REG-U02 & Tài khoản SSO phải nhập bổ sung các trường đăng ký còn thiếu, không có mật khẩu cục bộ, và không cần kiểm tra email. & \ref{ch:identity}, \ref{ch:j1} & SRS 2.1.3 \\
+CP-REG-U03 & Chọn và giải thích khóa phân shard tài khoản, và lưu tài khoản mới vào đúng shard, nhất quán với đăng nhập. & \ref{ch:identity}, \ref{ch:datamodel}, \ref{ch:j1} & SRS 2.1.3 \\
+\midrule
+\multicolumn{4}{l}{\textbf{SRS mục 2.2 Đăng nhập và phiên}} \\
+\midrule
+CP-LOGIN-S01 & Đăng nhập tài khoản đã kích hoạt bằng email hoặc số điện thoại (kèm mã quốc gia) và mật khẩu. & \ref{ch:j2}, \ref{ch:identity} & SRS 2.2.1 \\
+CP-LOGIN-S02 & Sau khi đăng nhập cục bộ, cấp JWS mang danh tính đã ký, như mã người dùng và vai trò. & \ref{ch:j2}, \ref{ch:identity} & SRS 2.2.1 \\
+CP-LOGIN-M01 & Ở mức Medium, thay JWS bằng JWE chứa danh tính đã mã hóa. & \ref{ch:identity}, \ref{ch:qualities} & SRS 2.2.2 \\
+CP-LOGIN-M02 & Khóa tài khoản sau năm lần đăng nhập sai trong 60 giây, đếm chung email và điện thoại, và ghi rõ thời gian khóa và cách phục hồi. & \ref{ch:j2}, \ref{ch:identity}, \ref{ch:gateway} & SRS 2.2.2 \\
+CP-LOGIN-M03 & Thu hồi JWE khi đăng xuất hoặc hết hạn, và từ chối token đã thu hồi hay hết hạn. & \ref{ch:j2}, \ref{ch:identity}, \ref{ch:gateway} & SRS 2.2.2 \\
+CP-LOGIN-M04 & Dùng một Redis riêng để lưu và kiểm tra trạng thái thu hồi JWE của tài khoản không SSO. & \ref{ch:identity}, \ref{ch:gateway} & SRS 2.2.2 \\
+CP-LOGIN-U01 & Đăng nhập qua nhà cung cấp SSO đã chọn khi đăng ký, rồi backend cấp JWE của ứng dụng chứa danh tính của nhà cung cấp, mã người dùng và vai trò. & \ref{ch:j2}, \ref{ch:identity} & SRS 2.2.3 \\
+CP-LOGIN-U02 & Dùng Access Token ngắn hạn và Refresh Token dài hạn cho cả tài khoản cục bộ và SSO, Access Token mang danh tính phải là JWE. & \ref{ch:identity}, \ref{ch:gateway}, \ref{ch:j2} & SRS 2.2.3 \\
+CP-LOGIN-U03 & Đưa cả đăng nhập bằng email và bằng điện thoại tới đúng shard của tài khoản, không hỏi lần lượt các shard khác. & \ref{ch:j2}, \ref{ch:identity}, \ref{ch:datamodel} & SRS 2.2.3 \\
+CP-LOGIN-U04 & Với đăng nhập bằng email, dùng Redis ánh xạ email sang shard (và tùy chọn mã người dùng), rồi truy vấn shard đó và mới kiểm tra mật khẩu; ánh xạ này không phải xác thực. & \ref{ch:identity}, \ref{ch:j2} & SRS 2.2.3 \\
+CP-LOGIN-U06 & Dùng circuit breaker để trả lỗi nhanh khi nơi đăng nhập không sẵn sàng, thăm dò phục hồi, và phân biệt sai thông tin đăng nhập với dịch vụ không sẵn sàng. & \ref{ch:gateway}, \ref{ch:identity} & SRS 2.2.3 \\
+\midrule
+\multicolumn{4}{l}{\textbf{SRS mục 2.3 Hồ sơ khách hàng}} \\
+\midrule
+CP-PROFILE-S01 & Cho khách đăng nhập xem và sửa thông tin tài khoản và liên hệ được phép, kể cả quốc gia cư trú, và hiện giá trị đã lưu. & \ref{ch:j2} & SRS 2.3.1 \\
+CP-PROFILE-M01 & Cho khách tải ảnh đại diện lên, tự động thu nhỏ và nén đến kích thước hiển thị do nhóm định nghĩa. & \ref{ch:j2}, \ref{ch:identity} & SRS 2.3.2 \\
+CP-PROFILE-U01 & Lưu ngay thay đổi hồ sơ đã chấp nhận vào đúng shard và trả tài khoản đã lưu ở lần đọc sau. & \ref{ch:identity}, \ref{ch:j2} & SRS 2.3.3 \\
+CP-PROFILE-U02 & Nếu một lần sửa đổi khóa shard và shard đích, chuyển cả bản ghi tài khoản sang shard mới mà vẫn đăng nhập và đọc hồ sơ được. & \ref{ch:identity}, \ref{ch:j2}, \ref{ch:datamodel} & SRS 2.3.3 \\
+\midrule
+\multicolumn{4}{l}{\textbf{SRS mục 2.4 Tìm phòng và chi tiết phòng}} \\
+\midrule
+CP-SEARCH-S01 & Tìm không phân biệt hoa thường theo chuỗi con trong tên nhà cung cấp hoặc loại phòng (Bunk Bed, Single/Twin Bed, Double Bed) ở một thành phố đã chọn. & \ref{ch:j3}, \ref{ch:search} & SRS 2.4.1 \\
+CP-SEARCH-S02 & Gửi từ khóa của khách tới Provider Portal và hiển thị các nhà cung cấp khớp. & \ref{ch:j3}, \ref{ch:search} & SRS 2.4.1 \\
+CP-SEARCH-S03 & Cho tìm bằng từ khóa và lọc một hoặc nhiều dịch vụ (ít nhất bốn dịch vụ), bấm nhà cung cấp để xem danh sách phòng và mở chi tiết phòng. & \ref{ch:j3}, \ref{ch:search} & SRS 2.4.1 \\
+CP-SEARCH-M01 & (Bonus) Dùng tìm toàn văn nhiều trường của đối tác qua API đã thống nhất, kết hợp bộ lọc phòng và dịch vụ theo ngữ nghĩa OR. & \ref{ch:j3}, \ref{ch:search} & SRS 2.4.2 \\
+CP-SEARCH-M02 & Tải dần (lazy load) các nhà cung cấp khớp; cách tương tác và truy xuất do nhóm chọn. & \ref{ch:j3}, \ref{ch:search}, \ref{ch:frontend} & SRS 2.4.2 \\
+CP-SEARCH-M03 & Giao diện tìm kiếm đáp ứng trên máy tính và điện thoại, và hiện phân loại phòng hoặc nhà cung cấp cùng kết quả. & \ref{ch:j3}, \ref{ch:frontend} & SRS 2.4.2 \\
+\midrule
+\multicolumn{4}{l}{\textbf{SRS mục 2.5 Premium và sự kiện vùng}} \\
+\midrule
+CP-SUB-S01 & Tích hợp sandbox thanh toán bên thứ ba để mua Premium 100 USD mỗi năm, chỉ kích hoạt sau khi thanh toán thành công và hiện trạng thái. & \ref{ch:j8}, \ref{ch:premium} & SRS 2.5.1 \\
+CP-SUB-S02 & Lưu kỳ Premium đang hiệu lực, hết quyền lợi khi hết năm nếu không mua lại, hiện trạng thái và gửi email cấu hình. & \ref{ch:j8}, \ref{ch:premium}, \ref{ch:notification} & SRS 2.5.1 \\
+CP-EVENT-S01 & Cho admin tạo và quản lý sự kiện vùng, và chỉ hiện nội dung sự kiện cho khách Premium. & \ref{ch:j9}, \ref{ch:premium}, \ref{ch:search} & SRS 2.5.1 \\
+CP-EVENT-M01 & Chỉ khách Premium đang hiệu lực được yêu thích từng sự kiện vùng, và lưu các lựa chọn đó; yêu thích là sự kiện, không phải thành phố. & \ref{ch:j9}, \ref{ch:premium} & SRS 2.5.2 \\
+CP-EVENT-M02 & Gửi cho Provider Portal sự kiện và thành phố được yêu thích, để Provider Portal trả gợi ý hai nhà cung cấp xếp hạng cao nhất ở thành phố đó. & \ref{ch:j9}, \ref{ch:premium}, \ref{ch:partners} & SRS 2.5.2 \\
+CP-EVENT-M03 & Hiện thông báo thời gian thực trong ứng dụng với thông tin sự kiện, địa điểm, hai nhà cung cấp hàng đầu và liên kết mở tìm kiếm cho thành phố của sự kiện. & \ref{ch:j9}, \ref{ch:notification}, \ref{ch:search} & SRS 2.5.2 \\
+CP-EVENT-U01 & Khi khách yêu thích sự kiện, gửi một topic Kafka kèm thông tin sự kiện và thành phố cho Provider Portal, nơi trả lại gợi ý phòng trống bằng Kafka. & \ref{ch:j9}, \ref{ch:premium} & SRS 2.5.3 \\
+CP-EVENT-U02 & Dùng một Kafka consumer riêng nhận thông điệp của Provider Portal và chỉ hiện thông báo cho khách Premium đang hiệu lực đã yêu thích sự kiện đó. & \ref{ch:j9}, \ref{ch:notification}, \ref{ch:premium} & SRS 2.5.3 \\
+CP-EVENT-U03 & (Bonus) Thông báo yêu thích khi sự kiện đang diễn ra hoặc bắt đầu trong hai tháng: yêu thích sau mốc hai tháng thì báo ngay, yêu thích trước mốc thì báo đúng ngày mốc. & \ref{ch:j9}, \ref{ch:premium} & SRS 2.5.3 \\
+\midrule
+\multicolumn{4}{l}{\textbf{SRS mục 2.6 Đánh giá và thống kê rating}} \\
+\midrule
+CP-RATING-S01 & Cho khách tạo review từ ngày đầu của kỳ lưu trú đã đặt, dùng thông tin booking của Provider Portal để xác định đủ điều kiện. & \ref{ch:j10}, \ref{ch:review} & SRS 2.6.1 \\
+CP-RATING-S02 & Cho khách xem danh sách và sửa review của mình, với điểm Overall từ 1 đến 5 nhập độc lập. & \ref{ch:j10}, \ref{ch:review} & SRS 2.6.1 \\
+CP-RATING-S03 & Cho nhập nhận xét tùy chọn tối đa 1.000 từ. & \ref{ch:j10}, \ref{ch:review}, \ref{ch:frontend} & SRS 2.6.1 \\
+CP-RATING-S04 & Xóa review bằng cách chuyển sang bảng hoặc shard lưu trữ riêng, loại khỏi dữ liệu và danh sách đang dùng nhưng giữ định danh. & \ref{ch:j10}, \ref{ch:review}, \ref{ch:states} & SRS 2.6.1 \\
+CP-RATING-M01 & Nhập điểm 1 đến 5 sao cho Service, Friendliness và Room. & \ref{ch:j10}, \ref{ch:review}, \ref{ch:frontend} & SRS 2.6.2 \\
+CP-RATING-M02 & Mỗi nhóm điểm có hai lựa chọn phản hồi soạn sẵn cho mỗi khoảng 1 đến 2, 3, và 4 đến 5 sao, không áp dụng cho Overall. & \ref{ch:j10}, \ref{ch:review}, \ref{ch:frontend} & SRS 2.6.2 \\
+CP-RATING-M03 & Cho chọn từ không đến hai phản hồi soạn sẵn cho mỗi nhóm, và tính thống kê Overall, các nhóm con, số lượt và phần trăm mỗi phản hồi. & \ref{ch:j10}, \ref{ch:review} & SRS 2.6.2 \\
+CP-RATING-U01 & Khi Provider Portal gửi yêu cầu Kafka, trả thống kê được hỏi trên kênh phản hồi gắn với yêu cầu đó. & \ref{ch:review}, \ref{ch:j10} & SRS 2.6.3 \\
+CP-RATING-U02 & Dùng thông tin khóa shard để chỉ đọc đúng shard liên quan khi lấy rating cho Provider Portal. & \ref{ch:review}, \ref{ch:datamodel} & SRS 2.6.3 \\
+\midrule
+\multicolumn{4}{l}{\textbf{SRS mục 2.7 Đặt phòng, thanh toán và kết quả}} \\
+\midrule
+CP-BOOK-S01 & Gửi dữ liệu tạo booking qua dịch vụ của Provider Portal, kèm thông tin khách và hạng thành viên. & \ref{ch:j4}, \ref{ch:order} & SRS 2.7.1 \\
+CP-BOOK-S02 (dòng 1) & Thu số phòng và số người lớn, trẻ em, bảo đảm số phòng không vượt người lớn cộng trẻ em; phòng được giữ ở Provider Portal trong lúc chờ lễ tân duyệt, không tự hết hạn. & \ref{ch:j4}, \ref{ch:order} & SRS 2.7.1 \\
+CP-BOOK-S02 (dòng 2) & Hiện booking thành ba nhóm: Pending and Active, Not Reviewed, và Past. (SRS dùng lại cùng ID cho dòng này.) & \ref{ch:j7}, \ref{ch:order}, \ref{ch:frontend} & SRS 2.7.1 \\
+CP-MONEY-S01 & Tạo lệnh giao dịch và mô phỏng thanh toán, phản ánh kết quả do Provider Portal cấp, và gửi email khi booking được xác nhận. & \ref{ch:j4}, \ref{ch:notification} & SRS 2.7.1 \\
+CP-MONEY-M02 (Simplex) & Việc duyệt, hoàn tất, hủy hay hoàn tiền thuộc Provider Portal; CP không capture lần nữa khi lễ tân duyệt. (SRS đặt ID này ở bảng Simplex.) & \ref{ch:j4}, \ref{ch:order} & SRS 2.7.1 \\
+CP-MONEY-M01 & Khởi tạo thanh toán qua sandbox cổng thanh toán bên thứ ba, báo đúng nguyên nhân lỗi, và chỉ gửi booking sau khi thanh toán thành công. & \ref{ch:j4}, \ref{ch:j5}, \ref{ch:order} & SRS 2.7.2 \\
+CP-MONEY-M02 (Medium) & Khi Provider Portal hủy booking, CP được báo và hiện thông báo thời gian thực cho khách. & \ref{ch:j6}, \ref{ch:notification} & SRS 2.7.2 \\
+CP-MONEY-M03 & Cho khách yêu cầu hủy và phối hợp với Provider Portal để hủy giữ chỗ và hoàn tiền. & \ref{ch:j6}, \ref{ch:j4}, \ref{ch:order} & SRS 2.7.2 \\
+CP-MONEY-U01 & Gửi dữ liệu tạo booking và nhận phản hồi qua dịch vụ của Provider Portal bằng Kafka. & \ref{ch:j4}, \ref{ch:j5}, \ref{ch:order} & SRS 2.7.3 \\
+CP-MONEY-U02 & Nhận kết quả hoàn tất hoặc hủy kèm hoàn tiền thực tế từ Provider Portal và hiện cho khách, phân biệt đơn chờ hoặc đã hủy với hoàn tất cuối cùng. & \ref{ch:j7}, \ref{ch:order}, \ref{ch:notification} & SRS 2.7.3 \\
+CP-MONEY-U03 & Cho khách yêu cầu hủy và phối hợp để Provider Portal quyết định hủy hoặc hoàn tiền phía người thụ hưởng. & \ref{ch:j6}, \ref{ch:order} & SRS 2.7.3 \\
+CP-MONEY-U04 & (Bonus) Thanh toán escrow gồm năm thao tác: authorize, capture, release, payout, refund; capture thành công trước khi đơn sẵn sàng cho bên thụ hưởng xem. & \ref{ch:j4}, \ref{ch:j7}, \ref{ch:order} & SRS 2.7.3 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Common Requirements v1.1, mục 2 và 3 (Milestone 1 và 2)}} \\
+\midrule
+M1-D01 & Nộp báo cáo thiết kế, mô hình dữ liệu đầy đủ và các sơ đồ C4 theo mục 2.1, giải thích thực thể và quan hệ. & \ref{ch:brief}, \ref{ch:views}, \ref{ch:datamodel} & Common 2 \\
+M1-D02 & Nộp Project Charter, chuẩn bị API contract, bản ghi task trên GitHub, biên bản stand-up, bằng chứng Sprint review và bản khai đóng góp. & \ref{ch:brief} & Common 2 \\
+M1-P01 & Mô hình dữ liệu phải hỗ trợ các tính năng bắt buộc qua thực thể, dữ liệu và quan hệ. & \ref{ch:datamodel} & Common 2 \\
+M1-P02 & Sơ đồ container cho phép lần theo các luồng tiêu biểu qua frontend, backend, service, kho dữ liệu, đối tác và hệ ngoài. & \ref{ch:views}, \ref{ch:j4} & Common 2 \\
+M1-P03 & Với mỗi thuộc tính chất lượng (maintainability, extensibility, resilience, scalability, security, performance) nêu hai ưu điểm và hai hạn chế kèm ví dụ cụ thể. & \ref{ch:qualities}, \ref{ch:brief} & Common 2 \\
+M1-P04 & Tài liệu trình bày chuyên nghiệp, thuật ngữ thống nhất, mở đúng tệp khi trình bày. & \ref{ch:brief} & Common 2 \\
+ARCH-D01 & Đúng một sơ đồ container backend và một frontend theo C4, có hạ tầng, kho dữ liệu, kết nối đối tác và hệ ngoài. & \ref{ch:views}, \ref{ch:big-picture} & Common 2.1 \\
+ARCH-D02 & Đúng hai sơ đồ component backend, chọn phần có thành phần nội bộ giao tiếp với nhau, với đối tác và với một hệ ngoài. & \ref{ch:views}, \ref{ch:order}, \ref{ch:premium} & Common 2.1 \\
+ARCH-D03 & Đúng hai sơ đồ component frontend theo kiến trúc frontend đã chọn. & \ref{ch:views}, \ref{ch:frontend} & Common 2.1 \\
+ARCH-D04 & Giữ mức trừu tượng nhất quán: chỉ một thành phần được chi tiết hóa, các container khác là hộp trừu tượng. & \ref{ch:views} & Common 2.1 \\
+ARCH-D05 & Ghi trách nhiệm, công nghệ và kênh giao tiếp (REST, Socket, Kafka) trên sơ đồ. & \ref{ch:views} & Common 2.1 \\
+ARCH-D06 & Sơ đồ rõ ràng và nhất quán với kiến trúc frontend, backend và ranh giới layer, module, service. & \ref{ch:views}, \ref{ch:patterns} & Common 2.1 \\
+M2-D01 & Nộp phần cài đặt, API contract, bằng chứng triển khai và hồ sơ teamwork, demo tính năng và giao diện đối tác trên môi trường đã triển khai. & \ref{ch:m2map} & Common 3 \\
+M2-D02 & Nộp sản phẩm cuối của squad dưới dạng ZIP trên GitHub. & \ref{ch:m2map}, \ref{ch:brief} & Common 3 \\
+M2-P01 & Khi phỏng vấn, mỗi thành viên giải thích ưu điểm và hạn chế của kiến trúc và cài đặt bằng ví dụ cụ thể. & \ref{ch:qualities}, \ref{ch:patterns} & Common 3 \\
+M2-P02 & Giải thích hệ thống hoạt động khi demo, gồm luồng đầu cuối, thuật toán, trao đổi dữ liệu và tương tác với đối tác. & \ref{ch:j4}, \ref{ch:m2map} & Common 3 \\
+M2-P03 & Giải thích kiến trúc frontend và backend đã cài, trách nhiệm thành phần, giao tiếp và lý do chọn. & \ref{ch:big-picture}, \ref{ch:frontend}, \ref{ch:decisions} & Common 3 \\
+M2-P04 & Chuẩn bị và kiểm tra môi trường demo và dữ liệu demo, không để lỗi làm hỏng tính năng. & \ref{ch:m2map} & Common 3 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Common mục 4 Teamwork và đóng góp}} \\
+\midrule
+TW-S01 & Dùng GitHub thường xuyên cho tài liệu, sơ đồ, mã, và GitHub Project Board cho các giai đoạn. & \ref{ch:brief} & Common 4.2 \\
+TW-S02 & Một GitHub Organization cho squad, chứa API contract và repo của hai team. & \ref{ch:brief}, \ref{ch:partners} & Common 4.2 \\
+TW-S03 & Từ Sprint Backlog trở đi, mỗi task có người làm, hạn và ước lượng công sức. & \ref{ch:brief} & Common 4.2 \\
+TW-S04 & Ghi ít nhất hai buổi stand-up mỗi tuần, nêu việc đã làm, đang làm và bị chặn, và tải lên trong 24 giờ. & \ref{ch:brief} & Common 4.2 \\
+TW-S05 & Họp Retrospective và Review cuối mỗi Sprint. & \ref{ch:brief} & Common 4.2 \\
+TW-S06 & Ghi mọi API cung cấp cho đối tác (endpoint, giao thức, mô tả, request/response trừu tượng) trong repo contract trước thứ Sáu tuần N-2. & \ref{ch:partners}, \ref{ch:brief} & Common 4.2 \\
+TW-S07 & Mỗi thành viên đóng góp đủ vào thiết kế và phát triển theo các hạng mục đóng góp. & \ref{ch:brief} & Common 4.2 \\
+TW-S08 & Nộp phản hồi đánh giá chéo tối đa một trang A4 trong 48 giờ sau hạn nộp. & \ref{ch:brief} & Common 4.2 \\
+TW-S09 & Nộp bản khai đóng góp chính xác cho mỗi milestone. & \ref{ch:brief} & Common 4.2 \\
+TW-M01 & Ghi cấu trúc JSON của request và response cùng kiểu dữ liệu cho mọi endpoint. & \ref{ch:partners}, \ref{ch:brief} & Common 4.3 \\
+TW-M02 & Mỗi task review có người review cạnh người làm, và ghi cách xử lý phản hồi. & \ref{ch:brief} & Common 4.3 \\
+TW-M03 & Đáp ứng đầy đủ TW-S07, TW-S08 và TW-S09 đúng hạn. & \ref{ch:brief} & Common 4.3 \\
+TW-U01 & Mỗi task có Definition of Done dạng checklist, và ở M2 có giai đoạn triển khai. & \ref{ch:brief}, \ref{ch:m2map} & Common 4.4 \\
+TW-U02 & Số task Done không hợp lệ phải dưới 10\% các task chuyển sang Done trong milestone. & \ref{ch:brief} & Common 4.4 \\
+TW-U03 & Dùng Project Board thường xuyên và giữ thông tin cập nhật. & \ref{ch:brief} & Common 4.4 \\
+TW-U04 & Ghi cấu trúc JSON, kiểu trường và ví dụ JSON cho mọi endpoint. & \ref{ch:partners}, \ref{ch:brief} & Common 4.4 \\
+TW-U05 & Đáp ứng TW-S05, TW-M01 và TW-M03. & \ref{ch:brief} & Common 4.4 \\
+TW-U06 & Đáp ứng đầy đủ TW-S07, TW-S08 và TW-S09, kể cả nghĩa vụ đính chính. & \ref{ch:brief} & Common 4.4 \\
+TW-E01 & Kèm bằng chứng đóng góp GitHub trong bản khai; nếu tên tài khoản không có đủ họ tên thì ghi tên đầy đủ. & \ref{ch:brief} & Common 4.5 \\
+TW-E02 & Đặt repo công khai không sớm hơn 24 giờ trước hạn nộp để lấy bằng chứng đóng góp. & \ref{ch:brief} & Common 4.5 \\
+TW-E03 & Nộp ZIP sản phẩm cuối của squad, gồm Project Charter, trên GitHub. & \ref{ch:brief} & Common 4.5 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Common mục 5 Kiến trúc và công nghệ}} \\
+\midrule
+BE-S01 & Dùng kiến trúc N-Tier, mỗi layer một mối quan tâm, gom lớp theo mối quan tâm xuyên các tính năng. & \ref{ch:patterns}, \ref{ch:qualities} & Common 5.1 \\
+BE-S02 & Tách presentation, business logic và data access; repository tách khỏi DAO. & \ref{ch:patterns}, \ref{ch:order} & Common 5.1 \\
+BE-S03 & Đặt riêng các mối quan tâm ngoài tầng như cấu hình cookie, bảo mật và request filter. & \ref{ch:patterns}, \ref{ch:identity} & Common 5.1 \\
+BE-S04 & Endpoint của backend theo kiểu REST. & \ref{ch:gateway}, \ref{ch:patterns} & Common 5.1 \\
+BE-M01 & Modular monolith: mỗi module là một bounded context với layer riêng. & \ref{ch:patterns}, \ref{ch:big-picture} & Common 5.2 \\
+BE-M02 & Layer chỉ gọi theo thứ tự presentation, business, repository; presentation không gọi repository. & \ref{ch:patterns}, \ref{ch:order} & Common 5.2 \\
+BE-M03 & Module cung cấp API dịch vụ ngoài cho module khác; API nội bộ chỉ cho layer presentation và service nội bộ. & \ref{ch:patterns}, \ref{ch:order} & Common 5.2 \\
+BE-M04 & Hai loại API đi qua interface, không truy cập trực tiếp lớp cài đặt. & \ref{ch:patterns}, \ref{ch:order} & Common 5.2 \\
+BE-M05 & Chỉ trả dữ liệu frontend cần bằng DTO, không lộ dữ liệu nhạy cảm. & \ref{ch:patterns} & Common 5.2 \\
+BE-M06 & Tách DTO nội bộ và DTO bên ngoài. & \ref{ch:patterns} & Common 5.2 \\
+BE-M07 & Phân shard dữ liệu Primary Resource và chỉ truy vấn các shard liên quan. & \ref{ch:datamodel}, \ref{ch:identity}, \ref{ch:review} & Common 5.2 \\
+BE-M08 & Cache bằng Redis, nêu dữ liệu được cache, đường truy cập và cách hết hạn hoặc vô hiệu. & \ref{ch:gateway}, \ref{ch:search}, \ref{ch:qualities} & Common 5.2 \\
+BE-U01 & Microservices theo bounded context, bên trong có thể dùng N-Tier hay module. & \ref{ch:big-picture}, \ref{ch:decisions}, \ref{ch:patterns} & Common 5.3 \\
+BE-U02 & Các microservice giao tiếp qua Kafka; routing của gateway không thay thế việc này. & \ref{ch:order}, \ref{ch:notification}, \ref{ch:patterns} & Common 5.3 \\
+BE-U03 & Mỗi microservice sở hữu database và chuỗi kết nối riêng. & \ref{ch:datamodel}, \ref{ch:order} & Common 5.3 \\
+BE-U04 & Giới hạn tốc độ request vào hệ thống, nêu phạm vi, ngưỡng, cửa sổ thời gian và phản hồi khi vượt. & \ref{ch:gateway}, \ref{ch:qualities} & Common 5.3 \\
+BE-U05 & API Gateway là điểm vào có kiểm soát, định tuyến tới đúng microservice. & \ref{ch:gateway} & Common 5.3 \\
+BE-U06 & Service discovery có xác thực, và gateway dùng thông tin đã khám phá khi định tuyến REST. & \ref{ch:gateway}, \ref{ch:identity} & Common 5.3 \\
+BE-U07 & Xử lý có kiểm soát khi đích backend không sẵn sàng hoặc không có instance phù hợp. & \ref{ch:gateway} & Common 5.3 \\
+BE-U08 & Circuit breaker cho dịch vụ đăng nhập: trả lỗi nhanh, thăm dò và tự tiếp tục khi phục hồi. & \ref{ch:gateway}, \ref{ch:identity} & Common 5.3 \\
+BE-U09 & Giao tiếp với hệ sinh thái khác qua PMS bằng message broker như Kafka. & \ref{ch:partners}, \ref{ch:search} & Common 5.3 \\
+FE-L01 & Frontend có các layer UI, hook và service nhận ra được. & \ref{ch:frontend} & Common 5.4 \\
+FE-L02 & Layer UI chỉ hiển thị và nhận tương tác, lấy hành vi và dữ liệu qua hook. & \ref{ch:frontend} & Common 5.4 \\
+FE-L03 & Layer hook điều phối hành vi, truy cập state và gọi service. & \ref{ch:frontend} & Common 5.4 \\
+FE-L04 & Layer service gói gọn việc gọi API backend. & \ref{ch:frontend} & Common 5.4 \\
+FE-L05 & Nếu có state toàn cục thì đặt trong layer riêng, hook điều phối truy cập. & \ref{ch:frontend} & Common 5.4 \\
+FE-S01 & Frontend N-Tier gồm Page, Component, Hook, Service và layer Global State riêng. & \ref{ch:frontend} & Common 5.5 \\
+FE-S02 & Tiện ích và cấu hình đặt riêng ngoài các layer. & \ref{ch:frontend} & Common 5.5 \\
+FE-S03 & Có lớp trợ giúp REST HTTP dùng chung (GET, POST, PUT, PATCH, DELETE) mà mọi service component phải dùng. & \ref{ch:frontend} & Common 5.5 \\
+FE-M01 & Phần tử hiển thị chung là component cấu hình được trong thư mục riêng. & \ref{ch:frontend} & Common 5.6 \\
+FE-M02 & Mỗi component đóng gói giao diện, thành phần con, gọi service, xử lý sự kiện và CSS thành các tệp riêng. & \ref{ch:frontend} & Common 5.6 \\
+FE-M03 & Giữ tách UI, hook và service trong mỗi gói component. & \ref{ch:frontend} & Common 5.6 \\
+FE-U01 & Dùng headless component cho ít nhất hai phần tử chung và hai component nghiệp vụ dùng chung mẫu hoặc hành động. & \ref{ch:frontend} & Common 5.7 \\
+FE-U02 & Tách hành vi tái sử dụng khỏi phần hiển thị riêng của từng trang. & \ref{ch:frontend} & Common 5.7 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Common mục 6 Triển khai và mục 7 Tích hợp}} \\
+\midrule
+DEP-S01 & Cả hệ sinh thái có thể chạy trên một máy. & \ref{ch:m2map} & Common 6.1 \\
+DEP-M01 & Phân tán hệ thống trên nhiều máy vật lý hoặc VM kết nối mạng. & \ref{ch:m2map} & Common 6.2 \\
+DEP-M02 & Dùng Docker cho mọi monolith hoặc microservice, database, cache và frontend. & \ref{ch:m2map}, \ref{ch:gateway} & Common 6.2 \\
+DEP-U01 & Mỗi team triển khai microservice trên ít nhất năm máy riêng biệt. & \ref{ch:m2map}, \ref{ch:gateway} & Common 6.3 \\
+DEP-U02 & Máy 1 và 2 chạy backend microservices của team. & \ref{ch:m2map} & Common 6.3 \\
+DEP-U03 & Máy 3 chạy frontend, tách khỏi máy backend. & \ref{ch:m2map} & Common 6.3 \\
+DEP-U04 & Máy 4 chạy Kafka, API Gateway và Service Discovery cùng nhau, hai team có thể dùng chung. & \ref{ch:gateway}, \ref{ch:m2map} & Common 6.3 \\
+DEP-U05 & Máy 5 chạy Property Management System, hai team và squad đối tác dùng chung. & \ref{ch:m2map}, \ref{ch:partners} & Common 6.3 \\
+DEP-U06 & (Bonus) Dùng Kubernetes điều phối frontend, microservice, hạ tầng và Kafka. & \ref{ch:m2map} & Common 6.3 \\
+INT-S01 & Cung cấp các API backend mà đối tác cần theo yêu cầu chức năng. & \ref{ch:partners} & Common 7.1 \\
+INT-S02 & Được dùng mock độc lập thay cho backend đối tác. & \ref{ch:search}, \ref{ch:partners} & Common 7.1 \\
+INT-M01 & Yêu cầu và dùng dữ liệu của đối tác thật qua REST. & \ref{ch:partners}, \ref{ch:search} & Common 7.2 \\
+INT-M02 & Cung cấp cho đối tác thật dữ liệu và dịch vụ cần theo yêu cầu chức năng. & \ref{ch:partners} & Common 7.2 \\
+INT-M03 & Xác thực và phân quyền các API tích hợp đối tác, từ chối hệ không tin cậy. & \ref{ch:gateway}, \ref{ch:partners} & Common 7.2 \\
+INT-U01 & Cung cấp và dùng dịch vụ của đối tác thật qua Kafka. & \ref{ch:partners}, \ref{ch:search}, \ref{ch:order} & Common 7.3 \\
+INT-U02 & Mỗi yêu cầu Kafka có kênh gửi và kênh nhận, và mỗi phản hồi gắn với yêu cầu gốc. & \ref{ch:partners}, \ref{ch:search}, \ref{ch:j3} & Common 7.3 \\
+INT-U03 & Nếu một yêu cầu Kafka lỗi thì bên yêu cầu gửi lại qua Kafka. & \ref{ch:partners}, \ref{ch:order} & Common 7.3 \\
+\bottomrule
+\end{longtable}
+}

@@ -8,7 +8,7 @@ const P = { left: 20, size: 12 };
   s.msg('fe', 'rs', 'POST /api/review/reviews').self('rs', 'ask Provider Portal again (rs.booking.eligibility.*)').msg('rs', 'rr', 'find the shard of the provider')
     .msg('rr', 'rs', 'shard', { kind: 'ret' }).msg('rs', 'sh', 'one transaction: review, options, outbox_message')
     .msg('rs', 'rr', 'customer_review, shard_load +1').self('rs', 'delete review:stats in Review Cache').msg('rs', 'fe', 'review saved', { kind: 'ret' })
-    .msg('sh', 'or', 'cp.review.created', { kind: 'kafka' }).note(['or'], 'add reviewed_provider_replica row');
+    .msg('sh', 'or', 'cp.review.created', { kind: 'kafka' }).note(['or'], 'add replica row');
   save(s, 'w6-seq-review-create.png');
 }
 {

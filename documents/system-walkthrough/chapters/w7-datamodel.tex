@@ -124,7 +124,7 @@ Cái giá của mẫu này được viết thành hai limitation Scalability tro
 \toprule
 Kho (service) & Khóa & Hết hạn và vô hiệu hóa\\
 \midrule
-Search Cache (search-service) & \cd{search:cities}; \cd{search:providers:{criteriaHash}:{cursor}} & Thành phố 24 giờ. Trang kết quả 60 giây. Hash chỉ gồm tiêu chí tìm kiếm nên hai khách tìm giống nhau dùng chung một trang\\
+Search Cache (search-service) & \cd{search:cities}; \cd{search:providers:{criteriaHash}:{cursor}}; cùng họ khóa cho provider, phòng và nhóm \cd{search:pms:*} của PMS & Thành phố 24 giờ (cả \cd{search:cities} và \cd{search:pms:cities}). Trang kết quả và chi tiết 60 giây. Hash chỉ gồm tiêu chí tìm kiếm nên hai khách tìm giống nhau dùng chung một trang\\
 Review Cache (review-service) & \cd{review:shard:{providerId}}; \cd{review:stats:{providerId}:{scope}}; \cd{review:summary:{providerId}}; \cd{review:answered:{correlationId}} & Khóa shard không hết hạn, ghi lại khi provider chuyển shard. Thống kê và tóm tắt 5 phút, bị xóa khi review của provider đó được tạo, sửa hoặc lưu trữ. Câu trả lời đã gửi 1 giờ và không bao giờ bị xóa khi dữ liệu đổi\\
 Identity Cache (identity-service) & \cd{identity:shard:{customerId}}; \cd{identity:route:email:{email}}; \cd{identity:route:phone:{phone}}; \cd{identity:login:fail:{customerId}}; \cd{identity:sso:pending:{state}} & Ba khóa định tuyến 24 giờ, xóa khi đổi email, điện thoại hoặc chuyển shard. Bộ đếm đăng nhập sai chỉ giữ 60 giây. Trạng thái SSO đang chờ 15 phút\\
 Token Revocation Store (identity-service ghi) & \cd{revoked:{jti}} & Thời gian sống còn lại của access token, nên kho không lớn hơn số token còn hiệu lực\\

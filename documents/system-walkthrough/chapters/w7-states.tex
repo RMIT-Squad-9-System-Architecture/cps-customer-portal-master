@@ -130,10 +130,11 @@ Dòng \cd{funds_movement} được ghi với \cd{PENDING}, \cd{SUCCEEDED} hoặc
 
 \wfig{w7-state-purchase.png}{0.95\textwidth}{\texttt{premium\_purchase.status}. Nguồn: sdd/05 mục 8.1.}{fig:w7-purchase}
 
-Một dòng \cd{premium_purchase} được ghi lần đầu ở \cd{CREATED} khi khách bắt đầu mua và đơn PayPal được tạo. \cd{CAPTURED} và \cd{FAILED} là trạng thái cuối, và một lần thử mới tạo dòng mới \src{sdd/05 mục 8.1}. Ba quy tắc đáng nhớ:
+Một dòng \cd{premium_purchase} được ghi lần đầu ở \cd{CREATED} khi khách bắt đầu mua và đơn PayPal được tạo. \cd{CAPTURED} và \cd{FAILED} là trạng thái cuối, và một lần thử mới tạo dòng mới \src{sdd/05 mục 8.1}. Bốn quy tắc đáng nhớ:
 \begin{itemize}
 \item \cd{CREATED} sang \cd{APPROVED} chỉ được ghi khi purchase còn ở \cd{CREATED} và trước khi hỏi PayPal capture (T10 mục 5, quy tắc 2).
 \item \cd{APPROVED} sang \cd{CAPTURED} cập nhật \cd{membership} trong cùng transaction.
+\item \cd{APPROVED} sang \cd{FAILED} xảy ra khi bước capture lỗi, và \cd{failure_message} được ghi.
 \item \cd{CREATED} sang \cd{FAILED} xảy ra khi PayPal từ chối đơn, hoặc khi khách không hoàn tất thanh toán và một lần mua mới của cùng khách, hay job chạy 3 giờ sau \cd{created_at}, kết thúc nó. \cd{failure_message} khi đó là ``Payment not finished on PayPal''.
 \end{itemize}
 

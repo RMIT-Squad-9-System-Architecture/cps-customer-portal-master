@@ -12,6 +12,6 @@ d.edge({ from: 'gw', to: 'rl', label: ['Reads/Writes', 'request counters'], labe
 d.edge({ from: 'gw', to: 'sd', label: ['Looks up healthy instances', '[REST, JSON]'], labelAt: [545, 255], labelWidth: 80 });
 d.edge({ from: 'gw', to: 'sv', label: ['Routes /api/<service>/**'], labelAt: [400, 330], labelWidth: 160 });
 d.edge({ from: 'gw', to: 'tr', via: [[250, 330]], label: ['Checks token revocation'], labelAt: [140, 330], labelWidth: 120 });
-d.edge({ from: 'sv', to: 'sd', via: [[680, 405]], label: ['Registers and sends heartbeats'], labelAt: [640, 340], labelWidth: 120 });
+d.edge({ from: 'sv', to: 'sd', via: [[680, 405]], label: ['Registers on start-up and sends heartbeats'], labelAt: [640, 340], labelWidth: 120 });
 d.edge({ from: 'sv', to: 'tr', label: ['Checks token revocation'], labelAt: [250, 400], labelWidth: 90 });
 render(d.toSVG(), out + 'w2-gw-neighbours.png', 800, 470);

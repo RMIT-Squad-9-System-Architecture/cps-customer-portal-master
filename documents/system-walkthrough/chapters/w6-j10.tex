@@ -37,12 +37,11 @@ Frontend gọi \tx{GET /api/review/eligibility?providerId=} trước khi mở fo
 \toprule Bước & Việc xảy ra & Dữ liệu ghi \\ \midrule \endhead
 1 & Review Submission API gọi \tx{POST /api/review/reviews} kèm header \tx{X-XSRF-TOKEN}, và cookie phiên HttpOnly do trình duyệt thêm. Gateway kiểm token và CSRF (K68); Review Service kiểm token lần hai và đọc \tx{accountId} cùng tên hiển thị. & Không ghi. \\
 2 & Review Service hỏi PP eligibility lần nữa. & Không ghi. \\
-3, 4 & Tìm shard của nhà cung cấp: Review Cache trước, rồi \tx{provider_directory}. Nhà cung cấp chưa có dòng thì vào shard có \tx{active_review_count} thấp nhất. & Nhà cung cấp mới: \tx{provider_directory} (khóa chính chặn đặt hai shard), ghi Redis \tx{review:shard:{providerId}}. \\
-5 & Một transaction trong shard. & \tx{review}: \tx{review_id}, \tx{customer_id}, \tx{provider_id}, \tx{overall_score}, các điểm Service, Friendliness, Room (có thể trống), \tx{comment}, \tx{reviewer_name} (ảnh chụp, hoặc Anonymous khi chưa có tên hiển thị), \tx{booking_id}, \tx{created_at}. \tx{review_selected_option} (0 đến 6 dòng). \tx{outbox_message}: \tx{cp.review.created} với \tx{reviewId}, \tx{customerId}, \tx{providerId}, \tx{bookingId}. \\
-6 & Cập nhật routing database, sau transaction của shard, có thử lại. & \tx{customer_review} (khóa ghép khách và nhà cung cấp); \tx{shard_load} cộng 1. \\
-7 & Xóa thống kê đã cache của nhà cung cấp. & Xóa khóa \tx{review:stats:{providerId}:...} (và \tx{review:summary:{providerId}}). \\
-8 & Trả kết quả cho khách. & Không ghi. \\
-9, 10 & Outbox Relay gửi \tx{cp.review.created} (key \tx{customerId}) và đánh dấu \tx{PUBLISHED}; Order Service thêm dòng sao chép. & Order Service: \tx{reviewed_provider_replica} (\tx{customer_id}, \tx{provider_id}, \tx{review_id}, \tx{updated_at}). Đơn đã qua check-out chuyển từ Not Reviewed sang Past. \\
+3 & Tìm shard của nhà cung cấp: Review Cache trước, rồi \tx{provider_directory}. Nhà cung cấp chưa có dòng thì vào shard có \tx{active_review_count} thấp nhất. & Nhà cung cấp mới: \tx{provider_directory} (khóa chính chặn đặt hai shard), ghi Redis \tx{review:shard:{providerId}}. \\
+4 & Một transaction trong shard. & \tx{review}: \tx{review_id}, \tx{customer_id}, \tx{provider_id}, \tx{overall_score}, các điểm Service, Friendliness, Room (có thể trống), \tx{comment}, \tx{reviewer_name} (ảnh chụp, hoặc Anonymous khi chưa có tên hiển thị), \tx{booking_id}, \tx{created_at}. \tx{review_selected_option} (0 đến 6 dòng). \tx{outbox_message}: \tx{cp.review.created} với \tx{reviewId}, \tx{customerId}, \tx{providerId}, \tx{bookingId}. \\
+5 & Cập nhật routing database, sau transaction của shard, có thử lại. & \tx{customer_review} (khóa ghép khách và nhà cung cấp); \tx{shard_load} cộng 1. \\
+6 & Xóa thống kê đã cache của nhà cung cấp, rồi trả kết quả cho khách (mũi tên trả lời không đánh số). & Xóa khóa \tx{review:stats:{providerId}:...} (và \tx{review:summary:{providerId}}). \\
+7 & Outbox Relay gửi \tx{cp.review.created} (key \tx{customerId}) và đánh dấu \tx{PUBLISHED}; Order Service thêm dòng sao chép. & Order Service: \tx{reviewed_provider_replica} (\tx{customer_id}, \tx{provider_id}, \tx{review_id}, \tx{updated_at}). Đơn đã qua check-out chuyển từ Not Reviewed sang Past. \\
 \end{longtable}
 \src{sdd/01 mục 3, 5, 6; sdd/16 mục 1.4; sdd/09 mục 2.7 và 8.3; wireframes T51 mục 1 chú thích 1}
 

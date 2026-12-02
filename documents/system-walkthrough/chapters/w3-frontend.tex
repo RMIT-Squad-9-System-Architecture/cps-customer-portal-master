@@ -230,7 +230,7 @@ Phần của frontend trong các chất lượng theo c4/06 mục 4: maintainabi
 
 \begin{itemize}
 \item Công nghệ theo nhãn trên sơ đồ: React, React Router, Redux, Axios; cookie \wcode{HttpOnly} và header CSRF (c4/02 mục 1; K68).
-\item Chỉ \wcode{GET}, \wcode{POST}, \wcode{PUT}, \wcode{DELETE} của gateway cần header CSRF cho \wcode{POST}, \wcode{PUT}, \wcode{PATCH}, \wcode{DELETE} (sdd/18 mục 5).
+\item Gateway chỉ đòi header CSRF trên \wcode{POST}, \wcode{PUT}, \wcode{PATCH} và \wcode{DELETE}, nên request \wcode{GET} không cần header này (sdd/18 mục 5).
 \item Frontend dùng đường dẫn đã chốt trong sdd/18 mục 5 và c4/05 mục 2; URL gốc của backend đọc từ URL Config (FE-S02).
 \item Thanh toán PayPal là chuyển trang toàn phần, như trong spike sandbox. Việc không dùng PayPal JavaScript SDK còn chờ Đạt và Bách xác nhận (c4/02 mục 7 điểm 1).
 \item Tên Search, Booking, Premium và Notification Components là tên mới ở T17; wireframe và section báo cáo của các tính năng đó dùng cùng tên (c4/02 mục 7 điểm 5).

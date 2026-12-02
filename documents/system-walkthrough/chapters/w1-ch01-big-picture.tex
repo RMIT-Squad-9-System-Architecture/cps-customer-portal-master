@@ -39,7 +39,7 @@ Tài liệu dùng ba câu chuyện ngắn để mọi khái niệm có một ví
 
 \subsection{Bản đồ một trang}
 \label{sec:w1-map}
-Hình~\ref{fig:w1-map} là bản đồ ngắn nhất của hệ thống. Frontend gọi backend chỉ qua API Gateway. Gateway tìm instance khỏe nhờ Service Discovery và chuyển request tới service theo tiền tố \code{/api/<service>/**}. Sáu service nói chuyện với PP và PMS bằng Kafka, và với PayPal bằng REST. Hình đầy đủ nằm ở Chương~\ref{ch:views}.
+Hình~\ref{fig:w1-map} là bản đồ ngắn nhất của hệ thống. Frontend gọi backend chỉ qua API Gateway. Gateway tìm instance khỏe nhờ Service Discovery và chuyển request tới service theo tiền tố \code{/api/<service>/**}. Search, Order, Premium và Review Service nói chuyện với PP hoặc PMS bằng Kafka. Order Service và Premium Service gọi PayPal bằng REST. Hình đầy đủ nằm ở Chương~\ref{ch:views}.
 
 \wfig{w1-map.png}{0.92\textwidth}{Bản đồ một trang của Customer Portal. Nguồn: c4/07 mục 2 và 3, c4/01 mục 3 và 4.}{fig:w1-map}
 

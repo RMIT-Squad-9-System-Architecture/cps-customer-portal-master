@@ -102,7 +102,7 @@ Mỗi bảng dưới đây có bốn dòng. Cột Evidence chỉ gồm thứ đ�
 
 \begin{gapbox}
 \textbf{Số instance của Order Service và của gateway.} Hình T27 vẽ Order Service và API Gateway là một hộp (MI-5) và tài liệu nói Order Service chạy một instance, nên một sự cố của nó dừng checkout cho đến khi chạy lại \src{sdd/21 mục 6, sdd/13 mục 2.1, sdd/10 mục 4}. Các tài liệu chưa nói kế hoạch tăng số instance ở M2. Note của container Order Service nói rằng nếu có nhiều instance thì phải thống nhất cách định tuyến câu trả lời cho các correlation ID đang chờ và việc điều phối outbox, và các tài liệu chưa chốt hai điểm này \src{sdd/10 mục 4}. Đề xuất chung: coi là giới hạn đã biết của thiết kế M1. Khi trả lời, nói rằng outbox và offset của Kafka giữ thông điệp trong lúc Order Service khởi động lại, và gateway không giữ session, bộ đếm nằm trong Redis, nên instance thứ hai của gateway không cần đổi code \src{sdd/13 mục 2.1}. Hướng M2: chỉ thêm instance thứ hai của Order Service sau khi hai điểm trên được chốt trong T04.
-label{gap:w7-3}
+\label{gap:w7-3}
 \end{gapbox}
 
 \subsection{Bảng nhớ nhanh}

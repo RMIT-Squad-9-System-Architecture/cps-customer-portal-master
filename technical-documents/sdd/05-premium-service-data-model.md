@@ -55,7 +55,7 @@ One attempt to buy Premium. Every attempt is kept, including failed ones.
 | Column | Type | Key | Rule | Contract field |
 |---|---|---|---|---|
 | purchase_id | UUID | PK | | |
-| customer_id | UUID | RF | Account ID from the token; identity-service owns the customer | |
+| customer_id | UUID | RF,UK | Account ID from the token; identity-service owns the customer. Unique while `status` is `CREATED` or `APPROVED` (partial unique index), so a customer has at most one open purchase even when two requests start one at the same time (T10 section 5, rule 1) | |
 | amount_value | NUMERIC(10,2) | | `100.00` | |
 | currency | CHAR(3) | | `USD` | |
 | paypal_order_id | VARCHAR(40) | UK | PayPal order created for this attempt | |
@@ -285,6 +285,7 @@ The row is written once with its final status, so there is no later move.
 | Every purchase attempt is kept in `premium_purchase` | A failed payment provably grants no benefit | Failed attempts stay in the table |
 | No second purchase while Premium is active (C4) | One simple period per customer | A customer cannot renew early |
 | A purchase moves to `APPROVED` before PayPal is asked to capture (T10 section 5) | A purchase that is still `CREATED` was never captured, so a new purchase or the job can end it without reading PayPal | A stop during the capture leaves the purchase `APPROVED` until it is recovered (T10 open point 5) |
+| Partial unique index on `premium_purchase.customer_id` while `CREATED` or `APPROVED` | Two purchases started at the same time, for example from two tabs, cannot both stay open, so the customer cannot approve and pay twice | The losing request has already created a PayPal order, which is never captured; it takes no money |
 | `city_replica` as a table, refreshed every 24 hours | An event can only use a city PP supports, checked by a foreign key | A new PP city can take up to 24 hours to appear |
 | `providers` stored as JSONB | Same field names as the contract, no mapping | Cannot be queried by provider without a later migration |
 | `contact_email` kept in `membership` | The daily expiry job can send an email without a token | Can lag behind a profile edit until the customer's next call to premium-service; the expiry email then goes to the last address seen. Accepted: identity-service reissues the claim after an edit (T16 section 6), and a lookup on each job run would need a token or a synchronous call (CC-03) |

@@ -55,7 +55,7 @@ One attempt to buy Premium. Every attempt is kept, including failed ones.
 | Column | Type | Key | Rule | Contract field |
 |---|---|---|---|---|
 | purchase_id | UUID | PK | | |
-| customer_id | UUID | RF,UK | Account ID from the token; identity-service owns the customer. Unique while `status` is `CREATED` or `APPROVED` (partial unique index), so a customer has at most one open purchase even when two requests start one at the same time (T10 section 5, rule 1) | |
+| customer_id | UUID | RF | Account ID from the token; identity-service owns the customer. Unique while `status` is `CREATED` or `APPROVED`, by a partial unique index that the ERD does not draw, so a customer has at most one open purchase even when two requests start one at the same time (T10 section 5, rule 1) | |
 | amount_value | NUMERIC(10,2) | | `100.00` | |
 | currency | CHAR(3) | | `USD` | |
 | paypal_order_id | VARCHAR(40) | UK | PayPal order created for this attempt | |

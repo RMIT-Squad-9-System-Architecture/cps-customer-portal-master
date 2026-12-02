@@ -31,7 +31,7 @@ Page: Premium page, for a signed-in customer. Feature box: Premium Components, w
 | 3 | `POST /api/premium/purchases` creates the PayPal order (`premium_purchase` in `CREATED`); the browser goes to PayPal sandbox to approve | CP-SUB-S01 | |
 | 4 | Back from PayPal, the page calls `POST /api/premium/purchases/{purchaseId}/capture` and waits | CP-SUB-S01 | Status View (T38) |
 | 5 | The capture fails: the purchase becomes `FAILED` with PayPal's message in `failure_message`; `membership` does not change, so no benefit is given | CP-SUB-S01 | Status View |
-| 6 | The customer cancels on PayPal: nothing is captured (open point 2) | CP-SUB-S01 | |
+| 6 | The customer cancels on PayPal: nothing is captured. Try again sends `POST /api/premium/purchases`, which ends the unfinished purchase and creates a new one; a closed tab is ended by a job after 3 hours (T10 section 5) | CP-SUB-S01 | |
 | 7 | The capture succeeds: one transaction sets the purchase `CAPTURED` and the membership `PREMIUM` until one year after capture (`validUntil` = capture date + 1 year − 1 day). No Pay button, because a second purchase is refused while the plan is active; CP-SUB-S02 does not ask for renewal ("Renewal and automatic-renewal features are not required") | CP-SUB-S01, S02 | |
 | 8 | The daily expiry job ends the plan after `validUntil` and requests the `MEMBERSHIP_EXPIRED` email. The page shows Standard and offers a new purchase | CP-SUB-S02 | |
 
@@ -107,7 +107,7 @@ Every step uses only the screens above, the endpoints of T10 section 5, and the 
 | # | Point | Owner |
 |---|---|---|
 | 1 | Closed: the festival starts on 12 April 2027 (CP SRS v1.2, CP-EVENT-U03), so the 60-day mark is 11 February 2027, as in T50 and `24-performance` (EV-13) | — |
-| 2 | Cancel on PayPal: T09 moves the purchase from `CREATED` to `FAILED` when the customer abandons, but T10 has no endpoint or job that tells premium-service about it. Proposal: a job marks `CREATED` purchases older than PayPal's order lifetime as `FAILED` | Bach (T09, T10) |
+| 2 | Closed: T10 section 5 ends a purchase the customer did not finish on PayPal. Try again ends it at once, and otherwise a job ends it 3 hours after `created_at` (T09 section 8.1) | — |
 | 3 | Closed: refusing a second purchase while the plan is active meets CP-SUB-S02, "end Premium entitlement at annual expiry unless a new subscription is purchased ... Renewal and automatic-renewal features are not required" | — |
 | 4 | Archiving an event with active favorites: T09 and T10 do not say whether the favorites become `REMOVED`, whether PP gets `REMOVED`, and whether a waiting suggestion is withdrawn. The dialog in section 4 promises only that customers no longer see the event | Bach (T09, T10) |
 | 5 | Endpoint paths are still proposed (T10 open point 1). These screens use them unchanged, so the point can close once the frontend owners (T37, T38) and the gateway owner (T26) have seen this note | Bach, Lam (T26) |

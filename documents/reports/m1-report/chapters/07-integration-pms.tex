@@ -38,7 +38,7 @@ Each service connects to the broker with its own SASL/SCRAM user. Table~\ref{tab
 \texttt{rs.booking.eligibility.request} and \texttt{.response} & Review Service $\rightarrow$ PP, and back & Whether a customer may review a provider (CP-RATING-S01) \\
 \texttt{rs.event.favorite} & Premium Service $\rightarrow$ PP & Event favorite with its city and dates (CP-EVENT-U01) \\
 \texttt{rs.event.notification} & PP $\rightarrow$ Premium Service & Suggestion of the two best-rated providers (CP-EVENT-U02) \\
-\texttt{pms.search.*}, \texttt{pms.booking.*}, \texttt{pms.rating.*} requests, responses and \texttt{pms.booking.outcome} & Search, Order and Review Service $\leftrightarrow$ PMS & Search, book and rate the partner squad's rooms (BE-U09) \\
+\texttt{pms.search.*}, \texttt{pms.booking.*}, \texttt{pms.rating.*} requests, responses and \texttt{pms.booking.outcome} & Search, Order and Review Service $\leftrightarrow$ PMS & Search and book the partner squad's rooms; answer its rating requests (BE-U09) \\
 \texttt{cp.membership.changed} & Premium Service $\rightarrow$ Order Service & Membership copy for Premium discounts \\
 \texttt{cp.review.created}, \texttt{cp.review.archived} & Review Service $\rightarrow$ Order Service & Copy of reviewed providers for the booking list \\
 \texttt{cp.order.confirmed}, \texttt{cp.order.cancelled} & Order Service $\rightarrow$ Notification Service & Booking emails and real-time notifications \\

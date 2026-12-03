@@ -80,7 +80,7 @@ Gateway route: `/api/review/**` → review-service.
 | `POST` | `/api/review/reviews` | Create a review after the eligibility check | CP-RATING-S01, S02, S03, M01, M02 |
 | `PUT` | `/api/review/reviews/{reviewId}` | Edit the caller's own review | CP-RATING-S02 |
 | `DELETE` | `/api/review/reviews/{reviewId}` | Archive the caller's own review | CP-RATING-S04 |
-| `GET` | `/api/review/reviews/me` | List the caller's reviews | CP-RATING-S02 |
+| `GET` | `/api/review/reviews/me` | List the caller's reviews, newest first. Each item: `reviewId`, `providerId`, `overallScore`, `serviceScore`, `friendlinessScore`, `roomScore`, `selectedOptionCodes`, `comment`, `createdAt`, `updatedAt`. The provider name is not stored here: My Reviews reads it from `GET /api/search/providers/{providerId}` (PP-API-03), so a renamed provider shows its current name. One extra call per card; M2 may add a `provider_name` snapshot like `reviewer_name` (N6) if the list gets slow | CP-RATING-S02 |
 | `GET` | `/api/review/providers/{providerId}/reviews` | Comments on CP's provider page, newest first | CP-RATING-M03 ("provide review data"); CP SRS section 1 ("read provider ratings and reviews") |
 | `GET` | `/api/review/providers/{providerId}/rating-statistics` | Statistics on CP's provider page | CP-RATING-M03 |
 | `GET` | `/api/review/preset-options` | The 18 preset options for the review form | CP-RATING-M02 |

@@ -62,6 +62,11 @@ const PR_TASKS = {
   [`${PMS}#4`]: ['T64'], // requirement PDFs of the PMS repo
 };
 
+// Wording an owner asked to add to their own row, by task code.
+const TASK_NOTES = {
+  T33: 'review part of the API contract', // Ngoc, before signing on 3/12
+};
+
 const gh = (args) => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 << 20 });
 const ghJson = (args) => JSON.parse(gh(args));
 
@@ -161,7 +166,7 @@ function fetchContributors(repo) {
     for (const login of t.assignees) {
       if (!items[login]) continue;
       items[login][t.area].push({
-        text: `${t.title} (#${t.number})`, target: fmtDeadline(t.deadline),
+        text: `${t.title} (#${t.number})${TASK_NOTES[t.task] ? `: ${TASK_NOTES[t.task]}` : ''}`, target: fmtDeadline(t.deadline),
         done: t.state === 'CLOSED' ? fmt(t.closedAt) : '',
       });
     }

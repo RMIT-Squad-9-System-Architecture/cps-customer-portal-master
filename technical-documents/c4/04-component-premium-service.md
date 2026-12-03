@@ -16,6 +16,17 @@ status: draft
 
 *Source: `04-component-premium-service.excalidraw.md`, exported as `04-component-premium-service.excalidraw.svg` for readers outside Obsidian ([SVG](04-component-premium-service.excalidraw.svg)).*
 
+### A4 views
+
+The full diagram is too dense for an A4 page. These views stay at the same level and keep its names, boundaries and labels, as the lecturer allowed in the email answer to Team 17 on 30/11/2026 (PP note CL-03). Together they show all 37 arrows; an arrow can appear in more than one view. A box without a description is described on the full diagram. When a box or an arrow of the full diagram changes, the same change goes into every view that shows it.
+
+| View | Boxes | Arrows | File |
+|---|---|---|---|
+| View 0: Overview | 20 | 22 | [[technical-documents/c4/04-premium-service-view-0-overview.excalidraw\|Excalidraw]] ([SVG](04-premium-service-view-0-overview.excalidraw.svg)) |
+| View 1: Customer and Admin Requests | 11 | 14 | [[technical-documents/c4/04-premium-service-view-1-requests.excalidraw\|Excalidraw]] ([SVG](04-premium-service-view-1-requests.excalidraw.svg)) |
+| View 2: Membership and Payment | 11 | 11 | [[technical-documents/c4/04-premium-service-view-2-membership.excalidraw\|Excalidraw]] ([SVG](04-premium-service-view-2-membership.excalidraw.svg)) |
+| View 3: Events and the Provider Portal | 12 | 13 | [[technical-documents/c4/04-premium-service-view-3-events.excalidraw\|Excalidraw]] ([SVG](04-premium-service-view-3-events.excalidraw.svg)) |
+
 ## 1. Spec
 
 Title and level: Component Diagram: Premium Service (Microservices)  

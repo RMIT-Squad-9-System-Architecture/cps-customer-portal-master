@@ -35,7 +35,7 @@ Each service connects to the broker with its own SASL/SCRAM user. Table~\ref{tab
 \texttt{rs.booking.outcome} & PP $\rightarrow$ Order Service & Approval, cancellation and escrow movements (CP-MONEY-U02) \\
 \texttt{GET /bookings/\{bookingId\}} (REST, PP-API-09) & Order Service $\rightarrow$ PP & Read the status of a booking whose outcome is missing \\
 \texttt{rs.rating.*.request} and \texttt{.response} & PP $\rightarrow$ Review Service, and back & Rating statistics, summaries and reviews (CP-RATING-U01) \\
-\texttt{rs.booking.eligibility.request} and \texttt{.response} & Review Service $\rightarrow$ PP, and back & Whether a customer may review a provider (CP-RATING-S01) \\
+\texttt{rs.booking.\allowbreak{}eligibility.\allowbreak{}request} and \texttt{.response} & Review Service $\rightarrow$ PP, and back & Whether a customer may review a provider (CP-RATING-S01) \\
 \texttt{rs.event.favorite} & Premium Service $\rightarrow$ PP & Event favorite with its city and dates (CP-EVENT-U01) \\
 \texttt{rs.event.notification} & PP $\rightarrow$ Premium Service & Suggestion of the two best-rated providers (CP-EVENT-U02) \\
 \texttt{pms.search.*}, \texttt{pms.booking.*}, \texttt{pms.rating.*} requests, responses and \texttt{pms.booking.outcome} & Search, Order and Review Service $\leftrightarrow$ PMS & Search and book the partner squad's rooms; answer its rating requests (BE-U09) \\
@@ -55,6 +55,6 @@ The PMS is shared by Squad 9 and Squad 10 (Teams 19 and 20, Korea and Japan) and
 \begin{itemize}
 \item \textbf{Search Service} lists the partner squad's cities and searches its providers and rooms (PMS-API-01 to PMS-API-05 in the search part of the PMS contract, merged on 30 November). The search carries no dates, because the copy has no availability; the quote checks the nights before the customer pays.
 \item \textbf{Order Service} quotes, books and cancels the partner squad's rooms with the same saga as Provider Portal rooms. The customer pays into Squad 9's platform account, and Order Service refunds the payment itself if Squad 10 rejects or cancels. When the owning portal does not answer in time, the PMS answers \texttt{OUTCOME\_UNKNOWN}; the order stays paid and pending, without a refund, until the PMS sends the final outcome, because Squad 10 may already have made the booking.
-\item \textbf{Review Service} answers the PMS's requests for rating summaries and reviews of shared providers, as it answers the Provider Portal.
+\item \textbf{Review Service} answers the PMS's requests for rating summaries and reviews of shared providers, as it answers the Provider Portal. The ratings part of the PMS contract is not written yet; the topic names on the container diagram, \texttt{pms.rating.summaries} and \texttt{pms.rating.reviews} with their request and response topics, come from the PMS plan of the two squads.
 \end{itemize}
 The booking part of the PMS contract was merged on 2 December as draft 0.1 at a fallback time announced to Squad 10, which had not yet approved it; its fields stay proposed until Squad 10 does. If Squad 10 is not ready in Milestone 2, the team will build a mock of the partner squad's system to show that the Customer Portal sends and receives the PMS messages, as the lecturer advised \cite{forum}.

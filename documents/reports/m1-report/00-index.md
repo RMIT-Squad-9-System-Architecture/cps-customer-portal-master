@@ -47,7 +47,9 @@ aliases: [M1 Report LaTeX, M1 Report]
 | 9.6 Performance | T29 | `technical-documents/sdd/24-performance` | Đã chép (4139b48) |
 | 4.4 Squad Data Model, integration deadline | T05 | `technical-documents/sdd/17-squad-data-model`; biên bản #44, #46; Canvas thread 9 | Đã viết (9e9d2f3) |
 | Các explanatory note, chương 1, 2, 3, 4.1 đến 4.3, 6, 7, 8, 10, Abstract, Checklist, Appendix | T30 | Note ghi ở dòng `% SRC:` của từng khối | Đã viết (02/12) |
-| Trang bìa: mã số sinh viên và tên School | T30 | Chưa có trong vault | `\tofill`, điền trước khi xuất PDF |
+| Trang bìa: mã số sinh viên và tên School | T30 | Chưa có trong vault | Đã điền (PR #197) |
+
+Rà soát T30 ngày 03/12: sửa mục 1 của note 16, 19, 22, 23, 25 (bỏ mã K, C, T và PR khỏi chữ report, sửa CP-SEARCH-S01 đến S03, `pms_booking_id`, hai hộp chồng nhau của Identity Service và Review Service) rồi chép lại vào `sections/`. Build 84 trang, 0 overfull, 0 reference undefined.
 
 ## 🖼️ Sổ hình
 

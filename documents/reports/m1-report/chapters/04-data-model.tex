@@ -11,6 +11,7 @@
 % =============================================================================
 \section{Data Model}
 \label{sec:datamodel}
+\sloppy % long identifiers in \texttt; \fussy at the end of the chapter
 \subsection{Notation and Conventions}
 % SRC: sdd/04-data-model-conventions sections 3 to 8; K45; lecturer reply of 23/11
 Both teams of the squad draw every ERD with one notation, agreed with the Provider Portal team, because the lecturer asked that it be used ``consistently across the Data Model'' \cite{forum}. Relationships use crow's foot. A solid line is a foreign key inside one database; a dashed line is a reference by ID to a table of another service, which is never a foreign key. Key columns are marked \texttt{PK}, \texttt{FK}, \texttt{UK} (unique), \texttt{SK} (shard key) and \texttt{RF} (reference by ID), and every enumeration lists all its values as \texttt{ENUM(...)}, as in the shared types of the API contract. A table of another service is drawn as a grey stub with only its key, outside the boundary of the service that refers to it. Each service has its own boundary and colour, so the database-per-service rule (BE-U03) is visible on the diagram.
@@ -57,3 +58,4 @@ Every team submits the same squad data model \cite{forum}. Figure~\ref{fig:erd-s
 \paragraph{Integration deadline.}
 % SRC: Canvas thread 9 (28/11); minutes #44 section 7 and post-meeting update (29/11); minutes #46 section 7 (30/11); PP PR #103; CP PR #126
 The lecturer asked each team to record the deadline it gave the other team for data-model integration \cite{forum}. Team 18 set \textbf{1 December 2026} as the date of the final squad data model. The stand-up of 28 November recorded under Blockers that Team 18 was waiting for Team 17's ERD. Team 17 delivered it on 29 November (PP pull request \#103), and the post-meeting update of that stand-up records that the squad model was no longer blocked and proposes 1 December as the final date. The stand-up of 30 November repeats the date. The merged model was approved by a reviewer from Team 17 and merged on 1 December, on the deadline.
+\fussy

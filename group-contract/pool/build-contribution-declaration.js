@@ -10,10 +10,13 @@
 // Each item gets its own row: rows are inserted inside an area when a member has more
 // items than the template gives (cell A2: "You should add more based on your group's work"),
 // and a Teamwork area is added below Reporting.
-// Two sheets are added: "GitHub evidence" (one row per member) and
-// "PRs and issues" (one row per issue, pull request and review).
+// Sheets added: "GitHub evidence" (one row per member), "PRs and issues" (one row per
+// issue, pull request and review) and, when evidence/contributors-<repo>.png exist next to
+// the output file, "Contributors screenshots" (Insights -> Contributors of each repo, TW-E01).
 
 const { execFileSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
 const ExcelJS = require('exceljs');
 
 const ORG = 'RMIT-Squad-9-System-Architecture';
@@ -60,6 +63,11 @@ const PR_TASKS = {
   [`${PMS}#1`]: ['T64'], // lecturer's PMS answers
   [`${PMS}#2`]: ['T64'], // partner squad and sub-regions
   [`${PMS}#4`]: ['T64'], // requirement PDFs of the PMS repo
+};
+
+// Wording an owner asked to add to their own row, by task code.
+const TASK_NOTES = {
+  T33: 'review part of the API contract', // Ngoc, before signing on 3/12
 };
 
 const gh = (args) => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 << 20 });
@@ -161,7 +169,7 @@ function fetchContributors(repo) {
     for (const login of t.assignees) {
       if (!items[login]) continue;
       items[login][t.area].push({
-        text: `${t.title} (#${t.number})`, target: fmtDeadline(t.deadline),
+        text: `${t.title} (#${t.number})${TASK_NOTES[t.task] ? `: ${TASK_NOTES[t.task]}` : ''}`, target: fmtDeadline(t.deadline),
         done: t.state === 'CLOSED' ? fmt(t.closedAt) : '',
       });
     }
@@ -309,6 +317,11 @@ function fetchContributors(repo) {
     }
   }
 
+  // Contributors screenshots, taken by hand once the repos are public (TW-E02).
+  const shotDir = path.join(path.dirname(path.resolve(outFile)), 'evidence');
+  const shots = REPOS.map((repo) => ({ repo, file: path.join(shotDir, `contributors-${repo}.png`) })).filter((x) => fs.existsSync(x.file));
+  const shotNote = shots.length ? `Sheet "Contributors screenshots" (${shots.map((x) => x.repo).join(', ')})` : 'to attach';
+
   // ---- GitHub evidence sheet ----
   const ev = wb.addWorksheet('GitHub evidence');
   ev.columns = [
@@ -330,7 +343,7 @@ function fetchContributors(repo) {
     evRows[m.login] = { merged, open, given, reviewLines };
     const row = ev.addRow([m.name, m.login, ...REPOS.map((repo) => contrib[repo][m.login] || 0), assigned,
       `${merged} / ${open}`, given, reviewLines,
-      REPOS.map((repo) => `https://github.com/${ORG}/${repo}/commits?author=${m.login}`).join('\n'), 'to attach']);
+      REPOS.map((repo) => `https://github.com/${ORG}/${repo}/commits?author=${m.login}`).join('\n'), shotNote]);
     row.alignment = { wrapText: true, vertical: 'top' };
   }
   ev.addRow([]);
@@ -369,6 +382,20 @@ function fetchContributors(repo) {
   }
   li.getRow(1).font = { bold: true };
   li.autoFilter = 'A1:I1';
+
+  // ---- Contributors screenshots sheet ----
+  if (shots.length) {
+    const sh = wb.addWorksheet('Contributors screenshots');
+    sh.getColumn(1).width = 120;
+    let row = 1;
+    for (const x of shots) {
+      sh.getCell(`A${row}`).value = `${x.repo}: https://github.com/${ORG}/${x.repo}/graphs/contributors (file evidence/contributors-${x.repo}.png, taken ${fmt(fs.statSync(x.file).mtime.toISOString())})`;
+      sh.getCell(`A${row}`).font = { bold: true };
+      const id = wb.addImage({ filename: x.file, extension: 'png' });
+      sh.addImage(id, { tl: { col: 0, row }, ext: { width: 896, height: 1120 } });
+      row += 60;
+    }
+  }
 
   await wb.xlsx.writeFile(outFile);
 

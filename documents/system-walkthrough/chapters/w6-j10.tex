@@ -72,7 +72,7 @@ Sunrise Residence có 128 review, trung bình 4,4. Provider Portal gửi hai yê
 \caption{Lỗi kỹ thuật của J10.}\label{tab:w6-j10-failure}\\
 \toprule Điều xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\ \midrule \endfirsthead
 \toprule Điều xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\ \midrule \endhead
-PP không trả lời eligibility & Chờ 10 giây rồi gửi lại; không lưu gì & Form không mở, văn bản đã gõ được giữ & Ghép theo \tx{correlationId}; số lần gửi lại tối đa chưa nói (\gapref{15}) & sdd/02 mục 7; T51 mục 1 ch.9 \\
+PP không trả lời eligibility & Chờ 10 giây rồi gửi lại; không lưu gì & Form không mở, văn bản đã gõ được giữ & Ghép theo \tx{correlationId}; gửi lại sau 2, 4 và 8 giây, sau lần thử thứ tư trả \tx{503 ELIGIBILITY_UNAVAILABLE} (\gapref{15}) & sdd/02 mục 7; T51 mục 1 ch.9 \\
 Phản hồi eligibility tới instance không gửi yêu cầu & Instance đó bỏ \tx{correlationId} lạ; instance đúng vẫn nhận bản của mình & Không thấy & Mỗi instance một nhóm consumer cho topic phản hồi & sdd/02 mục 4 và 10 điểm 3 \\
 Hai lần review đầu tiên của một nhà cung cấp mới đến cùng lúc & Chỉ một lần ghi được \tx{provider_directory}; bên thua đọc lại dòng & Không thấy & Khóa chính \tx{provider_id} & sdd/01 mục 2 \\
 Một shard ngừng & Nhà cung cấp ở hai shard còn lại vẫn được trả lời; kết quả với nhà cung cấp ở shard hỏng chưa nói & Chưa nói & Shard theo \tx{providerId} & sdd/01 mục 3 \\
@@ -103,14 +103,14 @@ PP gửi quá nhiều yêu cầu & Ở Simplex và Medium: \tx{429 RATE_LIMITED}
 
 \subsection{Thiết kế chưa chốt}
 
-\begin{gapbox}
-\wsgap{15} \textbf{Chưa chốt.} Review Service chờ 10 giây rồi gửi lại yêu cầu eligibility, nhưng tài liệu không nói gửi lại tối đa mấy lần, hay khi nào bỏ cuộc và báo lỗi cho khách.\\
-\textbf{Đề xuất chung (giới hạn đã biết).} Gửi lại tối đa hai lần, rồi trả lỗi cho endpoint eligibility và giữ form đóng với Try again. Hướng M2: đặt số lần là cấu hình, và \tx{POST} không bao giờ lưu khi PP chưa trả lời.
+\begin{gapbox}[title={Thiết kế đã chốt}]
+\wsgap{15} \textbf{Đã chốt ngày 3/12 (PR \#199).} Review Service chờ 10 giây rồi gửi lại yêu cầu eligibility, nhưng trước đây tài liệu không nói gửi lại tối đa mấy lần, hay khi nào bỏ cuộc và báo lỗi cho khách.\\
+\textbf{Cách đã chốt.} Theo quy tắc 8.3 của contract như mọi bên gửi yêu cầu khác: gửi lại sau 2, 4 và 8 giây, bỏ cuộc sau lần thử thứ tư (tối đa 54 giây, trong 60 giây gateway dành cho route review). Khi đó \tx{GET /api/review/eligibility} trả \tx{503 ELIGIBILITY_UNAVAILABLE} với \tx{retryable} true và form giữ đóng với Try again; \tx{POST} không bao giờ lưu khi PP chưa trả lời. \src{sdd/02 mục 7 và mục 10 điểm 4; contract mục 8.3}
 \end{gapbox}
 
-\begin{gapbox}
-\wsgap{16} \textbf{Chưa chốt.} Tài liệu chỉ nêu \tx{409} cho review trùng. Các mã lỗi cho review của người khác, dữ liệu sai và shard ngừng chưa được nêu.\\
-\textbf{Đề xuất chung.} \tx{403} khi không phải chủ review, \tx{400} khi dữ liệu sai, \tx{404} khi không có review, \tx{503} khi shard hay routing database không dùng được. Hướng M2: ghi bảng mã lỗi vào ghi chú container của service cùng với \tx{409}.
+\begin{gapbox}[title={Thiết kế đã chốt}]
+\wsgap{16} \textbf{Đã chốt ngày 3/12 (PR \#200).} Trước đây tài liệu chỉ nêu \tx{409} cho review trùng; các mã lỗi cho review của người khác, dữ liệu sai và shard ngừng chưa được nêu.\\
+\textbf{Cách đã chốt.} Note container có bảng mã lỗi, mọi lỗi dùng error object của contract: \tx{400 INVALID_REVIEW}, \tx{403 NOT_REVIEW_OWNER}, \tx{404 REVIEW_NOT_FOUND}, \tx{409 REVIEW_EXISTS}, \tx{422 NOT_ELIGIBLE}, \tx{503 ELIGIBILITY_UNAVAILABLE} hoặc \tx{REVIEW_STORE_UNAVAILABLE}. \tx{401} do API Gateway trả, Review Service không gửi. \src{sdd/02 mục 5}
 \end{gapbox}
 
 \subsection{Xem thêm}

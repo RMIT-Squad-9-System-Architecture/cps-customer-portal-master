@@ -111,7 +111,7 @@ GET & \tx{/api/review/eligibility?providerId=} & Hiện hoặc ẩn ``Write a re
 \tx{cp.review.created}, \tx{cp.review.archived} & Gửi Order Service & key \tx{customerId}; \tx{reviewId}, \tx{customerId}, \tx{providerId} (\tx{bookingId} khi tạo) & order-service (K54) \\
 \end{longtable}}
 
-Quy tắc yêu cầu và phản hồi (contract 8.3): mọi message dùng envelope; review-service ghép phản hồi eligibility theo \tx{correlationId}, chờ 10 giây và gửi lại khi quá hạn; mỗi \tx{correlationId} của PP hay PMS chỉ được trả lời một lần, và bản gửi lại nhận cùng câu trả lời. Hai instance dùng chung một nhóm consumer cho các topic yêu cầu, nhưng đọc topic phản hồi eligibility trong nhóm riêng của từng instance, để instance nào cũng thấy mọi phản hồi và chỉ giữ \tx{correlationId} mình chờ. \src{sdd/02 mục 4 và 7}
+Quy tắc yêu cầu và phản hồi (contract 8.3): mọi message dùng envelope; review-service ghép phản hồi eligibility theo \tx{correlationId}, chờ 10 giây và gửi lại sau 2, 4 và 8 giây khi quá hạn, bỏ cuộc sau lần thử thứ tư (W6-15); mỗi \tx{correlationId} của PP hay PMS chỉ được trả lời một lần, và bản gửi lại nhận cùng câu trả lời. Hai instance dùng chung một nhóm consumer cho các topic yêu cầu, nhưng đọc topic phản hồi eligibility trong nhóm riêng của từng instance, để instance nào cũng thấy mọi phản hồi và chỉ giữ \tx{correlationId} mình chờ. \src{sdd/02 mục 4 và 7}
 
 Giới hạn tốc độ cho PP: ở Simplex và Medium, gateway cho CP-API-02 25 request mỗi giây và CP-API-01, CP-API-03 mỗi cái 10 request mỗi giây (cửa sổ trượt, vượt thì \tx{429 RATE_LIMITED}); ở Ultimo là quota Kafka \tx{producer_byte_rate} 5 MiB mỗi giây trên SASL user của PP. \src{sdd/02 mục 8}
 
@@ -123,7 +123,7 @@ Review Service không có job theo lịch được nêu trong tài liệu. Các 
 \caption{Timer của review-service.}\label{tab:w6-review-timers}\\
 \toprule Timer & Giá trị & Ý nghĩa \\ \midrule \endfirsthead
 \toprule Timer & Giá trị & Ý nghĩa \\ \midrule \endhead
-Chờ phản hồi eligibility & 10 giây & Quá hạn thì gửi lại yêu cầu (sdd/02 mục 7). Số lần gửi lại tối đa chưa nói. \\
+Chờ phản hồi eligibility & 10 giây & Quá hạn thì gửi lại sau 2, 4 và 8 giây; sau lần thử thứ tư trả \tx{503 ELIGIBILITY_UNAVAILABLE} (sdd/02 mục 7, contract 8.3). \\
 Cache thống kê và tổng hợp & 5 phút & Xóa sớm khi review đổi (sdd/01 mục 6). \\
 Cache câu trả lời đã gửi & 1 giờ & Bản gửi lại đến trong vài giây (sdd/01 mục 6). \\
 Outbox Relay & liên tục & Gửi \tx{PENDING}, rồi đặt \tx{PUBLISHED} và \tx{published_at} (sdd/01 mục 3). \\
@@ -174,7 +174,7 @@ Layered frontend, Facade (Security), Bridge (Star Rating, Option Picker), Strate
 
 Chỉ những điều tài liệu đã nói. Spring Boot trên Java 21 với Spring Kafka, Spring Data JPA, Flyway cho từng database (một chuỗi kết nối riêng cho mỗi database, BE-U03); hai instance đăng ký Eureka kèm heartbeat; hộp \texttt{Review Service x 2} trên T27; Redis tên \texttt{Review Cache} (K59); mỗi service của một hệ thống con có SASL/SCRAM user riêng và ACL theo topic (K75), SASL user của PMS chỉ được \tx{pms.*} (K62). Danh sách 18 tùy chọn cài sẵn: contract nói CP công bố danh sách cuối trước M2, chỉ hai nhãn lấy từ SRS. \src{sdd/02 mục 3, 4, 8; contract cp-provided/01}
 
-\begin{gapbox}
-\wsgap{8} \textbf{Chưa chốt.} Thẻ My Reviews cần tên nhà cung cấp, nhưng bảng \tx{review} chỉ giữ \tx{provider_id} và \tx{booking_id}, và \tx{GET /api/review/reviews/me} chưa có thân phản hồi (wireframes T51 mục 5, điểm 2).\\
-\textbf{Đề xuất chung.} Giới hạn đã biết: lưu \tx{provider_name} cùng review như \tx{reviewer_name} và trả cả \tx{providerId} trong phản hồi. Hướng M2: nếu muốn tên luôn mới, đọc tiêu đề nhà cung cấp theo từng thẻ, đổi lại là thêm một lời gọi mỗi thẻ.
+\begin{gapbox}[title={Thiết kế đã chốt}]
+\wsgap{8} \textbf{Đã chốt ngày 3/12 (PR \#201).} Thẻ My Reviews cần tên nhà cung cấp, nhưng bảng \tx{review} chỉ giữ \tx{provider_id} và \tx{booking_id}, và trước đây \tx{GET /api/review/reviews/me} chưa có thân phản hồi (wireframes T51 mục 5, điểm 2).\\
+\textbf{Cách đã chốt.} Phản hồi trả \tx{reviewId}, \tx{providerId}, bốn điểm, các tùy chọn đã chọn, \tx{comment}, \tx{createdAt}, \tx{updatedAt}, mới nhất trước. Tên nhà cung cấp không lưu trong review: My Reviews đọc nó từ \tx{GET /api/search/providers/{providerId}} (PP-API-03), nên data model và ERD không đổi và nhà cung cấp đổi tên thì thẻ hiện tên mới. Giới hạn đã biết: thêm một lời gọi mỗi thẻ. Hướng M2: thêm snapshot \tx{provider_name} như \tx{reviewer_name} (N6) nếu danh sách chậm. \src{sdd/02 mục 5}
 \end{gapbox}

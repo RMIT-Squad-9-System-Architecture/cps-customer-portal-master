@@ -1,0 +1,96 @@
+\section{Từ điển thuật ngữ}\label{app:glossary}
+Từ điển gom các thuật ngữ dùng trong walkthrough, mỗi thuật ngữ có một dòng nghĩa và một ví dụ ngắn. Nghĩa lấy từ chính các chương và nguồn của chúng. Nhân vật trong ví dụ là khách Linh, Đà Nẵng và khách sạn Sakura Inn của Squad 10 theo wireframe. Có 78 thuật ngữ.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{3cm}p{7cm}p{6.6cm}@{}}
+\caption{Thuật ngữ}\label{tab:d2-glossary}\\
+\toprule
+\textbf{Thuật ngữ} & \textbf{Nghĩa} & \textbf{Ví dụ} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Thuật ngữ} & \textbf{Nghĩa} & \textbf{Ví dụ} \\
+\midrule
+\endhead
+\texttt{criteriaHash} & Mã băm SHA-256 của yêu cầu tìm đã chuẩn hóa, dùng làm khóa cache. & Hai khách tìm cùng điều kiện dùng chung một khóa cache. \\
+\texttt{keyClosed} & Cờ trong câu trả lời của Squad 10 cho biết khóa đặt phòng đã đóng, để CP biết lệnh hủy được xử lý xong; chưa được xác nhận. & \texttt{BOOKING\_\allowbreak{}NOT\_\allowbreak{}FOUND} không có \texttt{keyClosed} thì đơn ở \texttt{CANCELLATION\_\allowbreak{}REQUESTED}, chưa refund. \\
+Access Token & Token ngắn hạn mang danh tính của khách, là JWE, gửi trong cookie \texttt{HttpOnly}. & Linh gọi API mỗi lần với access token trong cookie; khi nó hết hạn, refresh token cấp cái mới. \\
+Account shard & Một database chứa một phần các tài khoản khách; shard được chọn theo quốc gia cư trú. & Linh ở Việt Nam nên tài khoản nằm ở shard của \texttt{VN} trong \texttt{country\_\allowbreak{}shard\_\allowbreak{}map}. \\
+API Gateway & Cửa vào duy nhất của backend cho trình duyệt: kiểm phiên và CSRF token, đếm request, tìm instance còn sống rồi chuyển request. & Trình duyệt của Linh gọi \texttt{/api/order/{*}{*}} tới gateway, không gọi thẳng Order Service. \\
+Bonus (bản thưởng) & Tính năng được Amendments của SRS đánh dấu bonus ở M1: escrow, thông báo sự kiện yêu thích trong hai tháng, tìm toàn văn. & CP-MONEY-U04 là bonus: thiết kế escrow được thêm điểm, không làm thì không bị trừ. \\
+Booking Relay & Module của PMS nhận các topic \texttt{pms.\allowbreak{}booking.\allowbreak{}{*}} từ Order Service và chuyển tới Provider Portal của Squad 10. & Đặt Sakura Inn đi từ Order Service tới Booking Relay rồi tới Provider Portal của Squad 10. \\
+Bounded context & Phạm vi nghiệp vụ mà một service sở hữu trọn vẹn dữ liệu và luật. & Order Service sở hữu báo giá, thanh toán và saga đặt phòng, không sở hữu danh mục phòng. \\
+Cache & Bản sao tạm của dữ liệu trong Redis để đọc nhanh, có thời gian sống. & Trang kết quả tìm kiếm được giữ trong Search Cache 60 giây. \\
+Capture & Thao tác thu khoản tiền đã được authorize từ phương thức thanh toán của khách. & Order Service capture khoản 100 USD sau khi Linh duyệt thanh toán trên PayPal. \\
+Circuit breaker & Cơ chế trả lỗi nhanh khi nơi được gọi đang hỏng, rồi thăm dò định kỳ để mở lại khi nơi đó phục hồi. & Gateway ngắt đường tới một instance Identity Service đang hỏng và thử lại sau 10 giây với hai cuộc gọi thử. \\
+Component diagram (C4) & Sơ đồ cấp ba của C4: mở một container để thấy các thành phần bên trong. & Sơ đồ component của Order Service cho thấy Controller, Service, Repository, Outbox Relay. \\
+Consumer group & Nhóm consumer Kafka cùng đọc một topic và chia nhau các thông điệp. & Notification Service đọc các topic \texttt{cp.\allowbreak{}{*}} trong group \texttt{cp-notification}. \\
+Container diagram (C4) & Sơ đồ cấp hai của C4: các ứng dụng và kho dữ liệu của hệ thống và cách chúng nối với nhau. & Container diagram backend vẽ gateway, các service, Kafka và các database. \\
+Contract (API contract) & Tài liệu thống nhất giữa hai team hoặc hai squad về API, topic, trường dữ liệu và lỗi. & Contract PP nêu topic \texttt{rs.\allowbreak{}booking.\allowbreak{}quote.\allowbreak{}request} mà Order Service gửi. \\
+Controller & Lớp nhận request ở tầng presentation của service. & Controller của Review Service nhận \texttt{POST} tạo review rồi giao cho Service. \\
+Correlation ID (\texttt{correlationId}) & Mã gắn vào yêu cầu Kafka để ghép phản hồi với đúng yêu cầu đã gửi. & Search Service gửi yêu cầu với một \texttt{correlationId}; PP trả lời với cùng mã đó. \\
+CORS & Quy tắc trình duyệt về việc trang ở một origin được gọi API ở origin khác. & Gateway cần biết origin của \texttt{app-cp} để cho phép trình duyệt gọi. \\
+CSRF token & Mã đi kèm request làm thay đổi dữ liệu để chặn trang lạ giả mạo hành động của khách. & Gateway kiểm CSRF token cùng cookie \texttt{SameSite=Strict} trước khi chuyển request. \\
+Dependency Inversion & Nguyên tắc SOLID: phần cao phụ thuộc vào interface, không phụ thuộc cài đặt cụ thể. & Controller của Premium Service phụ thuộc Internal Interface, không phụ thuộc lớp cài đặt. \\
+DTO & Đối tượng chứa đúng dữ liệu cần trả hoặc nhận ở một API, không lộ dữ liệu thừa. & Phản hồi đọc review chỉ chứa các trường frontend cần. \\
+Edge Proxy & Máy chủ ở biên của squad chuyển luồng TLS theo SNI tới gateway đúng team. & Luồng tới \texttt{api-cp} đi qua Edge Proxy rồi tới gateway CP. \\
+Escrow & Cơ chế bên thứ ba giữ tiền của khách cho tới khi điều kiện trả tiền được thỏa; ở CP tiền đi vào tài khoản platform và được giữ. & Tiền của Linh được giữ đến 24/12 rồi mới trả cho khách sạn. \\
+Eureka & Service Discovery nơi các instance đăng ký và gateway tra địa chỉ để định tuyến. & Gateway CP và PP dùng chung một Eureka; tên ứng dụng CP bắt đầu bằng \texttt{cp-}. \\
+Event-carried state transfer & Cách service sở hữu dữ liệu gửi kèm trạng thái trong event để service khác giữ bản sao, khỏi phải gọi lại. & Premium Service gửi \texttt{cp.\allowbreak{}membership.\allowbreak{}changed}, Order Service cập nhật \texttt{membership\_\allowbreak{}replica}. \\
+Favorite (yêu thích sự kiện) & Khách Premium chọn một sự kiện vùng để nhận gợi ý phòng ở thành phố của sự kiện. & Linh yêu thích một lễ hội ở Đà Nẵng và nhận gợi ý hai nhà cung cấp. \\
+Headless component & Component giữ hành vi tái dùng nhưng không áp đặt giao diện; trang tự quyết hiển thị. & Một component chọn ngày dùng chung hành vi cho nhiều trang, mỗi trang vẽ giao diện riêng. \\
+Hold (giữ chỗ) & Giữ tạm một tài nguyên để không ai khác lấy: dòng \texttt{PENDING} giữ email trong lease hai phút khi đăng ký, và trạng thái \texttt{CAPTURED\_\allowbreak{}HELD} là tiền đã capture đang được giữ. & Đăng ký của Linh giữ email 2 phút; sau khi capture, tiền ở \texttt{CAPTURED\_\allowbreak{}HELD} cho đến khi release. \\
+HttpOnly cookie & Cookie mà script trên trang không đọc được, dùng giữ token. & XSS không lấy được token của Linh vì token nằm trong cookie \texttt{HttpOnly}. \\
+Idempotency key & Mã gửi kèm yêu cầu để gửi lại cùng mã không tạo thêm kết quả. & Khi PP bận, Order Service gửi lại cùng \texttt{orderId} và đơn không bị tạo hai lần. \\
+Idempotent consumer & Consumer xử lý mỗi thông điệp một lần dù nhận lại nhiều lần, thường bằng bảng \texttt{processed\_\allowbreak{}message}. & Notification Service chèn \texttt{processed\_\allowbreak{}message} cùng transaction với \texttt{notification} nên một email không gửi hai lần. \\
+Interface Segregation & Nguyên tắc SOLID: tách interface nhỏ theo người dùng. & Premium Service có Internal Interface và Partner Interface tách nhau. \\
+JWE & Token JSON được mã hóa, chứa danh tính, mã người dùng và vai trò. & Identity Service cấp JWE cho Linh sau khi đăng nhập. \\
+JWS & Token JSON được ký, ở mức Simplex mang danh tính đã ký; ở Medium bị JWE thay. & Mức Simplex dùng JWS, thiết kế CP dùng JWE. \\
+Kafka & Message broker chung để các service và đối tác gửi thông điệp qua topic. & Order Service gửi \texttt{rs.\allowbreak{}booking.\allowbreak{}create.\allowbreak{}request} lên Kafka. \\
+Kafka topic & Kênh có tên trong Kafka để gửi và nhận một loại thông điệp. & \texttt{cp.\allowbreak{}membership.\allowbreak{}changed} là topic báo hạng thành viên đổi. \\
+Lazy loading & Tải kết quả theo từng trang khi khách cuộn tới cuối. & Kết quả tìm ở Đà Nẵng hiện từng trang, trang sau hỏi bằng \texttt{nextCursor}. \\
+Lease & Thời hạn một bản ghi hoặc đăng ký còn hiệu lực nếu không được làm mới. & Instance gửi heartbeat 5 giây một lần, lease hết sau 15 giây không có heartbeat. \\
+Liskov Substitution & Nguyên tắc SOLID: bản cài đặt thay thế được cho nhau khi cùng hợp đồng. & PP và PMS trả lời cùng kiểu request và response nên Search Service chọn một trong hai. \\
+Microservice & Service nhỏ sở hữu bounded context và database riêng, giao tiếp với service khác qua Kafka. & Review Service có database riêng và chỉ trao đổi với Order Service qua event. \\
+Modular monolith & Một ứng dụng chia module theo bounded context; là mức Medium của backend. & Mức Medium của backend; CP nhắm mức Ultimo là microservices. \\
+N-Tier & Kiến trúc chia layer presentation, business logic và data access. & Mức Simplex của backend; trong mỗi service CP các lớp Controller, Service, Repository vẫn được tách. \\
+Notification & Thông báo thời gian thực trong ứng dụng hoặc email do Notification Service gửi. & Linh nhận email khi booking Confirmed và thông báo khi sự kiện yêu thích có gợi ý. \\
+Open/Closed & Nguyên tắc SOLID: thêm hành vi bằng phần mới, không sửa phần cũ. & Thêm lợi ích Premium mới bằng listener mới của \texttt{cp.\allowbreak{}membership.\allowbreak{}changed}. \\
+Order (đơn) & Bản ghi đơn đặt phòng của khách trong Order Service với các trạng thái như \texttt{PAID}, \texttt{CONFIRMED}. & Đơn của Linh đi qua \texttt{PAYMENT\_\allowbreak{}PENDING}, \texttt{PAID}, \texttt{PENDING\_\allowbreak{}APPROVAL} rồi \texttt{CONFIRMED}. \\
+Outbox & Bảng \texttt{outbox\_\allowbreak{}message} ghi thông điệp trong cùng transaction với dữ liệu, rồi relay mới gửi lên Kafka. & Order Service ghi tin vào outbox cùng thanh toán, nên tin chờ trong outbox khi broker đang dừng. \\
+Outbox Relay & Thành phần đọc dòng \texttt{PENDING} trong outbox, gửi lên broker và đổi sang \texttt{PUBLISHED}. & Relay gửi tin \texttt{rs.\allowbreak{}booking.\allowbreak{}create.\allowbreak{}request} khi broker chạy lại. \\
+\texttt{OUTCOME\_\allowbreak{}UNKNOWN} & Kết quả PMS trả khi booking ở Squad 10 chưa biết kết quả; đơn ở lại PAID và không refund. & Sakura Inn chưa trả lời sau 7 giây thì PMS trả \texttt{OUTCOME\_\allowbreak{}UNKNOWN}, tiền của khách chưa bị hoàn. \\
+Payout & Thao tác chuyển tiền từ tài khoản nhà cung cấp thanh toán sang tài khoản ngân hàng. & Một trong năm thao tác escrow của CP-MONEY-U04. \\
+PMS (Property Management System) & Hệ thống chung để các squad chia sẻ phòng; CP và PP nói chuyện với Squad 10 qua PMS bằng Kafka. & Linh tìm Tokyo thì Search Service hỏi PMS để lấy phòng của Squad 10. \\
+PP (Provider Portal) & Hệ thống của team Provider, sở hữu danh mục phòng, tình trạng phòng và booking. & Search Service hỏi PP để tìm phòng ở Đà Nẵng. \\
+Premium & Hạng thành viên 100 USD mỗi năm cho phép xem và yêu thích sự kiện vùng. & Linh mua Premium tháng 1/2027 và được yêu thích sự kiện. \\
+Primary Resource & Dữ liệu CP sở hữu và phải phân shard; trong SRS là customer reviews và rating. & Review được lưu theo shard, thống kê chỉ đọc shard liên quan. \\
+Provider Router & Thành phần của Review Service tìm shard chứa review của một nhà cung cấp. & Router chọn shard theo \texttt{providerId} trước khi đọc thống kê. \\
+Quota Kafka & Giới hạn tốc độ byte mỗi giây của một user trên broker. & User PMS có quota đề xuất 5 MiB mỗi giây trên broker của Squad 9. \\
+Quote (báo giá) & Bản giá do PP trả cho một yêu cầu đặt phòng, lưu trong \texttt{quote\_\allowbreak{}snapshot} với giá mỗi đêm, tổng, giảm giá và thời điểm hết hạn. & Order Service lấy quote cho Linh rồi thanh toán đúng số tiền trong quote. \\
+Rate limit & Giới hạn số request của một đối tượng trong một khoảng thời gian; vượt thì gateway trả \texttt{429}. & Gateway trả \texttt{429 RATE\_\allowbreak{}LIMITED} khi quá ngưỡng. \\
+Receptionist (lễ tân) & Người duy nhất của provider được duyệt booking, qua tài khoản chung của provider. & Lễ tân Đà Nẵng duyệt đơn của Linh, đơn sang \texttt{CONFIRMED}. \\
+Redis & Kho dữ liệu trong bộ nhớ dùng làm cache, bộ đếm và kho token bị thu hồi. & Redis của Identity lưu bộ đếm đăng nhập sai. \\
+Refresh Token & Token dài hạn để lấy Access Token mới mà không nhập lại mật khẩu. & Khi access token của Linh hết hạn, refresh token cấp token mới mà Linh không nhập lại mật khẩu. \\
+Release (giải ngân) & Chuyển tiền đã capture sang nhà cung cấp khi điều kiện được thỏa. & Ngày 24/12 tiền của Linh được release cho khách sạn. \\
+Replica (bản sao) & Bản sao dữ liệu của service khác được lưu cục bộ và cập nhật bằng event. & Order Service giữ \texttt{membership\_\allowbreak{}replica} để biết Linh là Premium mà không gọi Premium Service. \\
+Repository & Lớp truy cập dữ liệu, thực hiện truy vấn tái dùng được. & Repository của Review Service đọc bảng \texttt{review} theo shard. \\
+Resilience4j & Thư viện cài circuit breaker mà thiết kế dùng làm mặc định. & Một cuộc gọi thử lỗi thì instance quay lại trạng thái mở theo cách mặc định của Resilience4j. \\
+Saga & Chuỗi bước đặt phòng của Order Service qua nhiều bên, mỗi bước có trạng thái và cách xử lý lỗi. & Booking Saga gồm báo giá, capture, gửi booking và nhận outcome. \\
+Search Cache & Redis của Search Service lưu thành phố và các trang kết quả với thời gian sống ngắn. & Trang đầu của tìm kiếm được giữ 60 giây theo \texttt{criteriaHash}. \\
+Service Discovery & Nơi service đăng ký và được tìm thấy; có xác thực để chặn dịch vụ lạ. & Gateway hỏi Eureka để tìm một instance Order Service còn sống. \\
+Shard & Một phần của dữ liệu chia theo khóa, nằm ở database riêng. & Tài khoản và review đều được chia shard. \\
+Single Responsibility & Nguyên tắc SOLID: mỗi lớp hoặc service chỉ có một lý do thay đổi. & \texttt{customer\_\allowbreak{}profile} tách khỏi \texttt{customer\_\allowbreak{}account}. \\
+SNI & Trường trong TLS cho biết tên miền khách muốn tới, để Edge Proxy chọn đích mà không giải mã. & Edge Proxy chuyển luồng tới \texttt{api-cp} theo SNI. \\
+SOLID & Năm nguyên tắc thiết kế hướng đối tượng mà thầy sẽ hỏi. & Single Responsibility, Open/Closed, Liskov, Interface Segregation, Dependency Inversion. \\
+Squad & Nhóm gồm hai team (Customer Portal và Provider Portal) làm một hệ thống RoomScanner. & Squad 9 gồm Team 17 (Provider) và Team 18 (Customer). \\
+SSO & Đăng nhập một lần qua nhà cung cấp danh tính ngoài; CP chọn Google. & Linh đăng ký bằng Google, nên tài khoản không có mật khẩu cục bộ. \\
+STARTTLS (SMTP relay) & Cách gửi email qua máy chủ SMTP cổng 587 và nâng lên TLS. & Notification Service gửi email kích hoạt qua SMTP relay. \\
+State machine & Mô tả các trạng thái của một đối tượng và các lần chuyển hợp lệ. & Đơn đi từ \texttt{PAYMENT\_\allowbreak{}PENDING} tới \texttt{CONFIRMED}. \\
+Subscription (gói Premium) & Kỳ Premium của khách, có ngày \texttt{valid\_\allowbreak{}until}. & Hết \texttt{valid\_\allowbreak{}until}, Expiry Job đưa gói về hết hạn. \\
+Token revocation & Đánh dấu token đã hủy hiệu lực (đăng xuất, đổi trạng thái) để bị từ chối dù chưa hết hạn. & Sau khi Linh đăng xuất, token cũ nằm trong Token Revocation Store. \\
+WebSocket & Kết nối hai chiều giữa trình duyệt và Notification Service để đẩy thông báo thời gian thực. & Thông báo gợi ý sự kiện tới trình duyệt của Linh qua WebSocket. \\
+\bottomrule
+\end{longtable}
+}

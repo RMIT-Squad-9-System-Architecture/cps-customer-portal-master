@@ -1,0 +1,119 @@
+% w1-ch02-brief.tex -- Part I, chapter 2. Writer W1.
+% Sources: M1 overview and rubric, Canvas announcements 19/11 and before the deadline, CP SRS v1.2, Common v1.1, M1 report chapter 1.
+\providecommand{\code}[1]{\texttt{\detokenize{#1}}}
+\section{Đề bài hỏi gì, chấm thế nào, và điều gì chi phối thiết kế}
+\label{ch:brief}
+
+\subsection{Đề bài hỏi gì}
+\label{sec:w1-brief}
+Một squad gồm hai team thiết kế nền tảng đặt phòng RoomScanner. Team 17 thiết kế Provider Portal, nơi provider quản lý phòng, tình trạng phòng và booking. Team 18 thiết kế Customer Portal, nơi khách tìm, đặt, trả tiền và đánh giá phòng. Cả hai team phải đáp ứng thêm các yêu cầu chung về teamwork, kiến trúc, deployment, tích hợp, tài liệu, đóng góp và trình bày.
+\src{M1 overview, mục Assessment Details; M1 report chương 1}
+
+Customer Portal SRS v1.2 có bảy nhóm tính năng: đăng ký (2.1), đăng nhập và phiên (2.2), quản lý profile (2.3), tìm phòng và chi tiết phòng (2.4), Premium và sự kiện vùng (2.5), đánh giá và thống kê rating (2.6), đặt phòng, thanh toán và kết quả booking (2.7). Mỗi yêu cầu có ba mức Simplex, Medium và Ultimo.
+\src{M1 report chương 1; CP SRS v1.2}
+
+Milestone 1 chỉ đòi thiết kế, chưa đòi code. Bài nộp của một team gồm các phần sau.
+\begin{itemize}
+\item Một report có data model, kiến trúc của frontend và backend vẽ bằng C4, và phần giải thích lý do thiết kế.
+\item Data model của cả squad, nộp trong bài của mỗi team.
+\item Contribution Declaration theo mẫu của thầy.
+\item Project Charter theo mẫu của thầy.
+\end{itemize}
+Một đại diện của squad nộp một file zip có hai folder, mỗi team một folder. Hạn nộp là 18:00 ngày 04/12/2026. Deployment chưa phải nộp ở M1 (Common Requirements).
+\src{M1 overview, mục Submission Instructions và Deadline; M1 report chương 1; K25}
+
+\begin{examplebox}
+Linh đặt phòng ở Sunrise Residence Riverside. Đề bài không hỏi code của màn hình đặt phòng. Đề bài hỏi: kiến trúc nào làm cho luồng này chạy được ở mức Ultimo, dữ liệu nào được lưu ở đâu, và vì sao thiết kế đó chịu được lỗi.
+\src{M1 overview, rubric; wireframes/01 mục 5}
+\end{examplebox}
+
+\subsection{Ba mức và mục tiêu của team}
+\label{sec:w1-levels}
+Đề chia yêu cầu thành ba mức Simplex, Medium và Ultimo. Rubric Architecture Design cho điểm Excellent khi sơ đồ đáp ứng yêu cầu kiến trúc của mọi mức, và chỉ cho điểm Good khi sơ đồ đáp ứng Simplex và Medium. Vì vậy team nhắm Ultimo ở mọi mảng, và thầy đã xác nhận rằng thiết kế Ultimo ở M1 được chấm riêng, dù M2 không làm hết các tính năng Ultimo. Bảng~\ref{tab:w1-targets} cho biết Ultimo của từng mảng nghĩa là gì trong thiết kế này.
+\src{M1 overview, rubric Architecture Design; M1 report chương 1 mục Grade Target and Scope; thread 3 ngày 23/11}
+
+\begin{table}[H]
+\centering
+\caption{Mục tiêu Ultimo theo mảng.}
+\label{tab:w1-targets}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.5cm}X L{3.0cm}@{}}
+\toprule
+\textbf{Mảng} & \textbf{Thiết kế nhắm tới} & \textbf{Mã yêu cầu} \\
+\midrule
+Backend & Sáu microservice Spring Boot, mỗi service có PostgreSQL hoặc Redis riêng, Kafka giữa các service, account chia shard theo country, review chia shard theo provider, API Gateway có rate limit, kiểm token và circuit breaker cho đăng nhập, Service Discovery có thông tin xác thực & BE-U01 đến BE-U09 \\
+Frontend & React với headless component, có lớp UI, hook và service trong mỗi tính năng & FE-U01, FE-U02 \\
+Tích hợp & Kafka request và response với PP, ghép bằng \code{correlationId}, gửi lại với cùng ID; PMS dùng chung với Squad 10 qua Kafka & INT-U01 đến INT-U03, BE-U09 \\
+Teamwork & Board GitHub, Definition of Done dạng checkbox, API contract có kiểu dữ liệu và ví dụ JSON & TW-U01 đến TW-U06 \\
+Deployment (kế hoạch M2) & Năm máy chạy Docker, Máy 4 dùng chung với PP cho Kafka, API Gateway và Service Discovery, Máy 5 cho PMS & DEP-U01 đến DEP-U06 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{M1 report chương 1 bảng Target level per area}
+
+\subsection{Chấm điểm thế nào}
+\label{sec:w1-rubric}
+Rubric M1 có bốn tiêu chí, tổng 15 điểm. Bảng~\ref{tab:w1-rubric} tóm tắt, và hai ghi chú quan trọng nằm ngay dưới bảng.
+
+\begin{table}[H]
+\centering
+\caption{Bốn tiêu chí của rubric M1.}
+\label{tab:w1-rubric}
+\small
+\begin{tabularx}{\textwidth}{@{}L{3.0cm}L{1.3cm}X@{}}
+\toprule
+\textbf{Tiêu chí} & \textbf{Điểm} & \textbf{Điều rubric yêu cầu} \\
+\midrule
+Address of Functional Requirements & 3.5 & Sơ đồ C4 đáp ứng yêu cầu chức năng của Simplex, Medium và Ultimo, kèm edge case, và giải thích trade-off về maintainability, extensibility, resilience, scalability, security và performance \\
+Architecture Design & 4 & Sơ đồ UML Component hoặc C4 đáp ứng yêu cầu kiến trúc của mọi mức. Excellent khi thiết kế hỗ trợ scalability, extensibility, maintainability, chịu lỗi, bảo mật và giảm độ trễ \\
+Teamwork & 3.5 & Contribution Document hoàn chỉnh, thành viên hoạt động đều trên GitHub và công cụ quản lý dự án \\
+Presentation & 4 & Bốn phần: giải thích quyết định kiến trúc, giải thích tính năng được hỗ trợ thế nào, giải thích quyết định data model, và nêu ưu điểm cùng giới hạn theo sáu thuộc tính chất lượng \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{M1 overview, mục Assessment Rubricks}
+
+\begin{knowbox}
+\textbf{Hai ghi chú trong rubric ảnh hưởng tới từng người.}
+\begin{enumerate}
+\item Tỷ lệ đóng góp cá nhân ảnh hưởng điểm Data Model và Architecture Design. Rubric ví dụ rằng thành viên không đóng góp vào Data Model thì nhận 0 điểm phần Data Model.
+\item Thành viên không trả lời được câu hỏi kỹ thuật của thầy được coi là không tham gia phát triển tính năng liên quan. Điểm cá nhân của Presentation, Architecture Design, Feature Requirements và Teamwork có thể bị trừ theo quyết định của thầy.
+\end{enumerate}
+\src{M1 overview, ghi chú trong dòng Teamwork và Presentation của rubric}
+\end{knowbox}
+
+Bốn phần của Presentation là bốn câu hỏi mà mỗi người nên trả lời được cho phần của mình: vì sao chọn kiến trúc này, tính năng chạy qua kiến trúc thế nào, vì sao data model như vậy, và ưu điểm cùng giới hạn là gì. Phần V (drill) luyện đúng bốn câu này.
+
+\begin{examplebox}
+Thầy hỏi: ``Vì sao Search là một service riêng?'' Trả lời theo bốn phần: quyết định (tách Search), tính năng (tìm phòng không phụ thuộc saga thanh toán), dữ liệu (chỉ có Search Cache, không có database riêng), và giới hạn (một tìm kiếm có ngày phải đợi một vòng Kafka tới PP hoặc PMS).
+\src{M1 report chương 3 mục Service Decomposition; sdd/24 (performance)}
+\end{examplebox}
+
+\subsection{Buổi phỏng vấn}
+\label{sec:w1-interview}
+Sau khi nộp bài, thầy phỏng vấn trực tiếp tại trường. Lịch thầy đưa ra: SGS thứ Bảy 5/12 từ 09:00 đến 18:00 và thứ Tư 9/12 từ 09:00 đến 12:00 và từ 14:00 đến 16:00; Hà Nội thứ Hai 7/12 từ 09:00 đến 17:00. Ngày 19/11 thầy viết: ``I will definitely interview how you could apply SOLID in some of your code to improve it''. Vì vậy chương Patterns và SOLID (\ref{ch:patterns}) và Phần V có mục riêng cho các câu hỏi này.
+\src{Canvas, thông báo Presentation Date Reservation; Canvas, thông báo 19/11 (Week 4 SOLID); AGENTS.md mục 1, dòng Lịch gần nhất}
+
+\subsection{Các yếu tố chi phối thiết kế}
+\label{sec:w1-drivers}
+Mỗi quyết định ở Chương~\ref{ch:decisions} trả lời một yếu tố dưới đây. Bảng~\ref{tab:w1-drivers} nêu yếu tố, nguồn của nó và hệ quả lên thiết kế.
+
+\begin{table}[H]
+\centering
+\caption{Các yếu tố chi phối thiết kế.}
+\label{tab:w1-drivers}
+\small
+\begin{tabularx}{\textwidth}{@{}L{3.1cm}L{3.6cm}X@{}}
+\toprule
+\textbf{Yếu tố} & \textbf{Nguồn} & \textbf{Hệ quả lên thiết kế} \\
+\midrule
+Phải đạt Ultimo ở backend và frontend & Rubric Architecture Design; M1 report chương 1 & Microservice, messaging và headless component \\
+Tích hợp với PP bằng Kafka & INT-U01; K17 & Request và response trên các topic \code{rs.*}, trừ PP-API-01 và PP-API-09 chạy REST \\
+Dùng chung PMS với Squad 10 & BE-U09, DEP-U05; thầy, thread 3, ngày 23/11; K36 & Search Service và Order Service nối PMS qua Kafka; Review Service trả lời PMS (K57) \\
+Tiền khách phải an toàn khi booking lỗi & K47, K63, K67; thầy, thread 8, ngày 26/11 & PayPal escrow, trả tiền trước rồi mới đặt phòng, tự hoàn tiền khi PP hoặc PMS từ chối \\
+Một Kafka broker chung trên Máy 4 & DEP-U04; K09, K51 & Message quan trọng ghi vào bảng outbox trước khi gửi \\
+Sáu thuộc tính chất lượng cần ưu điểm và giới hạn & M1-P03; rubric Presentation & Mỗi quyết định có ưu điểm và giới hạn tách riêng, xem Chương~\ref{ch:qualities} \\
+Phần việc thành viên là một mảng dọc & K20; rubric Teamwork & Mỗi người nắm một nhóm service từ data model tới câu hỏi phỏng vấn \\
+\bottomrule
+\end{tabularx}
+\end{table}

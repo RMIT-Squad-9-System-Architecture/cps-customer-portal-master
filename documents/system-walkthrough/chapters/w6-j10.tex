@@ -1,0 +1,118 @@
+\providecommand{\tx}[1]{\nolinkurl{#1}}
+\providecommand{\wsgap}[1]{\phantomsection\label{gap:w6-#1}\textbf{Gap W6-#1.}}
+\providecommand{\gapref}[1]{\hyperref[gap:w6-#1]{W6-#1}}
+\section{J10: Review và thống kê rating}\label{ch:j10}
+
+Hành trình này có hai phần: khách viết review sau khi ở khách sạn, và Provider Portal hỏi thống kê rating của cùng nhà cung cấp. Dữ liệu và quy tắc nằm ở \autoref{ch:review}. Nhóm đặt phòng ``Not Reviewed'' và ``Past'' nằm ở \autoref{ch:order}.
+
+\subsection{Câu chuyện}
+
+Linh ở chi nhánh Riverside của Sunrise Residence từ 24 đến 27/12/2026. Ngày 25/12 thẻ đặt phòng nằm ở Pending and Active và có nút Write a review. Kiểm tra eligibility qua, form mở. Linh cho Overall 5 và Service 5, chọn ``The food is delicious'', viết nhận xét và gửi. Sau khi trả phòng ngày 27/12 đơn nằm ở nhóm Past, không phải Not Reviewed. Trang nhà cung cấp tính review của Linh vào thống kê, và Linh thấy Edit your review thay cho Write a review. \src{wireframes T51 mục 4, bước 1 đến 4}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth,keepaspectratio]{figures/w6-wf-review-form.png}
+\caption{Form viết review (wireframe T51 mục 1). Chú thích 2 là Overall nhập riêng, 3 là các tùy chọn của đúng nhóm sao, 5 là form đóng trước ngày đầu của kỳ lưu trú.}\label{fig:w6-wf-review}
+\end{figure}
+
+\begin{examplebox}
+Linh hạ điểm Service từ 5 xuống 3. Tùy chọn ``The food is delicious'' thuộc nhóm 4 đến 5 sao nên bị xóa, và form hiện hai tùy chọn của nhóm 3 sao. Review Service kiểm tra lại điều này khi nhận, nên một form bị sửa tay cũng không lưu được tùy chọn sai nhóm.
+\end{examplebox}
+
+\subsection{Luồng thành công}
+
+\subsubsection{Kiểm tra đủ điều kiện}
+
+\wfig{w6-seq-eligibility.png}{0.96\textwidth}{J10, kiểm tra đủ điều kiện (sdd/16 mục 1.4 bước 1 và 3, sdd/02 mục 7). Khung \emph{alt} là hai khả năng của PP.}{fig:w6-seq-eligibility}
+
+Frontend gọi \tx{GET /api/review/eligibility?providerId=} trước khi mở form, nên khách không phải chờ lúc bấm gửi. Review Service hỏi PP bằng \tx{rs.booking.eligibility.request}, kèm \tx{customerId} và \tx{providerId}. PP trả \tx{ReviewEligibility}: \tx{eligible} đúng khi khách có đặt phòng \tx{CONFIRMED} với nhà cung cấp này mà \tx{checkIn} là hôm nay hoặc trước đó theo múi giờ chi nhánh; \tx{eligibleFrom} là ngày \tx{checkIn} sớm nhất. Đặt phòng đã hủy không bao giờ làm khách đủ điều kiện. \src{sdd/02 mục 10 điểm 4; contract pp-provided/02 mục PP-API-10}
+
+\subsubsection{Viết review}
+
+\wfig{w6-seq-review-create.png}{0.96\textwidth}{J10, viết review (sdd/16 mục 1.4 bước 4 đến 6, sdd/01 mục 3).}{fig:w6-seq-review-create}
+
+\begin{longtable}{@{}L{0.9cm}L{6.2cm}L{7.5cm}@{}}
+\caption{Bước của \autoref{fig:w6-seq-review-create} và dữ liệu được ghi.}\label{tab:w6-j10-data}\\
+\toprule Bước & Việc xảy ra & Dữ liệu ghi \\ \midrule \endfirsthead
+\toprule Bước & Việc xảy ra & Dữ liệu ghi \\ \midrule \endhead
+1 & Review Submission API gọi \tx{POST /api/review/reviews} kèm header \tx{X-XSRF-TOKEN}, và cookie phiên HttpOnly do trình duyệt thêm. Gateway kiểm token và CSRF (K68); Review Service kiểm token lần hai và đọc \tx{accountId} cùng tên hiển thị. & Không ghi. \\
+2 & Review Service hỏi PP eligibility lần nữa. & Không ghi. \\
+3 & Tìm shard của nhà cung cấp: Review Cache trước, rồi \tx{provider_directory}. Nhà cung cấp chưa có dòng thì vào shard có \tx{active_review_count} thấp nhất. & Nhà cung cấp mới: \tx{provider_directory} (khóa chính chặn đặt hai shard), ghi Redis \tx{review:shard:{providerId}}. \\
+4 & Một transaction trong shard. & \tx{review}: \tx{review_id}, \tx{customer_id}, \tx{provider_id}, \tx{overall_score}, các điểm Service, Friendliness, Room (có thể trống), \tx{comment}, \tx{reviewer_name} (ảnh chụp, hoặc Anonymous khi chưa có tên hiển thị), \tx{booking_id}, \tx{created_at}. \tx{review_selected_option} (0 đến 6 dòng). \tx{outbox_message}: \tx{cp.review.created} với \tx{reviewId}, \tx{customerId}, \tx{providerId}, \tx{bookingId}. \\
+5 & Cập nhật routing database, sau transaction của shard, có thử lại. & \tx{customer_review} (khóa ghép khách và nhà cung cấp); \tx{shard_load} cộng 1. \\
+6 & Xóa thống kê đã cache của nhà cung cấp, rồi trả kết quả cho khách (mũi tên trả lời không đánh số). & Xóa khóa \tx{review:stats:{providerId}:...} (và \tx{review:summary:{providerId}}). \\
+7 & Outbox Relay gửi \tx{cp.review.created} (key \tx{customerId}) và đánh dấu \tx{PUBLISHED}; Order Service thêm dòng sao chép. & Order Service: \tx{reviewed_provider_replica} (\tx{customer_id}, \tx{provider_id}, \tx{review_id}, \tx{updated_at}). Đơn đã qua check-out chuyển từ Not Reviewed sang Past. \\
+\end{longtable}
+\src{sdd/01 mục 3, 5, 6; sdd/16 mục 1.4; sdd/09 mục 2.7 và 8.3; wireframes T51 mục 1 chú thích 1}
+
+\subsubsection{Provider Portal hỏi thống kê}
+
+\wfig{w6-seq-stats.png}{0.96\textwidth}{J10, Provider Portal hỏi thống kê (sdd/16 mục 1.5, sdd/01 mục 3).}{fig:w6-seq-stats}
+
+\begin{longtable}{@{}L{0.9cm}L{6.2cm}L{7.5cm}@{}}
+\caption{Bước của \autoref{fig:w6-seq-stats} và dữ liệu được ghi.}\label{tab:w6-j10-stats}\\
+\toprule Bước & Việc xảy ra & Dữ liệu ghi \\ \midrule \endfirsthead
+\toprule Bước & Việc xảy ra & Dữ liệu ghi \\ \midrule \endhead
+1 & PP gửi \tx{RatingStatisticsRequest} trên \tx{rs.rating.statistics.request}, key \tx{providerId}, kèm \tx{correlationId}. Một trong hai instance nhận, vì cùng một nhóm consumer. & Không ghi. \\
+2, 3 & Nếu \tx{review:answered:{correlationId}} đã có thì đây là bản gửi lại: gửi lại câu trả lời đã lưu, không tính lại. & Không ghi. \\
+4, 5 & Đọc \tx{review:stats:{providerId}:{scope}}. Trượt thì tìm shard (\tx{review:shard:{providerId}}, rồi \tx{provider_directory}) và tính từ \tx{review} và \tx{review_selected_option} của đúng shard đó. Nhà cung cấp chưa có dòng thư mục thì trả số đếm 0, không đọc shard. & Cache \tx{review:stats:*} 5 phút. \\
+6, 7 & Lưu câu trả lời và gửi \tx{RatingStatistics} trên \tx{.response} với cùng \tx{correlationId}. & \tx{review:answered:{correlationId}} 1 giờ. \\
+\end{longtable}
+\src{sdd/16 mục 1.5; sdd/01 mục 3 và 6; contract cp-provided/01 (quy tắc tính)}
+
+Quy tắc tính nằm ở contract: chỉ review hoạt động được tính; \tx{overall} lấy điểm Overall khách nhập riêng, không suy từ điểm nhóm con; \tx{average} là trung bình làm tròn một chữ số thập phân, rỗng khi đếm 0; \tx{percentage} của một tùy chọn là \tx{selectedCount} chia \tx{groupReviewCount} nhân 100, làm tròn một chữ số, và hai phần trăm của một nhóm không nhất thiết cộng thành 100. PMS hỏi bằng \tx{pms.rating.*} theo cùng cách (K57). \src{contract cp-provided/01}
+
+\begin{examplebox}
+Sunrise Residence có 128 review, trung bình 4,4. Provider Portal gửi hai yêu cầu cùng \tx{correlationId} vì không thấy trả lời kịp. Lần hai Review Service gửi đúng câu trả lời lần một, ngay cả khi vừa có review mới, để PP không nhận hai bộ số khác nhau cho một yêu cầu.
+\end{examplebox}
+
+\subsection{Lỗi kỹ thuật}
+
+\begin{longtable}{@{}L{2.9cm}L{3.3cm}L{2.5cm}L{3.5cm}L{2.2cm}@{}}
+\caption{Lỗi kỹ thuật của J10.}\label{tab:w6-j10-failure}\\
+\toprule Điều xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\ \midrule \endfirsthead
+\toprule Điều xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\ \midrule \endhead
+PP không trả lời eligibility & Chờ 10 giây rồi gửi lại; không lưu gì & Form không mở, văn bản đã gõ được giữ & Ghép theo \tx{correlationId}; số lần gửi lại tối đa chưa nói (\gapref{15}) & sdd/02 mục 7; T51 mục 1 ch.9 \\
+Phản hồi eligibility tới instance không gửi yêu cầu & Instance đó bỏ \tx{correlationId} lạ; instance đúng vẫn nhận bản của mình & Không thấy & Mỗi instance một nhóm consumer cho topic phản hồi & sdd/02 mục 4 và 10 điểm 3 \\
+Hai lần review đầu tiên của một nhà cung cấp mới đến cùng lúc & Chỉ một lần ghi được \tx{provider_directory}; bên thua đọc lại dòng & Không thấy & Khóa chính \tx{provider_id} & sdd/01 mục 2 \\
+Một shard ngừng & Nhà cung cấp ở hai shard còn lại vẫn được trả lời; kết quả với nhà cung cấp ở shard hỏng chưa nói & Chưa nói & Shard theo \tx{providerId} & sdd/01 mục 3 \\
+Routing database ngừng & PP vẫn được trả lời khi Redis còn ánh xạ; nhà cung cấp mới và ``my reviews'' lỗi & Danh sách ``my reviews'' không tải, có Try again & Redis và replica PostgreSQL & sdd/01 mục 2; T51 mục 2 ch.4 \\
+Ghi \tx{customer_review} hoặc \tx{shard_load} thất bại sau khi shard đã commit & Thử lại; lệch ngắn là chấp nhận được, vì \tx{shard_load} chỉ để chọn shard & Không thấy & Cập nhật sau transaction của shard & sdd/01 mục 2 \\
+Kafka ngừng sau khi lưu review & Review và message đã commit cùng nhau; message gửi sau khi broker chạy lại, nên đơn chuyển nhóm chậm & Review hiện ngay trên trang & Transactional Outbox & sdd/01 mục 3; sdd/16 mục 1.4 \\
+Gửi lặp \tx{cp.review.created} & Order Service bỏ bản lặp theo \tx{message_id} & Không thấy & \tx{processed_message} của Order Service & sdd/01 mục 3 \\
+PP gửi lại yêu cầu thống kê & Nhận cùng câu trả lời đã lưu & Không áp dụng & \tx{review:answered:{correlationId}} & sdd/01 mục 5 \\
+Mất khóa \tx{review:answered} trong Redis & Tính lại; chỉ đọc dữ liệu nên hợp lệ, có thể gồm review mới hơn & Không thấy & Hạn chế đã biết & sdd/01 mục 5 \\
+Số thống kê cũ sau khi review đổi & Cache bị xóa khi tạo, sửa hoặc lưu trữ review & Không thấy & Cache-aside xóa khi đổi & sdd/01 mục 6 \\
+\end{longtable}
+
+\subsection{Lạm dụng}
+
+\begin{longtable}{@{}L{3.1cm}L{3.5cm}L{2.7cm}L{3.2cm}L{2.0cm}@{}}
+\caption{Lạm dụng trong J10.}\label{tab:w6-j10-misuse}\\
+\toprule Điều xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\ \midrule \endfirsthead
+\toprule Điều xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\ \midrule \endhead
+Viết review trước ngày đầu của kỳ lưu trú & Form đóng; \tx{POST} cũng từ chối vì kiểm lại eligibility & Form ghi ngày form sẽ mở & PP-API-10 \tx{eligible} sai; \tx{eligibleFrom} & T51 mục 1 ch.5; sdd/01 mục 3 \\
+Đặt phòng đã hủy & Không bao giờ đủ điều kiện & Không có nút Write a review & Quy tắc PP-API-10 & contract pp-provided/02 \\
+Viết review thứ hai cho cùng nhà cung cấp & \tx{POST} trả \tx{409}; không có form trống & Edit your review mở review đã lưu & \tx{UNIQUE (customer_id, provider_id)} & T51 mục 1 ch.10; sdd/01 mục 9 \\
+Sửa hoặc xóa review của người khác & Chỉ cho phép khi \tx{review.customer_id} bằng \tx{accountId} của người gọi; mã lỗi chưa nói & Chưa nói (\gapref{16}) & Kiểm tra trong logic Review Service & sdd/02 mục 6 \\
+Khách chưa đăng nhập muốn viết & Không gọi endpoint eligibility; mọi endpoint review khác cần phiên & Dòng Sign in to write a review & Guest chỉ được đọc hai endpoint công khai & sdd/02 mục 6; T51 mục 3 ch.8 \\
+Nhận xét dài hơn 1.000 từ & Form ngừng nhận ký tự; service kiểm lại & Đếm từ trực tiếp & Kiểm hai lần & T51 mục 1 ch.4, 8 \\
+Chọn tùy chọn thứ ba, hoặc tùy chọn không khớp nhóm sao & Form từ chối; service kiểm lại tối đa hai mỗi nhóm con và khớp nhóm sao & Lần bấm thứ ba bị từ chối & Option Picker giới hạn 2; kiểm ở service & T51 mục 1 ch.6, 7; sdd/01 mục 3 \\
+PP gửi quá nhiều yêu cầu & Ở Simplex và Medium: \tx{429 RATE_LIMITED} kèm \tx{Retry-After}; ở Ultimo broker làm chậm message & Không áp dụng & Giới hạn gateway theo khóa đối tác; quota Kafka & sdd/02 mục 8 \\
+\end{longtable}
+
+\subsection{Thiết kế chưa chốt}
+
+\begin{gapbox}
+\wsgap{15} \textbf{Chưa chốt.} Review Service chờ 10 giây rồi gửi lại yêu cầu eligibility, nhưng tài liệu không nói gửi lại tối đa mấy lần, hay khi nào bỏ cuộc và báo lỗi cho khách.\\
+\textbf{Đề xuất chung (giới hạn đã biết).} Gửi lại tối đa hai lần, rồi trả lỗi cho endpoint eligibility và giữ form đóng với Try again. Hướng M2: đặt số lần là cấu hình, và \tx{POST} không bao giờ lưu khi PP chưa trả lời.
+\end{gapbox}
+
+\begin{gapbox}
+\wsgap{16} \textbf{Chưa chốt.} Tài liệu chỉ nêu \tx{409} cho review trùng. Các mã lỗi cho review của người khác, dữ liệu sai và shard ngừng chưa được nêu.\\
+\textbf{Đề xuất chung.} \tx{403} khi không phải chủ review, \tx{400} khi dữ liệu sai, \tx{404} khi không có review, \tx{503} khi shard hay routing database không dùng được. Hướng M2: ghi bảng mã lỗi vào ghi chú container của service cùng với \tx{409}.
+\end{gapbox}
+
+\subsection{Xem thêm}
+
+Dữ liệu, shard và Redis: \autoref{ch:review}. Nhóm đặt phòng sau review: \autoref{ch:order}. Hộp đen PP và PMS: \autoref{ch:partners}. Các thành phần form và danh sách: \autoref{ch:frontend}. Kiểm token và CSRF: \autoref{ch:gateway}.

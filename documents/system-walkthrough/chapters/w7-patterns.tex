@@ -1,0 +1,184 @@
+% W7, chapter: design patterns and SOLID, where they sit in each service.
+% Sources: sdd/16, 19, 22, 23, 25 (section 3 "Patterns and where they appear"), sdd/15 mục 9, sdd/26, c4/04 (premium components),
+% Common Requirements BE-M02 to M06, BE-U, FE-L; announcement 19/11 (SOLID will be interviewed); M2 rubric (Backend Programming).
+\makeatletter
+\providecommand{\cd}[1]{\texttt{\expandafter\w@cd@\detokenize{#1}\@nil}}
+\providecommand{\w@cd@}[1]{\ifx#1\@nil\else#1\if#1_\allowbreak\else\if#1.\allowbreak\else\if#1:\allowbreak\else\if#1/\allowbreak\else\if#1,\allowbreak\fi\fi\fi\fi\fi\expandafter\w@cd@\fi}
+\makeatother
+
+\section{Design pattern và nguyên tắc SOLID}
+\label{ch:patterns}
+
+Giảng viên thông báo ngày 23/11 rằng một số design pattern mà nhóm áp dụng chắc chắn sẽ bị hỏi, và ngày 19/11 rằng thầy chắc chắn sẽ phỏng vấn cách áp dụng SOLID vào code để cải thiện nó \src{K41, announcement 19/11}. Chương này trả lời hai câu hỏi: pattern nào nằm ở đâu trong từng service, và SOLID được thể hiện ở đâu trong thiết kế hiện tại.
+
+\begin{knowbox}
+Ba điều cần nhớ \src{K41, sdd/15 mục 9, Common Requirements}:
+\begin{enumerate}
+\item Pattern là tên của cơ chế, nên mỗi đoạn report nêu pattern ngay trong phần Explanation. Câu trả lời phỏng vấn đi từ sơ đồ: chỉ vào hộp hoặc mũi tên, gọi tên cơ chế, rồi nói tên pattern.
+\item Mọi service backend có sáu loại thành phần theo kiểm tra L1 của C4: Controller, Service, Repository, Model, Interface, DTO, và kiểm tra L2: Service Discovery. Backend theo N-Tier hoặc module nghiệp vụ, mỗi tầng có một nhiệm vụ (BE-S02, BE-M02, BE-U01).
+\item Rubric Backend Programming của M2 đòi code theo SOLID và Encapsulation. Mức Fair chỉ cần Single Responsibility và Dependency Inversion, mức Poor chỉ cần một trong hai.
+\end{enumerate}
+\end{knowbox}
+
+\begin{examplebox}
+Giảng viên hỏi ``pattern nào bảo vệ một đơn đã trả tiền khỏi mất yêu cầu đặt phòng?''. Trả lời: trên component diagram của Order Service, Booking Saga ghi yêu cầu qua Outbox Repository trong cùng transaction với payment, và Outbox Relay gửi sau khi commit. Đó là Transactional Outbox.
+\end{examplebox}
+
+\subsection{Pattern theo service}
+
+Các bảng dưới đây lấy từ phần ``Patterns and where they appear'' của từng service trong report. Cột phải chỉ nơi pattern xuất hiện: một hộp hoặc mũi tên trên sơ đồ T27, T04, T11, T37, T38, hoặc một bảng trong data model.
+
+\begin{table}[H]
+\centering\small
+\caption{order-service: pattern và vị trí}\label{tab:w7-pat-order}
+\begin{tabularx}{\textwidth}{L{4.2cm}X}
+\toprule
+Pattern & Vị trí\\
+\midrule
+Layered backend với dependency inversion & T04: controller và listener phụ thuộc Internal Interface và Partner Interface, không phụ thuộc Booking Service và Booking Saga\\
+Saga với hoàn tiền bù trừ & T04 Booking Saga và PayPal Client; state machine trong T02 (\autoref{ch:states})\\
+Transactional Outbox & T04 Outbox Repository và Outbox Relay; T02 \cd{outbox_message}; Order Database trên T27\\
+Request and reply qua Kafka với correlation ID & T04 Partner Requester; mũi tên Kafka trên T27\\
+Idempotency key và idempotent consumer & T02 \cd{customer_order.order_id}, \cd{booking_outcome.outcome_id}, \cd{processed_message}\\
+Event-carried state transfer & T02 \cd{membership_replica}, \cd{reviewed_provider_replica}; \cd{cp.membership.changed}, \cd{cp.review.*}\\
+Gateway client & T04 PayPal Client, Booking Status Client\\
+Content-based router & T04 một nhóm \cd{partner/} phục vụ PP và PMS; T02 \cd{room_squad_code}\\
+Publish and subscribe & T27 \cd{cp.order.confirmed}, \cd{cp.order.cancelled}\\
+Database per Service & T27 Order Database, chỉ Order Service truy cập\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/22 mục 3}
+
+\begin{table}[H]
+\centering\small
+\caption{premium-service: pattern và vị trí}\label{tab:w7-pat-premium}
+\begin{tabularx}{\textwidth}{L{4.2cm}X}
+\toprule
+Pattern & Vị trí\\
+\midrule
+Layered service: Controller, Internal Interface, Service, Repository, DTO & T11, các nhóm component. Premium Dispatcher chia yêu cầu cho Membership Controller, Event Controller và Event Admin Controller\\
+Adapter (ports and adapters) & PayPal Client trên PayPal Orders v2; Partner Interface với Partner DTO In và Partner DTO Out trên payload của PP (T11)\\
+Repository & Membership Repository, Event Repository, Outbox Repository (T11)\\
+Transactional Outbox & T09 \cd{outbox_message}; T11 Outbox Relay\\
+Publish-subscribe qua Kafka & Bốn topic, theo nhãn mũi tên T27\\
+Idempotent consumer & T09 \cd{processed_message} và khóa chính \cd{favorite_id} của \cd{event_suggestion_replica}\\
+Dedicated consumer & T11 Suggestion Listener (CP-EVENT-U02)\\
+Cache-aside & T09 \cd{premium:events:published}; Premium Cache trên T27\\
+Scheduled job & Expiry Job và làm mới City Client (T11)\\
+API Gateway, Service Discovery & Các mũi tên của gateway và nhóm service trên T27\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/25 mục 3}
+
+\begin{table}[H]
+\centering\small
+\caption{review-service: pattern và vị trí}\label{tab:w7-pat-review}
+\begin{tabularx}{\textwidth}{L{4.2cm}X}
+\toprule
+Pattern & Vị trí\\
+\midrule
+Directory-based sharding & T34 \cd{provider_directory}; các hình trụ shard trên T27\\
+Transactional Outbox & T34 \cd{outbox_message}\\
+Request and reply với correlation ID, idempotent responder & T35 mục 7; T34 \cd{review:answered:*}\\
+Competing consumers & T35 mục 4: hai instance cùng một consumer group\\
+Cache-aside & T34 mục 6; Review Cache trên T27\\
+API Gateway, Service Discovery & T27\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/16 mục 3}
+
+\begin{table}[H]
+\centering\small
+\caption{identity-service: pattern và vị trí}\label{tab:w7-pat-identity}
+\begin{tabularx}{\textwidth}{L{4.2cm}X}
+\toprule
+Pattern & Vị trí\\
+\midrule
+Directory-based sharding & T15 \cd{customer_directory}, \cd{login_identifier}, \cd{country_shard_map}; hai account shard trên T27\\
+Transactional Outbox & T15 \cd{outbox_message}\\
+Cache-aside & T15 \cd{identity:route:*}; Identity Cache trên T27\\
+Rate limiting, khóa tài khoản & T27 Rate Limit Store; T15 \cd{identity:login:fail}, \cd{account_lock}\\
+Token deny-list, defence in depth & T27 Token Revocation Store và các mũi tên; Security Filter của T04 và T11\\
+Circuit Breaker & T27 API Gateway (``circuit breaker for login'')\\
+Facade & T37 Security\\
+Database per Service & T27, các mũi tên tới database identity\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/19 mục 3}
+
+\begin{table}[H]
+\centering\small
+\caption{search-service, notification-service và hạ tầng gateway: pattern và vị trí}\label{tab:w7-pat-search}
+\begin{tabularx}{\textwidth}{L{4.2cm}X}
+\toprule
+Pattern & Vị trí\\
+\midrule
+Facade (HttpUtil) & T17, HttpUtil: mọi lời gọi REST của frontend\\
+API Gateway & T27, hộp API Gateway\\
+Chain of Responsibility (các kiểm tra của gateway) & T26 note hạ tầng mục 2.3 và 2.4\\
+Service Discovery & T27, Service Discovery x 2 và hai mũi tên của nó\\
+Rate limiting với sliding window & T27 Rate Limit Store; T26 mục 2.4\\
+Circuit Breaker & T27 API Gateway; T26 mục 2.5\\
+Cache-aside & T25 và T27, Search Cache\\
+Request and reply, retry với backoff & T27 các cặp mũi tên request và response; T26 note search mục 6\\
+Strategy (nguồn chọn theo thành phố) & T27, các mũi tên của Search Service tới PP và PMS; K64\\
+Publish and subscribe & T27, mũi tên \cd{cp.*} vào Notification Service\\
+Idempotent consumer & T25 \cd{processed_message}\\
+Persistent asynchronous communication (inbox) & T25 \cd{notification} ở trạng thái \cd{PENDING}\\
+Database per Service & T27, Search Cache và Notification Database chỉ nối với service chủ\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/23 mục 3}
+
+\begin{table}[H]
+\centering\small
+\caption{Frontend: pattern và vị trí}\label{tab:w7-pat-fe}
+\begin{tabularx}{\textwidth}{L{4.2cm}X}
+\toprule
+Pattern & Vị trí\\
+\midrule
+Layered frontend (UI, hook, service) & T37; FE-L01 đến FE-L05. Giao diện không gọi backend, hook hỏi một API component\\
+Facade & T37 Security: hook hỏi khách đã đăng nhập chưa và không đọc nơi giữ session; HttpUtil\\
+Bridge (headless component) & T38 Star Rating, Option Picker\\
+Strategy, Template Method & Danh sách review truyền loader và mẫu item cho Headless List (T37, T38)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/16 mục 3, sdd/22 mục 3, sdd/23 mục 3}
+
+\begin{examplebox}
+Khách tìm phòng ở Đà Nẵng và Phú Thọ. Search Service dùng Strategy: danh sách thành phố cho biết nguồn nào trả lời, PP hay PMS, vì cả hai nhận cùng kiểu request và trả cùng kiểu response (K64). Phần còn lại của tìm kiếm, bộ đệm và phân trang, không đổi.
+\end{examplebox}
+
+\subsection{SOLID trong thiết kế hiện tại}
+
+Các tài liệu hiện có chỉ nói thẳng một nguyên tắc SOLID: Order Service dùng dependency inversion trong thiết kế phân tầng \src{sdd/22 mục 3, report mục 5 Order Service}. Các nguyên tắc còn lại dưới đây là cách đọc các cấu trúc đã được vẽ, không phải câu chữ của tài liệu. Cột cuối nói rõ điều gì là sự thật đã vẽ và điều gì là cách trả lời.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{SOLID, nơi nó thể hiện trong thiết kế và cách trả lời}\label{tab:w7-solid}
+\begin{tabularx}{\textwidth}{L{2.3cm}L{5.4cm}X}
+\toprule
+Nguyên tắc & Cấu trúc đã được vẽ hoặc viết & Cách trả lời đề xuất\\
+\midrule
+Single Responsibility & Premium Dispatcher chia yêu cầu cho ba controller riêng: Membership, Event, Event Admin. Membership Service là chủ duy nhất của quy tắc Premium hiệu lực. Mỗi service backend có tầng riêng cho trình bày, nghiệp vụ và dữ liệu (T11, sdd/26) & Mỗi lớp một lý do để đổi: controller nhận và trả yêu cầu, service giữ quy tắc, repository chạm database. Khi giảng viên hỏi, chỉ vào Membership Service: quy tắc hết hạn Premium đổi ở một chỗ\\
+Open/Closed & Thêm lợi ích Premium bằng một listener của service khác, mà premium-service không đổi (Extensibility ưu điểm 1). Thêm một Premium-only feature bằng một controller và service mới, dùng lại lời gọi ``Checks active Premium'' (ưu điểm 2) & Mở rộng bằng thành phần mới, không sửa thành phần cũ. Đây là giả định trong report, chưa có code. Nhắc đó là kịch bản minh họa\\
+Liskov Substitution & PP và PMS trả lời cùng kiểu request và response để Search Service chọn một trong hai (K64) & Hai nguồn thay thế được cho nhau ở phía gọi, vì cùng hợp đồng. Chưa nói lớp Java cụ thể sẽ thể hiện điều này\\
+Interface Segregation & Premium có Internal Interface cho controller và Partner Interface riêng cho Suggestion Listener. Order Service có Internal Interface và Partner Interface. BE-M04 yêu cầu API nội bộ chỉ cho presentation, API ngoài cho module khác (T11, T04, BE-M04 đến BE-M06) & Mỗi bên gọi chỉ thấy giao diện hẹp mà nó cần: controller không thấy hàm của listener và ngược lại\\
+Dependency Inversion & Order Service: controller và listener phụ thuộc Internal Interface và Partner Interface, không phụ thuộc Booking Service và Booking Saga. Premium Service: Event Service cài Partner Interface, Suggestion Listener gọi giao diện (sdd/22, sdd/26, c4/04) & Tầng trên phụ thuộc giao diện, tầng dưới cài giao diện. Đây là nguyên tắc mà tài liệu nói thẳng và là nguyên tắc nên nêu đầu tiên\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/22 mục 3, sdd/26 mục 1, c4/04 các bảng quan hệ, BE-M02 đến BE-M06}
+
+Cohesion và coupling, hai chủ đề cùng tuần với SOLID, được trả lời từ cùng cấu trúc: mỗi service có một bounded context nên cohesion cao (BE-U01), và service chỉ tham chiếu nhau bằng ID và Kafka nên coupling thấp (BE-U02, BE-U03) \src{Common Requirements 5.3, sdd/15 mục 2}.
+
+\begin{gapbox}
+\textbf{SOLID chưa được viết thành bảng trong tài liệu nào.} Các tài liệu M1 chỉ nói thẳng dependency inversion của Order Service. Nội dung Single Responsibility, Open/Closed, Liskov và Interface Segregation trong \autoref{tab:w7-solid} là cách đọc của chương này trên sơ đồ đã merge, và chưa có code để dẫn chứng. Đề xuất chung: coi đây là giới hạn đã biết của M1. Ở phỏng vấn M1, dùng \autoref{tab:w7-solid} làm câu trả lời chung và luôn bắt đầu từ cấu trúc đã vẽ. Hướng M2: mỗi chủ service chọn một đoạn code thật cho mỗi nguyên tắc và ghi tên lớp vào note của service, để câu trả lời ở phỏng vấn M2 chỉ vào code thật.
+\label{gap:w7-4}
+\end{gapbox}

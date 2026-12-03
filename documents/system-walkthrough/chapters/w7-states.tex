@@ -1,0 +1,190 @@
+% W7, chapter: all state machines in one place.
+% Sources: sdd/09 section 8 (order-service), sdd/05 section 8 (premium-service), sdd/14 section 8 (identity-service),
+% sdd/08 section 7 (notification-service), sdd/04 section 10 (conventions), sdd/15 (CP data model).
+\makeatletter
+\providecommand{\cd}[1]{\texttt{\expandafter\w@cd@\detokenize{#1}\@nil}}
+\providecommand{\w@cd@}[1]{\ifx#1\@nil\else#1\if#1_\allowbreak\else\if#1.\allowbreak\else\if#1:\allowbreak\else\if#1/\allowbreak\else\if#1,\allowbreak\fi\fi\fi\fi\fi\expandafter\w@cd@\fi}
+\makeatother
+
+\section{Các state machine của hệ thống}
+\label{ch:states}
+
+Chương này gom mọi state machine của Customer Portal vào một chỗ. Mỗi state machine là một cột \cd{status} của một bảng và được vẽ bằng một hình riêng. Thứ tự các bước của từng hành trình nằm ở Phần III, còn quy tắc dữ liệu của từng service nằm ở Phần II. Chương này chỉ cho thấy toàn bộ các trạng thái, các lần chuyển và ai được phép chuyển.
+
+\begin{knowbox}
+Quy ước chung của squad: mỗi cột \cd{status} có một bảng trạng thái, một dòng chỉ được ghi lần đầu ở trạng thái đầu tiên rồi chỉ chuyển theo các lần chuyển đã liệt kê, và một trạng thái không có lần chuyển đi ra là trạng thái cuối \src{sdd/04 mục 10, sdd/05 mục 8.1, sdd/09 mục 8.1}.
+
+Chỉ service sở hữu bảng được đổi trạng thái. Service khác chỉ gửi sự kiện hoặc câu trả lời, và service sở hữu tự quyết định có chuyển hay không.
+
+Hai bảng đứng đầu cần nhớ nhất: \cd{customer_order.status} có 8 giá trị và \cd{payment.status} có 9 giá trị. Hai bảng này chạy song song trong cùng một transaction ở những bước quan trọng.
+\end{knowbox}
+
+\begin{examplebox}
+Một khách Premium đặt phòng ở Đà Nẵng. Đơn đi qua \cd{PAYMENT_PENDING}, \cd{PAID}, \cd{PENDING_APPROVAL} rồi \cd{CONFIRMED}. Trong lúc đó khoản thanh toán đi qua \cd{CREATED}, \cd{AUTHORIZED} và \cd{CAPTURED_HELD}. Sau ngày trả phòng, khách mới viết được đánh giá.
+\end{examplebox}
+
+\subsection{Bảng tổng hợp}
+
+\begin{table}[H]
+\centering\small
+\caption{Mọi cột trạng thái của Customer Portal}\label{tab:w7-states-index}
+\begin{tabularx}{\textwidth}{L{3.1cm}L{2.7cm}L{4.6cm}X}
+\toprule
+Cột & Service & Giá trị & Hình hoặc ghi chú\\
+\midrule
+\cd{customer_order.status} & order-service & \cd{PAYMENT_PENDING}, \cd{PAYMENT_FAILED}, \cd{PAID}, \cd{PENDING_APPROVAL}, \cd{CONFIRMED}, \cd{CANCELLATION_REQUESTED}, \cd{CANCELLED}, \cd{REJECTED} & Hình~\ref{fig:w7-order-main} và \ref{fig:w7-order-cancel}\\
+\cd{payment.status} & order-service & \cd{CREATED}, \cd{AUTHORIZED}, \cd{SIMULATED_ISSUED}, \cd{CAPTURED}, \cd{CAPTURED_HELD}, \cd{FAILED}, \cd{REFUND_PENDING}, \cd{REFUNDED}, \cd{REFUND_FAILED} & Hình~\ref{fig:w7-payment}\\
+\cd{funds_movement.status} & order-service & \cd{NOT_APPLICABLE}, \cd{PENDING}, \cd{SUCCEEDED}, \cd{FAILED} & Hình~\ref{fig:w7-funds}. Giá trị \cd{NOT_APPLICABLE} bị chặn bằng \cd{CHECK}, nên không có dòng nào mang giá trị này\\
+\cd{premium_purchase.status} & premium-service & \cd{CREATED}, \cd{APPROVED}, \cd{CAPTURED}, \cd{FAILED} & Hình~\ref{fig:w7-purchase}\\
+\cd{regional_event.status} & premium-service & \cd{PUBLISHED}, \cd{ARCHIVED} & Hình~\ref{fig:w7-event}\\
+\cd{event_favorite.status} & premium-service & \cd{ACTIVE}, \cd{REMOVED} & Hình~\ref{fig:w7-favorite}\\
+\cd{event_suggestion_replica.display_status} & premium-service & \cd{FORWARDED}, \cd{DROPPED} & Không có hình: dòng được ghi một lần với trạng thái cuối nên không có lần chuyển\\
+\cd{customer_account.status} & identity-service & \cd{PENDING_ACTIVATION}, \cd{ACTIVE}, \cd{LOCKED} & Hình~\ref{fig:w7-account}\\
+\cd{customer_directory.status} & identity-service & \cd{PENDING}, \cd{ACTIVE}, \cd{MIGRATING} & Hình~\ref{fig:w7-directory}\\
+\cd{shard_migration.status} & identity-service & \cd{STARTED}, \cd{COPIED}, \cd{SWITCHED}, \cd{COMPLETED}, \cd{FAILED} & Hình~\ref{fig:w7-migration}\\
+\cd{notification.status} & notification-service & \cd{PENDING}, \cd{SENT}, \cd{DELIVERED}, \cd{READ}, \cd{FAILED}, \cd{DROPPED} & Hình~\ref{fig:w7-notification}\\
+\cd{email_delivery.status} & notification-service & \cd{QUEUED}, \cd{SENT}, \cd{FAILED} & Hình~\ref{fig:w7-email}\\
+\cd{outbox_message.status} & mọi service có outbox & \cd{PENDING}, \cd{PUBLISHED}, \cd{FAILED} & Không có hình: các nguồn chỉ nêu ba giá trị, chưa nói các lần chuyển (xem hộp thiết kế chưa chốt ở cuối chương)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/09 mục 2.2 đến 2.4; sdd/05 mục 2.2, 2.3, 2.5, 2.6; sdd/14 mục 2 và 8; sdd/08 mục 7; sdd/04 mục 7}
+
+review-service và search-service không có cột trạng thái. Một review bị xóa được chuyển sang bảng lưu trữ \cd{archived_review} với cùng \cd{review_id}, nên không có state machine \src{sdd/15 mục 8.4, CP-RATING-S04}. Bảng \cd{membership} của premium-service cũng không có cột trạng thái: Premium đang hiệu lực vào một ngày khi \cd{tier} là \cd{PREMIUM} và ngày đó không sau \cd{valid_until} \src{sdd/05 mục 2.1}. \cd{email_link_token} và \cd{refresh_token} không có cột trạng thái, đời sống của chúng được đọc từ \cd{used_at}, \cd{rotated_at}, \cd{revoked_at} và \cd{expires_at} \src{sdd/14 mục 8}.
+
+\subsection{order-service: đơn đặt phòng}
+
+\wfig{w7-state-order-main.png}{0.95\textwidth}{Đường chính của \texttt{customer\_order.status}, từ lúc thanh toán đến lúc xác nhận. Nguồn: sdd/09 mục 8.1.}{fig:w7-order-main}
+
+Hình~\ref{fig:w7-order-main} cho thấy bốn quy tắc \src{sdd/09 mục 8.1}:
+\begin{itemize}
+\item Đơn được tạo ở \cd{PAYMENT_PENDING} cùng lúc với dòng \cd{payment}, trong cùng một transaction, và chỉ khi báo giá chưa hết hạn.
+\item Đơn chuyển sang \cd{PAID} khi thanh toán đạt \cd{CAPTURED_HELD}, \cd{CAPTURED} hoặc \cd{SIMULATED_ISSUED}. Cùng transaction đó ghi yêu cầu đặt phòng vào \cd{outbox_message}.
+\item Từ \cd{PAID}, câu trả lời \cd{Booking} của PP với \cd{PENDING_APPROVAL} đưa đơn sang \cd{PENDING_APPROVAL}. Nếu PP từ chối bằng \cd{NOT_ENOUGH_ROOMS}, \cd{QUOTE_EXPIRED} hoặc lỗi không thể thử lại, đơn sang \cd{REJECTED} và CP hoàn tiền phần đã capture của mình. Lỗi \cd{BOOKING_UNAVAILABLE} có thể thử lại, nên đơn vẫn ở \cd{PAID} và yêu cầu được gửi lại với cùng \cd{orderId}.
+\item Từ \cd{PENDING_APPROVAL}, kết quả \cd{BOOKING_CONFIRMED} đưa đơn sang \cd{CONFIRMED}. Với phòng Squad 9, escrow vẫn được giữ.
+\end{itemize}
+\cd{PAYMENT_FAILED} nhận đơn khi bước authorize hoặc capture lỗi, hoặc khi khách không hoàn tất thanh toán trên PayPal. Một đơn mới với cùng quote kết thúc đơn cũ ngay, hoặc job kết thúc nó 5 phút sau khi quote hết hạn, và chỉ khi payment vẫn ở \cd{CREATED} và PayPal không có authorization hay capture. Không có gì được gửi cho PP trong trường hợp này.
+
+\begin{examplebox}
+Hai khách cùng trả tiền cho phòng deluxe cuối cùng của một khách sạn ở Đà Nẵng. PP nhận đơn đầu và trả \cd{NOT_ENOUGH_ROOMS} cho đơn thứ hai. Đơn thứ hai đi \cd{PAID} sang \cd{REJECTED}, và payment của nó đi \cd{CAPTURED_HELD}, \cd{REFUND_PENDING}, \cd{REFUNDED}.
+\end{examplebox}
+
+\wfig{w7-state-order-cancel.png}{0.95\textwidth}{Các lần chuyển liên quan đến hủy của \texttt{customer\_order.status}. Nguồn: sdd/09 mục 8.1.}{fig:w7-order-cancel}
+
+Hình~\ref{fig:w7-order-cancel} gộp \cd{PENDING_APPROVAL} và \cd{CONFIRMED} vào một khung vì hai trạng thái có chung các lần chuyển ở đây \src{sdd/09 mục 8.1}:
+\begin{itemize}
+\item Khách hủy khi ngày hôm nay, theo múi giờ của chi nhánh trong \cd{stay_snapshot}, còn trước \cd{check_in}: đơn sang \cd{CANCELLATION_REQUESTED} và yêu cầu hủy được ghi vào \cd{outbox_message}.
+\item PP trả \cd{CHECK_IN_REACHED}: đơn quay lại \cd{CONFIRMED} nếu \cd{booking_outcome} đã có \cd{BOOKING_CONFIRMED} cho đơn, nếu không thì quay lại \cd{PENDING_APPROVAL}.
+\item Câu trả lời \cd{Booking} với \cd{CANCELLED} đưa đơn sang \cd{CANCELLED}. Lễ tân hủy thì sự kiện \cd{BOOKING_CANCELLED} đưa thẳng \cd{PENDING_APPROVAL} hoặc \cd{CONFIRMED} sang \cd{CANCELLED}.
+\item Với phòng của đối tác có kết quả tạo chưa biết, khách được hủy ở bất kỳ lúc nào từ \cd{PAID}, và \cd{pms.booking.cancel.request} được ghi vào \cd{outbox_message} \src{K81, K84}.
+\end{itemize}
+
+Với phòng của đối tác, \cd{CANCELLED} và \cd{REJECTED} còn khởi động khoản hoàn tiền của chính CP vì Squad 10 không giữ escrow. Một đơn chỉ vào một trong hai trạng thái này một lần, nên CP hoàn tiền đúng một lần, ở thông điệp đầu tiên kết thúc đơn. Thông điệp muộn hơn cho đơn đã \cd{CANCELLED} hoặc \cd{REJECTED} không đổi trạng thái hay payment \src{sdd/09 mục 8.1, K63, K88}.
+
+\begin{examplebox}
+Khách đặt phòng của Squad 10 qua PMS. PMS trả \cd{OUTCOME_UNKNOWN}, nên đơn ở lại \cd{PAID} và CP không hoàn tiền. Sau 30 phút trang đơn hỏi khách chờ tiếp hay hủy để nhận hoàn tiền. Khách chọn hủy, đơn sang \cd{CANCELLATION_REQUESTED}.
+\end{examplebox}
+
+\begin{table}[H]
+\centering\small
+\caption{Nhóm hiển thị của khách theo \texttt{customer\_order.status}}\label{tab:w7-groups}
+\begin{tabularx}{\textwidth}{L{3.6cm}X}
+\toprule
+Nhóm trên giao diện & Điều kiện trên \cd{customer_order}\\
+\midrule
+Pending and Active & \cd{PAID}, \cd{PENDING_APPROVAL}, \cd{CANCELLATION_REQUESTED}, hoặc \cd{CONFIRMED} khi hôm nay chưa quá \cd{check_out}\\
+Not Reviewed & \cd{CONFIRMED}, hôm nay sau \cd{check_out}, và chưa có dòng \cd{reviewed_provider_replica} cho cặp (khách, provider)\\
+Past & \cd{CONFIRMED}, hôm nay sau \cd{check_out}, và đã có dòng \cd{reviewed_provider_replica}\\
+Cancelled (tab riêng) & \cd{CANCELLED} hoặc \cd{REJECTED}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/09 mục 8.3, quyết định B9}. \cd{PAYMENT_PENDING} và \cd{PAYMENT_FAILED} không phải là booking, chỉ hiện ở trang checkout.
+
+\wfig{w7-state-payment.png}{\textwidth}{\texttt{payment.status}. Nguồn: sdd/09 mục 8.1.}{fig:w7-payment}
+
+Hình~\ref{fig:w7-payment} có hai điểm bắt đầu vì hai chế độ thanh toán. Ở Simplex, \cd{SIMULATED_ISSUED} được cấp ngay và không có lần chuyển đi ra. Ở thanh toán PayPal, payment bắt đầu ở \cd{CREATED} với intent \cd{AUTHORIZE}. Sau khi khách đồng ý và CP authorize, phòng Squad 9 (\cd{ESCROW}) capture vào tài khoản của nền tảng và sang \cd{CAPTURED_HELD}, còn phòng của đối tác (\cd{PARTNER_COLLECTED}) sang \cd{CAPTURED}. Chỉ payment đã capture mới sang \cd{REFUND_PENDING}, nên một thông điệp thứ hai cùng kết thúc một đơn không thể khởi động lần hoàn tiền thứ hai. \cd{REFUND_FAILED} quay lại \cd{REFUND_PENDING} khi được thử lại \src{sdd/09 mục 8.1}.
+
+Việc PP thả hoặc hoàn escrow không đổi \cd{payment.status}. Nó được ghi trong \cd{funds_movement}, và giao diện đọc hai bảng này để hiển thị:
+
+\begin{table}[H]
+\centering\small
+\caption{Cách khách thấy escrow, đọc từ hai bảng}\label{tab:w7-escrow}
+\begin{tabularx}{\textwidth}{L{3.2cm}L{5.2cm}X}
+\toprule
+\cd{payment.status} & Dòng \cd{funds_movement} & Hiển thị\\
+\midrule
+\cd{CAPTURED_HELD} & không có & Payment held\\
+\cd{CAPTURED_HELD} & \cd{ESCROW_RELEASE}, \cd{SUCCEEDED} & Paid to the provider\\
+\cd{CAPTURED_HELD} & \cd{ESCROW_REFUND}, \cd{PENDING}, \cd{SUCCEEDED} hoặc \cd{FAILED} & Refund in progress, Refunded, hoặc Refund failed kèm \cd{failure_reason}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/09 mục 8.1}
+
+\wfig{w7-state-funds.png}{0.85\textwidth}{\texttt{funds\_movement.status}, theo \texttt{funds.status} của PP. Nguồn: sdd/09 mục 8.1.}{fig:w7-funds}
+
+Dòng \cd{funds_movement} được ghi với \cd{PENDING}, \cd{SUCCEEDED} hoặc \cd{FAILED}. \cd{PENDING} chuyển sang \cd{SUCCEEDED} hoặc \cd{FAILED}. \cd{FAILED} quay về \cd{PENDING} khi lễ tân thử lại, và mỗi lần thử gửi một \cd{FUNDS_UPDATED} mới \src{sdd/09 mục 8.1}.
+
+\subsection{premium-service: mua Premium và sự kiện vùng}
+
+\wfig{w7-state-purchase.png}{0.95\textwidth}{\texttt{premium\_purchase.status}. Nguồn: sdd/05 mục 8.1.}{fig:w7-purchase}
+
+Một dòng \cd{premium_purchase} được ghi lần đầu ở \cd{CREATED} khi khách bắt đầu mua và đơn PayPal được tạo. \cd{CAPTURED} và \cd{FAILED} là trạng thái cuối, và một lần thử mới tạo dòng mới \src{sdd/05 mục 8.1}. Bốn quy tắc đáng nhớ:
+\begin{itemize}
+\item \cd{CREATED} sang \cd{APPROVED} chỉ được ghi khi purchase còn ở \cd{CREATED} và trước khi hỏi PayPal capture (T10 mục 5, quy tắc 2).
+\item \cd{APPROVED} sang \cd{CAPTURED} cập nhật \cd{membership} trong cùng transaction.
+\item \cd{APPROVED} sang \cd{FAILED} xảy ra khi bước capture lỗi, và \cd{failure_message} được ghi.
+\item \cd{CREATED} sang \cd{FAILED} xảy ra khi PayPal từ chối đơn, hoặc khi khách không hoàn tất thanh toán và một lần mua mới của cùng khách, hay job chạy 3 giờ sau \cd{created_at}, kết thúc nó. \cd{failure_message} khi đó là ``Payment not finished on PayPal''.
+\end{itemize}
+
+\begin{examplebox}
+Khách bấm mua Premium, sang PayPal rồi đóng tab. Purchase ở lại \cd{CREATED}. Khi khách bấm mua lại, lần thử mới kết thúc dòng cũ bằng \cd{FAILED} và tạo một dòng mới.
+\end{examplebox}
+
+\wfig{w7-state-event.png}{0.75\textwidth}{\texttt{regional\_event.status}. Nguồn: sdd/05 mục 8.1.}{fig:w7-event}
+
+\wfig{w7-state-favorite.png}{0.75\textwidth}{\texttt{event\_favorite.status}. Nguồn: sdd/05 mục 8.1.}{fig:w7-favorite}
+
+Admin tạo sự kiện ở \cd{PUBLISHED}, lưu trữ sang \cd{ARCHIVED} và khôi phục lại được. \cd{event_favorite} bắt đầu ở \cd{ACTIVE} và chỉ đi một chiều sang \cd{REMOVED}, là trạng thái cuối. Khách yêu thích lại cùng sự kiện thì tạo dòng mới, vì chỉ mục duy nhất từng phần chỉ chặn hai dòng \cd{ACTIVE} cho cùng khách và sự kiện \src{sdd/05 mục 8.1}.
+
+\cd{event_suggestion_replica.display_status} được ghi một lần. Nó là \cd{FORWARDED} khi gợi ý đến mà favorite còn \cd{ACTIVE} và Premium còn hiệu lực, và là \cd{DROPPED} khi favorite đã bị gỡ hoặc Premium đã hết hạn (CP-EVENT-U02) \src{sdd/05 mục 8.1}.
+
+\begin{examplebox}
+Admin tạo sự kiện Hung King's Temple Festival ở Phú Thọ, trạng thái \cd{PUBLISHED}. Khách Premium yêu thích nó (\cd{ACTIVE}) rồi đổi ý (\cd{REMOVED}). Nếu gợi ý của PP đến sau đó, dòng gợi ý được ghi thẳng với \cd{DROPPED}.
+\end{examplebox}
+
+\subsection{identity-service: tài khoản và shard}
+
+\wfig{w7-state-account.png}{0.95\textwidth}{\texttt{customer\_account.status}. Nguồn: sdd/14 mục 8.}{fig:w7-account}
+
+Đăng ký cục bộ tạo tài khoản ở \cd{PENDING_ACTIVATION}. Đăng ký SSO hoặc tài khoản admin được seed bắt đầu ở \cd{ACTIVE}. Liên kết kích hoạt hợp lệ đưa tài khoản sang \cd{ACTIVE} và đặt \cd{used_at}, \cd{activated_at}. Lần đăng nhập sai thứ năm trong 60 giây đưa tài khoản sang \cd{LOCKED} và ghi một dòng \cd{account_lock}. Tài khoản về \cd{ACTIVE} khi lần đăng nhập đầu tiên sau \cd{locked_until} (loại \cd{EXPIRED}) hoặc khi khách dùng liên kết đặt lại mật khẩu (loại \cd{PASSWORD_RESET}) \src{sdd/14 mục 8}.
+
+\begin{examplebox}
+Khách gõ sai mật khẩu năm lần trong một phút, xen kẽ email và số điện thoại. Tài khoản sang \cd{LOCKED} và khách nhận email chứa liên kết đặt lại. Dùng liên kết đó đưa tài khoản về \cd{ACTIVE}.
+\end{examplebox}
+
+\wfig{w7-state-directory.png}{0.95\textwidth}{\texttt{customer\_directory.status}. Nguồn: sdd/14 mục 8.}{fig:w7-directory}
+
+\wfig{w7-state-migration.png}{0.95\textwidth}{\texttt{shard\_migration.status}. Nguồn: sdd/14 mục 8.}{fig:w7-migration}
+
+\cd{customer_directory} bắt đầu ở \cd{PENDING} ở bước 2 của đăng ký, sang \cd{ACTIVE} ở bước 4 hoặc khi job dọn dẹp tìm thấy tài khoản, và dòng bị xóa nếu job dọn dẹp không tìm thấy tài khoản sau thời gian lease. Khi chuyển shard, dòng đi \cd{ACTIVE} sang \cd{MIGRATING} ở bước 1, rồi về \cd{ACTIVE} ở bước 3 (shard mới) hoặc khi rollback (shard cũ). \cd{shard_migration} đi \cd{STARTED}, \cd{COPIED}, \cd{SWITCHED}, \cd{COMPLETED}. Lỗi trước bước chuyển đưa nó sang \cd{FAILED}, xóa bản sao ở shard đích và trả directory về \cd{ACTIVE}. \cd{COMPLETED} và \cd{FAILED} là trạng thái cuối \src{sdd/14 mục 8}.
+
+\subsection{notification-service: thông báo và email}
+
+\wfig{w7-state-notification.png}{0.95\textwidth}{\texttt{notification.status}. Nguồn: sdd/08 mục 7.}{fig:w7-notification}
+
+\wfig{w7-state-email.png}{0.95\textwidth}{\texttt{email\_delivery.status}. Nguồn: sdd/08 mục 7.}{fig:w7-email}
+
+Một dòng \cd{notification} được tạo ở \cd{PENDING} từ một sự kiện. Với kênh \cd{EMAIL}, nó sang \cd{SENT} khi nhà cung cấp email nhận thư, hoặc \cd{FAILED} khi lần thử cuối lỗi. Với kênh \cd{IN_APP}, nó sang \cd{DELIVERED} khi được đẩy qua phiên WebSocket của khách, rồi \cd{READ} khi khách mở. \cd{DROPPED} dành cho \cd{EVENT_SUGGESTION} khi \cd{premium_valid_until} đã qua trước khi khách kết nối, hoặc khi khách gỡ favorite. \cd{SENT}, \cd{FAILED}, \cd{DROPPED} và \cd{READ} là trạng thái cuối \src{sdd/08 mục 7}.
+
+\cd{email_delivery} bắt đầu ở \cd{QUEUED} cùng với thông báo \cd{EMAIL}. Một lần thử lỗi giữ nó ở \cd{QUEUED}, tăng \cd{attempt_count} và dời \cd{next_attempt_at} sang 1, 5 hoặc 30 phút sau. Lần thử sau lần chờ 30 phút mà lỗi thì sang \cd{FAILED}. Transaction chuyển \cd{email_delivery} sang \cd{SENT} hoặc \cd{FAILED} cũng chuyển dòng \cd{notification} sang cùng trạng thái, và với \cd{ACCOUNT_ACTIVATION} và \cd{ACCOUNT_LOCKED} thì đặt \cd{notification.link_url} về null \src{sdd/08 mục 7}.
+
+\begin{examplebox}
+Admin đã tạo sự kiện ở Phú Thọ. Khách Premium nhận thông báo \cd{EVENT_SUGGESTION} qua WebSocket, dòng sang \cd{DELIVERED}, rồi \cd{READ} khi khách mở. Nếu Premium của khách hết hạn trước khi khách kết nối, dòng sang \cd{DROPPED}.
+\end{examplebox}
+
+\begin{gapbox}
+\textbf{Các lần chuyển của \cd{outbox_message.status}.} Các tài liệu chỉ nêu ba giá trị \cd{PENDING}, \cd{PUBLISHED}, \cd{FAILED} và cột \cd{attempt_count} \src{sdd/04 mục 7, sdd/15 mục 5}. Tài liệu chưa nói khi nào một dòng sang \cd{FAILED}, và \cd{FAILED} có được gửi lại hay không. Đề xuất chung: coi đây là giới hạn đã biết và ghi trong thư viện dùng chung của Outbox Relay ở M2: dòng \cd{PENDING} được relay gửi và sang \cd{PUBLISHED} sau khi broker nhận; số lần thử tối đa và việc có gửi lại dòng \cd{FAILED} do một quy tắc duy nhất trong thư viện quyết định, để mọi service xử lý giống nhau (Maintainability advantage 2 trong \autoref{ch:qualities}).
+\label{gap:w7-1}
+\end{gapbox}

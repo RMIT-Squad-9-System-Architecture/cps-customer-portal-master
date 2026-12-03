@@ -1,0 +1,42 @@
+% front-how-to-read.tex -- one page: reading paths, quick path, box types. Owned by the lead.
+\section*{Cách đọc tài liệu này}
+\addcontentsline{toc}{section}{Cách đọc tài liệu này}
+
+Tài liệu mô tả Customer Portal (CP) của Squad 9 ở mức đủ để trả lời bốn tiêu chí chấm của buổi phỏng vấn Milestone 1 (justification của kiến trúc, hỗ trợ tính năng, justification của data model, ưu và nhược điểm về chất lượng), và đủ để cả team bắt đầu code Milestone 2. Provider Portal (PP) và PMS của Squad 10 chỉ xuất hiện như hộp đen: contract hứa gì và CP làm gì khi họ lỗi.
+
+\subsection*{Đường đọc theo từng thành viên}
+Mọi người đọc chương~\ref{ch:big-picture} trước. Sau đó mỗi người đọc kỹ phần mình sở hữu (theo bộ tập dượt T55) và đọc mục ``Ai cũng phải biết'' của các chương còn lại.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Thành viên & Đọc kỹ \\
+\midrule
+Đạt & order-service (chương~\ref{ch:order}), các hành trình J4 đến J7 (chương~\ref{ch:j4}, \ref{ch:j5}, \ref{ch:j6}, \ref{ch:j7}), resilience (chương~\ref{ch:qualities}) \\
+Bách & premium-service (chương~\ref{ch:premium}), J8 và J9 (chương~\ref{ch:j8}, \ref{ch:j9}), premium, extensibility và maintainability (chương~\ref{ch:qualities}) \\
+Quân & identity-service (chương~\ref{ch:identity}), frontend (chương~\ref{ch:frontend}), J1 và J2 (chương~\ref{ch:j1}, \ref{ch:j2}), security (chương~\ref{ch:qualities}) \\
+Lâm & gateway và Kafka (chương~\ref{ch:gateway}), search (chương~\ref{ch:search}), notification (chương~\ref{ch:notification}), J3 (chương~\ref{ch:j3}), performance (chương~\ref{ch:qualities}) \\
+Ngọc & review-service (chương~\ref{ch:review}), J10 (chương~\ref{ch:j10}), frontend components (chương~\ref{ch:frontend}), scalability và data model của CP (chương~\ref{ch:datamodel}, \ref{ch:qualities}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Đường đọc nhanh 30 phút}
+Đọc chương~\ref{ch:big-picture}, rồi mọi hộp ``Ai cũng phải biết'' ở Phần II, rồi các câu hỏi chéo ở chương~\ref{ch:drill}. Cách này đủ để trả lời câu hỏi chung của giáo viên, nhưng không đủ để bảo vệ phần mình sở hữu.
+
+\subsection*{Các loại hộp}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Hộp & Ý nghĩa \\
+\midrule
+Ai cũng phải biết & Phần tối thiểu mọi thành viên phải nắm của một service, tối đa một trang. \\
+Ví dụ & Một ví dụ ngắn dùng nhân vật của câu chuyện chạy xuyên suốt. \\
+Thiết kế chưa chốt & Điểm tài liệu thiết kế còn để ngỏ, kèm một đề xuất trả lời chung. Các điểm này được gom ở phụ lục~\ref{app:gaps} để lead duyệt. \\
+Nguồn & Dòng nhỏ cuối khối, ghi K-id, note sdd, mục của contract, mã SRS hoặc thread Canvas. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Tên service, topic, trạng thái và nhãn trong sơ đồ giữ nguyên tiếng Anh, đúng như sơ đồ chính thức. Câu hỏi và đáp án mẫu ở phần luyện phỏng vấn viết bằng tiếng Anh.
+\newpage

@@ -1,0 +1,144 @@
+% w1-ch03-decisions.tex -- Part I, chapter 3. Writer W1.
+% Sources: design-rationales/01-decisions-log.md (K-ids), M1 report chapters 1 and 3 and 9, sdd/03, 20, 21, 24, 26, c4/01.
+\providecommand{\code}[1]{\texttt{\detokenize{#1}}}
+\section{Các quyết định lớn và lý do}
+\label{ch:decisions}
+
+Chương này gom các quyết định lớn theo chủ đề. Mỗi chủ đề ghi mã K trong Decisions Log, lý do, và một ví dụ. Ưu điểm và giới hạn nằm ở hai bảng riêng ở cuối chương, vì thầy hỏi hai điều đó riêng (rubric Presentation, phần 4). Mã K là số thứ tự quyết định trong \code{design-rationales/01-decisions-log.md}; khi cần chi tiết, mở dòng K tương ứng.
+
+\begin{knowbox}
+Khi trả lời một câu hỏi về lý do thiết kế, dùng một thứ tự cố định: quyết định là gì, lý do từ chính hệ thống này, ưu điểm, giới hạn, và tác động tới việc kinh doanh. Chương này cho bạn hai phần đầu cho từng chủ đề, hai bảng cuối chương cho phần ba và bốn.
+\src{c4-rules/04 mục 1 (khung năm phần); K41}
+\end{knowbox}
+
+\subsection{Bảng quyết định theo chủ đề}
+\label{sec:w1-dec-table}
+\begin{table}[H]
+\centering
+\caption{Các chủ đề quyết định lớn.}
+\label{tab:w1-dec}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.4cm}L{2.0cm}X X@{}}
+\toprule
+\textbf{Chủ đề} & \textbf{Mã K} & \textbf{Quyết định} & \textbf{Lý do} \\
+\midrule
+Chia service & Bounded-context proposal (split A); K72 cho ký hiệu & Sáu service: identity, search, order, premium, review, notification & Search chỉ đọc nên scale riêng được và khách vẫn tìm được khi order-service lỗi. Notification tách để frontend mở một WebSocket và thông tin email nằm ở một nơi. Premium và sự kiện ở chung vì mọi luật sự kiện cần trạng thái Premium trong cùng database \\
+Dữ liệu & BE-U03; N3, N4 & Mỗi service một database, không đọc chéo, bản sao cập nhật qua Kafka & Order Service giữ bản sao hạng thành viên và danh sách provider khách đã đánh giá, nên không gọi sang service khác khi báo giá hay phân loại booking \\
+Tích hợp bằng Kafka & K17, K51, K52 & Kafka cho mọi tương tác với PP, trừ PP-API-01 và PP-API-09. Một broker trên Máy 4. Topic dùng chung bắt đầu bằng \code{rs.}, topic nội bộ CP bắt đầu bằng \code{cp.} & Đúng với INT-U01, PP đã đồng ý danh sách topic. DEP-U04 cho hai team dùng chung Máy 4. Tên topic cho biết topic thuộc team nào nên ACL viết theo tiền tố được \\
+Thanh toán & K15, K47, K48, K67 & PayPal sandbox. Mọi booking có trả tiền ở Ultimo dùng escrow. Trả tiền trước, rồi mới tạo booking, và tự hoàn tiền nếu PP từ chối & PayPal có authorize rồi capture sau. PP-MONEY-U01 nói escrow thay luồng Medium. Thầy chấp nhận cả hai cách giữ phòng (thread 8) \\
+PMS & K36, K37, K61 đến K64, K70 & Search Service và Order Service nối PMS qua Kafka, Review Service trả lời PMS. Khách trả trên CP vào tài khoản platform của Squad 9. Tìm phòng qua PMS không gửi ngày & Thầy nói CP cần lấy phòng của squad kia từ PMS (23/11). PMS chỉ giữ dữ liệu phòng tĩnh, nên tình trạng phòng kiểm khi báo giá \\
+Chia shard & K66, K53 & Account chia shard theo country of residence, review chia shard theo \code{providerId} & Chia theo country để demo được việc chuyển shard khi khách đổi nước cư trú. Mỗi API review đọc đúng một shard \\
+Cổng vào và token & K32, K58, K68 & Một API Gateway, route \code{/api/<service>/**}. Gateway và từng service đều kiểm token. Token nằm trong cookie \code{HttpOnly}, không nằm trong frontend & Một lỗi XSS không lấy được token vì script không đọc được cookie \code{HttpOnly}. CSRF bị chặn bởi \code{SameSite=Strict} và CSRF token ở gateway \\
+Deployment & K09, K10, K76, K77 & Năm máy. Máy 4 chạy Kafka, gateway và Eureka dùng chung với PP, mỗi team một gateway & DEP-U01 và DEP-U04. Thầy nói hai máy vẫn được nhưng điểm Deployment thấp hơn \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{design-rationales/01-decisions-log.md, các dòng K nêu trong bảng; M1 report chương 3 mục Service Decomposition}
+
+\subsection{Mỗi chủ đề kèm một ví dụ}
+\label{sec:w1-dec-examples}
+
+\begin{examplebox}
+\textbf{Chia service.} Khi order-service lỗi, Linh vẫn tìm được phòng ở Đà Nẵng, vì Search Service chỉ đọc và không phụ thuộc saga thanh toán.
+\src{M1 report chương 3}
+\end{examplebox}
+
+\begin{examplebox}
+\textbf{Dữ liệu.} Linh mua Premium tháng 1/2027. Premium Service gửi \code{cp.membership.changed}, Order Service cập nhật \code{membership\_replica}. Lần sau Linh báo giá, Order Service đọc bản sao đó và không gọi Premium Service. Customer chưa có dòng nào thì được coi là STANDARD.
+\src{sdd/09 mục 2.6; sdd/10 mục 3}
+\end{examplebox}
+
+\begin{examplebox}
+\textbf{Tích hợp bằng Kafka.} Linh bấm đặt phòng lúc broker đang dừng. Order Service đã ghi tin \code{rs.booking.create.request} vào bảng \code{outbox\_message} trong cùng giao dịch với khoản thanh toán, nên tin chờ trong outbox và được gửi khi broker chạy lại.
+\src{K51; M1 report chương 9, Resilience ưu điểm 1}
+\end{examplebox}
+
+\begin{examplebox}
+\textbf{Thanh toán.} Linh trả 180.00 USD. Order Service capture tiền vào tài khoản platform, rồi gửi yêu cầu đặt phòng. Nếu PP trả \code{NOT\_ENOUGH\_ROOMS}, Order Service tự hoàn khoản đã capture. Ngân hàng của Linh có thể trả tiền sau vài giờ hoặc một ngày, như thầy đã nói ở thread 8.
+\src{K47, K67; c4/01 mục 8, dòng Saga}
+\end{examplebox}
+
+\begin{examplebox}
+\textbf{PMS.} Linh chọn Tokyo. Search Service gửi \code{pms.search.providers.request} không kèm \code{checkIn}, \code{checkOut} và \code{rooms}, nên số phòng trả về là số phòng được liệt kê và giá là giá cơ sở. Báo giá qua PMS mới kiểm đêm.
+\src{K70; c4/01 mục 5}
+\end{examplebox}
+
+\begin{examplebox}
+\textbf{Chia shard.} Linh sống ở Việt Nam nên tài khoản nằm ở shard của Việt Nam. Review của Sunrise Residence nằm ở shard theo \code{providerId} của khách sạn. Khi PP hỏi thống kê của khách sạn đó, Review Service chỉ đọc một shard.
+\src{K66, K53; c4/01 mục 5 (Rating statistics)}
+\end{examplebox}
+
+\begin{examplebox}
+\textbf{Cổng vào và token.} Linh đăng xuất. Identity Service ghi token vào Token Revocation Store. Request kế tiếp mang token đó bị gateway từ chối, và nếu đi lọt qua cũng bị service từ chối vì service kiểm lại.
+\src{K32, K68; c4/01 mục 4 (dòng Token Revocation Store)}
+\end{examplebox}
+
+\begin{examplebox}
+\textbf{Deployment.} Gateway CP và gateway PP cùng chạy trên Máy 4 và dùng chung một Eureka chạy hai peer, mỗi team có một user và tên ứng dụng CP bắt đầu bằng \code{cp-}.
+\src{K76; c4/01 mục 3 dòng Service Discovery}
+\end{examplebox}
+
+\subsection{Khối ưu điểm}
+\label{sec:w1-adv}
+Bảng~\ref{tab:w1-adv} liệt kê hai ưu điểm cho mỗi thuộc tính chất lượng. Chi tiết và lập luận đủ năm phần nằm ở Chương~\ref{ch:qualities}.
+
+\begin{table}[H]
+\centering
+\caption{Ưu điểm theo thuộc tính chất lượng.}
+\label{tab:w1-adv}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}L{2.6cm}X L{2.7cm}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Chủ đề} & \textbf{Ưu điểm} & \textbf{Nguồn} \\
+\midrule
+Resilience 1 & Kafka và outbox & Khi broker hoặc Order Service dừng, không đơn đã trả tiền nào mất yêu cầu đặt phòng & sdd/21; K51 \\
+Resilience 2 & Thanh toán & Booking đã trả tiền mà provider không nhận được thì khách tự được hoàn tiền, và gửi lại không đặt hai lần & sdd/21; K63, K67 \\
+Scalability 1 & Chia shard & Dung lượng lưu trữ tăng bằng cách thêm shard & sdd/03 \\
+Scalability 2 & Instance & Review Service tăng từ hai lên ba instance mà không đổi code hay contract với PP & sdd/03; K60 \\
+Security 1 & Cổng vào và token & Token đã đăng xuất bị từ chối cả bên trong các service & sdd/20; K32 \\
+Security 2 & Cổng vào và token & Việc đoán mật khẩu bị giới hạn theo từng tài khoản và theo từng địa chỉ & sdd/20 \\
+Performance 1 & Cache & Trang tìm kiếm chờ PP khoảng một lần mỗi ngày & sdd/24 \\
+Performance 2 & Cache & Một trang kết quả đã lưu phục vụ mọi khách mở cùng tìm kiếm trong vòng một phút & sdd/24 \\
+Maintainability 1 & Chia service & Lỗi dữ liệu Premium được sửa trong premium-service & sdd/26 \\
+Maintainability 2 & Kafka và outbox & Tin mất hoặc lặp được xử lý cùng một cách ở mọi service & sdd/26 \\
+Extensibility 1 & Dữ liệu & Một quyền lợi Premium mới ở service khác chỉ cần thêm một listener & sdd/26 \\
+Extensibility 2 & Chia service & Tính năng chỉ dành cho Premium dùng lại một kiểm tra truy cập & sdd/26 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{M1 report chương 9, bảng Quality attribute trade-offs; sdd/03, 20, 21, 24, 26}
+
+\subsection{Khối giới hạn}
+\label{sec:w1-lim}
+Bảng~\ref{tab:w1-lim} liệt kê hai giới hạn cho mỗi thuộc tính. Giới hạn là phần thầy dễ hỏi sâu, nên mỗi người cần nói được giới hạn của phần mình.
+
+\begin{table}[H]
+\centering
+\caption{Giới hạn theo thuộc tính chất lượng.}
+\label{tab:w1-lim}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}L{2.6cm}X L{2.7cm}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Chủ đề} & \textbf{Giới hạn} & \textbf{Nguồn} \\
+\midrule
+Resilience 1 & Kafka và outbox & Một Kafka broker là điểm hỏng duy nhất: khi nó dừng, khách không bắt đầu được booking & sdd/21; K51 \\
+Resilience 2 & Thanh toán & Khách có thể đã trả tiền mà chờ phòng nhiều giờ khi PP, PMS hoặc Squad 10 không liên lạc được & sdd/21; K67, K83 \\
+Scalability 1 & Chia shard & Một provider quá nổi tiếng không chia nhỏ được & sdd/03 \\
+Scalability 2 & Chia shard & Routing database không lớn lên theo số shard & sdd/03 \\
+Security 1 & Cổng vào và token & Nội dung token phụ thuộc việc mọi bên kiểm token cùng giữ một secret & sdd/20 \\
+Security 2 & Cổng vào và token & Đặt lại mật khẩu không kết thúc ngay các phiên đang mở & sdd/20 \\
+Performance 1 & PMS và PP & Phần lớn tìm kiếm có ngày phải chờ một vòng Kafka & sdd/24 \\
+Performance 2 & Cổng vào và token & Mọi request mất thời gian ở một gateway instance và các Redis store của nó trước tiên & sdd/24 \\
+Maintainability 1 & Chia service & Đổi PayPal phải build, test và release ở hai service & sdd/26 \\
+Maintainability 2 & Kafka và outbox & Một gợi ý bị mất phải lần qua ba service, PP và hai topic & sdd/26 \\
+Extensibility 1 & Dữ liệu & Hạng thứ ba phải viết lại kiểu dữ liệu ở cả hai portal & sdd/26 \\
+Extensibility 2 & Dữ liệu & Mỗi consumer mới phải tự dựng lại bản sao membership & sdd/26 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{M1 report chương 9, bảng Quality attribute trade-offs; sdd/03, 20, 21, 24, 26}
+
+\begin{examplebox}
+Thầy hỏi: ``Hệ thống có điểm hỏng duy nhất nào không?'' Trả lời: có, đó là một Kafka broker trên Máy 4 (K51). Tin quan trọng nằm trong \code{outbox\_message} trước khi gửi, nên khi broker dừng thì tin chờ, nhưng khách không bắt đầu được booking mới trong lúc đó.
+\src{K51; sdd/21}
+\end{examplebox}

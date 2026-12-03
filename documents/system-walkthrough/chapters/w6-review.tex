@@ -1,0 +1,180 @@
+\providecommand{\tx}[1]{\nolinkurl{#1}}
+\providecommand{\wsgap}[1]{\phantomsection\label{gap:w6-#1}\textbf{Gap W6-#1.}}
+\providecommand{\gapref}[1]{\hyperref[gap:w6-#1]{W6-#1}}
+\section{Review Service}\label{ch:review}
+
+Chương này mô tả \texttt{review-service}: lưu review của khách về nhà cung cấp và tính mọi thống kê rating. Thứ tự các bước của khách và của Provider Portal nằm ở \autoref{ch:j10}. Chương này giữ dữ liệu, quy tắc và cách xử lý lỗi.
+
+\subsection{Ai cũng phải biết}
+
+\begin{knowbox}
+\textbf{Việc của service, một câu.} Review Service lưu review của khách về một nhà cung cấp (không phải về một phòng) và tính mọi con số rating khi có người hỏi, cho trang nhà cung cấp của CP, cho Provider Portal và cho PMS (CP SRS 2.6, K57). \src{sdd/02 mục 2; sdd/01 phần tóm tắt}
+
+\textbf{Ví dụ.} Linh ở Sunrise Residence từ 24 đến 27/12/2026 và viết review: Overall 5, Service 5, chọn ``The food is delicious'', kèm một đoạn nhận xét. Từ đó trang nhà cung cấp tính review này vào thống kê, và Provider Portal hỏi cùng nhà cung cấp sẽ nhận cùng số. \src{wireframes T51 mục 4}
+
+\textbf{Sở hữu.} Review (Overall 1 đến 5 nhập riêng; Service, Friendliness, Room 1 đến 5, có thể trống), tối đa hai tùy chọn cài sẵn cho mỗi nhóm sao, nhận xét tối đa 1.000 từ, kho lưu trữ review đã xóa, danh mục 18 tùy chọn cài sẵn, thư mục shard. Ba database shard theo \tx{providerId} và một database routing không shard. \src{sdd/01 mục 1 đến 3}
+
+\textbf{Không sở hữu.} Việc quyết định ai được review (Provider Portal giữ bằng chứng đặt phòng, PP-API-10); hồ sơ khách (tên hiển thị đến từ claim JWE, N6); theo dõi đặt phòng (Order Service giữ nhóm ``Not Reviewed'' và ``Past'' từ event của review). \src{sdd/02 mục 2}
+
+\textbf{Bản sao cục bộ.} Không có bản sao nào lấy từ service khác. \tx{reviewer_name} là ảnh chụp tên hiển thị tại lúc viết, không phải bản sao qua Kafka. \src{sdd/01 mục 5}
+
+\textbf{Ba quy tắc chính.}
+\begin{enumerate}
+\item Mọi yêu cầu của PP và PMS chỉ đọc đúng một shard, tìm bằng \tx{provider_directory}, không bao giờ quét mọi shard (CP-RATING-U02). \src{sdd/01 mục 4}
+\item Thống kê không được lưu sẵn. Chúng được tính khi hỏi từ các dòng review và cache 5 phút, cache xóa khi review đổi. \src{sdd/01 mục 9}
+\item Mỗi khách có tối đa một review đang hoạt động cho mỗi nhà cung cấp; xóa là chuyển sang kho lưu trữ cùng shard, trong một transaction. \src{sdd/01 mục 3, 9}
+\end{enumerate}
+\end{knowbox}
+
+\wfig{w6-review-neighbours.png}{0.95\textwidth}{Các thành phần Review Service nói chuyện trực tiếp (sdd/02 mục 9). Các mũi tên tới Provider Portal gộp bốn topic yêu cầu, phản hồi và eligibility; chi tiết ở \autoref{tab:w6-review-topics}.}{fig:w6-review-neighbours}
+
+\begin{examplebox}
+Provider Portal cần rating của Sunrise Residence cho trang kết quả tìm kiếm. Nó gửi một yêu cầu Kafka kèm \tx{providerId}. Review Service tìm shard của nhà cung cấp, chỉ đọc shard đó, và trả lời trên topic \tx{.response} với cùng \tx{correlationId}.
+\end{examplebox}
+
+\subsection{Dữ liệu và ERD}
+
+\wfig{review-erd.png}{\textwidth}{ERD của review-service (sdd/01, images/review-service-erd). Bảng gắn \emph{global} nằm trong \texttt{review\_routing}; bảng gắn \emph{shard 1, 2, 3} có mặt ở mọi shard.}{fig:w6-review-erd}
+
+\begin{longtable}{@{}L{3.3cm}L{3.5cm}L{7.8cm}@{}}
+\caption{Bảng của review-service và lý do khóa (sdd/01 mục 2 và 3).}\label{tab:w6-review-tables}\\
+\toprule Bảng & Khóa & Lý do \\ \midrule \endfirsthead
+\toprule Bảng & Khóa & Lý do \\ \midrule \endhead
+\multicolumn{3}{@{}l}{\textit{Database \tx{review_routing} (không shard)}} \\
+\tx{provider_directory} & PK \tx{provider_id} & Mỗi nhà cung cấp nằm đúng một shard. Hai review đầu tiên đến cùng lúc không thể đặt một nhà cung cấp vào hai shard; bên thua đọc lại dòng. \\
+\tx{shard_load} & PK theo shard & Số review hoạt động của mỗi shard, để đặt nhà cung cấp mới vào shard ít nhất mà không phải đếm. \\
+\tx{customer_review} & PK ghép \tx{(customer_id, provider_id)} & Chỉ mục để ``my reviews'' chỉ đọc các shard liên quan; khóa ghép ép một review cho mỗi cặp khách và nhà cung cấp. \\
+\tx{preset_option} & UNIQUE \tx{(subcategory, star_group, sort_order)} & 18 tùy chọn: 3 nhóm con, 3 nhóm sao, 2 tùy chọn; ràng buộc giữ đúng hai cho mỗi nhóm. \\
+\multicolumn{3}{@{}l}{\textit{Database \tx{review_shard_1} đến \tx{review_shard_3} (shard theo \tx{provider_id})}} \\
+\tx{review} & UNIQUE \tx{(customer_id, provider_id)}; chỉ mục \tx{(provider_id, created_at DESC)} & Một review hoạt động. \tx{booking_id} là bằng chứng đủ điều kiện. \tx{reviewer_name} là ảnh chụp tên. \\
+\tx{review_selected_option} & (khóa theo review và tùy chọn) & 0 đến 6 tùy chọn; service kiểm tra tùy chọn khớp nhóm sao của điểm và tối đa hai cho mỗi nhóm con. \\
+\tx{archived_review}, \tx{archived_review_selected_option} & Cùng \tx{review_id} & Review đã xóa; thống kê không bao giờ đọc. Cùng shard để chuyển là một transaction cục bộ. \\
+\tx{outbox_message} & (bảng chung) & \tx{cp.review.created} và \tx{cp.review.archived} chờ gửi; \tx{status} là \tx{PENDING} tới khi relay gửi. \\
+\end{longtable}
+
+Redis (\texttt{Review Cache}) giữ bốn loại khóa, xem \autoref{tab:w6-review-redis}.
+
+\begin{longtable}{@{}L{4.6cm}L{3.2cm}L{6.8cm}@{}}
+\caption{Khóa Redis của review-service (sdd/01 mục 6).}\label{tab:w6-review-redis}\\
+\toprule Khóa & Giá trị & Hết hạn và xóa \\ \midrule \endfirsthead
+\toprule Khóa & Giá trị & Hết hạn và xóa \\ \midrule \endhead
+\tx{review:shard:{providerId}} & \tx{shardId} & Không hết hạn; ghi lại khi nhà cung cấp đổi shard. \\
+\tx{review:stats:{providerId}:{scope}} & \tx{RatingStatistics} & 5 phút; xóa khi review của nhà cung cấp đó được tạo, sửa hoặc lưu trữ. \\
+\tx{review:summary:{providerId}} & \tx{RatingSummary} & 5 phút; xóa cùng các thay đổi trên. \\
+\tx{review:answered:{correlationId}} & Phản hồi đã gửi PP hoặc PMS & 1 giờ; không bao giờ xóa khi dữ liệu đổi, để bản gửi lại nhận cùng câu trả lời (contract 8.3). \\
+\end{longtable}
+
+\subsection{Thành phần và các tầng}
+
+Tài liệu chưa có sơ đồ component backend riêng cho Review Service. Sơ đồ chính thức chỉ có T37 (Review Components, phía frontend) và T38 (Headless Components). T35 chỉ nói service dùng cùng Security Filter như T04 và T11. Xem \gapref{6}.
+
+\begin{landscape}
+\wfig{c4-05-component-review-components.png}{0.9\linewidth}{Component Diagram: Review Components (Headless), phía frontend (c4/05, bản chính thức).}{fig:w6-review-fe-c4}
+\end{landscape}
+
+Phía frontend, tên thành phần là Review Form, useReviewEligibility, useReviewForm, Review Submission API, My Reviews, Rating Statistics, Provider Review List, HttpUtil và Security; phía headless có Star Rating, Option Picker và Headless List (sdd/16 mục 2). Chương frontend (\autoref{ch:frontend}) giải thích chúng.
+
+\begin{gapbox}
+\wsgap{6} \textbf{Chưa chốt.} Review Service chưa có sơ đồ component backend, nên chưa thấy Controller, Service, Repository, Model, Interface, DTO của nó (quy tắc L1 của c4-rules).\\
+\textbf{Đề xuất chung (giới hạn đã biết).} Dùng khuôn của T11 cho M2: Security Filter, Dispatcher, controller cho review và cho đọc công khai, Internal Interface, Review Service và Provider Router (tìm shard), Repository theo database, Kafka Listener cho yêu cầu PP và PMS, Outbox Relay. Tên cụ thể là đề xuất, cần vẽ trước M2.
+\end{gapbox}
+
+\subsection{API và sự kiện}
+
+\begin{longtable}{@{}L{1.6cm}L{6.4cm}L{6.6cm}@{}}
+\caption{Endpoint HTTP dưới \tx{/api/review/**} (sdd/02 mục 5, K58).}\label{tab:w6-review-api}\\
+\toprule Method & Path & Việc \\ \midrule \endfirsthead
+\toprule Method & Path & Việc \\ \midrule \endhead
+POST & \tx{/api/review/reviews} & Tạo review sau khi kiểm tra eligibility. \\
+PUT & \tx{/api/review/reviews/{reviewId}} & Sửa review của chính mình. \\
+DELETE & \tx{/api/review/reviews/{reviewId}} & Lưu trữ review của chính mình. \\
+GET & \tx{/api/review/reviews/me} & Danh sách review của người gọi. \\
+GET & \tx{/api/review/providers/{providerId}/reviews} & Nhận xét trên trang nhà cung cấp, mới nhất trước; đọc công khai. \\
+GET & \tx{/api/review/providers/{providerId}/rating-statistics} & Thống kê trên trang nhà cung cấp; đọc công khai. \\
+GET & \tx{/api/review/preset-options} & 18 tùy chọn cài sẵn. \\
+GET & \tx{/api/review/eligibility?providerId=} & Hiện hoặc ẩn ``Write a review''. \\
+\end{longtable}
+
+Ở Simplex và Medium, PP gọi \tx{{CP_GATEWAY_URL}/api/v1/partner/providers/{providerId}/rating-statistics}, \tx{/rating-summaries} và \tx{/providers/{providerId}/reviews}, và gateway kiểm \tx{X-Api-Key} (INT-M03). Ở Ultimo các lời gọi này đi bằng Kafka và không qua gateway. \src{sdd/02 mục 5}
+
+{\small\begin{longtable}{@{}L{4.8cm}L{1.7cm}L{4.5cm}L{3.5cm}@{}}
+\caption{Topic Kafka của review-service (sdd/02 mục 7, sdd/01 mục 5).}\label{tab:w6-review-topics}\\
+\toprule Topic & Hướng & Key và payload & Ai tạo topic \\ \midrule \endfirsthead
+\toprule Topic & Hướng & Key và payload & Ai tạo topic \\ \midrule \endhead
+\tx{rs.rating.statistics.request} & Nhận từ PP & \tx{providerId}; \tx{RatingStatisticsRequest} & review-service \\
+\tx{rs.rating.statistics.response} & Gửi PP & \tx{providerId}; \tx{RatingStatistics} & PP \\
+\tx{rs.rating.summaries.request}, \tx{.response} & Nhận, gửi PP & không có key; \tx{RatingSummariesRequest}, \tx{RatingSummaries} & review-service, PP \\
+\tx{rs.rating.reviews.request}, \tx{.response} & Nhận, gửi PP & \tx{providerId}; \tx{ReviewsRequest}, \tx{ReviewPage} & review-service, PP \\
+\tx{rs.booking.eligibility.request} & Gửi PP & \tx{customerId}; \tx{EligibilityRequest} & PP \\
+\tx{rs.booking.eligibility.response} & Nhận từ PP & \tx{customerId}; \tx{ReviewEligibility} & review-service \\
+\tx{pms.rating.summaries.*}, \tx{pms.rating.reviews.*} & PMS hỏi, review-service đáp & Theo contract PMS; tên theo K64 & Theo contract PMS \\
+\tx{cp.review.created}, \tx{cp.review.archived} & Gửi Order Service & key \tx{customerId}; \tx{reviewId}, \tx{customerId}, \tx{providerId} (\tx{bookingId} khi tạo) & order-service (K54) \\
+\end{longtable}}
+
+Quy tắc yêu cầu và phản hồi (contract 8.3): mọi message dùng envelope; review-service ghép phản hồi eligibility theo \tx{correlationId}, chờ 10 giây và gửi lại khi quá hạn; mỗi \tx{correlationId} của PP hay PMS chỉ được trả lời một lần, và bản gửi lại nhận cùng câu trả lời. Hai instance dùng chung một nhóm consumer cho các topic yêu cầu, nhưng đọc topic phản hồi eligibility trong nhóm riêng của từng instance, để instance nào cũng thấy mọi phản hồi và chỉ giữ \tx{correlationId} mình chờ. \src{sdd/02 mục 4 và 7}
+
+Giới hạn tốc độ cho PP: ở Simplex và Medium, gateway cho CP-API-02 25 request mỗi giây và CP-API-01, CP-API-03 mỗi cái 10 request mỗi giây (cửa sổ trượt, vượt thì \tx{429 RATE_LIMITED}); ở Ultimo là quota Kafka \tx{producer_byte_rate} 5 MiB mỗi giây trên SASL user của PP. \src{sdd/02 mục 8}
+
+\subsection{Job và timer}
+
+Review Service không có job theo lịch được nêu trong tài liệu. Các timer duy nhất là hai mốc thời gian sau.
+
+\begin{longtable}{@{}L{4.5cm}L{3.0cm}L{7.1cm}@{}}
+\caption{Timer của review-service.}\label{tab:w6-review-timers}\\
+\toprule Timer & Giá trị & Ý nghĩa \\ \midrule \endfirsthead
+\toprule Timer & Giá trị & Ý nghĩa \\ \midrule \endhead
+Chờ phản hồi eligibility & 10 giây & Quá hạn thì gửi lại yêu cầu (sdd/02 mục 7). Số lần gửi lại tối đa chưa nói. \\
+Cache thống kê và tổng hợp & 5 phút & Xóa sớm khi review đổi (sdd/01 mục 6). \\
+Cache câu trả lời đã gửi & 1 giờ & Bản gửi lại đến trong vài giây (sdd/01 mục 6). \\
+Outbox Relay & liên tục & Gửi \tx{PENDING}, rồi đặt \tx{PUBLISHED} và \tx{published_at} (sdd/01 mục 3). \\
+\end{longtable}
+
+\subsection{Trạng thái do service sở hữu}
+
+Review Service không có bảng trạng thái nghiệp vụ nào ngoài \tx{outbox_message.status} (\tx{PENDING} sang \tx{PUBLISHED}). Review chỉ ở hai nơi: bảng \tx{review} (hoạt động) hoặc \tx{archived_review} (đã xóa), không bao giờ ở cả hai. \src{sdd/01 mục 3}
+
+\subsection{Xử lý lỗi cục bộ và phần chất lượng}
+
+\begin{longtable}{@{}L{3.4cm}L{5.0cm}L{4.0cm}L{2.0cm}@{}}
+\caption{Lỗi cục bộ của review-service.}\label{tab:w6-review-failure}\\
+\toprule Lỗi & Service làm gì & Cơ chế & Nguồn \\ \midrule \endfirsthead
+\toprule Lỗi & Service làm gì & Cơ chế & Nguồn \\ \midrule \endhead
+Crash trước khi gửi event & Review và event đã cùng commit; relay gửi sau khi chạy lại & Transactional Outbox & sdd/01 mục 3 \\
+Crash giữa ``gửi'' và ``đánh dấu PUBLISHED'' & Có thể gửi lặp; Order Service bỏ bản lặp theo \tx{message_id} & Idempotent consumer & sdd/01 mục 3 \\
+Một shard ngừng & Nhà cung cấp ở shard khác vẫn được trả lời & Shard theo \tx{providerId} & sdd/01 mục 3 \\
+Một instance ngừng & Partition chuyển sang instance còn lại & Nhóm consumer chung & sdd/02 mục 4 \\
+Mất khóa \tx{review:answered} & Tính lại; chỉ đọc dữ liệu nên vẫn hợp lệ, có thể gồm review mới hơn & Idempotent responder, hạn chế đã biết & sdd/01 mục 5 \\
+Routing database ngừng & PP vẫn được trả lời khi Redis còn ánh xạ; nhà cung cấp mới và ``my reviews'' lỗi tới khi database về & Cache Redis và replica PostgreSQL & sdd/01 mục 2 \\
+\tx{shard_load} và \tx{customer_review} chậm cập nhật & Cập nhật sau transaction của shard và thử lại; lệch ngắn là chấp nhận được & Thử lại & sdd/01 mục 2 \\
+\end{longtable}
+
+Phần chất lượng của service, theo sdd/03: lợi ích mở rộng là dung lượng review tăng bằng cách thêm shard (một nhà cung cấp mới vào shard ít review nhất, một shard mới thêm một dòng \tx{shard_load} và không di chuyển ai) và chạy từ hai lên ba instance mà không đổi code hay contract. Hạn chế là tải của một nhà cung cấp rất nổi tiếng không thể chia ra nhiều shard, và Review Routing Database không lớn theo số shard vì mỗi review có một dòng \tx{customer_review} ở đó. \src{sdd/03 (Advantage 1 và 2, Limitation 1 và 2)}
+
+\subsection{Pattern và SOLID}
+
+\begin{longtable}{@{}L{4.2cm}L{6.4cm}L{4.0cm}@{}}
+\caption{Pattern áp dụng và vị trí (sdd/16 mục 3).}\label{tab:w6-review-patterns}\\
+\toprule Pattern & Nằm ở đâu & Hình \\ \midrule \endfirsthead
+\toprule Pattern & Nằm ở đâu & Hình \\ \midrule \endhead
+Directory-based sharding & \tx{provider_directory}, ba hình trụ shard & sdd/01, T27 \\
+Transactional Outbox & Review và \tx{outbox_message} cùng transaction & sdd/01 \\
+Request-reply với correlation ID, idempotent responder & \tx{review:answered:{correlationId}} & sdd/02 mục 7 \\
+Competing consumers & Hai instance, một nhóm consumer & sdd/02 mục 4 \\
+Cache-aside & \tx{review:stats:*} & sdd/01 mục 6 \\
+API Gateway, Service Discovery & Đường vào và chọn instance khỏe & T27 \\
+Layered frontend, Facade (Security), Bridge (Star Rating, Option Picker), Strategy và Template Method (Headless List) & Phía frontend & T37, T38 \\
+\end{longtable}
+
+\begin{gapbox}
+\wsgap{7} \textbf{Chưa chốt.} Không tài liệu nào gắn từng nguyên tắc SOLID với Review Service, và service chưa có sơ đồ component (\gapref{6}).\\
+\textbf{Đề xuất chung.} Cách giải thích, không phải quyết định đã duyệt. Single Responsibility: Review Service chỉ lưu review và tính thống kê, còn đủ điều kiện do PP quyết định và theo dõi đặt phòng do Order Service giữ. Open/Closed: thêm một nhóm con rating là thêm cột và migration, không đổi luồng. Dependency Inversion: Review Service phụ thuộc vào hợp đồng eligibility, không phụ thuộc cách PP xác định đặt phòng. Hướng M2: viết Router của shard sau một interface để đổi từ Redis sang cách khác mà không sửa luồng tạo review.
+\end{gapbox}
+
+\subsection{Sự kiện build cho M2}
+
+Chỉ những điều tài liệu đã nói. Spring Boot trên Java 21 với Spring Kafka, Spring Data JPA, Flyway cho từng database (một chuỗi kết nối riêng cho mỗi database, BE-U03); hai instance đăng ký Eureka kèm heartbeat; hộp \texttt{Review Service x 2} trên T27; Redis tên \texttt{Review Cache} (K59); mỗi service của một hệ thống con có SASL/SCRAM user riêng và ACL theo topic (K75), SASL user của PMS chỉ được \tx{pms.*} (K62). Danh sách 18 tùy chọn cài sẵn: contract nói CP công bố danh sách cuối trước M2, chỉ hai nhãn lấy từ SRS. \src{sdd/02 mục 3, 4, 8; contract cp-provided/01}
+
+\begin{gapbox}
+\wsgap{8} \textbf{Chưa chốt.} Thẻ My Reviews cần tên nhà cung cấp, nhưng bảng \tx{review} chỉ giữ \tx{provider_id} và \tx{booking_id}, và \tx{GET /api/review/reviews/me} chưa có thân phản hồi (wireframes T51 mục 5, điểm 2).\\
+\textbf{Đề xuất chung.} Giới hạn đã biết: lưu \tx{provider_name} cùng review như \tx{reviewer_name} và trả cả \tx{providerId} trong phản hồi. Hướng M2: nếu muốn tên luôn mới, đọc tiêu đề nhà cung cấp theo từng thẻ, đổi lại là thêm một lời gọi mỗi thẻ.
+\end{gapbox}

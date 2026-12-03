@@ -1,0 +1,171 @@
+% W4: chapter 13, Partners at the boundary. Fragment, no documentclass.
+\providecommand{\code}[1]{{\def\UrlBigBreaks{\do\:\do\-\do\_\do\.\do\/}\path{#1}}}
+\providecommand{\codec}[1]{\texttt{\detokenize{#1}}}
+
+\section{Đối tác ở biên: Provider Portal và PMS của Squad 10}\label{ch:partners}
+
+Chương này coi Provider Portal (PP, Team 17 của cùng Squad 9) và PMS cùng Squad 10 là hộp đen. Với mỗi bên, chương nói contract hứa gì và CP làm gì khi bên đó lỗi. Bên trong PP và PMS không được mô tả ở đây.
+
+\subsection{Ai cũng phải biết}\label{sec:w4-partners-know}
+
+\begin{knowbox}
+\textbf{Hai đối tác, hai đường đi.} Phòng của Squad 9 do PP sở hữu; Order Service nói chuyện trực tiếp với PP qua các topic \code{rs.booking.*}. Phòng của Squad 10 do Provider Portal của Squad 10 sở hữu; Order Service nói chuyện với PMS (module Booking Relay) qua các topic \code{pms.booking.*}, và PMS chuyển tiếp tới Provider Portal đó. Order Service không bao giờ nói chuyện trực tiếp với Provider Portal của Squad 10. \src{contract pp-provided/04; pms-contract phần 2 mục 3; K36}
+
+\begin{examplebox}
+Linh đặt Deluxe Double Room của Sunrise Residence (Squad 9): yêu cầu đi từ Order Service tới PP. Một khách khác đặt phòng ở Sakura Inn (Squad 10): yêu cầu đi từ Order Service tới Booking Relay của PMS, rồi tới Provider Portal của Squad 10. \src{tên khách và khách sạn theo wireframes T47 và contract}
+\end{examplebox}
+
+\textbf{Ba quy tắc ở biên.}
+\begin{enumerate}
+\item Chỉ những trường được liệt kê trong contract mới đi qua biên. PP không bao giờ nhận mật khẩu, số hộ chiếu hay dữ liệu thẻ. Qua PMS chỉ có bốn trường của khách: \code{fullName}, \code{email}, \code{phone}, \code{countryCode}. \src{contract 00-conventions mục 9; pms-contract phần 2 mục 3}
+\item Hết thời gian chờ không bao giờ có nghĩa là bị từ chối. Với phòng Squad 10, kết quả chưa rõ giữ đơn ở PAID, không refund, đến khi có kết quả cuối (K81, K83).
+\item Khách trả tiền cho CP, và CP là bên refund tiền của chính mình khi booking bị từ chối. Với phòng Squad 9 PP chỉ giữ và trả escrow. Với phòng Squad 10 không có escrow: CP thu, giữ và refund (K47, K63, K67).
+\end{enumerate}
+\end{knowbox}
+
+\subsection{Provider Portal: contract hứa gì}\label{sec:w4-partners-pp}
+
+Bảng \ref{tab:w4-partners-pp-api} là những API của PP mà Order Service dùng. Các API tìm kiếm và review nằm ở chương \ref{ch:search} và \ref{ch:review}.
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{API booking của PP. Nguồn: contract pp-provided/02-booking-payment, cp-provided/02-booking-outcomes.}\label{tab:w4-partners-pp-api}
+\begin{tabularx}{\textwidth}{L{1.7cm}L{3.2cm}L{4.4cm}X}
+\toprule
+ID & Việc & Kafka (Ultimo) & Lời hứa của PP \\
+\midrule
+PP-API-06 & Báo giá kèm giảm Premium & \code{rs.booking.quote.request} và \code{.response} & PP tính giá. Báo giá không giữ phòng, hết hạn sau 15 phút. \\
+PP-API-07 & Tạo booking & \code{rs.booking.create.request} và \code{.response} & Kiểm tra phòng lại trong transaction có khóa dòng, nên hai booking không bao giờ lấy phòng cuối. Idempotent theo \code{orderId}: gửi lại trả về \code{Booking} đã lưu. Thành công thì PENDING\_APPROVAL, giữ phòng không hết hạn. \\
+PP-API-08 & Khách hủy & \code{rs.booking.cancel.request} và \code{.response} & Cho phép khi booking PENDING\_APPROVAL hoặc CONFIRMED và hôm nay còn trước \code{checkIn}. Gửi lại trả kết quả đã lưu. \\
+PP-API-09 & Trạng thái booking & Chỉ REST & Cho CP sửa một outcome bị lỡ. \\
+PP-API-11 & Giao outcome & \code{rs.booking.outcome} & Outbox ở PP, gửi \code{acks=all}, key \code{bookingId} giữ thứ tự. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các lời hứa khác. PP chấp nhận booking có báo giá hết hạn sau thời điểm capture (\code{payment.capturedAt}), nên khách trả ở phút 14 và booking đến phút 16 vẫn được nhận. PP release escrow vào đầu ngày check-in theo múi giờ chi nhánh, hoặc ngay lúc duyệt nếu lễ tân duyệt vào hoặc sau ngày đó (K48). Dịch vụ booking của PP có ít nhất hai instance trong một consumer group; khi một instance dừng, Kafka chuyển partition của nó cho instance còn lại trong 10 giây (session timeout). Giới hạn: 10 request mỗi giây cho mỗi partner key với API booking, 30 request mỗi giây cho outcome REST tại CP. \src{contract pp-provided/02 các mục PP-API-07 và PP-BOOK-U01; 03-quality-attributes}
+
+Về phía CP, contract giao cho CP một lời hứa duy nhất trong luồng booking: nhận outcome (CP-API-04) và áp dụng mỗi \code{outcomeId} một lần. Order Service làm việc này bằng \code{booking_outcome} (chương \ref{ch:order}). \src{contract cp-provided/02}
+
+\begin{examplebox}
+PP gửi \code{BOOKING_CONFIRMED} cho booking của Linh hai lần vì broker gửi lại. Order Service thấy \code{outcome_id} đã có trong \code{booking_outcome} và không làm gì ở lần thứ hai. \src{sdd/09 mục 4}
+\end{examplebox}
+
+\subsection{Khi PP lỗi, CP làm gì}\label{sec:w4-partners-pp-failure}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{Lỗi từ phía PP và cách CP phản ứng.}\label{tab:w4-partners-pp-fail}
+\begin{tabularx}{\textwidth}{L{2.7cm}L{3.2cm}L{2.4cm}L{3.2cm}X}
+\toprule
+Chuyện xảy ra & CP làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+PP từ chối booking đã trả tiền (NOT\_ENOUGH\_ROOMS, QUOTE\_EXPIRED) & Đơn REJECTED, refund phần capture của chính CP & Đơn vào tab Cancelled, trạng thái refund & Saga với bước bù, \code{rejection_code} & sdd/09 8.1; contract pp-provided/02 \\
+PP trả BOOKING\_UNAVAILABLE (503, thử lại được) & Gửi lại cùng \code{orderId}; đơn vẫn PAID & Đơn chờ & Idempotency key \code{orderId} & contract pp-provided/02 \\
+PP không trả lời & Gửi lại sau 2, 4 và 8 giây, tối đa bốn lần; sau đó giữ PAID và chờ outcome & Đơn hiện chờ hotel & Request-reply, outbox & contract 8.3; sdd/10 mục 6 \\
+Outcome bị lỡ & Đọc PP-API-09 cho booking đã biết \code{bookingId} & Trạng thái đúng sau khi sửa & Booking Status Client & sdd/22 1.4 \\
+Broker dừng & Tin nhắn chờ trong \code{outbox_message}; quote không có outbox nên lỗi sau khoảng 54 giây & Lỗi khi xin giá & Transactional Outbox & sdd/21 mục 1 \\
+PP gửi outcome hai lần & Áp dụng một lần theo \code{outcomeId} & Không đổi & Idempotent consumer & sdd/09 mục 2.5 \\
+Refund hoặc release escrow của PP lỗi & Ghi vào \code{funds_movement} với FAILED và \code{failure_reason} & Refund failed kèm lý do & Outcome FUNDS\_UPDATED & contract pp-provided/02; sdd/09 8.1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{PMS và Squad 10: contract hứa gì}\label{sec:w4-partners-pms}
+
+Contract phần booking của PMS (T66) là bản đề xuất của Squad 9, đã được Team 17 và Squad 10 review, và các tên \code{pms.*} còn tạm thời đến khi Squad 10 đồng ý (gap W4-3). Nó phản chiếu PP-API-06 đến PP-API-11, nên Order Service chạy cùng một saga cho phòng Squad 9 và Squad 10. \src{pms-contract phần 2 mục 1 và 2}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{Thao tác booking của PMS. Nguồn: pms-contract phần 2 mục 2 và 4.2.}\label{tab:w4-partners-pms-api}
+\begin{tabularx}{\textwidth}{L{2.0cm}L{4.3cm}L{2.0cm}X}
+\toprule
+ID & Topic & Key & Phản chiếu \\
+\midrule
+PMS-API-06 & \code{pms.booking.quote.request} và \code{.response} & \code{roomId} & PP-API-06 \\
+PMS-API-07 & \code{pms.booking.create.request} và \code{.response} & \code{orderId} & PP-API-07 \\
+PMS-API-08 & \code{pms.booking.cancel.request} và \code{.response} & \code{orderId} & PP-API-08 \\
+PMS-API-09 & \code{pms.booking.outcome} & \code{orderId} & PP-API-11 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Khác với PP, ba topic tạo, hủy và outcome dùng \code{orderId} làm key, không dùng \code{bookingId}, vì booking chưa rõ kết quả thì chưa có \code{bookingId}. Không có thao tác tra cứu trạng thái (K82).
+
+Lời hứa của PMS và Booking Relay, theo contract:
+\begin{itemize}
+\item Booking Relay chờ Provider Portal sở hữu phòng 3 giây, gửi lại một lần sau 1 giây, nên trả lời trong 7 giây, nằm trong một lần chờ của Order Service. Provider Portal sở hữu phòng không tạo gì sau \code{deadlineAt}, bằng \code{sentAt} cộng 30 giây, với dung sai 5 giây cho lệch đồng hồ (K91). \src{pms-contract phần 2 mục 4.3}
+\item Phòng của chính squad yêu cầu bị từ chối bằng \code{ROOM_NOT_FOUND}; phòng đã hết thời hạn subscription của provider cũng bị từ chối bằng \code{ROOM_NOT_FOUND}, kiểm tra theo múi giờ chi nhánh khi Booking Relay đọc yêu cầu. Booking đã tạo trước khi hết hạn vẫn tiếp tục. \src{pms-contract phần 2 mục 3}
+\item Báo giá qua PMS không có giảm giá: \code{discount} luôn null và \code{total} bằng \code{subtotal}, vì PMS không mang Premium. \src{pms-contract phần 2 mục 3}
+\item Mỗi create kết thúc bằng một outcome \code{CREATE_RESOLVED} (CREATED hoặc FAILED), kể cả khi PMS trả lời kịp. Booking Relay lưu mọi outcome trước khi publish, và publish lại với cùng \code{outcomeId} khi có yêu cầu replay từ người vận hành. Topic \code{pms.booking.outcome} giữ tin nhắn ít nhất 7 ngày. \src{pms-contract phần 2 mục 2, 7 và 10}
+\item Thanh toán: \code{payment.mode} là \code{PARTNER_COLLECTED}; Provider Portal của squad sở hữu không giữ escrow, không gọi API thanh toán và không thấy mã tham chiếu thanh toán. Mọi outcome mang \code{funds.movement} bằng \code{NONE}. \src{pms-contract phần 2 mục 3}
+\end{itemize}
+
+\wfig{w4-pms-unknown.png}{\textwidth}{Tạo booking của phòng Squad 10 khi kết quả chưa rõ. Nguồn: pms-contract phần 2 mục 3 và 7; sdd/09 mục 8.1.}{fig:w4-pms-unknown}
+
+\begin{examplebox}
+Khách đặt Sakura Inn, Squad 10 chưa trả lời sau 7 giây. PMS trả \code{OUTCOME_UNKNOWN}. Đơn của khách ở lại PAID, tiền không bị refund. Một phút sau Booking Relay hỏi lại Squad 10; nếu Squad 10 trả CREATED thì đơn sang PENDING\_APPROVAL, nếu FAILED thì CP refund một lần. \src{pms-contract phần 2 mục 7; sdd/09 mục 8.1}
+\end{examplebox}
+
+\subsection{Khi PMS hoặc Squad 10 lỗi, CP làm gì}\label{sec:w4-partners-pms-failure}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{Lỗi từ phía PMS và Squad 10, và cách CP phản ứng.}\label{tab:w4-partners-pms-fail}
+\begin{tabularx}{\textwidth}{L{2.7cm}L{3.3cm}L{2.4cm}L{3.1cm}X}
+\toprule
+Chuyện xảy ra & CP làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+Squad 10 không trả lời trong 7 giây & PMS trả OUTCOME\_UNKNOWN; đơn giữ PAID, không refund, không gửi lại & Đơn chờ; sau 30 phút được mời chờ tiếp hoặc hủy để refund & K81, K83; kết quả đến sau qua \code{CREATE_RESOLVED} & sdd/09 8.1 \\
+PMS không trả lời lần nào & Order Service gửi lại tối đa bốn lần như contract 8.3, rồi giữ PAID, không refund & Như trên & Request-reply, không suy ra từ time-out & sdd/09 mục 4 và 8.1 \\
+Squad 10 từ chối (NOT\_ENOUGH\_ROOMS và các mã khác) hoặc \code{CREATE_RESOLVED} FAILED & Đơn REJECTED, CP refund phần capture một lần & Đơn vào tab Cancelled & K63, K88 & sdd/09 8.1 \\
+Khách hủy khi kết quả chưa rõ & Đơn sang CANCELLATION\_REQUESTED; gửi \code{pms.booking.cancel.request}; kết thúc khi có thông điệp kết thúc đơn & Cancel đang xử lý & K84 & sdd/09 8.1 \\
+Một đơn nhận cả cancellation response, BOOKING\_CANCELLED và \code{CREATE_RESOLVED} & Đơn kết thúc ở thông điệp đầu tiên, refund một lần; các thông điệp sau không đổi gì & Không đổi & Idempotent consumer, trạng thái cuối & pms-contract phần 2 mục 3 \\
+\code{BOOKING_NOT_FOUND} trần (không có \code{keyClosed}) từ Squad 10 & Không kết thúc đơn, không refund; Booking Relay hỏi lại & Cancel vẫn đang xử lý & K84, K90 & sdd/09 8.1 \\
+CP mất outcome & Không có tra cứu trạng thái; người vận hành Booking Relay replay theo yêu cầu & Đơn chờ & Replay theo quy trình phần 2 mục 10 & pms-contract phần 2 mục 2 và 10 \\
+Subscription của provider hết hạn & PMS trả ROOM\_NOT\_FOUND cho báo giá hoặc create mới; CP refund phần capture của create bị từ chối & Không thanh toán được, hoặc refund & PM10 & pms-contract phần 2 mục 3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Đường PP của Squad 9 không phụ thuộc PMS, nên phòng Squad 9 vẫn đặt được khi PMS hỏng. Cả hai cùng phụ thuộc vào broker Kafka chung. \src{sdd/10 mục 8}
+
+\subsection{So sánh hai đối tác}\label{sec:w4-partners-compare}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{PP và PMS nhìn từ Order Service. Nguồn: sdd/09, sdd/10, pms-contract phần 2.}\label{tab:w4-partners-compare}
+\begin{tabularx}{\textwidth}{L{3.2cm}L{5.2cm}X}
+\toprule
+Điểm & Phòng Squad 9 (qua PP) & Phòng Squad 10 (qua PMS) \\
+\midrule
+Topic & \code{rs.booking.*} & \code{pms.booking.*}, còn tạm thời \\
+Payment mode & \code{ESCROW}, \code{CAPTURED_HELD} & \code{PARTNER_COLLECTED}, \code{CAPTURED} \\
+Ai refund & PP refund escrow khi hủy; CP chỉ refund phần capture của mình khi PP từ chối & CP refund mọi trường hợp bị từ chối hoặc hủy, một lần mỗi đơn \\
+Giảm giá Premium & Có, PP tính & Không, \code{discount} null \\
+Key của create, cancel, outcome & \code{orderId}, \code{bookingId}, \code{bookingId} & \code{orderId} cho cả ba \\
+Kết quả chưa rõ & Gửi lại cùng \code{orderId}, rồi chờ outcome & \code{OUTCOME\_UNKNOWN}, chờ \code{CREATE\_RESOLVED} \\
+Tra cứu trạng thái & PP-API-09 (REST) & Không có (K82) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Các điểm chưa chốt}
+
+\begin{gapbox}\label{gap:w4-3}
+\textbf{W4-3. Tên topic và giá trị của contract PMS còn tạm thời.}
+(a) \code{pms.booking.*}, \code{PARTNER_COLLECTED}, \code{OUTCOME_UNKNOWN}, \code{CREATE_RESOLVED} và \code{pmsBookingId} là đề xuất của Squad 9; Squad 10 chưa đồng ý hết (sdd/09 mục 9 điểm 1; pms-contract phần 2 mục 1).
+(b) Đề xuất chung: hạn chế đã biết. M2 xây theo bản pms-master hiện tại và để tên topic trong cấu hình, để đổi tên không phải sửa code. Mọi đổi tên đi qua một PR của pms-master và được ghi vào T02.
+\end{gapbox}
+
+\begin{gapbox}\label{gap:w4-7}
+\textbf{W4-7. Squad 10 chưa xác nhận cờ \code{keyClosed}.}
+(a) Squad 10 chưa nói \code{BOOKING_NOT_FOUND} của nó trả lời hủy có mang \code{keyClosed} \code{true} hay không. Khi chưa có cờ, Booking Relay coi câu trả lời là trần và đơn ở CANCELLATION\_REQUESTED không refund (pms-contract phần 2 mục 8; sdd/09 mục 8.1).
+(b) Đề xuất chung: hạn chế đã biết, và không yêu cầu Squad 10 đổi thiết kế của họ. Phía CP, khách vẫn thấy hủy đang xử lý và có thể chờ; hướng cho M2 là dùng quy trình replay của người vận hành Booking Relay và báo cho Team 17 khi một đơn nằm lâu.
+\end{gapbox}
+
+\begin{gapbox}\label{gap:w4-9}
+\textbf{W4-9. Người được phép yêu cầu replay chưa được ghi tên.}
+(a) Bảng người được phép của quy trình replay, mỗi hàng cho \code{SQUAD-9} và \code{SQUAD-10}, ghi ``Not named yet'' (pms-contract phần 2 mục 10).
+(b) Đề xuất chung: hạn chế đã biết. Team 18 thêm một hoặc hai người của mình bằng một PR vào pms-master (cần một thành viên Squad 9 approve) trước khi chạy M2; trước đó không có đường replay nào hợp lệ.
+\end{gapbox}

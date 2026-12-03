@@ -1,0 +1,101 @@
+\providecommand{\tx}[1]{\nolinkurl{#1}}
+\providecommand{\wsgap}[1]{\phantomsection\label{gap:w6-#1}\textbf{Gap W6-#1.}}
+\providecommand{\gapref}[1]{\hyperref[gap:w6-#1]{W6-#1}}
+\section{J8: Mua Premium và hết hạn}\label{ch:j8}
+
+Hành trình này theo khách Linh từ lúc còn Standard, mua Premium (lần đầu bị từ chối, lần hai thành công), dùng Premium một năm, rồi gói tự kết thúc. Dữ liệu, quy tắc và cách xử lý lỗi nằm ở \autoref{ch:premium}. Đơn hàng dùng gói để giảm giá nằm ở \autoref{ch:order}.
+
+\subsection{Câu chuyện}
+
+Ngày 15/01/2027 Linh, còn là khách Standard, mở trang Events và thấy lời mời mua Premium, rồi mở trang Premium. Lần thanh toán đầu bị từ chối nên gói vẫn là Standard. Linh bấm Try again, duyệt trên PayPal, và capture thành công: Premium đến 14/01/2028. Ngày 15/01/2028 job hết hạn kết thúc gói, gửi email, và trang Events cho thấy lại lời mời mua. \src{wireframes T48 mục 5, bước 2 và 8}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth,keepaspectratio]{figures/w6-wf-premium.png}
+\caption{Trang Premium (wireframe T48 mục 1). Chú thích 5 là lần capture lỗi, 6 là khách hủy trên PayPal, 7 là capture thành công, 8 là gói đã hết hạn.}\label{fig:w6-wf-premium}
+\end{figure}
+
+\begin{examplebox}
+Lần đầu PayPal từ chối: \tx{premium_purchase} của Linh thành \tx{FAILED} kèm lời nhắn của PayPal, \tx{membership} không đổi. Lần hai Linh có một dòng mới. Hai dòng cùng tồn tại, vì mọi lần thử đều được giữ.
+\end{examplebox}
+
+\subsection{Luồng thành công: mua Premium}
+
+\wfig{w6-seq-buy.png}{0.96\textwidth}{J8, mua Premium (sdd/25 mục 1.4, sdd/06 mục 5, c4/04 mục 2). Mũi tên đậm là message Kafka qua outbox.}{fig:w6-seq-buy}
+
+\begin{longtable}{@{}L{0.9cm}L{6.2cm}L{7.5cm}@{}}
+\caption{Bước của \autoref{fig:w6-seq-buy} và dữ liệu được ghi.}\label{tab:w6-j8-data}\\
+\toprule Bước & Việc xảy ra & Dữ liệu ghi \\ \midrule \endfirsthead
+\toprule Bước & Việc xảy ra & Dữ liệu ghi \\ \midrule \endhead
+1, 2 & Frontend gọi \tx{POST /api/premium/purchases}. Gateway giải mã JWE, kiểm hạn và revocation, tìm instance khỏe rồi định tuyến; Premium Security Filter kiểm lại và ép vai trò \tx{CUSTOMER}. & Không ghi. \\
+3 & Membership Service từ chối nếu gói đang hiệu lực; nếu không, PayPal Client tạo PayPal order USD 100.00. & PayPal giữ order. \\
+4 & Lưu lần mua. & \tx{premium_purchase}: \tx{purchase_id}, \tx{customer_id}, \tx{amount_value} 100.00, \tx{currency} USD, \tx{paypal_order_id}, \tx{status} \tx{CREATED}, \tx{created_at}. \\
+5 & Khách duyệt trên PayPal sandbox; trang quay lại và gọi capture. & Không ghi. \\
+6, 7 & Capture chuyển \tx{CREATED} sang \tx{APPROVED}, chỉ khi còn \tx{CREATED}, và chỉ sau đó mới hỏi PayPal. & \tx{premium_purchase.status} \tx{APPROVED}. \\
+8, 9 & PayPal capture thành công. Một transaction ghi mọi thứ dưới đây. & \tx{premium_purchase}: \tx{CAPTURED}, \tx{paypal_capture_id}, \tx{period_start}, \tx{period_end}, \tx{captured_at}. \tx{membership}: \tx{tier} \tx{PREMIUM}, \tx{valid_from}, \tx{valid_until} bằng \tx{period_end}, \tx{updated_at}, \tx{version}. \tx{outbox_message}: \tx{cp.membership.changed} với \tx{reason} \tx{PURCHASED}. \\
+10 & Outbox Relay gửi topic; Order Service nhận. & Order Service: \tx{membership_replica} với \tx{tier}, \tx{valid_until}, \tx{source_changed_at}. Báo giá sau mang hạng và \tx{validUntil} tới Provider Portal để áp giảm giá, \tx{quote_snapshot} giữ lại. \\
+\end{longtable}
+\src{sdd/05 mục 2.1, 2.2, 4; sdd/25 mục 1.4 bước 5; wireframes T48 mục 1 chú thích 7: \texttt{validUntil} là ngày capture cộng một năm trừ một ngày}
+
+\subsection{Luồng thành công: hết hạn}
+
+\wfig{w6-seq-expiry.png}{0.96\textwidth}{J8, gói hết hạn (sdd/25 mục 1.4 bước 6, c4/04 mục 2).}{fig:w6-seq-expiry}
+
+\begin{longtable}{@{}L{0.9cm}L{6.2cm}L{7.5cm}@{}}
+\caption{Bước của \autoref{fig:w6-seq-expiry} và dữ liệu được ghi.}\label{tab:w6-j8-expiry}\\
+\toprule Bước & Việc xảy ra & Dữ liệu ghi \\ \midrule \endfirsthead
+\toprule Bước & Việc xảy ra & Dữ liệu ghi \\ \midrule \endhead
+1, 2 & Expiry Job nhờ Membership Service kết thúc các gói đã qua hạn. Một transaction thay đổi gói và ghi hai yêu cầu. & \tx{membership} (gói kết thúc, \tx{updated_at}); \tx{outbox_message}: \tx{cp.membership.changed} với \tx{reason} \tx{EXPIRED}, và \tx{cp.notification.requested} loại \tx{MEMBERSHIP_EXPIRED}, kênh \tx{EMAIL}, địa chỉ lấy từ \tx{contact_email}. \\
+3 đến 6 & Order Service cập nhật bản sao và bỏ qua event cũ hơn bằng \tx{changedAt}; Notification Service gửi email. & Order Service: \tx{membership_replica}. Notification Service: email gửi đi (chi tiết ở \autoref{ch:notification}). \\
+7 & Trang Premium hiển thị Standard và mời mua lại. Không có gia hạn tự động. & Không ghi. \\
+\end{longtable}
+\src{sdd/05 mục 4, 7; sdd/25 mục 1.4 bước 6; wireframes T48 mục 1 chú thích 7 và 8, mục 6 điểm 3 (CP-SUB-S02: không yêu cầu gia hạn)}
+
+\subsection{Lỗi kỹ thuật}
+
+\begin{longtable}{@{}L{2.9cm}L{3.2cm}L{2.6cm}L{3.5cm}L{2.1cm}@{}}
+\caption{Lỗi kỹ thuật của J8.}\label{tab:w6-j8-failure}\\
+\toprule Điều xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\ \midrule \endfirsthead
+\toprule Điều xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\ \midrule \endhead
+PayPal từ chối order hoặc capture lỗi & \tx{premium_purchase} thành \tx{FAILED} kèm \tx{failure_message} của PayPal; \tx{membership} không đổi & Lời nhắn lỗi và nút Try again & Giữ mọi lần thử; gói chỉ đổi trong transaction \tx{CAPTURED} & sdd/05 mục 7; T48 mục 1 ch.5 \\
+Khách hủy trên PayPal & Không có lời gọi nào tới premium-service. Lần mua vẫn \tx{CREATED}; Try again kết thúc nó (\tx{FAILED}, \emph{Payment not finished on PayPal}) rồi tạo lần mới & Trang ghi chưa bị trừ tiền, kèm Try again & Kết thúc có điều kiện ``chỉ khi còn \tx{CREATED}'' & sdd/06 mục 5 luật 1 \\
+Khách đóng tab trên PayPal & Job mỗi 15 phút đặt \tx{FAILED} cho lần mua còn \tx{CREATED} sau 3 giờ & Không có; lần sau mở trang thấy Try again & Job theo tuổi lần mua; 3 giờ là đề xuất & sdd/06 mục 5 luật 3 \\
+Khách duyệt trên PayPal sau khi lần mua đã bị kết thúc & Capture trả \tx{409 PURCHASE_ENDED}, không gọi PayPal; PayPal order không bao giờ bị capture & Trang mời Try again; không bị trừ tiền & \tx{APPROVED} ghi trước khi hỏi PayPal & sdd/06 mục 5 luật 2 \\
+Service dừng giữa lúc capture & Lần mua kẹt ở \tx{APPROVED}; đề xuất: job đọc PayPal theo \tx{paypal_order_id} sau 15 phút, hoàn tất \tx{CAPTURED} nếu PayPal đã capture, nếu không đặt \tx{FAILED} & Chưa nói (xem \gapref{9}) & Đề xuất, chưa duyệt & sdd/06 mục 10 điểm 5 \\
+Kafka ngừng sau khi mua & Gói đã là Premium; message chờ trong outbox và được gửi khi broker chạy lại, nên giảm giá ở Order Service đến chậm & Trang Premium đúng ngay; giá giảm đến chậm & Transactional Outbox & K51; sdd/05 mục 4 \\
+Event gửi lặp hoặc sai thứ tự & Order Service so \tx{changedAt} với \tx{source_changed_at} và bỏ event cũ hơn hoặc bằng & Không thấy & \tx{changedAt} là giờ commit của dòng \tx{membership} & sdd/05 mục 4 \\
+Job hết hạn và lần mua chạy cùng lúc & Một bên thắng, bên kia đọc lại & Không thấy & Khóa lạc quan \tx{version} & sdd/05 mục 2.1 \\
+Khách đổi email trước khi gói hết hạn & Email hết hạn đi tới địa chỉ cuối cùng premium-service thấy & Email đến địa chỉ cũ nếu khách chưa gọi service lần nào sau khi sửa & \tx{contact_email} sao chép từ claim \tx{email} & sdd/05 mục 8.2 \\
+\end{longtable}
+
+\wfig{w6-state-purchase.png}{0.8\textwidth}{Trạng thái lần mua, dùng cho các dòng lỗi ở trên (cùng hình với \autoref{fig:w6-state-purchase}).}{fig:w6-j8-state}
+
+\subsection{Lạm dụng}
+
+\begin{longtable}{@{}L{3.0cm}L{3.6cm}L{2.6cm}L{3.0cm}L{2.0cm}@{}}
+\caption{Lạm dụng trong J8.}\label{tab:w6-j8-misuse}\\
+\toprule Điều xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\ \midrule \endfirsthead
+\toprule Điều xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\ \midrule \endhead
+Mua tiếp khi Premium còn hiệu lực & Từ chối; không có gia hạn sớm & Không có nút Pay & Quy tắc C4 trong Membership Service & sdd/05 mục 8.2; T48 ch.7 \\
+Hai tab cùng bắt đầu mua & Request thứ hai nhận \tx{409 PURCHASE_IN_PROGRESS}; order của nó không bị capture & Lỗi ở tab thứ hai & Chỉ mục unique một phần trên \tx{customer_id} & sdd/05 mục 2.2 \\
+Bắt đầu mua mới khi một capture đang chạy (\tx{APPROVED}) & \tx{409 PURCHASE_IN_PROGRESS} & Lỗi & Kiểm tra trạng thái \tx{APPROVED} & sdd/06 mục 5 luật 1 \\
+Gọi API mua khi chưa đăng nhập & Gateway và Security Filter từ chối & Yêu cầu đăng nhập & Kiểm token hai lần & sdd/06 mục 5 \\
+Gọi API mua với vai trò không phải \tx{CUSTOMER} & Chưa nói rõ mã lỗi & Chưa nói & Filter ép vai trò & sdd/06 mục 5 \\
+Capture \tx{purchaseId} của người khác & Chưa nói & Chưa nói & Chưa nói (xem \gapref{10}) & Không có \\
+\end{longtable}
+
+\subsection{Thiết kế chưa chốt}
+
+\begin{gapbox}
+\wsgap{9} \textbf{Chưa chốt.} Một lần mua kẹt ở \tx{APPROVED} khi service dừng giữa lúc capture chỉ có đề xuất xử lý, chưa có quyết định (sdd/06 mục 10 điểm 5).\\
+\textbf{Đề xuất chung (giới hạn đã biết).} Chấp nhận để lần mua đó mở cho tới khi job đọc PayPal xử lý, và nói rõ khách có thể bị trừ tiền mà chưa thấy Premium trong khoảng đó. Hướng M2: viết đúng đề xuất, vì cùng luật với T03 điểm 6 của Order Service.
+\end{gapbox}
+
+\begin{gapbox}
+\wsgap{10} \textbf{Chưa chốt.} Tài liệu không nói endpoint capture có kiểm tra \tx{purchaseId} thuộc về người gọi không, và không nói mã lỗi cho vai trò sai.\\
+\textbf{Đề xuất chung.} Tìm lần mua theo \tx{purchaseId} và \tx{customer_id} lấy từ token, không thấy thì trả \tx{404}; vai trò sai trả \tx{403}. Hướng M2: ghi hai mã này vào danh sách lỗi của service cùng \tx{PURCHASE_IN_PROGRESS} và \tx{PURCHASE_ENDED}, vốn cũng mới là đề xuất.
+\end{gapbox}
+
+\subsection{Xem thêm}
+
+Dữ liệu và quy tắc: \autoref{ch:premium}. Báo giá dùng hạng Premium: \autoref{ch:order}. Email hết hạn: \autoref{ch:notification}. Máy trạng thái đầy đủ: \autoref{ch:states}. Cổng và kiểm token: \autoref{ch:gateway}.

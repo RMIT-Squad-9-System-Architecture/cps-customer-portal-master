@@ -18,8 +18,15 @@ Both teams of the squad draw every ERD with one notation, agreed with the Provid
 \subsection{Customer Portal Data Model (per Service Boundary)}
 % FIG F02: technical-documents/sdd/images/cp-erd-all-services.excalidraw.svg (T36)
 \reportfigure{erd-cp-all-services.png}{\textwidth}{Customer Portal ERD grouped by microservice (database per service).}{fig:erd-cp}
+% FIG F02-1 to F02-6: the owner ERD of each service, readable on one page
+\reportfigure{erd-identity.png}{\textwidth}{ERD of Identity Service.}{fig:erd-identity}
+\reportfigure{erd-search.png}{\textwidth}{ERD of Search Service.}{fig:erd-search}
+\reportfigure{erd-notification.png}{\textwidth}{ERD of Notification Service.}{fig:erd-notification}
+\reportfigure{erd-premium.png}{\textwidth}{ERD of Premium Service.}{fig:erd-premium}
+\reportfigure{erd-order.png}{\textwidth}{ERD of Order Service.}{fig:erd-order}
+\reportfigure{erd-review.png}{\textwidth}{ERD of Review Service.}{fig:erd-review}
 % SRC: sdd/15-cp-data-model sections 2, 4, 5, 6 and 8 (T36)
-\noindent\textbf{Explanatory note.} Figure~\ref{fig:erd-cp} places the six service ERDs side by side; each is copied from its owner's file without redrawing. The six services keep their data in ten PostgreSQL databases and six Redis or MinIO stores (Table~\ref{tab:services}).
+\noindent\textbf{Explanatory note.} Figure~\ref{fig:erd-cp} places the six service ERDs side by side; each is copied from its owner's file without redrawing. Figures~\ref{fig:erd-identity} to~\ref{fig:erd-review} show the same ERDs one service per figure. The six services keep their data in ten PostgreSQL databases and six Redis or MinIO stores (Table~\ref{tab:services}).
 \begin{itemize}
 \item \textbf{Accounts} (identity-service). \texttt{customer\_account} and \texttt{customer\_profile} hold the data of CP-REG-S01; \texttt{login\_identifier} in the global directory makes an email unique across shards (CP-REG-S02); \texttt{email\_link\_token} carries activation and unlock links (CP-REG-S03); \texttt{sso\_identity} links a Google subject to an account (CP-REG-U01); \texttt{refresh\_token} and \texttt{account\_lock} support login, revocation and the lock after five failures (CP-LOGIN-U02, CP-LOGIN-M02).
 \item \textbf{Reviews} (review-service, the Primary Resource of CP SRS 2.6). \texttt{review} holds the Overall score, the three subcategory scores and the comment (CP-RATING-S02, S03, M01); \texttt{preset\_option} and \texttt{review\_selected\_option} hold the two preset options per star group (CP-RATING-M02); a deleted review moves to \texttt{archived\_review} with the same \texttt{review\_id} (CP-RATING-S04); statistics are calculated from one shard (CP-RATING-M03).

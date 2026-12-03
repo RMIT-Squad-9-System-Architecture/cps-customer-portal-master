@@ -122,6 +122,18 @@ Các câu dùng trong legend:
 
 Hai câu cuối là nguyên văn của thầy, không sửa ngữ pháp.
 
+## 5b. Chia sơ đồ dày thành nhiều view
+
+Giảng viên cho phép chia (email trả lời Team 17 ngày 30/11/2026, PP ghi ở CL-03). Cùng quy tắc với `c4-rules/03` mục 5b của PP.
+
+| Quy định | Chi tiết |
+|---|---|
+| Cùng level | Mọi view ở cùng level với sơ đồ gốc. |
+| Tổng quan trước | Sơ đồ tổng quan hoặc sơ đồ đầy đủ đặt trước các view. |
+| Cách chia | Theo service, trách nhiệm hoặc workflow chính; không chia vụn. |
+| Nhất quán | Tên, ranh giới và nhãn quan hệ giống hệt sơ đồ đầy đủ; gộp các view lại đủ mọi mũi tên. |
+| Container diagram | Sơ đồ đầy đủ vẫn là sơ đồ nộp; view chỉ để đọc. |
+
 ## 6. Checklist trước khi lưu sơ đồ
 
 - [ ] Đã vẽ bằng Excalidraw, file nằm trong `technical-documents/c4/` và đã cập nhật index

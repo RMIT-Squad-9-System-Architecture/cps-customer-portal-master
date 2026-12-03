@@ -1,0 +1,178 @@
+% W7, chapter: M2 build map. Only facts the docs state; "chưa nói" otherwise (D10).
+% Sources: Common Requirements v1.1 (BE, FE, DEP, INT), assignment-requirements/milestone-2/01-milestone-2-overview, sdd/13, sdd/10 to 12, 18, 06, 02 (open points),
+% sdd/17 mục 6 và 12, c4/01, contract 1.0.0 (origin/main d290c63), design-rationales K09, K10, K51, K62, K75 đến K80, AGENTS.md.
+\makeatletter
+\providecommand{\cd}[1]{\texttt{\expandafter\w@cd@\detokenize{#1}\@nil}}
+\providecommand{\w@cd@}[1]{\ifx#1\@nil\else#1\if#1_\allowbreak\else\if#1.\allowbreak\else\if#1:\allowbreak\else\if#1/\allowbreak\else\if#1,\allowbreak\fi\fi\fi\fi\fi\expandafter\w@cd@\fi}
+\makeatother
+
+\section{Bản đồ xây dựng Milestone 2}
+\label{ch:m2map}
+
+Milestone 2 xây ứng dụng web theo kiến trúc và data model đã đề xuất ở M1. Hạn nộp là 18:00 ngày 13/01/2027 \src{assignment-requirements/milestone-2/01}. Chương này gom những gì tài liệu đã nói: máy chạy, thứ tự dựng suy ra từ các phụ thuộc đã ghi, danh sách việc phải khớp với PP và PMS, và các điểm còn mở trước khi viết code. Chỗ tài liệu im lặng được ghi là ``chưa nói''. Chương này không thiết kế thêm.
+
+\begin{knowbox}
+Sáu điều cần nhớ về M2 \src{M2 overview, AGENTS.md mục 1, Common Requirements mục 5 đến 7}:
+\begin{enumerate}
+\item Rubric 30 điểm: UX và UI 6, Architecture Design 7, Backend Programming 6, Teamwork 4, API Integration 2, Deployment 2, Presentation 3.
+\item Mức Excellent của Architecture Design đòi backend Ultimo (microservices kết hợp messaging) và frontend Headless Component. Rubric Backend Programming đòi code theo SOLID và Encapsulation.
+\item Hệ thống phải có dữ liệu khởi tạo để thử các tính năng chính. Thiếu dữ liệu này bị trừ tối đa 2 điểm cho team phát triển tính năng tương ứng.
+\item Mỗi thành viên phải trả lời được câu hỏi kỹ thuật ở buổi phỏng vấn, nếu không điểm cá nhân ở các tiêu chí khác bị trừ.
+\item Thống kê đóng góp GitHub của từng thành viên nằm trong report. Không dùng GitHub thường xuyên bị trừ tối đa 10 điểm.
+\item Repository ứng dụng chưa được clone: thư mục \cd{codebase/} đang trống, và registry biến triển khai ở \cd{technical-documents/devops/} chưa có biến nào được xác nhận.
+\end{enumerate}
+\end{knowbox}
+
+\begin{examplebox}
+Sau khi code xong, giảng viên yêu cầu khách ``Premium đặt phòng Squad 9 rồi đánh giá'' chạy từ đầu đến cuối trên các máy thật. Muốn vậy dữ liệu khởi tạo phải có sẵn tài khoản admin (được seed, vì không có form đăng ký admin), danh sách thành phố và provider để khách tìm và đặt.
+\end{examplebox}
+
+\subsection{Máy chạy hệ thống (DEP-U)}
+
+\begin{table}[H]
+\centering\small
+\caption{Phân bổ năm máy của mỗi team ở mức Ultimo}\label{tab:w7-dep}
+\begin{tabularx}{\textwidth}{L{1.8cm}L{5.4cm}X}
+\toprule
+ID & Yêu cầu & Điều tài liệu của CP nói thêm\\
+\midrule
+DEP-U01 & Mỗi team triển khai trên ít nhất năm máy riêng biệt & Team vẫn định dùng năm máy và chốt số máy ở M2. Giảng viên cho phép hai máy với điểm Deployment thấp hơn (K10)\\
+DEP-U02 & Máy 1 và 2 cho backend microservices; database và cache có thể đặt cùng & Máy nào chạy service nào: chưa nói (xem hộp thiết kế chưa chốt bên dưới)\\
+DEP-U03 & Máy 3 cho frontend, tách khỏi backend & Frontend tại \cd{app-cp.<domain>}; backend tại \cd{api-cp.<domain>} (K76)\\
+DEP-U04 & Máy 4 cho Kafka, API Gateway và Service Discovery cùng nhau; hai team có thể dùng chung & Một Kafka broker cho cả squad (K51). Mỗi team một API Gateway sau một Edge Proxy nginx nhận cổng 443 và chia theo tên miền. Một Eureka hai peer dùng chung, mỗi team một user, tên app có tiền tố \cd{cp-} và \cd{pp-} (K76). Gateway CP giữ chứng chỉ \cd{api-cp} và tự mở TLS (K77). Kafka nhận \cd{SASL_SSL} cổng 9093 với CA nội bộ của PP (K78). Phần chung của Máy 4 nằm trong một file Compose ở repo chung và do chủ tài khoản C restart, báo trước ít nhất 30 phút (K80)\\
+DEP-U05 & Máy 5 cho PMS và database hoặc cache của nó; hai team và squad đối tác dùng chung & PMS kết nối broker Kafka trên Máy 4 của từng squad bằng user SASL/SCRAM riêng, ACL chỉ cho topic \cd{pms.*} (K62)\\
+DEP-U06 (bonus) & Dùng Kubernetes điều phối frontend, microservices, hạ tầng và Kafka & Report M1 không có sơ đồ deployment và dùng Docker Compose cho môi trường phát triển. Có làm Kubernetes ở M2 hay không: chưa nói\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{Common Requirements mục 6.3; report M1 chương 8; sdd/13 mục 2.1 và 3; K09, K10, K51, K62, K76 đến K80}
+
+\wfig{w7-m2-machines.png}{0.95\textwidth}{Năm máy của DEP-U01 đến DEP-U05. Nguồn: Common Requirements mục 6.3, sdd/13, K76, K80.}{fig:w7-m2-machines}
+
+Rubric Deployment mức Excellent đòi mọi thành phần chạy trong Docker, Kafka ở máy ảo hoặc máy vật lý riêng, API Gateway và Service Discovery có thể cùng một máy nhưng tách khỏi frontend và backend, và backend của mỗi subsystem chạy ít nhất hai máy; Kubernetes là điểm cộng \src{M2 overview, rubric Deployment}. Giảng viên trả lời ngày 23/11 rằng Kafka, API Gateway và Service Discovery cùng một máy là đủ nếu dành chỗ lưu trữ tốt cho Kafka \src{K09}.
+
+\begin{gapbox}
+\textbf{Máy nào chạy service nào.} DEP-U02 chỉ nói Máy 1 và 2 dành cho backend microservices. Các note service và report không nói service nào ở máy nào, và note hạ tầng chỉ nói riêng cho Máy 4 \src{Common Requirements 6.3, sdd/13 mục 2.1}. Đề xuất chung: coi là một quyết định còn mở của M2, không phải giới hạn của thiết kế. Hướng M2: mỗi service chạy trọn vẹn trên một máy cùng database của nó, không tách một service ra hai máy, và danh sách cuối được chốt khi dựng Compose của CP, rồi ghi vào registry biến triển khai.
+\label{gap:w7-5}
+\end{gapbox}
+
+\subsection{Công nghệ đã chốt}
+
+\begin{table}[H]
+\centering\small
+\caption{Công nghệ và yêu cầu kiến trúc đã được ghi}\label{tab:w7-stack}
+\begin{tabularx}{\textwidth}{L{3.4cm}X}
+\toprule
+Phần & Điều đã chốt\\
+\midrule
+Backend & Spring Boot, PostgreSQL, Redis, Kafka. Backend Ultimo (microservices) và frontend Ultimo (headless components). Do lead kỹ thuật chốt ngày 21/11 (D1 đến D3)\\
+API Gateway & Spring Cloud Gateway trên Java 21 (Reactor Netty), Spring Cloud LoadBalancer với client Eureka, Spring Security cho WebFlux, Resilience4j cho circuit breaker, client Redis reactive. Gateway không có luật nghiệp vụ và không giữ dữ liệu của service nào\\
+Service Discovery & Spring Cloud Netflix Eureka Server với Spring Security, HTTP Basic qua TLS. Hai peer. Heartbeat 5 giây, lease hết hạn sau 15 giây, server chia sẻ loại bỏ lease hết hạn mỗi 5 giây và tắt self-preservation\\
+Nội dung đáng code ở gateway & Sáu route \cd{/api/<service>/**} tới \cd{lb://cp-<service>}, kiểm tra cookie và CSRF, các giới hạn RL-1 đến RL-6, \cd{503} khi không còn instance, circuit breaker theo instance cho đăng nhập mật khẩu (cửa sổ 10 cuộc gọi, mở khi 50\% lỗi hoặc 80\% chậm hơn 2 giây, thăm dò sau 10 giây)\\
+Backend service & Mỗi service có Controller, Service, Repository, Model, Interface, DTO; bounded context riêng; database và chuỗi kết nối riêng (BE-U01, BE-U03)\\
+Frontend & Ba tầng UI, hook, service ở mọi nơi (FE-L01 đến FE-L05); helper REST dùng chung \cd{HttpUtil} (FE-S03); component dùng lại đóng gói riêng (FE-M01 đến FE-M03); headless cho ít nhất hai phần tử UI chung và hai component nghiệp vụ (FE-U01, FE-U02)\\
+Số instance & \cd{Identity Service x 2}, \cd{Review Service x 2}, \cd{Service Discovery x 2}. Các service và gateway còn lại vẽ một hộp (MI-5)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{design-rationales architecture D1 đến D3; sdd/13 mục 2 và 3; c4/01; Common Requirements mục 5}
+
+\subsection{Thứ tự dựng theo phụ thuộc}
+
+Tài liệu không có kế hoạch sprint của M2: các task M2 (T57 đến T63) còn ở Product Backlog và chưa có nội dung \src{AGENTS.md mục 1}. Thứ tự dưới đây không phải kế hoạch. Nó chỉ sắp các service theo những phụ thuộc mà tài liệu đã ghi: ai cấp token cho ai, ai đọc sự kiện của ai.
+
+\wfig{w7-m2-buildorder.png}{0.95\textwidth}{Thứ tự dựng suy ra từ các phụ thuộc đã ghi. Mũi tên chỉ từ bên được dùng sang bên dùng. Nguồn: sdd/10 mục 6, sdd/15 mục 4, c4/01.}{fig:w7-m2-buildorder}
+
+\begin{table}[H]
+\centering\small
+\caption{Thứ tự dựng và những gì mỗi bước phải làm được}\label{tab:w7-buildorder}
+\begin{tabularx}{\textwidth}{L{1.1cm}L{3.2cm}L{3.6cm}X}
+\toprule
+Bước & Dựng & Phụ thuộc đã ghi & Phải code theo tài liệu\\
+\midrule
+0 & Hạ tầng dùng chung: Kafka và topic, Eureka, API Gateway, các kho Redis, database, thư viện envelope & Máy 4 (DEP-U04); contract 1.0.0 & Tạo các topic CP tạo (cột Created by trong contract); envelope \cd{messageId}, \cd{correlationId}, \cd{type}, \cd{version}; mỗi topic 3 partition; user SASL/SCRAM của từng service. Một thư viện chung cho envelope và idempotency được nêu như cách giảm rủi ro khối lượng (D1)\\
+1a & identity-service & Hạ tầng. Mọi service khác kiểm tra JWE do nó cấp & Đăng ký, kích hoạt, đăng nhập mật khẩu và Google, session, khóa 5 lần sai trong 60 giây, định tuyến hai shard, chuyển shard, avatar, mười đường công khai (sdd/13 mục 2.2)\\
+1b & search-service & Hạ tầng. Chỉ cần PP và PMS & Search Cache (thành phố 24 giờ, trang kết quả và chi tiết 60 giây), chờ 10 giây và gửi lại sau 2, 4, 8 giây (contract 8.3), route \cd{/api/search/**} công khai chỉ \cd{GET}, timeout 60 giây\\
+1c & review-service & Hạ tầng. Chỉ cần topic của PP & Ba shard cộng routing, hai instance cùng một consumer group, trả lời \cd{rs.rating.*.request}, \cd{review:answered:{correlationId}}, lưu trữ thay vì xóa\\
+2 & premium-service & Token của identity-service; PayPal; PP & Mua Premium theo \cd{premium_purchase}, \cd{cp.membership.changed}, Expiry Job, sự kiện vùng và favorite, làm mới thành phố mỗi 24 giờ, Suggestion Listener\\
+3a & order-service & Sự kiện \cd{cp.membership.changed} (premium) và \cd{cp.review.*} (review); PP qua \cd{rs.booking.*}; PayPal & Báo giá, saga trả tiền rồi đặt phòng, Outbox, state machine ở \autoref{ch:states}, nhóm hiển thị, hoàn tiền một lần, đường PMS với \cd{OUTCOME_UNKNOWN}\\
+3b & notification-service & Sự kiện của identity, order và premium qua năm topic \cd{cp.*} & Inbox, email với thử lại 1, 5 và 30 phút, WebSocket tại \cd{/api/notification/ws}, \cd{DROPPED} khi hết hạn Premium\\
+4 & Frontend (headless React) & Route của gateway và API của từng service & Ba tầng UI, hook, service; \cd{HttpUtil}; headless component; chuông thông báo\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/10 đến 12, 18, 06, 02, sdd/13, sdd/15 mục 4, contract 02-kafka-topics, 00-conventions mục 8}
+
+Order Service không bị chặn bởi premium-service và review-service: nó coi khách là \cd{STANDARD} khi chưa có dòng replica, và danh sách đơn đọc bảng cục bộ \src{sdd/09 mục 2.1 và 8.2}. Thứ tự trên chỉ cho biết bước nào nên được thử sau bước nào.
+
+\begin{gapbox}
+\textbf{Thứ tự dựng chưa có trong tài liệu.} Ngoài thứ tự suy ra ở trên, các tài liệu chưa nói ai dựng gì trong tuần nào ở M2. Đề xuất chung: coi bảng \autoref{tab:w7-buildorder} là thứ tự thử nghiệm đề xuất, không phải lịch. Hướng M2: khi các task T57 đến T63 được viết, mỗi task trỏ về một dòng của bảng này và về bảng yêu cầu ở Phụ lục A.
+\label{gap:w7-6}
+\end{gapbox}
+
+\subsection{Checklist hợp đồng với PP và PMS}
+
+\begin{table}[H]
+\centering\small
+\caption{Checklist hợp đồng với PP}\label{tab:w7-contract-pp}
+\begin{tabularx}{\textwidth}{L{4.4cm}X}
+\toprule
+Mục & Điều tài liệu nói\\
+\midrule
+Phiên bản & Contract 1.0.0 đã merge vào \cd{main} thành d290c63 ngày 01/12 (PR \#3). Bản kế tiếp đến hạn 18:00 ngày 01/01/2027 cho Milestone 2 (contract README)\\
+Kênh theo mức & REST có xác thực đối tác ở Simplex và Medium; Kafka request và response ở Ultimo. Ở Ultimo, PP-API-01 (danh sách thành phố) và PP-API-09 chỉ chạy REST\\
+Topic & Hai mươi hai topic trong contract, từ \cd{rs.search.providers.request} đến \cd{rs.event.favorite.dlt}; mỗi dòng ghi producer, consumer, bên tạo topic, khóa và payload. CP tạo các topic \cd{.response} của search, booking và các topic \cd{rs.rating.*.request}, \cd{rs.booking.outcome}, \cd{rs.event.favorite}, \cd{rs.event.notification}\\
+Khóa và thứ tự & Khóa giữ thông điệp của một booking, provider hay sự kiện đúng thứ tự. Topic không khóa trải đều các partition\\
+Instance & Mỗi topic request được đọc bởi ít nhất hai instance của service trả lời trong một consumer group\\
+Envelope và thử lại & Chờ 10 giây, gửi lại sau 2, 4, 8 giây, lỗi sau lần thứ tư (khoảng 54 giây). Bên trả lời xử lý mỗi \cd{correlationId} một lần. Giao ít nhất một lần\\
+Idempotency & \cd{orderId} là khóa của booking: yêu cầu gửi lại không giữ phòng hai lần\\
+Giới hạn tốc độ & Quota producer của user PP là 5 MiB mỗi giây tổng cộng (K75, contract 03 mục 4). Giới hạn đối tác ở REST: CP-API-02 là 25 mỗi giây, CP-API-01 và CP-API-03 là 10, CP-API-04 là 30 (RL-6, chỉ Simplex và Medium)\\
+Điểm còn mở với PP & PQ-46, PQ-54 và PQ-62 chưa được vẽ và còn mở trên PP \cd{main}; khi PP duyệt, T05 chép lại phần PP (sdd/17 mục 11). Bốn góp ý đã nhận (ba của Hải, một của Quân) sẽ vào một PR contract tiếp theo mở sau khi pms\#6 merge (AGENTS.md mục 1)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{contract 1.0.0 (origin/main d290c63): README, 02-kafka-topics, 00-conventions mục 8, 03-quality-attributes; sdd/13 mục 2.4; sdd/17 mục 11; AGENTS.md mục 1}
+
+\begin{table}[H]
+\centering\small
+\caption{Checklist hợp đồng với PMS (Squad 10)}\label{tab:w7-contract-pms}
+\begin{tabularx}{\textwidth}{L{4.4cm}X}
+\toprule
+Mục & Điều tài liệu nói\\
+\midrule
+Phần 1, tìm kiếm & Draft 0.2 đã merge ở \cd{pms-master} ngày 30/11. Sáu topic \cd{pms.search.*}, tìm phòng của Squad 10 không theo ngày (K70). Khóa và bên tạo topic chỉ chốt cùng Squad 10 (K62, K64)\\
+Phần 2, booking & Draft 0.1 (pms\#6) đã merge ngày 02/12 theo mốc dự phòng đã báo, chưa có Squad 10 approve, nên mọi điểm vẫn là đề xuất. CP gửi \cd{pms.booking.create.request} và \cd{pms.booking.cancel.request} qua outbox; kết quả tạo luôn kết thúc bằng một \cd{CREATE_RESOLVED} trên \cd{pms.booking.outcome} (K88)\\
+Phần 3, Provider Portal của Team 17 & Draft 0.1 (pms\#11) đã merge ngày 02/12 cùng cách. Dùng cùng \cd{pmsBookingId} và \cd{squadCode}\\
+Cột dữ liệu đề xuất & \cd{quote_snapshot.room_squad_code}, \cd{customer_order.pms_booking_id} và \cd{payment.mode} giá trị \cd{PARTNER_COLLECTED} còn ``proposed, waiting for Squad 10''. \cd{PARTNER_COLLECTED} chỉ có trong contract PMS, không có trong \cd{PaymentMode} của contract 1.0.0\\
+Kafka của PMS & PMS có user SASL/SCRAM riêng, ACL chỉ topic \cd{pms.*} và chỉ nhận kết nối từ địa chỉ Máy 5 (K62). Quota đề xuất 5 MiB mỗi giây trên broker của Squad 9, chờ Squad 10 đồng ý\\
+Điểm còn mở & Team 20 chưa nói Provider Portal của họ có gửi cờ \cd{keyClosed} khi trả \cd{BOOKING_NOT_FOUND} hay không (phần 3, điểm mở 2). Khi chưa có cờ, \cd{BOOKING_NOT_FOUND} trần không kết thúc đơn, và đơn ở \cd{CANCELLATION_REQUESTED} không hoàn tiền (sdd/09 mục 8.1, K90)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/17 mục 6 và 12; sdd/09 mục 8.1; sdd/13 mục 7 điểm 2; K62, K64, K70, K88, K90; AGENTS.md mục 1}
+
+\subsection{Điểm còn mở trước khi viết code}
+
+\begin{table}[H]
+\centering\small
+\caption{Các điểm mở ghi trong tài liệu và cách xử lý đề xuất}\label{tab:w7-open}
+\begin{tabularx}{\textwidth}{L{0.6cm}L{5.2cm}X}
+\toprule
+\# & Điểm & Xử lý đã ghi hoặc chưa nói\\
+\midrule
+1 & Định danh, khóa, bên tạo topic, payment mode và topic của PMS & K63 là đề xuất của squad, chưa phải thỏa thuận cuối với đối tác; chờ Squad 10 (sdd/10 mục 10 điểm 4)\\
+2 & \cd{funds.amount} gộp hay ròng và ai chịu phí & PP và CP phải thống nhất; bằng chứng T52 chưa xác lập chính sách thanh toán (sdd/10 mục 10 điểm 5)\\
+3 & Job kết thúc thanh toán không hoàn tất & premium-service đã được T10 mục 5 chốt (job sau 3 giờ). T04 chưa vẽ job tương ứng cho order-service (sdd/10 mục 10 điểm 8; sdd/06 mục 10 điểm 6)\\
+4 & Purchase ở \cd{APPROVED} khi premium-service dừng sau bước ghi \cd{APPROVED} & Có đề xuất trong note container Premium (mục 10 điểm 5); chưa chốt\\
+5 & Số instance của Order Service & MI-5 bỏ số instance; chỉ thêm nếu team đồng ý chạy nhiều hơn một (sdd/10 mục 4, sdd/06 mục 10 điểm 4). Nếu có nhiều instance, phải thống nhất cách định tuyến câu trả lời cho correlation ID đang chờ và điều phối outbox\\
+6 & Ngưỡng rate limit và giá trị circuit breaker & Chọn từ số cuộc gọi của từng trang, chưa đo; để làm cấu hình và đo ở M2 (sdd/13 mục 7 điểm 4)\\
+7 & Tên miền của squad sau \cd{app-cp} và \cd{api-cp} & Chứng chỉ, CORS và cookie cần nó; chờ chủ tên miền của PP (PQ-106); K77 đã đòi token DNS-01 hoặc chứng chỉ cho \cd{api-cp} (sdd/13 mục 7 điểm 5)\\
+8 & Kích thước avatar 256 x 256 & Là đề xuất (sdd/14 mục 6, điểm mở 2)\\
+9 & Quota Kafka của user PMS & Đề xuất ở T65 mục 4.4; mở cho đến khi Squad 10 đồng ý (sdd/13 mục 7 điểm 2)\\
+10 & Registry biến triển khai & Chưa có biến nào được xác nhận (\cd{technical-documents/devops/00-index})\\
+11 & Máy nào chạy service nào & Chưa nói (xem hộp thiết kế chưa chốt ở mục Máy chạy hệ thống)\\
+12 & Vòng đời \cd{outbox_message} & Chưa nói các lần chuyển trạng thái (\autoref{ch:states}, hộp thiết kế chưa chốt cuối chương)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{các mục ghi trong cột thứ ba}

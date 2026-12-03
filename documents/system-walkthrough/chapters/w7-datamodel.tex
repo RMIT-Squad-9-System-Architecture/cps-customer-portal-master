@@ -1,0 +1,197 @@
+% W7, chapter: data model of the squad and of CP, sharding, caching, replicas.
+% Sources: sdd/15 (CP data model, T36), sdd/17 (squad data model, T05), sdd/04 (conventions), sdd/01, 05, 07, 09, 14 (Redis keys and shard keys).
+\makeatletter
+\providecommand{\cd}[1]{\texttt{\expandafter\w@cd@\detokenize{#1}\@nil}}
+\providecommand{\w@cd@}[1]{\ifx#1\@nil\else#1\if#1_\allowbreak\else\if#1.\allowbreak\else\if#1:\allowbreak\else\if#1/\allowbreak\else\if#1,\allowbreak\fi\fi\fi\fi\fi\expandafter\w@cd@\fi}
+\makeatother
+
+\section{Mô hình dữ liệu của squad và của Customer Portal}
+\label{ch:datamodel}
+
+Chương này nhìn dữ liệu của toàn hệ thống từ trên xuống: ai giữ dữ liệu nào, dữ liệu nào được chia shard, dữ liệu nào được sao chép giữa các service, Redis giữ gì và dữ liệu giữa hai team nối với nhau ra sao. Cột và khóa của từng bảng nằm trong chương của service sở hữu bảng đó.
+
+\begin{knowbox}
+Năm điều cần nhớ về dữ liệu của Customer Portal \src{sdd/15 mục 2 đến 5, sdd/04}:
+\begin{enumerate}
+\item Mỗi service sở hữu database của mình và chuỗi kết nối riêng (BE-U03, Database per Service). Hai service nói về cùng một thứ thì chỉ tham chiếu nhau bằng ID, không có khóa ngoại xuyên service.
+\item Chỉ review và tài khoản được chia shard. Cả hai dùng một cơ chế: một database thư mục nhỏ cho biết dòng nằm ở shard nào, Redis nhớ câu trả lời đó, và một lần cache miss đọc thư mục chứ không đọc mọi shard.
+\item Dữ liệu một service cần từ service khác được sao chép qua Kafka thành bản sao cục bộ (replica) hoặc chụp một lần (snapshot). Bản sao không bao giờ được ghi ngược lại.
+\item Mọi sự kiện đi ra được ghi vào \cd{outbox_message} trong cùng transaction với thay đổi nghiệp vụ rồi mới gửi (Transactional Outbox, K51).
+\item Hai bảng chung \cd{outbox_message} và \cd{processed_message} có cùng cột ở mọi service, nên chỉ được vẽ một lần.
+\end{enumerate}
+\end{knowbox}
+
+\begin{examplebox}
+Khách Premium đặt phòng ở Hội An. order-service báo giá mà không gọi premium-service: nó đọc hạng thành viên từ bảng \cd{membership_replica} của chính nó, cập nhật từ sự kiện \cd{cp.membership.changed}. Khi review-service ngừng chạy, trang đơn của khách vẫn dùng \cd{reviewed_provider_replica} để biết đơn nào đã được đánh giá.
+\end{examplebox}
+
+\subsection{Sáu service và dữ liệu của chúng}
+
+\begin{table}[H]
+\centering\small
+\caption{Dữ liệu theo service. Sáu service, mười database PostgreSQL và sáu kho Redis hoặc MinIO.}\label{tab:w7-dm-services}
+\begin{tabularx}{\textwidth}{L{2.3cm}L{3.2cm}L{5.4cm}X}
+\toprule
+Service & Database & Bảng & Redis hoặc object store\\
+\midrule
+identity-service & \cd{identity_directory}; \cd{account_shard_1}, \cd{account_shard_2} & Thư mục: \cd{customer_directory}, \cd{login_identifier}, \cd{country_shard_map}, \cd{shard_migration}. Shard: \cd{customer_account}, \cd{customer_profile}, \cd{sso_identity}, \cd{email_link_token}, \cd{account_lock}, \cd{refresh_token} & Identity Cache, Token Revocation Store, Avatar Storage (MinIO)\\
+review-service & \cd{review_routing}; \cd{review_shard_1} đến \cd{review_shard_3} & Routing: \cd{provider_directory}, \cd{shard_load}, \cd{customer_review}, \cd{preset_option}. Shard: \cd{review}, \cd{review_selected_option}, \cd{archived_review}, \cd{archived_review_selected_option} & Review Cache\\
+order-service & \cd{order_db} & \cd{quote_snapshot}, \cd{customer_order}, \cd{payment}, \cd{funds_movement}, \cd{booking_outcome}, \cd{membership_replica}, \cd{reviewed_provider_replica} & Không có\\
+premium-service & \cd{premium_db} & \cd{membership}, \cd{premium_purchase}, \cd{regional_event}, \cd{city_replica}, \cd{event_favorite}, \cd{event_suggestion_replica} & Premium Cache\\
+notification-service & \cd{notification_db} & \cd{notification}, \cd{email_delivery} & Không có\\
+search-service & Không có & Không có & Search Cache\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/15 mục 2. Token Revocation Store là kho chung duy nhất: chỉ identity-service ghi, gateway và mọi service đọc (K59).}
+
+Các bảng \cd{outbox_message} và \cd{processed_message} không có trong bảng trên vì hai bảng này nằm ở mọi database có publish hoặc consume. \cd{outbox_message} nằm ở cả hai account shard, ba review shard, \cd{order_db} và \cd{premium_db}. \cd{processed_message} nằm ở \cd{order_db}, \cd{premium_db} và \cd{notification_db}. review-service và search-service chỉ consume topic request và response, nên đối chiếu bằng \cd{correlationId} thay vì \cd{processed_message}, và review-service giữ mỗi câu trả lời trong \cd{review:answered:{correlationId}} một giờ để yêu cầu gửi lại nhận cùng câu trả lời \src{sdd/15 mục 5, contract 8.3}.
+
+\subsection{Hai sơ đồ ERD chính thức}
+
+Hình~\ref{fig:w7-erd-cp} là ERD của sáu service đặt cạnh nhau. Mỗi ERD của service được chép từ file của chủ service mà không vẽ lại (K55). Tham chiếu sang service khác là một đường \cd{RF} nét đứt tới một bảng xám nằm ngoài ranh giới, không bao giờ là khóa ngoại (BE-U03) \src{sdd/15 mục 1}.
+
+\wfig{erd-cp-all-services.png}{0.98\textwidth}{ERD tổng của Customer Portal (T36), sáu service cạnh nhau. Nguồn: sdd/15 mục 1.}{fig:w7-erd-cp}
+
+Hình~\ref{fig:w7-erd-squad} là mô hình dữ liệu của squad (T05): sáu service của CP và bảy service của PP trong một file, mỗi team trong một khung riêng. Mỗi liên kết giữa hai hệ thống là một tham chiếu bằng ID tới một bảng xám ghi tên service giữ bảng thật \src{sdd/17 mục 1 và 4}.
+
+\begin{landscape}
+\wfig{erd-squad-merged.png}{0.95\linewidth}{ERD của squad (T05): Customer Portal và Provider Portal. Nguồn: sdd/17 mục 1.}{fig:w7-erd-squad}
+\end{landscape}
+
+\subsection{Mô hình của squad: các điểm nối giữa hai team}
+
+\begin{table}[H]
+\centering\small
+\caption{Các bảng xám dùng để tham chiếu giữa CP và PP}\label{tab:w7-dm-stubs}
+\begin{tabularx}{\textwidth}{L{2.6cm}L{3.2cm}L{2.3cm}X}
+\toprule
+Bảng xám & Bảng thật nằm ở & Khóa & Cột trỏ tới nó\\
+\midrule
+\cd{provider_account} (CP) & PP Account Service & \cd{provider_id} & \cd{customer_order.provider_id}, \cd{reviewed_provider_replica.provider_id}, \cd{provider_directory.provider_id}, \cd{review.provider_id}\\
+\cd{reservation} (CP) & PP Booking Service & \cd{booking_id} & \cd{customer_order.booking_id}, \cd{review.booking_id}, \cd{archived_review.booking_id}\\
+\cd{booking_quote} (CP) & PP Booking Service & \cd{quote_id} & \cd{quote_snapshot.quote_id}\\
+\cd{room_listing} (CP) & PP Catalogue Service & \cd{room_id} & \cd{quote_snapshot.room_id}\\
+\cd{customer_order} (PP) & CP order-service & \cd{order_id} & PP \cd{reservation.order_id}\\
+\cd{customer_account} (PP) & CP identity-service & \cd{customer_id} & PP \cd{reservation_guest.customer_id}\\
+\cd{review} (PP) & CP review-service & \cd{review_id} & PP \cd{review_snapshot.review_id}\\
+\cd{event_favorite} (PP) & CP premium-service & \cd{favorite_id} & PP \cd{event_favorite_schedule.favorite_id}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/17 mục 4}
+
+Trong mỗi trường hợp, team phát hành dữ liệu sở hữu nó và bản sao không bao giờ được ghi ngược \src{sdd/17 mục 5}. Các bản sao phía CP lấy từ PP là \cd{quote_snapshot} (PP-API-06, chụp một lần), \cd{customer_order.stay_snapshot} (PP-API-07, chụp một lần), \cd{city_replica} (REST PP-API-01, thay cả bộ mỗi 24 giờ), \cd{event_suggestion_replica} (PP-API-12, một dòng cho mỗi favorite) và Search Cache (hết hạn theo từng khóa).
+
+Squad chạy một phép thử truy vết: theo một booking, một review và một favorite đi qua cả hai hệ thống, kiểm tra mọi định danh đều có mặt ở cả hai phía với đúng tên trong contract. Kết quả là 21 trên 21 dòng đạt. Một phát hiện từ phía PP, favorite bị gỡ trước khi được xuất bản, đã được PP đóng ngày 30/11 bằng cách xóa dòng lịch chưa xuất bản mà không đổi ERD \src{sdd/17 mục 7, PQ-66}.
+
+Phía PMS có ba cột được đánh dấu ``proposed, waiting for Squad 10'': \cd{quote_snapshot.room_squad_code}, \cd{customer_order.pms_booking_id} và giá trị \cd{PARTNER_COLLECTED} của \cd{payment.mode}. Chúng vẫn ở trạng thái đề xuất vì hợp đồng booking của PMS đã merge ở bản draft 0.1 mà chưa có sự chấp thuận của Squad 10 \src{sdd/17 mục 6 và 12}.
+
+\subsection{Chia shard}
+
+\begin{table}[H]
+\centering\small
+\caption{Dữ liệu nào được chia shard, theo khóa nào}\label{tab:w7-dm-shards}
+\begin{tabularx}{\textwidth}{L{2.3cm}L{1.8cm}L{2.6cm}L{3.2cm}X}
+\toprule
+Dữ liệu & Chia shard & Khóa shard & Định tuyến & Lý do\\
+\midrule
+Review (Primary Resource) & 3 shard & \cd{provider_id} & \cd{provider_directory} trong \cd{review_routing}, cache \cd{review:shard:{providerId}} & Mọi yêu cầu rating của PP và PMS đều nêu provider nên chỉ đọc một shard (CP-RATING-U02, R-10). Thư mục cho phép chuyển một provider lớn mà không chuyển các provider khác (BE-M07)\\
+Tài khoản & 2 shard & \cd{customer_account.country_code} qua \cd{country_shard_map} & \cd{customer_directory} và \cd{login_identifier} trong \cd{identity_directory}, cache theo email, điện thoại và customer ID & CP-REG-U03 yêu cầu khóa shard. Quốc gia cư trú chọn khi đăng ký và có thể đổi, nên có việc chuyển tài khoản của CP-PROFILE-U02 (K66). Đăng nhập bằng email hoặc điện thoại tới đúng shard mà không dò (CP-LOGIN-U03, U04)\\
+Đơn, premium, thông báo & Không & Không có & Không có & Không phải Primary Resource và nhỏ. \cd{customer_order} có thể chia theo \cd{customer_id} sau này mà không cần cột mới (T02 mục 3)\\
+Search & Không có dữ liệu & Không có & Không có & search-service chỉ giữ bản sao có hạn của câu trả lời từ PP và PMS\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/15 mục 3}
+
+\wfig{w7-dm-sharding.png}{0.92\textwidth}{Định tuyến bằng thư mục trong hai service có shard. Nguồn: sdd/15 mục 3, sdd/01, sdd/14 mục 6, c4/01.}{fig:w7-dm-sharding}
+
+Hình~\ref{fig:w7-dm-sharding} cho thấy cùng một mẫu ở cả hai service. Service đọc khóa định tuyến trong Redis trước (bước 1). Khi cache miss, nó đọc thư mục (bước 2), rồi đọc hoặc ghi đúng một shard (bước 3). Một lần mất cache tốn một truy vấn vào thư mục, không bao giờ là quét mọi shard \src{sdd/14 mục 6, sdd/15 mục 3}.
+
+\begin{examplebox}
+Một khách sạn mới ở Phú Quốc nhận review đầu tiên. review-service đặt provider này vào shard có ít review đang hoạt động nhất (theo \cd{shard_load}) và ghi lựa chọn vào \cd{provider_directory}. Từ đó mọi yêu cầu rating của PP về khách sạn này chỉ đọc đúng shard đó. Một shard thứ tư chỉ cần database mới và một dòng \cd{shard_load} mới \src{sdd/03 mục 1}.
+\end{examplebox}
+
+Cái giá của mẫu này được viết thành hai limitation Scalability trong \autoref{ch:qualities}: một provider rất đông không tách được ra nhiều shard, và database routing không lớn lên cùng các shard \src{sdd/03 mục 1}.
+
+\subsection{Cache bằng Redis}
+
+\begin{table}[H]
+\centering\small
+\caption{Các khóa Redis đã được tài liệu hóa, theo kho}\label{tab:w7-dm-redis}
+\begin{tabularx}{\textwidth}{L{2.4cm}L{4.4cm}X}
+\toprule
+Kho (service) & Khóa & Hết hạn và vô hiệu hóa\\
+\midrule
+Search Cache (search-service) & \cd{search:cities}; \cd{search:providers:{criteriaHash}:{cursor}}; cùng họ khóa cho provider, phòng và nhóm \cd{search:pms:*} của PMS & Thành phố 24 giờ (cả \cd{search:cities} và \cd{search:pms:cities}). Trang kết quả và chi tiết 60 giây. Hash chỉ gồm tiêu chí tìm kiếm nên hai khách tìm giống nhau dùng chung một trang\\
+Review Cache (review-service) & \cd{review:shard:{providerId}}; \cd{review:stats:{providerId}:{scope}}; \cd{review:summary:{providerId}}; \cd{review:answered:{correlationId}} & Khóa shard không hết hạn, ghi lại khi provider chuyển shard. Thống kê và tóm tắt 5 phút, bị xóa khi review của provider đó được tạo, sửa hoặc lưu trữ. Câu trả lời đã gửi 1 giờ và không bao giờ bị xóa khi dữ liệu đổi\\
+Identity Cache (identity-service) & \cd{identity:shard:{customerId}}; \cd{identity:route:email:{email}}; \cd{identity:route:phone:{phone}}; \cd{identity:login:fail:{customerId}}; \cd{identity:sso:pending:{state}} & Ba khóa định tuyến 24 giờ, xóa khi đổi email, điện thoại hoặc chuyển shard. Bộ đếm đăng nhập sai chỉ giữ 60 giây. Trạng thái SSO đang chờ 15 phút\\
+Token Revocation Store (identity-service ghi) & \cd{revoked:{jti}} & Thời gian sống còn lại của access token, nên kho không lớn hơn số token còn hiệu lực\\
+Premium Cache (premium-service) & \cd{premium:events:published} & 5 phút, xóa khi admin tạo, sửa, lưu trữ hoặc khôi phục sự kiện. Không cache \cd{membership}, để không hiện Premium sau khi đã hết hạn\\
+Rate Limit Store (API Gateway) & Bộ đếm yêu cầu theo \cd{accountId} hoặc IP của client & Cửa sổ trượt. RL-1: 20 yêu cầu trong 60 giây cho đăng nhập theo IP. RL-4: 20 yêu cầu trong 1 giây cho khách vãng lai. RL-5: 20 yêu cầu trong 1 giây theo \cd{accountId}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/07 mục 2; sdd/01 mục 6; sdd/14 mục 6; sdd/05 mục 5; sdd/13 mục 2.4 và 4}. order-service và notification-service không có khóa Redis nào \src{sdd/09 mục 5}.
+
+Cache-aside là mẫu chung: đọc Redis trước, và chỉ khi thiếu hoặc hết hạn mới đọc nguồn thật rồi ghi lại \src{sdd/24 mục 1}. Hai nguyên tắc đáng nhớ. Thứ nhất, dữ liệu mà bản cũ gây sai nghiệp vụ thì không cache, như \cd{membership}. Thứ hai, khi gateway mất Rate Limit Store, nó cho yêu cầu đi qua mà không đếm và ghi log; khóa tài khoản và kiểm tra thu hồi token không dùng kho này nên vẫn hoạt động \src{sdd/13 mục 2.4}.
+
+\begin{examplebox}
+Khách mở trang tìm kiếm ở Đà Nẵng. Danh sách thành phố đến từ \cd{search:cities}, chỉ hỏi PP khoảng một lần mỗi ngày. Hai khách tìm cùng một thành phố trong một phút dùng chung một trang kết quả. Khách thêm ngày nhận và trả phòng thì tạo khóa mới và phải chờ một vòng Kafka tới PP.
+\end{examplebox}
+
+\subsection{Replica và snapshot}
+
+\begin{table}[H]
+\centering\small
+\caption{Dữ liệu sao chép giữa các service và từ PP}\label{tab:w7-dm-replicas}
+\begin{tabularx}{\textwidth}{L{3.0cm}L{2.3cm}L{2.5cm}L{2.7cm}X}
+\toprule
+Bản sao & Giữ bởi & Sao chép từ & Cập nhật bằng & Kiểm tra trùng\\
+\midrule
+\cd{membership_replica} & order-service & \cd{membership} (premium-service) & \cd{cp.membership.changed} & \cd{processed_message}; bỏ sự kiện cũ theo \cd{changedAt}\\
+\cd{reviewed_provider_replica} & order-service & \cd{review} (review-service) & \cd{cp.review.created}, \cd{cp.review.archived} & \cd{processed_message}\\
+\cd{event_suggestion_replica} & premium-service & gợi ý của PP & \cd{rs.event.notification} & \cd{processed_message}; khóa chính \cd{favorite_id}\\
+\cd{city_replica} & premium-service & danh sách thành phố của PP & Không có sự kiện: REST \cd{GET /locations/cities} mỗi 24 giờ (EXP-PP-01) & Thay cả bộ\\
+\cd{notification.payload} & notification-service & Sự kiện tạo ra thông báo & Năm topic \cd{cp.*} & \cd{processed_message}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/15 mục 4}
+
+\wfig{w7-dm-copies.png}{0.95\textwidth}{Các luồng sao chép dữ liệu giữa các service CP và từ PP. Nguồn: sdd/15 mục 4, c4/01.}{fig:w7-dm-copies}
+
+Các bản chụp một lần và không bao giờ cập nhật là \cd{quote_snapshot}, \cd{customer_order.stay_snapshot} và \cd{guest} của order-service, và \cd{review.reviewer_name} lấy từ claim JWE lúc tạo review (N6). Không service nào giữ bản sao của bảng tài khoản: thứ service khác cần đi theo claim của JWE (N1) \src{sdd/15 mục 4}.
+
+\begin{examplebox}
+Khách Premium vừa mua gói thì premium-service ghi \cd{membership} và \cd{outbox_message} trong cùng transaction rồi gửi \cd{cp.membership.changed}. order-service nhận sự kiện, kiểm tra \cd{processed_message}, bỏ nó nếu \cd{changedAt} không mới hơn \cd{source_changed_at}, và cập nhật \cd{membership_replica}. Báo giá kế tiếp mang \cd{PREMIUM} sang PP để áp giảm giá.
+\end{examplebox}
+
+Cái giá được ghi trong tài liệu: một bản sao có thể cũ vài giây, nên một gói Premium vừa mua chưa chắc đã có trong replica và báo giá lúc đó không có giảm giá \src{sdd/15 mục 9, sdd/09 mục 8.2}.
+
+\begin{gapbox}
+\textbf{Replica của service mới tham gia.} Một service chỉ nhận sự kiện từ lúc nó bắt đầu nghe. Các tài liệu cho biết order-service coi khách là \cd{STANDARD} khi chưa có dòng replica \src{sdd/09 mục 2.1}, và \cd{cp.membership.changed} chỉ gửi khi Premium được mua hoặc hết hạn \src{sdd/26 mục 1}. Tài liệu chưa nói cách một consumer mới lấy trạng thái cũ. Đề xuất chung: ghi nhận là giới hạn đã biết của event-carried state transfer, và ở M2 chủ của dữ liệu chạy một lần nạp bù (backfill) cho consumer mới trước khi bật tính năng, như phần Extensibility limitation 2 của report đã mô tả.
+\label{gap:w7-2}
+\end{gapbox}
+
+\subsection{Các đánh đổi của mô hình dữ liệu}
+
+\begin{table}[H]
+\centering\small
+\caption{Quyết định dữ liệu, lợi ích và cái giá}\label{tab:w7-dm-decisions}
+\begin{tabularx}{\textwidth}{L{3.6cm}L{5.2cm}X}
+\toprule
+Quyết định & Lợi ích & Cái giá\\
+\midrule
+Database per service, tham chiếu bằng ID (BE-U03) & Mỗi service đổi bảng của mình một mình. Một database hỏng chỉ dừng một service & Không có join hay khóa ngoại xuyên service. Dữ liệu service khác cần phải sao chép qua Kafka\\
+Chỉ chia shard review và tài khoản & Chia shard đúng chỗ SRS yêu cầu (BE-M07, CP-REG-U03) & Hai thiết kế định tuyến phải giải thích và vận hành\\
+Định tuyến bằng thư mục ở cả hai service & Chuyển một provider hoặc một tài khoản chỉ đổi một dòng. Shard mới không làm di chuyển gì khác & Thêm một lần tra cứu cho mỗi yêu cầu, được cache trong Redis\\
+Replica điền bằng sự kiện (Transactional Outbox, Idempotent Consumer) & order-service báo giá và liệt kê đơn khi premium-service hoặc review-service ngừng & Replica có thể cũ vài giây. Sự kiện cũ bị bỏ theo \cd{changedAt}\\
+Một bản của các bảng chung & Một định nghĩa cho mọi service. Squad chỉ vẽ một lần cho cả hai team & Đổi cột chạm vào mọi service publish hoặc consume\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{sdd/15 mục 9, sdd/17 mục 10}
+
+Các mẫu dữ liệu được liệt kê trong tài liệu: Database per Service, Sharding with a directory, Cache-aside (Review, Search, Premium và Identity), Transactional Outbox, Idempotent Consumer, Local Replica, Archive Table, Snapshot \src{sdd/15 mục 9, K41}. Vị trí các mẫu này trong từng service nằm ở \autoref{ch:patterns}.

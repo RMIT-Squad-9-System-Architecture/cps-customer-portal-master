@@ -1,0 +1,159 @@
+\section{J5: Đặt phòng của Squad 10 qua PMS}\label{ch:j5}
+
+Chương này kể lại một lần đặt phòng của Squad 10 từ lúc xin báo giá đến lúc đơn được xác nhận, rồi nói rõ điều gì xảy ra khi PMS hoặc Squad 10 không trả lời (\texttt{OUTCOME\_\allowbreak{}UNKNOWN}). Thứ tự các bước nằm ở đây. Luật của từng service nằm ở chương Order Service (\ref{ch:order}) và chương đối tác (\ref{ch:partners}). Toàn bộ phần \texttt{pms.\allowbreak{}*} còn là bản nháp 0.1 ở trạng thái Proposed với Squad 10 (xem gap \ref{gap:w5-1}).
+
+\subsection{Câu chuyện}
+
+\begin{examplebox}
+Khách Linh đã tìm thấy phòng của khách sạn Sakura Inn ở Osaka (Squad 10) qua Search (\ref{ch:j3}). Linh bấm đặt phòng, trả bằng PayPal và nhận email xác nhận khi lễ tân của Sakura Inn duyệt. Màn hình giống hệt đặt phòng của Squad 9 (\ref{ch:j4}), chỉ khác phần tiền: Squad 10 không giữ escrow. Nguồn: wireframes T47 mục 4 bước 6.
+\end{examplebox}
+
+Ba điều khác với phòng của Squad 9 (J4):
+\begin{itemize}
+\item Order Service gửi các yêu cầu tới PMS bằng các topic \texttt{pms.\allowbreak{}booking.\allowbreak{}*}, không gửi thẳng tới Provider Portal. PMS có module Booking Relay, chuyển yêu cầu tới Provider Portal của Squad 10 và chuyển câu trả lời về (contract PMS phần 2 mục 3; T06 mục 1.5).
+\item Khách trả tiền cho Squad 9, vào tài khoản PayPal của nền tảng, và \texttt{payment.\allowbreak{}mode} là \texttt{PARTNER\_\allowbreak{}COLLECTED}. Không có escrow, và Squad 10 không bao giờ nhận hay hoàn tiền (K63; contract PMS phần 2 mục 3).
+\item Báo giá của phòng Squad 10 không có giảm giá Premium, vì PMS không mang thông tin Premium (contract PMS phần 2 mục 3, đoạn Prices).
+\end{itemize}
+
+\wfig{w5-wf-booking-page.png}{0.62\textwidth}{Trang đơn sau khi thanh toán (wireframe T47). Chú thích 8 là trường hợp chưa biết kết quả, chú thích 11 là biến thể phòng Squad 10 (wireframes T47 mục 2).}{fig:w5-wf-booking}
+
+\subsection{Luồng thành công}
+
+\wfig{w5-j5-happy.png}{\textwidth}{Luồng đặt phòng Squad 10 qua PMS. Mũi tên dày là tin Kafka (T27, T03 mục 6, contract PMS phần 2 mục 4). Việc PMS hỏi Provider Portal của Squad 10 thuộc phần Provider Portals của contract PMS (PR \#11).}{fig:w5-j5-happy}
+
+Các bước đánh số theo hình \ref{fig:w5-j5-happy}.
+
+\begin{enumerate}
+\item Frontend gọi \texttt{POST /\allowbreak{}api/\allowbreak{}order/\allowbreak{}quotes}. Order Service thấy phòng thuộc \texttt{SQUAD-10} và gửi \texttt{pms.\allowbreak{}booking.\allowbreak{}quote.\allowbreak{}request} (T06 1.5 bước 1; T03 mục 5).
+\item PMS chuyển yêu cầu tới Provider Portal của Squad 10, nơi tính giá, rồi trả \texttt{pms.\allowbreak{}booking.\allowbreak{}quote.\allowbreak{}response} không có giảm giá (\texttt{discount} luôn null, \texttt{total} bằng \texttt{subtotal}). Order Service lưu báo giá vào \texttt{quote\_\allowbreak{}snapshot}, hiệu lực 15 phút, không giữ phòng (T03 mục 2; K67; contract PMS phần 2 mục 3).
+\item Khách xác nhận thông tin người ở và số người. Frontend gọi \texttt{POST /\allowbreak{}api/\allowbreak{}order/\allowbreak{}orders}. Order Service kiểm tra báo giá thuộc về khách, chưa hết hạn, và \texttt{quantity <= adults + children}, rồi lưu \texttt{customer\_\allowbreak{}order} ở \texttt{PAYMENT\_\allowbreak{}PENDING} cùng dòng \texttt{payment}. Trình duyệt chuyển sang PayPal để khách phê duyệt (T06 1.4 bước 4).
+\item Trình duyệt quay về, Frontend gọi \texttt{POST /\allowbreak{}api/\allowbreak{}order/\allowbreak{}orders/\allowbreak{}\{orderId\}/\allowbreak{}capture}. Order Service authorize và capture qua PayPal vào tài khoản nền tảng, \texttt{payment.\allowbreak{}status} thành \texttt{CAPTURED}. Cùng một transaction, đơn thành \texttt{PAID} và tin \texttt{pms.\allowbreak{}booking.\allowbreak{}create.\allowbreak{}request} được ghi vào \texttt{outbox\_\allowbreak{}message} (T06 1.5 bước 2; T02 mục 8.1).
+\item Outbox Relay gửi \texttt{pms.\allowbreak{}booking.\allowbreak{}create.\allowbreak{}request} khóa \texttt{orderId}. Booking Relay kiểm tra hạn đăng ký của chủ phòng, chuyển tin tới Provider Portal của Squad 10, nơi giữ phòng ở \texttt{PENDING\_\allowbreak{}APPROVAL} (contract PMS phần 2 mục 2 và 3).
+\item PMS trả \texttt{pms.\allowbreak{}booking.\allowbreak{}create.\allowbreak{}response} với \texttt{result} \texttt{CREATED}. Order Service ghi \texttt{booking\_\allowbreak{}id}, \texttt{provider\_\allowbreak{}id}, \texttt{stay\_\allowbreak{}snapshot}, \texttt{pms\_\allowbreak{}booking\_\allowbreak{}id} và đặt đơn ở \texttt{PENDING\_\allowbreak{}APPROVAL} (T02 mục 8.1).
+\item Lễ tân Squad 10 duyệt. PMS gửi \texttt{BOOKING\_\allowbreak{}CONFIRMED} trên \texttt{pms.\allowbreak{}booking.\allowbreak{}outcome}. Order Service áp dụng một lần theo \texttt{outcome\_\allowbreak{}id}, đặt \texttt{CONFIRMED} và ghi \texttt{cp.\allowbreak{}order.\allowbreak{}confirmed} vào outbox. Notification Service gửi email (T06 1.5 bước 4; sdd/10 mục 6).
+\end{enumerate}
+
+Mọi lần tạo booking qua PMS còn kết thúc bằng đúng một outcome \texttt{CREATE\_\allowbreak{}RESOLVED} trên \texttt{pms.\allowbreak{}booking.\allowbreak{}outcome}, kể cả khi PMS đã trả lời đúng hạn. Order Service áp dụng kết quả dứt khoát đến trước và bỏ kết quả đến sau (K88; T02 mục 2.5).
+
+\begin{table}[H]\centering\small
+\caption{Dữ liệu được ghi trong luồng thành công của J5}\label{tab:w5-j5-data}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}L{1.1cm}L{4.2cm}XL{2.6cm}@{}}
+\toprule
+Bước & Bảng và cột & Giá trị & Nguồn \\
+\midrule
+2 & \texttt{quote\_\allowbreak{}snapshot} & \texttt{room\_\allowbreak{}squad\_\allowbreak{}code} \texttt{SQUAD-10}, tổng tiền, \texttt{expires\_\allowbreak{}at} sau 15 phút, không có giảm giá & T02 mục 2.1 \\
+3 & \texttt{customer\_\allowbreak{}order}, \texttt{payment} & Đơn \texttt{PAYMENT\_\allowbreak{}PENDING} với \texttt{guest} (bốn trường), dòng \texttt{payment} \texttt{CREATED}, \texttt{mode} \texttt{PARTNER\_\allowbreak{}COLLECTED}, \texttt{paypal\_\allowbreak{}order\_\allowbreak{}id} & T02 mục 2.2, 2.3 \\
+4 & \texttt{payment} & \texttt{AUTHORIZED} rồi \texttt{CAPTURED}, \texttt{captured\_\allowbreak{}at}, \texttt{payment\_\allowbreak{}reference} & T02 mục 8.1 \\
+4 & \texttt{customer\_\allowbreak{}order}, \texttt{outbox\_\allowbreak{}message} & Đơn \texttt{PAID} và tin \texttt{pms.\allowbreak{}booking.\allowbreak{}create.\allowbreak{}request}, cùng một transaction & T02 mục 8.1 \\
+6 & \texttt{customer\_\allowbreak{}order} & \texttt{PENDING\_\allowbreak{}APPROVAL}, \texttt{booking\_\allowbreak{}id}, \texttt{provider\_\allowbreak{}id}, \texttt{stay\_\allowbreak{}snapshot}, \texttt{pms\_\allowbreak{}booking\_\allowbreak{}id} & T02 mục 2.2, 8.1 \\
+7 & \texttt{booking\_\allowbreak{}outcome}, \texttt{customer\_\allowbreak{}order}, \texttt{outbox\_\allowbreak{}message} & Một dòng outcome theo \texttt{outcome\_\allowbreak{}id}, đơn \texttt{CONFIRMED}, tin \texttt{cp.\allowbreak{}order.\allowbreak{}confirmed} & T02 mục 2.5; sdd/10 mục 6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{examplebox}
+Trong ví dụ của contract PMS, khách trả 360.00 USD cho một Standard Double Room của Sakura Hotel ở Tokyo, từ 24 đến 27/12/2026. Sau bước 4, \texttt{payment} là \texttt{CAPTURED}, đơn là \texttt{PAID}, và khách thấy ``Waiting for the hotel''. Sau bước 7 đơn là \texttt{CONFIRMED}.
+\end{examplebox}
+
+\subsection{Các mốc thời gian của lần đặt}
+
+\begin{table}[H]\centering\small
+\caption{Thời gian của một lần tạo booking qua PMS}\label{tab:w5-j5-timers}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}L{3.6cm}XL{2.8cm}@{}}
+\toprule
+Ai và việc gì & Quy tắc & Nguồn \\
+\midrule
+Order Service chờ PMS & Mỗi lần chờ 10 giây, gửi lại sau 2, 4 và 8 giây với \texttt{messageId} mới, cùng \texttt{correlationId}, tối đa 4 lần. Gửi lại khi hết giờ hoặc khi lỗi có \texttt{retryable} true & contract PMS 4.3; contract 8.3 \\
+Booking Relay chờ Provider Portal & Chờ 3 giây, gửi lại một lần sau 1 giây, nên trả lời trong 7 giây & contract PMS 4.3 \\
+Cửa sổ chuyển tiếp & Booking Relay chỉ chuyển một lần gửi nếu còn trong 10 giây kể từ \texttt{sentAt} & K91 \\
+Hạn của chủ phòng & \texttt{deadlineAt} bằng \texttt{sentAt} cộng 30 giây, dung sai lệch đồng hồ 5 giây. Mọi lần gửi lại giữ \texttt{deadlineAt} gốc & K91 \\
+Hỏi lại khi chưa biết kết quả & Mỗi phút trong 30 phút đầu, sau đó khoảng 10 phút một lần cho tới khi có kết quả dứt khoát & K83 \\
+Trang đơn & Sau 30 phút chưa có kết quả, trang đơn báo chủ phòng chưa phản hồi và cho chọn chờ tiếp hoặc hủy để được hoàn tiền & K84; T02 mục 8.1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Lỗi kỹ thuật}
+
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}L{2.8cm}L{3.5cm}L{2.7cm}L{3.5cm}L{2.7cm}@{}}
+\caption{Lỗi kỹ thuật của J5}\label{tab:w5-j5-fail}\\
+\toprule
+Chuyện gì xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+\endfirsthead
+\toprule
+Chuyện gì xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+PayPal từ chối thanh toán & Đơn \texttt{PAYMENT\_\allowbreak{}FAILED}, payment \texttt{FAILED}. Không gửi gì tới PMS & Lý do chính xác của PayPal và nút Try again & \texttt{payment.\allowbreak{}failure\_\allowbreak{}message}. \texttt{PAYMENT\_\allowbreak{}FAILED} là trạng thái cuối, Try again tạo đơn mới & T02 mục 8.1; T47 mục 1 chú thích 9; CP-MONEY-M01 \\
+Khách hủy hoặc đóng tab trên PayPal & Đơn bị kết thúc khi khách thanh toán lại cùng báo giá, hoặc bởi job 5 phút sau khi báo giá hết hạn, chỉ khi PayPal chưa authorize và chưa capture. \texttt{failure\_\allowbreak{}code} là \texttt{NOT\_\allowbreak{}APPROVED} & Trang nói chưa bị trừ tiền và có Try again & Job chạy mỗi 5 phút. Order Service đọc đơn PayPal theo \texttt{paypal\_\allowbreak{}order\_\allowbreak{}id} trước khi kết thúc & T03 mục 5; T47 mục 1 chú thích 12 \\
+Báo giá hết hạn khi khách ở trên PayPal & \texttt{capture} bị từ chối \texttt{409 QUOTE\_\allowbreak{}EXPIRED} trước khi gọi PayPal & Giá đã hết hạn, chưa bị trừ tiền & Kiểm tra \texttt{expires\_\allowbreak{}at} trước khi authorize & T03 mục 5; K67 \\
+Kafka ngừng khi đơn vừa \texttt{PAID} & Tin tạo booking nằm trong \texttt{outbox\_\allowbreak{}message} và được gửi khi Kafka chạy lại. Không mất tin & Đơn ở \texttt{PAID}, đọc là ``Waiting for the hotel'' & Transactional Outbox, Outbox Relay & sdd/21 ưu điểm 1; T47 mục 2 chú thích 1 \\
+PMS hoặc Squad 10 không trả lời kịp, hoặc PMS trả \texttt{OUTCOME\_\allowbreak{}UNKNOWN} & Đơn giữ \texttt{PAID}, không gửi lại, không hoàn tiền, không tự hủy. PMS hỏi lại Squad 10 mỗi phút rồi khoảng 10 phút một lần, và kết thúc bằng \texttt{CREATE\_\allowbreak{}RESOLVED} & Đang chờ chủ phòng xác nhận. Sau 30 phút có lựa chọn chờ tiếp hoặc hủy để hoàn tiền & Câu trả lời \texttt{OK} với \texttt{OUTCOME\_\allowbreak{}UNKNOWN} dừng vòng gửi lại. Không có topic hỏi trạng thái & K81, K82, K83, K84; T02 mục 8.1 \\
+Order Service chưa nhận câu trả lời nào sau 4 lần gửi & Coi như chưa biết kết quả, giữ tiền và chờ outcome. Không suy ra bị từ chối & Như dòng trên & Thầy trả lời ở thread 8 rằng booking đã trả tiền không tự hết hạn & K83; contract PMS mục 7 \\
+Phòng cuối đã hết, hoặc chủ phòng hết hạn đăng ký PMS (\texttt{NOT\_\allowbreak{}ENOUGH\_\allowbreak{}ROOMS}, \texttt{ROOM\_\allowbreak{}NOT\_\allowbreak{}FOUND}) & Đơn \texttt{REJECTED}, \texttt{rejection\_\allowbreak{}code} được lưu. Order Service tự hoàn khoản đã capture, một lần cho mỗi đơn & Trạng thái hoàn tiền từ \texttt{payment}. Ngân hàng có thể trả tiền sau vài giờ đến một ngày & Saga với bước hoàn tiền bù trừ. CP hoàn vì Squad 10 không giữ escrow & K63, K67, K83; contract PMS mục 3; T47 mục 2 chú thích 7, 11 \\
+Câu trả lời create và \texttt{CREATE\_\allowbreak{}RESOLVED} cùng tới, hoặc tới ngược thứ tự & Áp dụng kết quả dứt khoát đến trước, bỏ cái đến sau. \texttt{OUTCOME\_\allowbreak{}UNKNOWN} chưa phải kết quả & Không đổi & Chỉ áp dụng khi \texttt{booking\_\allowbreak{}id} còn null và đơn ở \texttt{PAID} hoặc \texttt{CANCELLATION\_\allowbreak{}REQUESTED} & K88; T02 mục 8.1 \\
+Squad 10 từ chối hoặc hủy sau khi đã giữ phòng & Đơn thành \texttt{CANCELLED} hoặc \texttt{REJECTED}. Order Service hoàn tiền một lần, theo tin đầu tiên kết thúc đơn & Thông báo hủy qua WebSocket nếu đang trực tuyến & \texttt{booking\_\allowbreak{}outcome}. Tin đến sau không đổi trạng thái hay khoản hoàn & T06 1.5 bước 5; T02 mục 8.1 \\
+Order Service mất một outcome, ví dụ tắt lâu hơn 7 ngày & Người vận hành của Team 17 cho Booking Relay gửi lại đúng tin đã lưu, cùng \texttt{outcomeId} & Không thấy gì khác & \texttt{pms.\allowbreak{}booking.\allowbreak{}outcome} giữ tin ít nhất 7 ngày. Cùng \texttt{outcomeId} nên áp dụng một lần & K89 \\
+Hoàn tiền thất bại & \texttt{payment.\allowbreak{}status} là \texttt{REFUND\_\allowbreak{}FAILED}, rồi được thử lại về \texttt{REFUND\_\allowbreak{}PENDING} & Hiện Refund failed kèm lý do & Bảng trạng thái của \texttt{payment.\allowbreak{}status}. Ai thử lại và bao lâu một lần thì tài liệu chưa nói & T02 mục 8.1 (gap \ref{gap:w5-4}) \\
+\end{longtable}}
+
+\wfig{w5-j5-unknown.png}{0.85\textwidth}{Lỗi chính của J5: PMS trả \texttt{OUTCOME\_\allowbreak{}UNKNOWN}, rồi một outcome \texttt{CREATE\_\allowbreak{}RESOLVED} đến sau (K81, K83, K88, contract PMS phần 2 mục 7).}{fig:w5-j5-unknown}
+
+\begin{examplebox}
+Khách Linh trả tiền lúc 09:04, nhưng Provider Portal của khách sạn Squad 10 không trả lời trong 7 giây. PMS trả \texttt{OUTCOME\_\allowbreak{}UNKNOWN}. Đơn của Linh vẫn là \texttt{PAID}, Linh thấy ``Đang chờ chủ phòng xác nhận'' và không bị hoàn tiền. Vài phút sau Squad 10 trả kết quả đã lưu \texttt{CREATED}, và đơn chuyển sang \texttt{PENDING\_\allowbreak{}APPROVAL}. Nếu sau 30 phút vẫn im lặng, Linh tự chọn chờ tiếp hoặc hủy (K84).
+\end{examplebox}
+
+\subsection{Lạm dụng}
+
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}L{2.8cm}L{3.5cm}L{2.5cm}L{3.7cm}L{2.7cm}@{}}
+\caption{Lạm dụng trong J5}\label{tab:w5-j5-misuse}\\
+\toprule
+Hành vi & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+\endfirsthead
+\toprule
+Hành vi & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Dùng \texttt{orderId} của khách khác & Từ chối. Order Service không tin \texttt{customerId} do trình duyệt gửi & Lỗi từ chối & Order logic so sánh đơn với \texttt{accountId} trong token & T03 mục 5 \\
+Gọi không có token, token bị thu hồi, hoặc thiếu CSRF & API Gateway từ chối, Order Security Filter kiểm tra lại & Phải đăng nhập lại & Kiểm tra token hai lần, đọc Token Revocation Store, header CSRF cho request đổi trạng thái & T03 mục 5; K32, K68 \\
+Bấm Pay nhiều lần, hoặc trả một báo giá hai lần & Đơn cũ \texttt{PAYMENT\_\allowbreak{}PENDING} bị kết thúc trong cùng transaction với đơn mới. Nếu đơn cũ đã trả hoặc PayPal đã authorize thì đơn mới bị \texttt{409 QUOTE\_\allowbreak{}IN\_\allowbreak{}USE} & Một báo giá chỉ được trả nhiều nhất một lần & \texttt{customer\_\allowbreak{}order.\allowbreak{}version} và kiểm tra trạng thái trước khi capture & T03 mục 5 \\
+Gọi \texttt{capture} của đơn đã bị kết thúc & Từ chối vì đơn không còn \texttt{PAYMENT\_\allowbreak{}PENDING}. CP chưa authorize nên không mất tiền & Try again & Kiểm tra trạng thái và \texttt{version} & T03 mục 5 \\
+Số phòng lớn hơn số người ở & Nút Pay tắt, Order Service kiểm tra lại & Phải sửa số lượng & \texttt{CHECK (quantity <= adults + children)} & T02 mục 2.2; T47 mục 1 chú thích 8 \\
+Gửi lại cùng yêu cầu tạo booking & Chỉ có một booking, trả kết quả đã lưu & Không đổi & \texttt{orderId} là khóa idempotency, Booking Relay xử lý mỗi cặp \texttt{squadCode} và \texttt{orderId} một lần & contract PMS mục 3 \\
+Đặt phòng của chính squad mình qua PMS & Booking Relay từ chối \texttt{ROOM\_\allowbreak{}NOT\_\allowbreak{}FOUND} & Không gặp, vì Search chỉ đưa phòng của squad kia qua PMS & Kiểm tra \texttt{squadCode} với bản sao của PMS & contract PMS mục 3 \\
+Giả mạo outcome, hoặc xin gửi lại outcome của đơn người khác & Chỉ user Kafka của PMS được ghi \texttt{pms.\allowbreak{}*}. Yêu cầu gửi lại phải do người có tên trong danh sách của \texttt{squadCode} & Không áp dụng & SASL/SCRAM và ACL theo topic. Kiểm tra người mở issue và người nhắn Teams & T03 mục 7 (K62); K89 \\
+\end{longtable}}
+
+\subsection{Thiết kế chưa chốt}
+
+\begin{gapbox}
+\textbf{Gap w5-1: contract PMS phần booking mới là bản nháp 0.1.} (a) Tài liệu để mở: bản nháp 0.1 đã merge ngày 02/12 nhưng còn Proposed. Squad 10 chưa xác nhận tên topic \texttt{pms.\allowbreak{}booking.\allowbreak{}*}, \texttt{PARTNER\_\allowbreak{}COLLECTED}, \texttt{OUTCOME\_\allowbreak{}UNKNOWN} và \texttt{CREATE\_\allowbreak{}RESOLVED}. (b) Đề xuất chung: ghi đây là giới hạn đã biết của M1. Hướng cho M2 là lập trình theo đúng văn bản bản 0.1, kiểm tra lại khi Squad 10 approve, và đổi tên theo phiên bản contract.
+\src{T02 mục 9 điểm 1; sdd/22 mục 4 điểm 3; contract PMS phần 2 mục 1.}
+\label{gap:w5-1}
+\end{gapbox}
+
+\begin{gapbox}
+\textbf{Gap w5-2: Order Service dừng giữa lúc capture và lúc ghi kết quả.} (a) Tài liệu để mở: job 5 phút chỉ kết thúc đơn mà PayPal chưa authorize và chưa capture. Đơn khác để cho điểm mở 6, và điểm này chưa có lời giải khi capture đã thành công mà CP chưa ghi lại. (b) Đề xuất chung: ghi là giới hạn đã biết. Hướng cho M2 là mở rộng job đọc đơn PayPal theo \texttt{paypal\_\allowbreak{}order\_\allowbreak{}id}, rồi hoặc ghi tiếp kết quả đã có, hoặc hoàn khoản đã capture.
+\src{T03 mục 5 và mục 10 điểm 6.}
+\label{gap:w5-2}
+\end{gapbox}
+
+\begin{gapbox}
+\textbf{Gap w5-3: đường dẫn endpoint của khách mới được đề xuất.} (a) Tài liệu để mở: chỉ tiền tố \texttt{/\allowbreak{}api/\allowbreak{}order/\allowbreak{}**} đã chốt (K58). Các đường dẫn \texttt{/\allowbreak{}quotes}, \texttt{/\allowbreak{}orders}, \texttt{/\allowbreak{}capture}, \texttt{/\allowbreak{}cancellation} chưa thống nhất với chủ Frontend. (b) Đề xuất chung: dùng đúng các đường dẫn của T03 mục 5 và ghi là giới hạn đã biết. Hướng cho M2 là chốt cùng chủ Frontend khi Frontend viết các lời gọi, rồi sửa tài liệu một lần.
+\src{T03 mục 10 điểm 1; wireframes T47 mục 6 điểm 2.}
+\label{gap:w5-3}
+\end{gapbox}
+
+\subsection{Xem thêm}
+
+Order Service giữ trạng thái đơn, saga và hoàn tiền: chương \ref{ch:order}. PMS, Booking Relay và các câu trả lời của Squad 10 (hộp đen): chương \ref{ch:partners}. Email xác nhận: chương \ref{ch:notification}. Cổng vào và kiểm tra token: chương \ref{ch:gateway}. Máy trạng thái đầy đủ: chương \ref{ch:states}. Đặt phòng của Squad 9: J4 (\ref{ch:j4}). Hủy và hoàn tiền: J6 (\ref{ch:j6}).

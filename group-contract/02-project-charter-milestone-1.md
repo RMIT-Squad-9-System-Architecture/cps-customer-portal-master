@@ -44,7 +44,7 @@ Notes:
 | 2 | Bach Nguyen | `bnt-R` | Owner of premium-service (Premium membership and events); backend component diagram of premium-service; Extensibility and Maintainability |
 | 3 | Quan Le Dam | `damquan1001` | Owner of identity-service (registration, login, profile); frontend container diagram; Security; Project Charter, Contribution Declaration, interview rehearsal |
 | 4 | Lam Dao Duc | `ddl0620` | Team lead. Owner of search-service, notification-service, API Gateway, Service Discovery and Kafka; backend container diagram; Performance; board, report assembly, submission, PMS plan and the room-search part of the PMS contract |
-| 5 | Ngoc Duong Bao | `ngocbduong` | Owner of review-service (ratings and reviews); two frontend component diagrams; Scalability; consolidated Customer Portal data model |
+| 5 | Ngoc Duong Bao | `ngocbduong` | Owner of review-service (ratings and reviews); two frontend component diagrams; Scalability; consolidated Customer Portal data model; review part of the API contract |
 
 **Stakeholders**
 

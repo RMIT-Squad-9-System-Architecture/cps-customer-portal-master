@@ -55,15 +55,42 @@ aliases: [M1 Report LaTeX, M1 Report]
 |---|---|---|---|
 | F01 | `c4-07-context.png` | `technical-documents/c4/07-context-customer-portal.excalidraw.svg`, đặt ở Appendix A (lead chốt 02/12) | K73 |
 | F02 | `erd-cp-all-services.png` | `technical-documents/sdd/images/cp-erd-all-services.excalidraw.svg` | T36 |
+| F02-1 | `erd-identity.png` | `technical-documents/sdd/images/identity-service-erd.excalidraw.svg` | T36 |
+| F02-2 | `erd-search.png` | `technical-documents/sdd/images/search-service-erd.excalidraw.svg` | T36 |
+| F02-3 | `erd-notification.png` | `technical-documents/sdd/images/notification-service-erd.excalidraw.svg` | T36 |
+| F02-4 | `erd-premium.png` | `technical-documents/sdd/images/premium-service-erd.excalidraw.svg` | T36 |
+| F02-5 | `erd-order.png` | `technical-documents/sdd/images/order-service-erd.excalidraw.svg` | T36 |
+| F02-6 | `erd-review.png` | `technical-documents/sdd/images/review-service-erd.excalidraw.svg` | T36 |
 | F03 | `erd-squad-merged.png` | `technical-documents/sdd/images/squad-erd.excalidraw.svg`; SVG cỡ gốc nằm trong folder nộp bài | T05 |
 | F04 | `c4-01-container-backend.png` | `technical-documents/c4/01-container-backend.excalidraw.svg` | T27 |
-| F04-1 | `c4-01-container-backend-view-1-sync.png` | `technical-documents/c4/01-container-backend-view-1-sync.excalidraw.svg` | T27 |
-| F04-2 | `c4-01-container-backend-view-2-kafka-data.png` | `technical-documents/c4/01-container-backend-view-2-kafka-data.excalidraw.svg` | T27 |
+| F04-1 | `c4-01-container-backend-view-1-entry.png` | `technical-documents/c4/01-container-backend-view-1-entry.excalidraw.svg` | T27 |
+| F04-2 | `c4-01-container-backend-view-2-identity.png` | `technical-documents/c4/01-container-backend-view-2-identity.excalidraw.svg` | T27 |
+| F04-3 | `c4-01-container-backend-view-3-notification.png` | `technical-documents/c4/01-container-backend-view-3-notification.excalidraw.svg` | T27 |
+| F04-4 | `c4-01-container-backend-view-4-search.png` | `technical-documents/c4/01-container-backend-view-4-search.excalidraw.svg` | T27 |
+| F04-5 | `c4-01-container-backend-view-5-order.png` | `technical-documents/c4/01-container-backend-view-5-order.excalidraw.svg` | T27 |
+| F04-6 | `c4-01-container-backend-view-6-premium.png` | `technical-documents/c4/01-container-backend-view-6-premium.excalidraw.svg` | T27 |
+| F04-7 | `c4-01-container-backend-view-7-review.png` | `technical-documents/c4/01-container-backend-view-7-review.excalidraw.svg` | T27 |
 | F05 | `c4-03-component-order-service.png` | `technical-documents/c4/03-component-order-service.excalidraw.svg` | T04 |
+| F05-0 | `c4-03-order-service-view-0-overview.png` | `technical-documents/c4/03-order-service-view-0-overview.excalidraw.svg` | T04 |
+| F05-1 | `c4-03-order-service-view-1-requests.png` | `technical-documents/c4/03-order-service-view-1-requests.excalidraw.svg` | T04 |
+| F05-2 | `c4-03-order-service-view-2-quote-payment.png` | `technical-documents/c4/03-order-service-view-2-quote-payment.excalidraw.svg` | T04 |
+| F05-3 | `c4-03-order-service-view-3-booking.png` | `technical-documents/c4/03-order-service-view-3-booking.excalidraw.svg` | T04 |
+| F05-4 | `c4-03-order-service-view-4-local-copies.png` | `technical-documents/c4/03-order-service-view-4-local-copies.excalidraw.svg` | T04 |
 | F06 | `c4-04-component-premium-service.png` | `technical-documents/c4/04-component-premium-service.excalidraw.svg` | T11 |
+| F06-0 | `c4-04-premium-service-view-0-overview.png` | `technical-documents/c4/04-premium-service-view-0-overview.excalidraw.svg` | T11 |
+| F06-1 | `c4-04-premium-service-view-1-requests.png` | `technical-documents/c4/04-premium-service-view-1-requests.excalidraw.svg` | T11 |
+| F06-2 | `c4-04-premium-service-view-2-membership.png` | `technical-documents/c4/04-premium-service-view-2-membership.excalidraw.svg` | T11 |
+| F06-3 | `c4-04-premium-service-view-3-events.png` | `technical-documents/c4/04-premium-service-view-3-events.excalidraw.svg` | T11 |
 | F07 | `c4-02-container-frontend.png` | `technical-documents/c4/02-container-frontend.excalidraw.svg` | T17 |
+| F07-1 | `c4-02-container-frontend-view-1-shell-session.png` | `technical-documents/c4/02-container-frontend-view-1-shell-session.excalidraw.svg` | T17 |
+| F07-2 | `c4-02-container-frontend-view-2-features-backend.png` | `technical-documents/c4/02-container-frontend-view-2-features-backend.excalidraw.svg` | T17 |
 | F08 | `c4-05-component-review-components.png` | `technical-documents/c4/05-component-review-components.excalidraw.svg` | T37 |
+| F08-0 | `c4-05-review-components-view-0-overview.png` | `technical-documents/c4/05-review-components-view-0-overview.excalidraw.svg` | T37 |
+| F08-1 | `c4-05-review-components-view-1-provider-reviews.png` | `technical-documents/c4/05-review-components-view-1-provider-reviews.excalidraw.svg` | T37 |
+| F08-2 | `c4-05-review-components-view-2-my-reviews.png` | `technical-documents/c4/05-review-components-view-2-my-reviews.excalidraw.svg` | T37 |
+| F08-3 | `c4-05-review-components-view-3-write-review.png` | `technical-documents/c4/05-review-components-view-3-write-review.excalidraw.svg` | T37 |
 | F09 | `c4-06-component-headless-components.png` | `technical-documents/c4/06-component-headless-components.excalidraw.svg` | T38 |
+| F09-A4 | `c4-06-headless-components-a4.png` | `technical-documents/c4/06-headless-components-a4.excalidraw.svg` | T38 |
 
 ## ✅ Kiểm tra trước khi xuất PDF
 

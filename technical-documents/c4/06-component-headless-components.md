@@ -12,6 +12,14 @@ status: draft
 
 ![[technical-documents/c4/06-component-headless-components.excalidraw]]
 
+## A4 version
+
+The same 10 boxes and 13 arrows as the diagram above, arranged for one A4 page. The report uses this version.
+
+| View | Boxes | Arrows | File |
+|---|---|---|---|
+| One A4 page | 10 | 13 | [[technical-documents/c4/06-headless-components-a4.excalidraw\|Excalidraw]] ([SVG](06-headless-components-a4.excalidraw.svg)) |
+
 ## Contents
 1. Spec
 2. How T37 uses each unit

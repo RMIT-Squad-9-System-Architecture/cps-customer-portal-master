@@ -6,12 +6,12 @@ status: draft
 # 📦 Container Diagram: Backend (Microservices) — T27
 
 > [!abstract] Summary
-> The backend container diagram of the Customer Portal (ARCH-D01), drawn in Excalidraw with the lecturer's C4 convention as written in `c4-rules/`. It shows the six microservices of split A, the API Gateway, Service Discovery, the PostgreSQL databases and shards, the Redis instances, the Frontend, the Provider Portal, the PMS, PayPal, Google Identity and the email provider. Kafka appears as topic names on the arrows, with no broker box. Identity Service and Review Service run two instances each and are drawn as two stacked boxes (K72). Two reading views split the diagram into its synchronous calls and its Kafka messages and data; they are not a second container diagram. This is the **draft** for the Milestone 1 Progress Meeting on 27 November 2026: Review Service follows the merged T34 and T35, Search Service and Notification Service follow T25 and T26, Order Service follows T03, Premium Service follows T09 and T10, and Identity Service follows T15 and T16.
+> The backend container diagram of the Customer Portal (ARCH-D01), drawn in Excalidraw with the lecturer's C4 convention as written in `c4-rules/`. It shows the six microservices of split A, the API Gateway, Service Discovery, the PostgreSQL databases and shards, the Redis instances, the Frontend, the Provider Portal, the PMS, PayPal, Google Identity and the email provider. Kafka appears as topic names on the arrows, with no broker box. Identity Service and Review Service run two instances each and are drawn as two stacked boxes (K72). Seven reading views show the diagram part by part; they are not further container diagrams. This is the **draft** for the Milestone 1 Progress Meeting on 27 November 2026: Review Service follows the merged T34 and T35, Search Service and Notification Service follow T25 and T26, Order Service follows T03, Premium Service follows T09 and T10, and Identity Service follows T15 and T16.
 
 **Navigation:** ⬆ [[technical-documents/c4/00-index|C4 Architecture]] · Issue: cps-customer-portal-master#28 · Rules: [[c4-rules/02-c4-level-rules|C4 Level Rules]], section 2.1
 
 ## Contents
-1. Diagram, with two reading views
+1. Diagram, with seven reading views
 2. Inputs and draft status
 3. Spec: elements
 4. Spec: relationships
@@ -27,22 +27,19 @@ status: draft
 
 *Source: `01-container-backend.excalidraw.md`, exported as `01-container-backend.excalidraw.svg` for readers outside Obsidian ([SVG](01-container-backend.excalidraw.svg)). The legend is in the lower left corner. Requirement IDs stay in this note, not on the diagram (`c4-rules/02`, section 3).*
 
-### Two reading views
+### Seven reading views
 
-The diagram above is the one backend container diagram that ARCH-D01 asks for: "submit exactly one backend container diagram". With 58 arrows it is hard to read in one piece, so two views split it, as the Provider Portal does with the two views of its service decomposition (D03). The views keep every box, name and text of the diagram and the same column order of the six services. They are reading aids for the Progress Meeting and for this note; the submitted diagram stays the one above.
+The diagram above is the one backend container diagram that ARCH-D01 asks for: "submit exactly one backend container diagram". The views are reading aids; the submitted diagram stays the one above. The full diagram is too dense for an A4 page. These views stay at the same level and keep its names, boundaries and labels, as the lecturer allowed in the email answer to Team 17 on 30/11/2026 (PP note CL-03). Together they show all 58 arrows; an arrow can appear in more than one view. A box without a description is described on the full diagram. When a box or an arrow of the full diagram changes, the same change goes into every view that shows it.
 
-| View | What it shows | Arrows |
-|---|---|---|
-| View 1: Synchronous Calls | Frontend, API Gateway, Service Discovery, Rate Limit Store, Token Revocation Store and the six services. The gateway routes, registration and heartbeats, token checks, and the REST, OpenID Connect and SMTP calls to Google Identity, the Email Provider, PayPal and the Provider Portal | 22 |
-| View 2: Kafka Messages and Data | The six services, Identity Cache and the databases and caches of each service. The `cp.*` topics between the services, the `rs.*` topics with the Provider Portal and the `pms.*` topics with the PMS | 36 |
-
-Together the two views hold the 58 arrows of the diagram. View 1 has no crossings. View 2 has two, both at right angles: the arrow from Order Service to Notification Service crosses the two lines between Premium Service and the Provider Portal.
-
-![[technical-documents/c4/01-container-backend-view-1-sync.excalidraw]]
-
-![[technical-documents/c4/01-container-backend-view-2-kafka-data.excalidraw]]
-
-*Sources: `01-container-backend-view-1-sync.excalidraw.md` and `01-container-backend-view-2-kafka-data.excalidraw.md`, exported as SVG next to them ([View 1 SVG](01-container-backend-view-1-sync.excalidraw.svg), [View 2 SVG](01-container-backend-view-2-kafka-data.excalidraw.svg)). When a box or an arrow of the diagram changes, the same change goes into the view that shows it.*
+| View | Boxes | Arrows | File |
+|---|---|---|---|
+| View 1: Entry and Routing | 11 | 14 | [[technical-documents/c4/01-container-backend-view-1-entry.excalidraw\|Excalidraw]] ([SVG](01-container-backend-view-1-entry.excalidraw.svg)) |
+| View 2: Identity | 10 | 9 | [[technical-documents/c4/01-container-backend-view-2-identity.excalidraw\|Excalidraw]] ([SVG](01-container-backend-view-2-identity.excalidraw.svg)) |
+| View 3: Notification | 7 | 7 | [[technical-documents/c4/01-container-backend-view-3-notification.excalidraw\|Excalidraw]] ([SVG](01-container-backend-view-3-notification.excalidraw.svg)) |
+| View 4: Search | 5 | 7 | [[technical-documents/c4/01-container-backend-view-4-search.excalidraw\|Excalidraw]] ([SVG](01-container-backend-view-4-search.excalidraw.svg)) |
+| View 5: Order | 9 | 11 | [[technical-documents/c4/01-container-backend-view-5-order.excalidraw\|Excalidraw]] ([SVG](01-container-backend-view-5-order.excalidraw.svg)) |
+| View 6: Premium | 8 | 9 | [[technical-documents/c4/01-container-backend-view-6-premium.excalidraw\|Excalidraw]] ([SVG](01-container-backend-view-6-premium.excalidraw.svg)) |
+| View 7: Review | 10 | 13 | [[technical-documents/c4/01-container-backend-view-7-review.excalidraw\|Excalidraw]] ([SVG](01-container-backend-view-7-review.excalidraw.svg)) |
 
 ## 2. Inputs and draft status
 

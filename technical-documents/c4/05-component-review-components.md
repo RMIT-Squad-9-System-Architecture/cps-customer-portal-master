@@ -12,6 +12,17 @@ status: draft
 
 ![[technical-documents/c4/05-component-review-components.excalidraw]]
 
+## A4 views
+
+The full diagram is too dense for an A4 page. These views stay at the same level and keep its names, boundaries and labels, as the lecturer allowed in the email answer to Team 17 on 30/11/2026 (PP note CL-03). Together they show all 33 arrows; an arrow can appear in more than one view. A box without a description is described on the full diagram. When a box or an arrow of the full diagram changes, the same change goes into every view that shows it.
+
+| View | Boxes | Arrows | File |
+|---|---|---|---|
+| View 0: Overview | 14 | 18 | [[technical-documents/c4/05-review-components-view-0-overview.excalidraw\|Excalidraw]] ([SVG](05-review-components-view-0-overview.excalidraw.svg)) |
+| View 1: Provider Reviews | 11 | 12 | [[technical-documents/c4/05-review-components-view-1-provider-reviews.excalidraw\|Excalidraw]] ([SVG](05-review-components-view-1-provider-reviews.excalidraw.svg)) |
+| View 2: My Reviews | 12 | 12 | [[technical-documents/c4/05-review-components-view-2-my-reviews.excalidraw\|Excalidraw]] ([SVG](05-review-components-view-2-my-reviews.excalidraw.svg)) |
+| View 3: Write Review | 12 | 12 | [[technical-documents/c4/05-review-components-view-3-write-review.excalidraw\|Excalidraw]] ([SVG](05-review-components-view-3-write-review.excalidraw.svg)) |
+
 ## Contents
 1. Spec
 2. Endpoints per sub-feature

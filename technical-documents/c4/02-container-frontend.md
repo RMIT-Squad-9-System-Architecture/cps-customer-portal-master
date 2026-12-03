@@ -14,6 +14,15 @@ status: draft
 
 *Source: `02-container-frontend.excalidraw.md`, exported as [SVG](02-container-frontend.excalidraw.svg) for readers outside Obsidian. Requirement IDs stay in this note, not on the drawing (`c4-rules/02` section 3).*
 
+## A4 views
+
+The full diagram is too dense for an A4 page. These views stay at the same level and keep its names, boundaries and labels, as the lecturer allowed in the email answer to Team 17 on 30/11/2026 (PP note CL-03). Together they show all 28 arrows; an arrow can appear in more than one view. A box without a description is described on the full diagram. When a box or an arrow of the full diagram changes, the same change goes into every view that shows it.
+
+| View | Boxes | Arrows | File |
+|---|---|---|---|
+| View 1: Shell and Session | 12 | 14 | [[technical-documents/c4/02-container-frontend-view-1-shell-session.excalidraw\|Excalidraw]] ([SVG](02-container-frontend-view-1-shell-session.excalidraw.svg)) |
+| View 2: Features, Shared Parts and Systems | 15 | 14 | [[technical-documents/c4/02-container-frontend-view-2-features-backend.excalidraw\|Excalidraw]] ([SVG](02-container-frontend-view-2-features-backend.excalidraw.svg)) |
+
 ## Contents
 1. Spec: elements
 2. Spec: relationships

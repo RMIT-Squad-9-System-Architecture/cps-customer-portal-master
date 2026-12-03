@@ -36,6 +36,18 @@ Groups inside Order Service: Internal API, External API (holds events/ and partn
 
 **Scope (ARCH-D02, `c4-rules/01` section 7, K92).** The diagram shows every container and system that talks to Order Service directly on T27: the API Gateway and the Token Revocation Store; Premium Service and Review Service, which send `cp.membership.changed`, `cp.review.created` and `cp.review.archived`; Notification Service, which receives `cp.order.confirmed` and `cp.order.cancelled`; the Provider Portal, the PMS, PayPal and the Order Database. Service Discovery is not drawn, because template 2.2 has none and L2 is met on T27 (section 7); the legend says so.
 
+### A4 views
+
+The full diagram is too dense for an A4 page. These views stay at the same level and keep its names, boundaries and labels, as the lecturer allowed in the email answer to Team 17 on 30/11/2026 (PP note CL-03). Together they show all 40 arrows; an arrow can appear in more than one view. A box without a description is described on the full diagram. When a box or an arrow of the full diagram changes, the same change goes into every view that shows it.
+
+| View | Boxes | Arrows | File |
+|---|---|---|---|
+| View 0: Overview | 18 | 20 | [[technical-documents/c4/03-order-service-view-0-overview.excalidraw\|Excalidraw]] ([SVG](03-order-service-view-0-overview.excalidraw.svg)) |
+| View 1: Customer Requests | 12 | 12 | [[technical-documents/c4/03-order-service-view-1-requests.excalidraw\|Excalidraw]] ([SVG](03-order-service-view-1-requests.excalidraw.svg)) |
+| View 2: Quote and Payment | 10 | 11 | [[technical-documents/c4/03-order-service-view-2-quote-payment.excalidraw\|Excalidraw]] ([SVG](03-order-service-view-2-quote-payment.excalidraw.svg)) |
+| View 3: Booking Requests and Results | 11 | 13 | [[technical-documents/c4/03-order-service-view-3-booking.excalidraw\|Excalidraw]] ([SVG](03-order-service-view-3-booking.excalidraw.svg)) |
+| View 4: Local Copies | 9 | 8 | [[technical-documents/c4/03-order-service-view-4-local-copies.excalidraw\|Excalidraw]] ([SVG](03-order-service-view-4-local-copies.excalidraw.svg)) |
+
 ## 2. Inputs
 
 | Input | Owner | State on 2026-11-29 | What the diagram takes from it |

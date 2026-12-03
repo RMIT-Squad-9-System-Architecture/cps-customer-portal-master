@@ -1,0 +1,186 @@
+\section{Danh sách thiết kế chưa chốt, để duyệt}\label{app:gaps}
+Bảng dưới đây gom mọi ô "Thiết kế chưa chốt" trong các chương. Bảng dành cho trưởng nhóm duyệt trước khi các thành viên học phần gap. Mỗi dòng có một câu nói điều gì còn mở và đề xuất chung đã viết trong chương (rút gọn, không đổi nghĩa). Cột cuối để đánh dấu khi trưởng nhóm đã duyệt đề xuất đó. Tổng cộng có 57 gap. Cột ID dẫn tới ô gap trong chương.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{1.1cm}p{1.2cm}p{4.9cm}p{7.1cm}p{1.0cm}@{}}
+\caption{Mọi gap trong walkthrough, nhóm theo chương}\label{tab:d2-gaps}\\
+\toprule
+\textbf{ID} & \textbf{Chương} & \textbf{Điều còn mở} & \textbf{Đề xuất chung} & \textbf{Duyệt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Chương} & \textbf{Điều còn mở} & \textbf{Đề xuất chung} & \textbf{Duyệt} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:views}\ Bốn góc nhìn C4}} \\
+\midrule
+\hyperref[gap:w1-1]{W1-1} & \ref{ch:views} & Tên các topic \texttt{pms.\allowbreak{}{*}} là bản nháp; contract PMS đã merge ở bản nháp nhưng còn Proposed cho tới khi Squad 10 xác nhận. & Giới hạn đã biết: tên topic có thể đổi. M2 khóa tên trong contract PMS khi chuyển từ Proposed sang Agreed, rồi cập nhật sơ đồ container và các chương dịch vụ cùng lúc. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:gateway}\ Gateway}} \\
+\midrule
+\hyperref[gap:w2-1]{W2-1} & \ref{ch:gateway} & Chưa nói khi một cuộc gọi thử của breaker thất bại thì chuyện gì xảy ra; ngưỡng 50\%, 80\%, 2 giây chưa đo. & Giới hạn đã biết: ngưỡng là cấu hình, đo ở M2. M2: một cuộc gọi thử thất bại thì instance quay lại trạng thái mở thêm 10 giây (cách Resilience4j mặc định), không đổi thiết kế khác. & $\square$ \\
+\hyperref[gap:w2-2]{W2-2} & \ref{ch:gateway} & Gateway chạy một instance; nếu nó dừng thì backend mất cửa vào. & Giới hạn đã biết của M1. M2: hai instance gateway sau Edge Proxy khi đủ máy, vì phiên và bộ đếm đã nằm ngoài gateway. & $\square$ \\
+\hyperref[gap:w2-3]{W2-3} & \ref{ch:gateway} & Tên miền sau \texttt{app-cp} và \texttt{api-cp} chưa có (chứng chỉ, CORS origin, cookie domain cần nó); chờ chủ tên miền (PQ-106 của PP). & Giới hạn đã biết. M2: dùng tên miền tạm trong Compose cục bộ, điền tên miền thật vào biến triển khai khi có. & $\square$ \\
+\hyperref[gap:w2-4]{W2-4} & \ref{ch:gateway} & Quota Kafka của user PMS (5 MiB mỗi giây trên broker của Squad 9) mới là bản nháp, Squad 10 chưa đồng ý. & Dùng con số đề xuất vì bằng tổng các user PP; giới hạn đã biết cho tới khi Squad 10 trả lời. M2: \texttt{producer\_\allowbreak{}byte\_\allowbreak{}rate} là biến cấu hình. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:identity}\ Identity Service}} \\
+\midrule
+\hyperref[gap:w3-3]{W3-3} & \ref{ch:identity} & Quốc gia ngoài \texttt{VN} và \texttt{TH} thuộc shard nào trong dữ liệu seed của \texttt{country\_\allowbreak{}shard\_\allowbreak{}map} (sdd/14 mục 11 điểm 1 chỉ có đề xuất). & Giới hạn đã biết: các quốc gia khác dùng chung hai shard và gây lệch tải. M2: seed luân phiên shard 1 và 2 theo bảng chữ cái như đề xuất của sdd/14, chỉ thêm quốc gia mới, không sửa dòng cũ. & $\square$ \\
+\hyperref[gap:w3-4]{W3-4} & \ref{ch:identity} & sdd/18 mục 5 chỉ liệt kê mã lỗi đăng nhập; mã lỗi cho email hoặc số điện thoại đã đăng ký, link kích hoạt hoặc đặt lại hết hạn hay đã dùng, dữ liệu Google chờ hết hạn chưa được ghi. & Giới hạn đã biết. M2: Quân thêm các mã còn thiếu vào sdd/18 mục 5 trước khi viết controller, theo các màn hình T49 mục 1 và 3. & $\square$ \\
+\hyperref[gap:w3-5]{W3-5} & \ref{ch:identity} & Các note Identity (sdd/14, 18, 19) liệt kê pattern nhưng không có bảng SOLID; giảng viên đã nói sẽ hỏi SOLID. & Giới hạn đã biết của note. Trả lời bằng điểm đã có: Single Responsibility ở \texttt{customer\_\allowbreak{}profile} tách khỏi \texttt{customer\_\allowbreak{}account} và Security Filter tách khỏi logic đăng nhập; Dependency Inversion ở chỗ service dựa vào claim của token chứ không gọi Identity Service. M2: đặt tên lớp theo các tầng đã vẽ và ghi bảng SOLID cùng lúc. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:search}\ Search Service}} \\
+\midrule
+\hyperref[gap:w2-5]{W2-5} & \ref{ch:search} & Tên, key và bên tạo của sáu topic \texttt{pms.\allowbreak{}search.\allowbreak{}{*}} là đề xuất của Squad 9; Group 20 đã đồng ý làm câu trả lời ban đầu (29/11), Group 19 xác nhận cách đọc không có ngày và luật \texttt{ALL} (30/11), Squad 10 chưa duyệt toàn bộ phần search. & Giới hạn đã biết. M2: dùng đúng các tên này, đặt tên topic ở một file cấu hình, đổi một chỗ nếu Squad 10 đổi. & $\square$ \\
+\hyperref[gap:w2-6]{W2-6} & \ref{ch:search} & Chưa nói khi PMS không trả danh sách thành phố của Squad 10 thì form tìm kiếm nhận gì (PP có thể trả \texttt{503 LOCATIONS\_\allowbreak{}UNAVAILABLE}). & Giới hạn đã biết. M2: trả thành phố của Squad 9 từ cache và bỏ thành phố của Squad 10, vì mỗi lần tìm chỉ đọc một nguồn nên một nguồn lỗi không chặn nguồn kia. & $\square$ \\
+\hyperref[gap:w2-7]{W2-7} & \ref{ch:search} & Rating và review của provider Squad 10 chưa chốt; rating trong câu trả lời PMS chỉ là tạm, nơi lưu review của squad kia là điểm mở 6 của kế hoạch PMS. & Giới hạn đã biết. M2: trang provider của Squad 10 không hiển thị rating cho đến khi phần Ratings của PMS contract được duyệt. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:notification}\ Notification Service}} \\
+\midrule
+\hyperref[gap:w2-8]{W2-8} & \ref{ch:notification} & Notification Service chạy một instance vì session WebSocket nằm trong bộ nhớ; instance thứ hai cần cách chuyển push tới instance đang giữ session, M1 chưa thiết kế. & Giới hạn đã biết. M2: giữ một instance. Nếu cần hai, mỗi instance đọc một topic chung trong consumer group đặt theo tên instance (như cách Search Service nhận response) và chỉ đẩy cho session mà nó giữ. & $\square$ \\
+\hyperref[gap:w2-9]{W2-9} & \ref{ch:notification} & Nhà cung cấp email chưa chọn; chỉ biết là một SMTP relay dùng STARTTLS cổng 587, chọn khi cấu hình M2. & Giới hạn đã biết. M2: đọc host, cổng, user, mật khẩu từ biến triển khai để đổi nhà cung cấp mà không sửa code; dùng SMTP thử nghiệm khi phát triển. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:order}\ Order Service}} \\
+\midrule
+\hyperref[gap:w4-1]{W4-1} & \ref{ch:order} & Mất câu trả lời tạo booking của phòng Squad 9 trước khi biết \texttt{bookingId}: PP-API-09 cần \texttt{bookingId} mà chưa có cách tra theo \texttt{orderId}. & Hạn chế đã biết. Order Service gửi lại tối đa bốn lần với cùng \texttt{orderId}, rồi giữ đơn PAID và chờ \texttt{rs.\allowbreak{}booking.\allowbreak{}outcome}. M2: đề nghị PP thêm cách tra theo \texttt{orderId} vào contract. & $\square$ \\
+\hyperref[gap:w4-2]{W4-2} & \ref{ch:order} & Chỉ tiền tố \texttt{/\allowbreak{}api/\allowbreak{}order/\allowbreak{}{*}{*}} đã chốt (K58); sáu endpoint của khách là đề xuất chưa chốt với frontend và gateway. & M2 dùng đúng sáu endpoint của T03 làm bản gốc; nếu đổi thì sửa T03 và hai nhãn Order Dispatcher của T04 cùng lúc. & $\square$ \\
+\hyperref[gap:w4-4]{W4-4} & \ref{ch:order} & \texttt{funds.\allowbreak{}amount} là số gộp hay ròng và ai chịu phí chưa thống nhất với PP; sandbox cho thấy mất 3.98 USD phí PayPal trên một capture 100 USD đã refund. & Hạn chế đã biết: ở M1 CP chịu phí khi tự refund và hiển thị số tiền theo \texttt{funds.\allowbreak{}amount} đã nhận. M2: thống nhất chính sách đối soát với PP trước khi code màn hình hoàn tiền. & $\square$ \\
+\hyperref[gap:w4-5]{W4-5} & \ref{ch:order} & Tài liệu không cố định số instance Order Service, và chưa nói cách định tuyến reply cho \texttt{correlationId} đang chờ hay ai gửi outbox khi có hai instance. & Hạn chế đã biết: M2 chạy một instance, đúng với T27. Nếu thêm instance, họp với Dat về T04 trước khi tuyên bố có xử lý dư thừa. & $\square$ \\
+\hyperref[gap:w4-6]{W4-6} & \ref{ch:order} & T03 mô tả job checkout không trả tiền 5 phút nhưng T04 chưa vẽ cạnh Booking Saga. & Hạn chế đã biết trên sơ đồ, hành vi vẫn đúng T03 mục 5. M2 xây job theo T03; sơ đồ được bổ sung hoặc ghi lý do không vẽ. & $\square$ \\
+\hyperref[gap:w4-8]{W4-8} & \ref{ch:order} & Nếu Order Service dừng giữa lúc gọi PayPal và lúc ghi kết quả, đơn còn CREATED dù PayPal đã capture; T03 giao cho điểm mở 6 và chưa nói cách xử lý. & Hạn chế đã biết. Job 5 phút chỉ kết thúc đơn khi PayPal không có authorization hay capture; với đơn còn lại, M2 đọc PayPal order theo \texttt{paypal\_\allowbreak{}order\_\allowbreak{}id} rồi hoặc hoàn tất saga hoặc báo người vận hành, không bao giờ tự đánh dấu FAILED. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:premium}\ Premium Service}} \\
+\midrule
+\hyperref[gap:w6-1]{W6-1} & \ref{ch:premium} & Đường dẫn \texttt{/\allowbreak{}api/\allowbreak{}premium/\allowbreak{}{*}{*}} là đề xuất cho tới khi chủ frontend (T37, T38) và chủ gateway (T26) xác nhận. & Coi danh sách đường dẫn trong chương Premium là chính thức cho M2 (như \texttt{/\allowbreak{}api/\allowbreak{}review/\allowbreak{}{*}{*}}, K58); nếu đổi thì sửa cả bốn nơi (sdd/06, T48, T27, gateway) cùng lúc. & $\square$ \\
+\hyperref[gap:w6-2]{W6-2} & \ref{ch:premium} & Không tài liệu nào gắn từng nguyên tắc SOLID với Premium Service. & Giới hạn đã biết; ghi là cách giải thích, không phải quyết định đã duyệt. Single Responsibility: Membership Service giữ mua và hết hạn, Event Service giữ sự kiện và gợi ý. Open/Closed: thêm lợi ích mới bằng listener mới của \texttt{cp.\allowbreak{}membership.\allowbreak{}changed}. Dependency Inversion và Interface Segregation: controller phụ thuộc Internal Interface, listener phụ thuộc Partner Interface, hai interface tách nhau. & $\square$ \\
+\hyperref[gap:w6-3]{W6-3} & \ref{ch:premium} & Số instance của Premium Service chưa được chọn; hộp trên T27 không ghi số. & Giới hạn đã biết: một instance ở M1. M2: nếu chạy hai, thêm số vào hộp, sơ đồ T11 và phần thảo luận cùng lúc, các consumer dùng chung một nhóm. & $\square$ \\
+\hyperref[gap:w6-4]{W6-4} & \ref{ch:premium} & Giờ và múi giờ chạy của Expiry Job không được nói; \texttt{valid\_\allowbreak{}until} là một ngày, T48 tính bằng ngày capture cộng một năm trừ một ngày. & Giới hạn đã biết: chạy mỗi ngày một lần sau nửa đêm theo một múi giờ cấu hình, coi gói hết hạn khi ngày hiện tại vượt \texttt{valid\_\allowbreak{}until}. M2: múi giờ là biến cấu hình. & $\square$ \\
+\hyperref[gap:w6-5]{W6-5} & \ref{ch:premium} & Các trường của \texttt{cp.\allowbreak{}notification.\allowbreak{}requested} ngoài \texttt{data.\allowbreak{}favoriteId} còn là đề xuất, cần đối chiếu với Notification Service. & Coi bảng topic trong chương Premium là hợp đồng nội bộ M2 và để Notification Service tạo topic như K54. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:review}\ Review Service}} \\
+\midrule
+\hyperref[gap:w6-6]{W6-6} & \ref{ch:review} & Review Service chưa có sơ đồ component backend, nên chưa thấy Controller, Service, Repository, Model, Interface, DTO của nó. & Giới hạn đã biết. M2 dùng khuôn của T11: Security Filter, Dispatcher, controller cho review và cho đọc công khai, Internal Interface, Review Service và Provider Router, Repository theo database, Kafka Listener, Outbox Relay. Tên cụ thể là đề xuất, cần vẽ trước M2. & $\square$ \\
+\hyperref[gap:w6-7]{W6-7} & \ref{ch:review} & Không tài liệu nào gắn từng nguyên tắc SOLID với Review Service. & Cách giải thích, không phải quyết định đã duyệt. Single Responsibility: chỉ lưu review và tính thống kê. Open/Closed: thêm nhóm con rating là thêm cột và migration. Dependency Inversion: phụ thuộc hợp đồng eligibility, không phụ thuộc cách PP xác định đặt phòng. M2: Router của shard nằm sau một interface. & $\square$ \\
+\hyperref[gap:w6-8]{W6-8} & \ref{ch:review} & Thẻ My Reviews cần tên nhà cung cấp nhưng bảng \texttt{review} chỉ có \texttt{provider\_\allowbreak{}id} và \texttt{booking\_\allowbreak{}id}, và \texttt{GET /\allowbreak{}api/\allowbreak{}review/\allowbreak{}reviews/\allowbreak{}me} chưa có thân phản hồi. & Giới hạn đã biết: lưu \texttt{provider\_\allowbreak{}name} cùng review như \texttt{reviewer\_\allowbreak{}name} và trả cả \texttt{providerId}. M2: nếu muốn tên luôn mới, đọc tiêu đề nhà cung cấp theo từng thẻ, đổi lại là thêm một lời gọi mỗi thẻ. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:partners}\ Partners và PMS}} \\
+\midrule
+\hyperref[gap:w4-3]{W4-3} & \ref{ch:partners} & \texttt{pms.\allowbreak{}booking.\allowbreak{}{*}}, \texttt{PARTNER\_\allowbreak{}COLLECTED}, \texttt{OUTCOME\_\allowbreak{}UNKNOWN}, \texttt{CREATE\_\allowbreak{}RESOLVED} và \texttt{pmsBookingId} là đề xuất của Squad 9; Squad 10 chưa đồng ý hết. & Hạn chế đã biết. M2 xây theo bản pms-master hiện tại, để tên topic trong cấu hình; mọi đổi tên đi qua một PR của pms-master và được ghi vào T02. & $\square$ \\
+\hyperref[gap:w4-7]{W4-7} & \ref{ch:partners} & Squad 10 chưa nói \texttt{BOOKING\_\allowbreak{}NOT\_\allowbreak{}FOUND} trả lời hủy có mang \texttt{keyClosed} \texttt{true} hay không; khi chưa có cờ, Booking Relay coi câu trả lời là trần và đơn ở \texttt{CANCELLATION\_\allowbreak{}REQUESTED} không refund. & Hạn chế đã biết, không yêu cầu Squad 10 đổi thiết kế. Khách thấy hủy đang xử lý và có thể chờ. M2: dùng quy trình replay của người vận hành Booking Relay và báo Team 17 khi một đơn nằm lâu. & $\square$ \\
+\hyperref[gap:w4-9]{W4-9} & \ref{ch:partners} & Bảng người được phép yêu cầu replay, mỗi hàng cho \texttt{SQUAD-9} và \texttt{SQUAD-10}, ghi "Not named yet". & Hạn chế đã biết. Team 18 thêm một hoặc hai người bằng một PR vào pms-master (cần một thành viên Squad 9 approve) trước M2; trước đó không có đường replay hợp lệ. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:frontend}\ Frontend}} \\
+\midrule
+\hyperref[gap:w3-1]{W3-1} & \ref{ch:frontend} & Giao diện di động: wireframe T49 chỉ vẽ desktop, rubric M2 đòi responsive; chưa nói responsive nằm ở container nào. & Giới hạn đã biết của M1. M2: responsive là việc của Layout và Reusable, các container tính năng giữ nguyên, Quân cùng các chủ wireframe vẽ thêm màn hình di động trước khi code. & $\square$ \\
+\hyperref[gap:w3-2]{W3-2} & \ref{ch:frontend} & Container nào xóa State Management khi lần làm mới duy nhất thất bại (c4/02 mục 7 điểm 4); mới có đề xuất. & Giới hạn đã biết: HttpUtil không biết store. M2: Auth Components đăng ký một handler cho HttpUtil gọi khi làm mới thất bại, handler đó xóa State Management. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:j1}\ Hành trình 1}} \\
+\midrule
+\hyperref[gap:w3-7]{W3-7} & \ref{ch:j1} & Khi account shard đích của một đăng ký không dùng được, chưa nói đăng ký mới vào shard đó trả gì và chỗ giữ trong thư mục xử lý ra sao. & Giới hạn đã biết. M2: đăng ký vào shard đó trả 503 retryable, job dọn dẹp xóa chỗ giữ \texttt{PENDING} sau lease 2 phút nên email dùng lại được. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:j2}\ Hành trình 2}} \\
+\midrule
+\hyperref[gap:w3-6]{W3-6} & \ref{ch:j2} & Lần đăng nhập sai thứ năm trả \texttt{401} hay \texttt{423}: sdd/18 nói tài khoản đang khóa trả \texttt{423 ACCOUNT\_\allowbreak{}LOCKED}, sdd/14 nói lần sai thứ năm tạo khóa trong cùng transaction. & Giới hạn đã biết. M2: request thứ năm đã tạo khóa nên trả \texttt{423 ACCOUNT\_\allowbreak{}LOCKED} kèm \texttt{lockedUntil}; Quân ghi dòng này vào sdd/18 mục 5 trước khi viết controller. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:j3}\ Hành trình 3}} \\
+\midrule
+\hyperref[gap:w2-10]{W2-10} & \ref{ch:j3} & Chưa nói khi Search Cache (Redis) hỏng, và khi \texttt{cityCode} không nằm trong danh sách nào của hai squad. & Giới hạn đã biết. M2: Search Cache hỏng thì mọi lần đọc là miss và hỏi thẳng PP hoặc PMS; \texttt{cityCode} lạ thì trả \texttt{4xx} theo error object của contract và không hỏi nguồn nào. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:j4}\ Hành trình 4}} \\
+\midrule
+\hyperref[gap:w4-10]{W4-10} & \ref{ch:j4} & Phòng Squad 9 ở PAID và \texttt{PENDING\_\allowbreak{}APPROVAL} không có hạn tự hết; chỉ có lời mời chờ hoặc hủy sau 30 phút cho phòng Squad 10, chưa có gì tương tự cho Squad 9. & Hạn chế đã biết: khách vẫn hủy được trước ngày check-in (CP-MONEY-M03). M2: dùng cùng thông báo 30 phút của phòng Squad 10 cho phòng Squad 9, nếu nhóm đồng ý. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:j5}\ Hành trình 5}} \\
+\midrule
+\hyperref[gap:w5-1]{W5-1} & \ref{ch:j5} & Contract PMS phần booking là bản nháp 0.1 (merge 02/12) còn Proposed; Squad 10 chưa xác nhận \texttt{pms.\allowbreak{}booking.\allowbreak{}{*}}, \texttt{PARTNER\_\allowbreak{}COLLECTED}, \texttt{OUTCOME\_\allowbreak{}UNKNOWN}, \texttt{CREATE\_\allowbreak{}RESOLVED}. & Giới hạn đã biết của M1. M2: lập trình theo văn bản bản 0.1, kiểm tra lại khi Squad 10 approve, đổi tên theo phiên bản contract. & $\square$ \\
+\hyperref[gap:w5-2]{W5-2} & \ref{ch:j5} & Job 5 phút chỉ kết thúc đơn mà PayPal chưa authorize và chưa capture; chưa có lời giải khi capture đã thành công mà CP chưa ghi lại. & Giới hạn đã biết. M2: mở rộng job đọc đơn PayPal theo \texttt{paypal\_\allowbreak{}order\_\allowbreak{}id}, rồi hoặc ghi tiếp kết quả đã có, hoặc hoàn khoản đã capture. & $\square$ \\
+\hyperref[gap:w5-3]{W5-3} & \ref{ch:j5} & Chỉ tiền tố \texttt{/\allowbreak{}api/\allowbreak{}order/\allowbreak{}{*}{*}} đã chốt (K58); các đường dẫn \texttt{/\allowbreak{}quotes}, \texttt{/\allowbreak{}orders}, \texttt{/\allowbreak{}capture}, \texttt{/\allowbreak{}cancellation} chưa thống nhất với chủ Frontend. & Dùng đúng đường dẫn của T03 mục 5, ghi là giới hạn đã biết. M2: chốt cùng chủ Frontend khi viết các lời gọi, rồi sửa tài liệu một lần. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:j6}\ Hành trình 6}} \\
+\midrule
+\hyperref[gap:w5-4]{W5-4} & \ref{ch:j6} & \texttt{REFUND\_\allowbreak{}FAILED} chỉ ghi là "Retried", chưa nói ai thử lại và bao lâu một lần; số tiền hoàn gộp hay ròng và ai chịu phí chưa chốt với PP (phí sandbox 3.98 USD cho 100 USD, K67). & Giới hạn đã biết: khách thấy Refund failed kèm lý do và số tiền đầy đủ như wireframe. M2: job thử lại có giới hạn số lần cho \texttt{REFUND\_\allowbreak{}FAILED}, chốt gross hay net với PP. & $\square$ \\
+\hyperref[gap:w5-5]{W5-5} & \ref{ch:j6} & Ở M1, \texttt{BOOKING\_\allowbreak{}NOT\_\allowbreak{}FOUND} của PP Squad 10 không mang cờ \texttt{keyClosed}, nên lệnh hủy khi chưa có booking vẫn chờ và CP chưa hoàn tiền. & Giới hạn đã biết. Khách thấy "Cancellation requested", tiền không mất hay hoàn hai lần. M2: chờ Team 20 lưu khóa đã đóng và xác nhận cờ, rồi chuyển cho Order Service xử lý như Squad 9. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:j7}\ Hành trình 7}} \\
+\midrule
+\hyperref[gap:w5-6]{W5-6} & \ref{ch:j7} & T06 nói "nếu \texttt{BOOKING\_\allowbreak{}CONFIRMED} quá hạn" nhưng không nói quá hạn bao lâu và chu kỳ kiểm tra; chưa nói cách xử lý khi mất câu trả lời create trước khi biết \texttt{bookingId}. & Giới hạn đã biết. M2: một job định kỳ đọc PP-API-09 cho các đơn \texttt{PENDING\_\allowbreak{}APPROVAL} quá lâu chưa có outcome, chu kỳ do cấu hình, như job 5 phút của đơn chưa thanh toán. & $\square$ \\
+\hyperref[gap:w5-7]{W5-7} & \ref{ch:j7} & Wireframe chỉ vẽ "Refund failed", không vẽ giải ngân thất bại; việc hai squad trả nhau bao lâu một lần cho booking chéo squad chưa chốt (K86). & Giới hạn đã biết. M2: hiện trạng thái \texttt{FAILED} của \texttt{ESCROW\_\allowbreak{}RELEASE} cùng \texttt{failure\_\allowbreak{}reason} cho khách như Refund failed, dùng bản ghi đối soát của Booking Relay cho Squad 10 khi Squad 10 xác nhận. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:j8}\ Hành trình 8}} \\
+\midrule
+\hyperref[gap:w6-9]{W6-9} & \ref{ch:j8} & Một lần mua kẹt ở \texttt{APPROVED} khi service dừng giữa lúc capture chỉ có đề xuất xử lý (sdd/06 mục 10 điểm 5). & Giới hạn đã biết: để lần mua mở cho tới khi job đọc PayPal xử lý, nói rõ khách có thể bị trừ tiền mà chưa thấy Premium. M2: viết đúng đề xuất, cùng luật với T03 điểm 6 của Order Service. & $\square$ \\
+\hyperref[gap:w6-10]{W6-10} & \ref{ch:j8} & Chưa nói endpoint capture có kiểm tra \texttt{purchaseId} thuộc người gọi không, và mã lỗi cho vai trò sai. & Tìm lần mua theo \texttt{purchaseId} và \texttt{customer\_\allowbreak{}id} từ token, không thấy thì \texttt{404}; vai trò sai thì \texttt{403}. M2: ghi hai mã này vào danh sách lỗi cùng \texttt{PURCHASE\_\allowbreak{}IN\_\allowbreak{}PROGRESS} và \texttt{PURCHASE\_\allowbreak{}ENDED}. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:j9}\ Hành trình 9}} \\
+\midrule
+\hyperref[gap:w6-11]{W6-11} & \ref{ch:j9} & Lưu trữ một sự kiện đang có yêu thích: chưa nói yêu thích có thành \texttt{REMOVED} không, PP có nhận \texttt{REMOVED} không, gợi ý đang chờ có bị thu hồi không. & Giới hạn đã biết: lưu trữ chỉ ẩn sự kiện khỏi danh sách, yêu thích và gợi ý đã có vẫn giữ. M2: nếu muốn thu hồi, dùng đường K71 (ghi \texttt{REMOVED} và \texttt{EVENT\_\allowbreak{}SUGGESTION\_\allowbreak{}WITHDRAWN} trong cùng transaction) cho từng yêu thích \texttt{ACTIVE}. & $\square$ \\
+\hyperref[gap:w6-12]{W6-12} & \ref{ch:j9} & Chỉ được yêu thích sự kiện chưa kết thúc (CP-EVENT-M01) nhưng chưa nói danh sách có ẩn sự kiện đã qua và ai kiểm tra. & Event Service từ chối yêu thích khi \texttt{end\_\allowbreak{}date} đã qua theo múi giờ của thành phố, danh sách khách chỉ hiện sự kiện chưa kết thúc. M2: ghi quy tắc vào Event Service cùng kiểm tra Premium. & $\square$ \\
+\hyperref[gap:w6-13]{W6-13} & \ref{ch:j9} & City Client làm gì khi \texttt{GET {PP}/\allowbreak{}locations/\allowbreak{}cities} lỗi; chỉ biết làm mới mỗi 24 giờ và đây là REST duy nhất tới PP (K17). & Giữ \texttt{city\_\allowbreak{}replica} cũ, \texttt{refreshed\_\allowbreak{}at} không đổi, thử lại ở chu kỳ sau. M2: cảnh báo khi \texttt{refreshed\_\allowbreak{}at} quá cũ. & $\square$ \\
+\hyperref[gap:w6-14]{W6-14} & \ref{ch:j9} & Khi Premium hết hạn, các dòng \texttt{event\_\allowbreak{}favorite} còn \texttt{ACTIVE} có đổi không; chỉ biết gợi ý đến sau hết hạn bị \texttt{DROPPED}. & Giữ nguyên các dòng; nếu khách mua lại, yêu thích cũ hiện lại. M2: ghi hành vi này trong test chấp nhận để hai service khỏi lệch. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:j10}\ Hành trình 10}} \\
+\midrule
+\hyperref[gap:w6-15]{W6-15} & \ref{ch:j10} & Review Service chờ 10 giây rồi gửi lại yêu cầu eligibility nhưng chưa nói gửi lại tối đa mấy lần và khi nào bỏ cuộc. & Giới hạn đã biết: gửi lại tối đa hai lần rồi trả lỗi cho endpoint eligibility, giữ form đóng với Try again. M2: số lần là cấu hình; \texttt{POST} không bao giờ lưu khi PP chưa trả lời. & $\square$ \\
+\hyperref[gap:w6-16]{W6-16} & \ref{ch:j10} & Chỉ nêu \texttt{409} cho review trùng; mã lỗi cho review của người khác, dữ liệu sai và shard ngừng chưa được nêu. & \texttt{403} khi không phải chủ review, \texttt{400} khi dữ liệu sai, \texttt{404} khi không có review, \texttt{503} khi shard hay routing database không dùng được. M2: ghi bảng mã lỗi vào note container cùng \texttt{409}. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:states}\ Máy trạng thái}} \\
+\midrule
+\hyperref[gap:w7-1]{W7-1} & \ref{ch:states} & Chỉ có ba giá trị \texttt{PENDING}, \texttt{PUBLISHED}, \texttt{FAILED} và \texttt{attempt\_\allowbreak{}count} của \texttt{outbox\_\allowbreak{}message.\allowbreak{}status}; chưa nói khi nào sang \texttt{FAILED} và \texttt{FAILED} có được gửi lại không. & Giới hạn đã biết. M2: một quy tắc duy nhất trong thư viện Outbox Relay dùng chung quyết định số lần thử tối đa và việc gửi lại \texttt{FAILED}, để mọi service xử lý giống nhau. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:datamodel}\ Mô hình dữ liệu}} \\
+\midrule
+\hyperref[gap:w7-2]{W7-2} & \ref{ch:datamodel} & Một service chỉ nhận event từ lúc nó bắt đầu nghe; chưa nói cách consumer mới lấy trạng thái cũ (replica). & Giới hạn đã biết của event-carried state transfer. M2: chủ dữ liệu chạy một lần nạp bù (backfill) cho consumer mới trước khi bật tính năng. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:qualities}\ Chất lượng}} \\
+\midrule
+\hyperref[gap:w7-3]{W7-3} & \ref{ch:qualities} & Order Service và gateway là một hộp trên T27, Order Service một instance; chưa có kế hoạch tăng instance, và hai điểm (định tuyến reply theo correlation ID, điều phối outbox) chưa chốt. & Giới hạn đã biết của M1. Khi trả lời: outbox và offset Kafka giữ thông điệp lúc khởi động lại; gateway không giữ session nên instance thứ hai không cần đổi code. M2: chỉ thêm instance Order Service sau khi hai điểm trên được chốt trong T04. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:patterns}\ Pattern và SOLID}} \\
+\midrule
+\hyperref[gap:w7-4]{W7-4} & \ref{ch:patterns} & SOLID chưa được viết thành bảng trong tài liệu nào; bảng SOLID trong chương này là cách đọc trên sơ đồ đã merge, chưa có code dẫn chứng. & Giới hạn đã biết của M1. Ở phỏng vấn M1 dùng bảng SOLID của chương Pattern làm câu trả lời chung, bắt đầu từ cấu trúc đã vẽ. M2: mỗi chủ service chọn một đoạn code thật cho mỗi nguyên tắc và ghi tên lớp vào note. & $\square$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{\ref{ch:m2map}\ Bản đồ M2}} \\
+\midrule
+\hyperref[gap:w7-5]{W7-5} & \ref{ch:m2map} & DEP-U02 chỉ nói Máy 1 và 2 dành cho backend; không tài liệu nào nói service nào ở máy nào. & Quyết định còn mở của M2. M2: mỗi service chạy trọn vẹn trên một máy cùng database của nó, danh sách cuối chốt khi dựng Compose của CP và ghi vào registry biến triển khai. & $\square$ \\
+\hyperref[gap:w7-6]{W7-6} & \ref{ch:m2map} & Ngoài thứ tự suy ra trong chương, chưa nói ai dựng gì trong tuần nào ở M2. & Coi bảng thứ tự dựng là thứ tự thử nghiệm đề xuất, không phải lịch. M2: mỗi task T57 đến T63 trỏ về một dòng bảng này và về bảng yêu cầu ở Phụ lục A. & $\square$ \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Gap trùng nhau}\label{sec:d2-gaps-dup}
+Một số gap nói cùng một điểm mở ở các chương khác nhau. Bảng dưới cho trưởng nhóm chọn một câu trả lời chung. Cột "Khác nhau" nói các đề xuất có khớp nhau hay không.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{2.5cm}p{2.7cm}p{10.5cm}@{}}
+\caption{Gap trùng nhau}\label{tab:d2-gaps-dup}\\
+\toprule
+\textbf{Điểm mở} & \textbf{Gap} & \textbf{Các đề xuất, và chỗ khác nhau} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Điểm mở} & \textbf{Gap} & \textbf{Các đề xuất, và chỗ khác nhau} \\
+\midrule
+\endhead
+Chỉ một instance & W4-5, W7-3, W2-2, W2-8, W6-3 & Cùng kết luận: M1 và M2 chạy một instance, đây là giới hạn đã biết. Khác ở cách mở rộng: Order Service chỉ thêm instance sau khi chốt định tuyến reply và outbox trong T04; gateway thêm instance sau Edge Proxy không cần sửa code; Notification Service dùng consumer group theo tên instance; Premium Service thêm số vào hộp T27 và T11. Không mâu thuẫn, nên chọn câu trả lời chung "một instance, nêu rõ điều kiện để thêm". \\
+\midrule
+Tên \texttt{pms.*} còn Proposed & W1-1, W2-5, W4-3, W5-1 & Cùng kết luận: giới hạn đã biết, đặt tên topic trong cấu hình. W1-1 thêm bước khóa tên khi Squad 10 chuyển sang Agreed và cập nhật sơ đồ; W5-1 nói lập trình theo văn bản bản 0.1 và kiểm tra lại khi Squad 10 approve; W4-3 nói mọi đổi tên đi qua một PR của pms-master và ghi vào T02. Khớp nhau. \\
+\midrule
+SOLID chưa ghi theo service & W3-5, W6-2, W6-7, W7-4 & Cùng kết luận: giới hạn đã biết, mỗi chủ service chọn code thật ở M2. Khác cách trả lời ở M1: W7-4 dùng một bảng SOLID chung; W6-2 và W6-7 viết riêng từng service và ghi là cách giải thích; W3-5 trả lời bằng hai ví dụ có sẵn (Single Responsibility, Dependency Inversion). Nên chọn một: bảng chung của W7-4 là câu trả lời chính, W3-5, W6-2, W6-7 là ví dụ cho từng service. \\
+\midrule
+Đường dẫn endpoint đang đề xuất & W4-2, W5-3, W6-1 & Cùng câu trả lời: dùng danh sách đường dẫn trong note làm bản gốc cho M2, nếu đổi thì sửa các nơi cùng lúc (W4-2 nêu T03 và T04; W6-1 nêu sdd/06, T48, T27, gateway). Khớp nhau. \\
+\midrule
+Mã lỗi chưa ghi & W3-4, W3-6, W6-10, W6-16 & Cùng cách làm: ghi mã còn thiếu vào note container trước khi viết controller. Mỗi gap nói về mã khác nhau nên không đụng nhau. \\
+\midrule
+\texttt{keyClosed} của \texttt{BOOKING\_NOT\_FOUND} & W4-7, W5-5 & Khác nhau ở hướng M2. W4-7: dùng quy trình replay của người vận hành Booking Relay và báo Team 17 khi đơn nằm lâu, không yêu cầu Squad 10 đổi. W5-5: chờ Team 20 lưu khóa đã đóng và xác nhận cờ, rồi chuyển cho Order Service xử lý như Squad 9. Cần chọn một (W4-9 phụ thuộc vào lựa chọn replay). \\
+\midrule
+Capture xong mà Order Service chưa ghi (và Premium tương tự) & W4-8, W5-2, W6-9 & Khác nhau ở hướng M2. W4-8: đọc PayPal order rồi hoặc hoàn tất saga hoặc báo người vận hành, không tự đánh dấu FAILED. W5-2: đọc PayPal order rồi hoặc ghi tiếp kết quả hoặc hoàn khoản đã capture. W6-9 (Premium): để mở cho tới khi job đọc PayPal xử lý, "viết đúng đề xuất". Cần chọn một: hoàn khoản hay báo người vận hành. \\
+\midrule
+Mất câu trả lời create trước khi biết \texttt{bookingId} & W4-1, W5-6 & Khác nhau. W4-1: gửi lại tối đa bốn lần với cùng \texttt{orderId}, giữ đơn PAID chờ \texttt{rs.booking.outcome}, đề nghị PP thêm cách tra theo \texttt{orderId}. W5-6: job định kỳ đọc PP-API-09 cho đơn PENDING\_APPROVAL, trong khi W4-1 nói PP-API-09 cần \texttt{bookingId} mà lúc này chưa có. Cần chọn một cách và sửa câu còn lại. \\
+\midrule
+Số tiền hoàn gộp hay ròng, ai chịu phí & W4-4, W5-4 & Cùng hướng: chốt chính sách với PP trước khi code màn hình hoàn tiền. W4-4 nói thêm CP chịu phí khi tự refund ở M1; W5-4 nói thêm job thử lại có giới hạn cho \texttt{REFUND\_FAILED}. Khớp nhau. \\
+\bottomrule
+\end{longtable}
+}

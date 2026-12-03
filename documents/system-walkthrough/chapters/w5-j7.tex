@@ -1,0 +1,136 @@
+\section{J7: Ngày check-in, giải ngân escrow và My bookings}\label{ch:j7}
+
+Chương này kể phần cuối đời của một booking đã được xác nhận: ngày check-in, việc Provider Portal giải ngân escrow, và cách trang My bookings xếp booking vào các nhóm. Thứ tự bước nằm ở đây. Luật của Order Service nằm ở chương \ref{ch:order}. Luật đánh giá và thống kê của Review Service nằm ở chương \ref{ch:review} và hành trình J10 (\ref{ch:j10}).
+
+\subsection{Câu chuyện}
+
+\begin{examplebox}
+Booking của khách Linh tại Sunrise Residence Riverside, Đà Nẵng, nhận phòng ngày 24/12 và trả phòng ngày 27/12. Đầu ngày 24/12 theo giờ Đà Nẵng, tiền escrow được chuyển cho khách sạn và nút Cancel biến mất. Ngày 25/12 thẻ booking có nút Write a review. Sau 27/12 booking chuyển sang nhóm Past nếu Linh đã viết đánh giá, hoặc nhóm Not Reviewed nếu chưa. Nguồn: wireframes T47 mục 4 bước 5.
+\end{examplebox}
+
+Ba quy tắc quyết định chương này:
+\begin{itemize}
+\item Provider Portal giải ngân escrow cho provider vào đầu ngày check-in theo múi giờ của branch, hoặc ngay khi lễ tân duyệt nếu lễ tân duyệt vào hoặc sau ngày đó. Order Service chỉ ghi nhận kết quả (K48).
+\item Từ ngày check-in khách không hủy được nữa, nên tiền không bao giờ phải hoàn lại sau khi đã chuyển cho provider (K48).
+\item Trang My bookings chỉ đọc bảng cục bộ của Order Service, nên vẫn chạy khi Review Service ngừng (T02 mục 8.3; sdd/22 mục 1.6).
+\end{itemize}
+
+\wfig{w5-wf-booking-page.png}{0.6\textwidth}{Trang đơn trong ngày check-in. Chú thích 10 là \texttt{ESCROW\_\allowbreak{}RELEASE} và việc mất nút Cancel, chú thích 2 là thanh tiến trình (wireframes T47 mục 2).}{fig:w5-wf-checkin}
+
+\subsection{Luồng thành công}
+
+\wfig{w5-j7-checkin.png}{\textwidth}{Ngày check-in, việc vá outcome bị lỡ và việc mở My bookings. Mũi tên dày là tin Kafka (T06 1.4 bước 8 và 1.6; contract PP-API-09, PP-API-11).}{fig:w5-j7-checkin}
+
+\begin{enumerate}
+\item Đầu ngày check-in theo múi giờ của branch (ví dụ \texttt{Asia/\allowbreak{}Ho\_\allowbreak{}Chi\_\allowbreak{}Minh}), Provider Portal giải ngân escrow cho provider (contract booking lifecycle; PP-API-11 ví dụ ngày 20/12).
+\item Provider Portal gửi \texttt{FUNDS\_\allowbreak{}UPDATED} với \texttt{ESCROW\_\allowbreak{}RELEASE} trên \texttt{rs.\allowbreak{}booking.\allowbreak{}outcome}. Consumer thuộc group \texttt{cp-order-booking-outcome} (cp-provided/02-booking-outcomes).
+\item Order Service áp dụng một lần theo \texttt{outcome\_\allowbreak{}id} và ghi dòng \texttt{ESCROW\_\allowbreak{}RELEASE} vào \texttt{funds\_\allowbreak{}movement}. \texttt{payment.\allowbreak{}status} vẫn là \texttt{CAPTURED\_\allowbreak{}HELD}, vì việc giải ngân của Provider Portal không đổi \texttt{payment} (T02 mục 8.1).
+\item Trang đơn đọc hai bảng và hiện ``Paid to the provider'' (T02 mục 8.1). Từ lúc này yêu cầu hủy bị từ chối bằng \texttt{CHECK\_\allowbreak{}IN\_\allowbreak{}REACHED} (PP-API-08; K48).
+\item Khi một outcome như \texttt{BOOKING\_\allowbreak{}CONFIRMED} chậm, Booking Status Client đọc \texttt{GET \{PP\}/\allowbreak{}bookings/\allowbreak{}\{bookingId\}?customerId=\{customerId\}} qua REST (PP-API-09), và Order Service sửa đơn theo \texttt{Booking} nhận về (T06 1.4 bước 8; contract PP-API-09).
+\item Khách mở trang My bookings. Frontend gọi \texttt{GET /\allowbreak{}api/\allowbreak{}order/\allowbreak{}orders}. Booking Controller đọc đơn của khách qua Order Repository, Booking Service chia nhóm theo \texttt{status}, \texttt{check\_\allowbreak{}out} và \texttt{reviewed\_\allowbreak{}provider\_\allowbreak{}replica} (T06 1.6 bước 1).
+\end{enumerate}
+
+Provider chuyển số tiền đã giải ngân về tài khoản ngân hàng của mình (sandbox) ở bước thứ tư của escrow. Bước này chỉ hiện trên frontend của PP và Order Service không thấy (contract, mục Escrow operations).
+
+\begin{table}[H]\centering\small
+\caption{Các nhóm của My bookings (CP-BOOK-S02b; T02 mục 8.3)}\label{tab:w5-j7-groups}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}L{2.8cm}XL{3.4cm}@{}}
+\toprule
+Nhóm trên giao diện & Điều kiện trên \texttt{customer\_\allowbreak{}order} của khách & Ví dụ \\
+\midrule
+Pending and Active & \texttt{status} là \texttt{PAID}, \texttt{PENDING\_\allowbreak{}APPROVAL} hoặc \texttt{CANCELLATION\_\allowbreak{}REQUESTED}, hoặc \texttt{CONFIRMED} khi hôm nay còn không quá \texttt{check\_\allowbreak{}out} & Booking của Linh ngày 25/12 \\
+Not Reviewed & \texttt{CONFIRMED}, hôm nay sau \texttt{check\_\allowbreak{}out}, chưa có dòng \texttt{reviewed\_\allowbreak{}provider\_\allowbreak{}replica} cho cặp khách và provider & Sau 27/12, chưa viết đánh giá \\
+Past & Như trên nhưng đã có dòng \texttt{reviewed\_\allowbreak{}provider\_\allowbreak{}replica} & Sau 27/12, đã viết đánh giá \\
+Cancelled (tab riêng) & \texttt{CANCELLED} hoặc \texttt{REJECTED} & Booking đã hủy ở J6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+``Hôm nay'' là ngày theo múi giờ của branch trong \texttt{stay\_\allowbreak{}snapshot}. Booking còn chờ Provider Portal (\texttt{PAID}, \texttt{PENDING\_\allowbreak{}APPROVAL}, \texttt{CANCELLATION\_\allowbreak{}REQUESTED}) ở lại Pending and Active bất kể ngày, vì lễ tân có thể chưa quyết định trước \texttt{check\_\allowbreak{}out}. Nhờ quy tắc này mọi đơn sau khi trả tiền rơi vào đúng một nhóm. \texttt{PAYMENT\_\allowbreak{}PENDING} và \texttt{PAYMENT\_\allowbreak{}FAILED} không phải booking và chỉ hiện ở trang thanh toán. Chỉ mục \texttt{(customer\_\allowbreak{}id, check\_\allowbreak{}out)} phục vụ mọi nhóm (T02 mục 8.3).
+
+\begin{table}[H]\centering\small
+\caption{Dữ liệu được ghi hoặc đọc trong J7}\label{tab:w5-j7-data}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}L{1.1cm}L{4.2cm}XL{2.6cm}@{}}
+\toprule
+Bước & Bảng và cột & Giá trị & Nguồn \\
+\midrule
+3 & \texttt{funds\_\allowbreak{}movement} & Dòng \texttt{ESCROW\_\allowbreak{}RELEASE} với \texttt{status} \texttt{SUCCEEDED} (hoặc \texttt{FAILED} kèm \texttt{failure\_\allowbreak{}reason}), \texttt{occurred\_\allowbreak{}at} & T02 mục 2.4 \\
+3 & \texttt{booking\_\allowbreak{}outcome} & Một dòng theo \texttt{outcome\_\allowbreak{}id} & T02 mục 2.5 \\
+5 & \texttt{customer\_\allowbreak{}order} & Sửa theo \texttt{Booking} đọc từ PP-API-09 & T06 1.4 bước 8 \\
+6 & Đọc \texttt{customer\_\allowbreak{}order}, \texttt{reviewed\_\allowbreak{}provider\_\allowbreak{}replica} & Không ghi gì. Dòng \texttt{reviewed\_\allowbreak{}provider\_\allowbreak{}replica} được ghi bởi \texttt{cp.\allowbreak{}review.\allowbreak{}created} và bị xóa bởi \texttt{cp.\allowbreak{}review.\allowbreak{}archived} & sdd/10 mục 6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{examplebox}
+Ngày 24/12 Order Service nhận \texttt{FUNDS\_\allowbreak{}UPDATED} với \texttt{ESCROW\_\allowbreak{}RELEASE}. Trang đơn của Linh đổi từ ``Payment held'' sang ``Paid to the provider''. Ngày 27/12 Linh viết đánh giá, Review Service phát \texttt{cp.\allowbreak{}review.\allowbreak{}created}, và booking chuyển từ Not Reviewed sang Past.
+\end{examplebox}
+
+\subsection{Phòng của Squad 10}
+
+Squad 10 không giữ escrow và Provider Portal của Squad 10 không bao giờ gửi \texttt{ESCROW\_\allowbreak{}RELEASE}. Thanh tiến trình của trang đơn dừng ở Confirmed, và ngày check-in chỉ làm mất nút Cancel (K63; wireframes T47 mục 2 chú thích 11). Provider của Squad 10 không nhận tiền trong hệ thống. Booking Relay giữ một bản ghi đối soát cho mỗi booking qua PMS, trạng thái \texttt{DUE} từ ngày check-in, và hai squad trả nhau ngoài sandbox (K86, đề xuất, chờ Squad 10 xác nhận).
+
+\subsection{Lỗi kỹ thuật}
+
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}L{2.8cm}L{3.5cm}L{2.7cm}L{3.5cm}L{2.7cm}@{}}
+\caption{Lỗi kỹ thuật của J7}\label{tab:w5-j7-fail}\\
+\toprule
+Chuyện gì xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+\endfirsthead
+\toprule
+Chuyện gì xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Order Service nhận một outcome hai lần, hoặc đến ngược thứ tự & Áp dụng một lần theo \texttt{outcome\_\allowbreak{}id}. Outcome có \texttt{occurredAt} cũ hơn không ghi đè \texttt{funds\_\allowbreak{}movement} & Không đổi & Khóa chính \texttt{outcome\_\allowbreak{}id}, so sánh \texttt{occurred\_\allowbreak{}at} & T02 mục 2.4, 2.5 \\
+Mất hoặc chậm \texttt{BOOKING\_\allowbreak{}CONFIRMED} hay \texttt{FUNDS\_\allowbreak{}UPDATED} của Squad 9 & Booking Status Client đọc trạng thái từ Provider Portal (PP-API-09) để sửa đơn & Đơn khớp lại với Provider Portal & REST qua HTTPS, vẫn là REST ở mọi cấp. Khi nào coi là chậm thì tài liệu chưa nói & T03 mục 7; T06 1.4 bước 8 (gap \ref{gap:w5-6}) \\
+Phê duyệt đến vào hoặc sau ngày check-in & Provider Portal giải ngân ngay lúc duyệt & Chuyển thẳng sang đã trả cho provider & Luật giải ngân của K48 & K48 \\
+Giải ngân escrow thất bại & \texttt{funds\_\allowbreak{}movement.\allowbreak{}status} thành \texttt{FAILED} kèm \texttt{failureReason}. Lễ tân thử lại, mỗi lần một \texttt{FUNDS\_\allowbreak{}UPDATED} mới & Tài liệu chưa nói trang đơn hiện gì cho giải ngân thất bại & Bảng trạng thái của \texttt{funds\_\allowbreak{}movement} & contract booking lifecycle; T02 mục 2.4 (gap \ref{gap:w5-7}) \\
+Lễ tân chưa quyết định tới sau \texttt{check\_\allowbreak{}out} & Booking ở lại Pending and Active & Vẫn thấy booking chờ & Quy tắc nhóm ở bảng \ref{tab:w5-j7-groups} & T02 mục 8.3 \\
+Review Service ngừng & My bookings vẫn chạy vì chỉ đọc bảng cục bộ & Không đổi. Độ trễ của bản sao review thì tài liệu chưa nói & Event-carried state transfer qua \texttt{cp.\allowbreak{}review.\allowbreak{}created} và \texttt{cp.\allowbreak{}review.\allowbreak{}archived} & T06 1.6; sdd/22 mục 3 \\
+Outcome bị mất ở phía PMS (phòng Squad 10) & Người vận hành của Team 17 gửi lại đúng tin đã lưu & Không đổi & \texttt{outcomeId} giữ nguyên nên áp dụng một lần & K89 \\
+\end{longtable}}
+
+\subsection{Lạm dụng}
+
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}L{2.8cm}L{3.5cm}L{2.5cm}L{3.7cm}L{2.7cm}@{}}
+\caption{Lạm dụng trong J7}\label{tab:w5-j7-misuse}\\
+\toprule
+Hành vi & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+\endfirsthead
+\toprule
+Hành vi & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Đọc đơn của khách khác & Order Service chỉ trả đơn của khách có trong token, không tin ID do trình duyệt gửi & Không thấy đơn của người khác & \texttt{accountId} từ token, chỉ mục theo \texttt{customer\_\allowbreak{}id} & T03 mục 5 \\
+Gửi outcome giả cho đơn không có thật hoặc sai booking & Từ chối bằng \texttt{ORDER\_\allowbreak{}NOT\_\allowbreak{}FOUND} hoặc \texttt{ORDER\_\allowbreak{}BOOKING\_\allowbreak{}MISMATCH} & Không áp dụng & Kiểm tra \texttt{orderId} với \texttt{bookingId}. Ở Ultimo chỉ Provider Portal ghi được vào \texttt{rs.\allowbreak{}booking.\allowbreak{}outcome} (SASL) & cp-provided/02-booking-outcomes; T03 mục 7 \\
+Hủy sau khi tiền đã giải ngân & Bị từ chối \texttt{CHECK\_\allowbreak{}IN\_\allowbreak{}REACHED}. Provider Portal cũng khóa nút hủy của lễ tân khi tiền đã release & Không còn nút Cancel & Giải ngân vào ngày check-in & K48; PP-API-08 \\
+Phát lại một outcome cũ để đổi số liệu tiền & Không ghi đè & Không đổi & Khóa \texttt{outcome\_\allowbreak{}id}, so sánh \texttt{occurred\_\allowbreak{}at} & T02 mục 2.4 \\
+\end{longtable}}
+
+\subsection{Thiết kế chưa chốt}
+
+\begin{gapbox}
+\textbf{Gap w5-6: khi nào Order Service gọi PP-API-09 để vá outcome.} (a) Tài liệu để mở: T06 nói ``nếu \texttt{BOOKING\_\allowbreak{}CONFIRMED} quá hạn'' nhưng không nói quá hạn là bao lâu và chu kỳ kiểm tra là bao nhiêu. Tài liệu cũng chưa nói cách xử lý khi mất câu trả lời create trước khi biết \texttt{bookingId}. (b) Đề xuất chung: ghi là giới hạn đã biết. Hướng cho M2 là một job định kỳ đọc PP-API-09 cho các đơn \texttt{PENDING\_\allowbreak{}APPROVAL} quá lâu chưa có outcome, với chu kỳ do cấu hình, như job 5 phút của đơn chưa thanh toán.
+\src{T06 mục 1.4 bước 8; T03 mục 10 điểm 6.}
+\label{gap:w5-6}
+\end{gapbox}
+
+\begin{gapbox}
+\textbf{Gap w5-7: giải ngân thất bại và đối soát giữa hai squad.} (a) Tài liệu để mở: wireframes chỉ vẽ ``Refund failed'' cho hoàn tiền, không vẽ giải ngân thất bại. Việc hai squad trả nhau bao lâu một lần cho booking chéo squad chưa chốt (K86). (b) Đề xuất chung: ghi là giới hạn đã biết. Hướng cho M2 là hiện trạng thái \texttt{FAILED} của \texttt{ESCROW\_\allowbreak{}RELEASE} cùng \texttt{failure\_\allowbreak{}reason} cho khách, giống Refund failed, và dùng bản ghi đối soát của Booking Relay cho Squad 10 khi Squad 10 xác nhận.
+\src{T02 mục 2.4 và 8.1; wireframes T47 mục 2; K86.}
+\label{gap:w5-7}
+\end{gapbox}
+
+\subsection{Xem thêm}
+
+Order Service, \texttt{funds\_\allowbreak{}movement} và bảng nhóm: chương \ref{ch:order}. Provider Portal (hộp đen): chương \ref{ch:partners}. Đánh giá và thống kê: chương \ref{ch:review} và J10 (\ref{ch:j10}). Danh sách thông báo: chương \ref{ch:notification}. Máy trạng thái: chương \ref{ch:states}. Hủy và hoàn tiền: J6 (\ref{ch:j6}).

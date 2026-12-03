@@ -1,0 +1,248 @@
+\providecommand{\wcode}[1]{{\urlstyle{tt}\path{#1}}}
+\providecommand{\cpath}[1]{{\urlstyle{tt}\path{#1}}}
+\section{Frontend: container, Review Components và Headless Components}\label{ch:frontend}
+
+Chương này nói về phần giao diện web của Customer Portal. Nó gồm ba sơ đồ official: sơ đồ container của frontend (T17, \texttt{c4/02}), sơ đồ component của Review Components (T37, \texttt{c4/05}) và sơ đồ component của Headless Components (T38, \texttt{c4/06}). Luồng từng bước của đăng ký và đăng nhập nằm ở J1 (\ref{ch:j1}) và J2 (\ref{ch:j2}). Luật của phía backend nằm ở các chương service.
+
+\subsection{Ai cũng phải biết}
+
+\begin{knowbox}
+\textbf{Việc của frontend.} Frontend là ứng dụng React theo kiểu headless: các tính năng là những container riêng, còn phần logic dùng chung không có khái niệm nghiệp vụ nằm trong container Headless Components. Frontend gọi backend qua REST và mở một WebSocket cho thông báo. \src{c4/02 phần tóm tắt}
+
+\textbf{Ví dụ.} Khách Linh mở trang một khách sạn. Search Components hiển thị phòng, Review Components hiển thị đánh giá. Danh sách đánh giá dùng Headless List, nên cùng một thành phần danh sách này cũng phục vụ trang My Reviews. \src{c4/02 mục 3; c4/05 mục 3}
+
+\textbf{Sở hữu.} Bảy container tính năng (Review, Auth, Profile, Notification, Booking, Premium, Search Components) và các container dùng chung: Headless Components, Reusable, Assets, State Management, Security, HttpUtil, URL Config, cùng Main, Browser Router, Page và Layout. \src{c4/02 mục 1}
+
+\textbf{Không sở hữu.} Mọi quyết định bảo mật. Backend tạo token và quyết định quyền. Frontend không bao giờ tạo, giải mã hay kiểm tra token, nên kiểm tra phía frontend chỉ định hình điều khách nhìn thấy. \src{c4/05 mục 7}
+
+\textbf{Dữ liệu giữ cục bộ.} State Management chỉ giữ phiên đăng nhập (ID khách, role, tên hiển thị). Dữ liệu của từng tính năng nằm trong hook của tính năng đó. Không có gì về khách được lưu trong Web Storage; sau khi tải lại trang, phiên được đọc lại bằng \wcode{GET /api/identity/me} (K68). \src{c4/02 mục 5}
+
+\textbf{Ba luật chính.}
+\begin{enumerate}
+\item Các container tính năng không có mũi tên tới nhau. Page và Layout ghép chúng lại, nên đổi một tính năng không lan sang tính năng khác. \src{c4/02 mục 5}
+\item HttpUtil là cách duy nhất gọi REST. Mọi request đi kèm cookie \wcode{HttpOnly} và header CSRF, và HttpUtil không bao giờ đọc token. \src{c4/02 mục 1; c4/05 mục 7}
+\item Thành phần headless không gọi service và không có chữ nghiệp vụ trong tên: nó chỉ nhận loader, template, lựa chọn và giới hạn từ nơi gọi. \src{c4/06 mục 1}
+\end{enumerate}
+\end{knowbox}
+
+\subsection{Sơ đồ container}
+
+\begin{landscape}
+\wfig{c4-02-container-frontend.png}{0.78\linewidth}{Sơ đồ container của frontend (T17, official, \texttt{c4/02}). Yêu cầu nằm trong note, không nằm trên hình (c4-rules/02 mục 3).}{fig:w3-c4-frontend}
+\end{landscape}
+
+\begin{table}[H]\centering\small
+\caption{Các container của frontend (c4/02 mục 1).}\label{tab:w3-fe-containers}
+\begin{tabularx}{\textwidth}{L{3.3cm}L{2.5cm}X}
+\toprule
+Container & Công nghệ & Việc \\\midrule
+Main & React & Component gốc của ứng dụng \\
+Browser Router & React Router & Định tuyến và phân quyền truy cập trang \\
+Page & React & Các trang ghép từ component tính năng \\
+Security & React & Chặn trang theo đăng nhập và role; cho biết ai đang đăng nhập \\
+State Management & Redux & Giữ phiên: ID khách, role, tên hiển thị \\
+Layout & React & Khung trang, thanh điều hướng, chân trang \\
+Review Components & React & Đánh giá của nhà cung cấp, form viết đánh giá, đánh giá của tôi \\
+Auth Components & React & Đăng ký, kích hoạt, đăng nhập (cục bộ và Google), đặt lại mật khẩu; khôi phục phiên \\
+Profile Components & React & Hồ sơ, avatar, menu tài khoản, đăng xuất \\
+Notification Components & React & Chuông và hộp thông báo; nhận đẩy thời gian thực và nối lại \\
+Booking Components & React & Checkout, duyệt thanh toán, danh sách đặt phòng, hủy \\
+Premium Components & React & Mua Premium, sự kiện, yêu thích; quản lý sự kiện cho admin \\
+Search Components & React & Tìm phòng, bộ lọc, kết quả, chi tiết phòng \\
+Headless Components & React & Logic và template dùng chung: Headless List, Star Rating, Option Picker, Status View \\
+Reusable & React & Phần tử UI nguyên tử \\
+Assets & Static Files & Ảnh, icon, font \\
+HttpUtil & Axios & Gửi REST, lấy cookie CSRF khi khởi động, làm mới phiên hết hạn đúng một lần, đổi lỗi HTTP thành một dạng lỗi \\
+URL Config & React & Cấu hình toàn cục URL của backend \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ngoài frontend, sơ đồ có Backend (các microservice sau API Gateway), PayPal (trang sandbox để khách duyệt thanh toán), Provider Portal của Team 17 và Squad 10 Provider Portal (kho ảnh công khai của phòng). Trình duyệt tự tải ảnh phòng từ hai nơi sau, còn mọi cuộc gọi khác tới PP đều đi qua backend. API Gateway không vẽ riêng vì nằm trong Backend. \src{c4/02 mục 1 và 5}
+
+\subsubsection{Các tầng và nơi dùng headless}
+
+\begin{table}[H]\centering\small
+\caption{Yêu cầu FE và nơi thiết kế đáp ứng (c4/02 mục 3).}\label{tab:w3-fe-layers}
+\begin{tabularx}{\textwidth}{L{4.2cm}X}
+\toprule
+Quy tắc & Nơi trên thiết kế \\\midrule
+Tầng UI, hook và service (FE-L01 đến FE-L04) & Bên trong mỗi container tính năng; T37 cho thấy ở Review Components \\
+Trạng thái toàn cục ở tầng riêng (FE-L05) & State Management chỉ giữ phiên; dữ liệu tính năng ở hook của tính năng \\
+REST helper dùng chung (FE-S03) & HttpUtil là cách duy nhất gọi REST \\
+Phần tử hiển thị dùng lại (FE-M01) & Reusable và Assets \\
+Gói theo tính năng (FE-M02, FE-M03) & Bảy container của nhóm Components \\
+Hai phần tử UI chung dùng headless (FE-U01) & \textbf{Star Rating} và \textbf{Option Picker} trong Headless Components, dùng bởi Review Form \\
+Hai component nghiệp vụ chia sẻ template hoặc hành động (FE-U01) & \textbf{Provider Review List} và \textbf{My Review List} dùng chung \textbf{Headless List} \\
+Giao diện tùy theo trang, hành vi tách riêng (FE-U01, FE-U02) & Review Components truyền loader, template và lựa chọn; Headless Components hiển thị và không gọi API \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{examplebox}
+Khách Linh viết đánh giá. Review Form chọn template ngôi sao rồi truyền cho Star Rating. Linh bấm sao thứ tư, \wcode{useStarRating} trả về 4. Star Rating không biết đây là đánh giá khách sạn hay đánh giá sự kiện. \src{c4/06 mục 3}
+\end{examplebox}
+
+\subsection{Phiên đăng nhập trong frontend}
+
+Token nằm trong cookie \wcode{HttpOnly}, nên mã trên trang không đọc được (K68). Frontend chỉ giữ ba giá trị công khai: ID khách, role và tên hiển thị.
+
+\wfig{w3-fe-session.png}{0.85\textwidth}{Khôi phục phiên khi tải lại trang hoặc khi quay về từ Google. Nguồn: c4/02 mục 4 (bước đăng nhập), sdd/18 mục 6.}{fig:w3-fe-session}
+
+\begin{itemize}
+\item Khi ứng dụng khởi động, Main nhờ Auth Components khôi phục phiên bằng \wcode{GET /api/identity/me}. HttpUtil lấy cookie CSRF bằng \wcode{GET /api/search/cities} (c4/02 mục 4, bước 1 của luồng đặt phòng).
+\item Khi đăng nhập bằng mật khẩu, Auth Components gọi \wcode{POST /api/identity/sessions}. Backend đặt cookie và trả ID, role và tên hiển thị, Auth Components lưu vào State Management.
+\item Đăng nhập Google là một lần chuyển trang tới \wcode{GET /api/identity/sso/google}. Frontend không gọi Google trực tiếp, nên Google Identity không có trên sơ đồ này (c4/02 mục 5).
+\item Đăng xuất ở Profile Components gọi \wcode{DELETE /api/identity/sessions/current} rồi xóa State Management.
+\item Khi một request nhận \wcode{401}, HttpUtil xin làm mới đúng một lần. Làm mới bị từ chối bằng \wcode{401} thì backend xóa cả hai cookie phiên và trình duyệt tiếp tục như khách trên các route công khai (sdd/18 mục 6).
+\item Ba mũi tên tới State Management chỉ xuất phát từ Security (đọc), Auth Components và Profile Components (ghi). Một mũi tên từ cả nhóm sẽ nói rằng mọi tính năng dùng nó (c4/02 mục 5).
+\end{itemize}
+
+\begin{gapbox}\label{gap:w3-2}
+\textbf{Chưa chốt.} Container nào xóa State Management khi lần làm mới duy nhất thất bại (c4/02 mục 7 điểm 4, chủ sở hữu Quân). Tài liệu mới có đề xuất, chưa có quyết định.
+
+\textbf{Đề xuất chung.} Nhận đây là giới hạn đã biết: HttpUtil không được biết store. Hướng M2: Auth Components đăng ký một handler cho HttpUtil gọi khi làm mới thất bại, và handler đó xóa State Management. Thiết kế hiện tại giữ nguyên, vì chỉ Auth Components và Profile Components được ghi phiên.
+\end{gapbox}
+
+\subsection{Review Components}
+
+\begin{landscape}
+\wfig{c4-05-component-review-components.png}{0.78\linewidth}{Sơ đồ component của Review Components (T37, official, \texttt{c4/05}).}{fig:w3-c4-review}
+\end{landscape}
+
+Review Components có ba tính năng con độc lập, mỗi tính năng có UI, hook và API component riêng. Chỉ Page ghép chúng, nên giữa ba tính năng không có tương tác. \src{c4/05 mục 4}
+
+\begin{table}[H]\centering\small
+\caption{Ba tính năng con của Review Components (c4/05 mục 1 và 2).}\label{tab:w3-fe-review}
+\begin{tabularx}{\textwidth}{L{2.6cm}L{4.5cm}X}
+\toprule
+Tính năng con & Thành phần & Endpoint gọi qua API component \\\midrule
+Provider Reviews & Provider Review List, Rating Statistics, Review Card, \wcode{useProviderReviews}, Provider Review API & \cpath{GET /api/review/providers/{providerId}/rating-statistics}, \cpath{GET /api/review/providers/{providerId}/reviews} \\
+My Reviews & My Review List, My Review Card, \wcode{useMyReviews}, My Review API & \cpath{GET /api/review/reviews/me}, \cpath{DELETE /api/review/reviews/{reviewId}} \\
+Write Review & Review Form, \wcode{useReviewEligibility}, \wcode{useReviewForm}, Review Submission API & \cpath{GET /api/review/eligibility?providerId=}, \cpath{GET /api/review/preset-options}, \cpath{POST /api/review/reviews}, \cpath{PUT /api/review/reviews/{reviewId}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{enumerate}
+\item \textbf{Đọc đánh giá của nhà cung cấp.} Page hiển thị Provider Review List. \wcode{useProviderReviews} tải thống kê qua Provider Review API và đưa cho danh sách một loader. Danh sách chuyển loader và template Review Card cho Headless List (c4/05 mục 3).
+\item \textbf{Viết đánh giá.} Khách bắt đầu từ trang nhà cung cấp hoặc từ nhóm Not Reviewed của trang Bookings. \wcode{useReviewEligibility} hỏi Security xem khách đã đăng nhập chưa, rồi hỏi \wcode{GET /eligibility}. Form chỉ hiện khi khách đủ điều kiện. \wcode{useReviewForm} lấy 18 preset option, giữ hai option của nhóm sao tương ứng cho mỗi tiêu chí con, và Review Form truyền các giá trị này cùng giới hạn 2 cho Star Rating và Option Picker. Khi nộp, form kiểm tra Overall từ 1 đến 5 là bắt buộc, mỗi option khớp nhóm sao, tối đa hai option cho mỗi tiêu chí, bình luận tối đa 1.000 từ, rồi gửi \wcode{POST /api/review/reviews} qua HttpUtil (c4/05 mục 3).
+\item \textbf{Sửa hoặc xóa đánh giá của mình.} Xóa gọi \wcode{useMyReviews} gửi \wcode{DELETE}, rồi thẻ gọi \wcode{reload}. Sửa mở route sửa và Review Form gửi \wcode{PUT} nếu review có \wcode{reviewId}, ngược lại \wcode{POST} (c4/05 mục 3 và 4).
+\end{enumerate}
+
+\begin{examplebox}
+Khách Linh đã ở xong một phòng và thấy đặt phòng đó trong nhóm Not Reviewed. Linh bấm Write a review, cho Overall 5 sao, chọn hai option của nhóm 4 đến 5 sao cho một tiêu chí con, rồi nộp. Nếu Linh tải lại trang sửa review, trang quay về My Reviews. \src{c4/05 mục 3; K69}
+\end{examplebox}
+
+\subsubsection{Lỗi và bảo mật trong frontend}
+
+\begin{table}[H]\centering\small
+\caption{Kiểm tra phía frontend và nơi quyết định thật sự (c4/05 mục 6 và 7).}\label{tab:w3-fe-security}
+\begin{tabularx}{\textwidth}{L{3.7cm}XX}
+\toprule
+Việc & Phía frontend & Phía backend \\\midrule
+Chỉ khách đã đăng nhập mới viết, sửa, liệt kê, xóa đánh giá & \wcode{useReviewEligibility} và \wcode{useMyReviews} hỏi Security. Khách vãng lai thấy "Sign in to write a review" và form không gọi endpoint eligibility. Thống kê và danh sách đánh giá công khai nên không hỏi Security & Gateway từ chối request không có token hợp lệ \\
+Chỉ sửa hoặc xóa đánh giá của chính mình & My Review Card chỉ hiện Edit và Delete trên đánh giá của mình & review-service kiểm tra quyền sở hữu theo \wcode{accountId} của token; ẩn nút không phải là kiểm soát bảo mật \\
+Bình luận không chạy được script (XSS) & Review Card hiển thị bình luận như văn bản React, không như HTML & \\
+Lỗi HTTP & HttpUtil đổi mọi lỗi thành một dạng, nên lỗi eligibility, \wcode{401} hết phiên hoặc review bị từ chối (400, 409) tới hook cùng một dạng và UI hiện thông báo & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Hook hỏi Security thay vì đọc State Management trực tiếp: Security là facade của phiên đăng nhập, nên nếu dữ liệu phiên đổi chỗ thì chỉ Security đổi (c4/05 mục 7). K69 chấp nhận giới hạn sửa sau khi tải lại ở M1 vì backend chưa có \wcode{GET /api/review/reviews/{reviewId}}, và thêm endpoint đó ở M2.
+
+\subsection{Headless Components}
+
+\begin{landscape}
+\wfig{c4-06-component-headless-components.png}{0.75\linewidth}{Sơ đồ component của Headless Components (T38, official, \texttt{c4/06}).}{fig:w3-c4-headless}
+\end{landscape}
+
+Mỗi đơn vị headless là một hook cùng template mặc định, ngoài ra có Status View cho trạng thái đang tải và lỗi. Chúng không biết gì về review, nhà cung cấp hay backend. Giống ví dụ Headless Table của giảng viên (W3, trang 16 đến 18), component nghiệp vụ truyền cho chúng loader, template, lựa chọn và giới hạn. \src{c4/06 phần tóm tắt}
+
+\begin{table}[H]\centering\small
+\caption{Các đơn vị headless và cách Review Components dùng (c4/06 mục 1 và 2).}\label{tab:w3-fe-headless}
+\begin{tabularx}{\textwidth}{L{2.6cm}L{2.7cm}XL{3cm}}
+\toprule
+Đơn vị & Hook bên trong & Nơi gọi truyền gì & Nhận lại \\\midrule
+Headless List & \wcode{useListData} (gọi loader; trả items, loading, error, reload) & Loader và item template (Review Card hoặc My Review Card) & Danh sách đã hiển thị; mỗi template nhận item và \wcode{reload} \\
+Status View & không & Trạng thái tải, và trạng thái lỗi từ Headless List & Không có \\
+Star Rating & \wcode{useStarRating} (giá trị, hover, bàn phím) & Template sao và giá trị đầu & Giá trị 1 đến 5 \\
+Option Picker & \wcode{useOptionPicker} (lựa chọn, giới hạn), Option Chip là template mặc định & Hai preset option của nhóm sao, giới hạn 2, template option & ID các option được chọn \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Luật review vẫn ở T37: \wcode{useReviewForm} chọn hai option của nhóm sao hiện tại và giới hạn hai (CP-RATING-M02), kiểm tra cả form, kể cả Overall bắt buộc. Các đơn vị headless chỉ áp dụng giá trị được đưa vào. \src{c4/06 mục 2}
+
+\begin{examplebox}
+Khách Linh chọn sao thứ tư cho một tiêu chí con. \wcode{useReviewForm} giữ hai option của nhóm 4 đến 5 sao và truyền chúng với giới hạn 2 cho Option Picker. Linh chọn cả hai, và lần chọn thứ ba bị từ chối vì đã chạm giới hạn. \src{c4/06 mục 3}
+\end{examplebox}
+
+\subsubsection{SOLID, coupling và pattern}
+
+\begin{table}[H]\centering\small
+\caption{SOLID trong Headless Components (c4/06 mục 4).}\label{tab:w3-fe-solid}
+\begin{tabularx}{\textwidth}{L{3.3cm}X}
+\toprule
+Nguyên tắc & Thể hiện ở đâu \\\midrule
+Single Responsibility & Mỗi đơn vị làm một việc: liệt kê, chấm sao, chọn từ lựa chọn cho trước, hiện trạng thái. Hook giữ logic, UI chỉ hiển thị. Luật nghiệp vụ chỉ có một chủ là \wcode{useReviewForm} \\
+Open/Closed & Danh sách mới là loader và card mới; giao diện mới là template mới; luật chọn mới là giới hạn hoặc danh sách option mới từ nơi gọi. Không sửa mã headless \\
+Liskov Substitution & Yếu trong React vì không có kế thừa: card nào theo đúng props của item thì thay được card khác, nên Review Card và My Review Card cùng dùng Headless List \\
+Interface Segregation & Mỗi hook một giao diện nhỏ: \wcode{{items, loading, error, reload}}, \wcode{{value, setValue}}, \wcode{{selected, toggle}} \\
+Dependency Inversion & Headless List khai báo cần loader và item template; component nghiệp vụ truyền vào (\wcode{loadItemApi} và \wcode{CardComponent} của giảng viên), nên phần dùng chung không import service hay card nghiệp vụ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Coupling và cohesion (c4/06 mục 4, c4/05 mục 4).}\label{tab:w3-fe-coupling}
+\begin{tabularx}{\textwidth}{L{4.2cm}L{3.2cm}X}
+\toprule
+Chỗ & Mức & Lý do \\\midrule
+Review Components tới từng đơn vị headless & Data coupling & Chỉ truyền giá trị, template và hàm; không có cờ đổi cách chạy \\
+Giữa ba đơn vị headless & Không tương tác & Đơn vị này không biết đơn vị kia \\
+Mỗi đơn vị headless & Functional cohesion & Mọi phần tử phục vụ một việc \\
+Page tới Review Form & Control coupling nhẹ, chấp nhận & Truyền review hay không quyết định sửa hay tạo. Chấp nhận để giữ một form chung (DRY) \\
+Security tới State Management & Common coupling, chấp nhận và được khoanh vùng & Phiên là một cấu trúc toàn cục. Chỉ Security đọc ở sơ đồ này; chỉ Auth và Profile Components ghi \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Pattern ở frontend (K41; c4/05 mục 4, c4/06 mục 4).}\label{tab:w3-fe-patterns}
+\begin{tabularx}{\textwidth}{L{4cm}XL{3cm}}
+\toprule
+Pattern & Nằm ở đâu & Nguồn khóa học \\\midrule
+Headless component (Bridge) & Logic trong hook, hiển thị trong template; hai phía đổi độc lập & W3 trang 15 đến 18 \\
+Template Method & Headless List cố định các bước (tải, hiện trạng thái, hiển thị từng item); Option Picker dùng Option Chip mặc định & W3, W5 \\
+Strategy & Loader do nơi gọi truyền, nên cùng danh sách phục vụ mọi nguồn dữ liệu & W5 \\
+Layered UI, hook, service & Mỗi chuỗi của Review Components & W3 \\
+Container và presentational & Provider Review List lấy dữ liệu; Rating Statistics và các card chỉ hiển thị & W3 \\
+Facade & Mỗi API component giấu HttpUtil, URL Config và đường dẫn; Security giấu nơi giữ phiên & W5 \\
+MVVM (hook là view model) & Bốn hook của Review Components & W3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Phần của frontend trong các chất lượng theo c4/06 mục 4: maintainability (sửa một hook thì mọi màn hình dùng nó được sửa), extensibility (Headless List dùng lại cho kết quả tìm kiếm hay sự kiện, Option Picker cho bộ lọc, Star Rating cho đánh giá sự kiện), resilience (Status View cho mọi danh sách cùng cách hiện đang tải và lỗi).
+
+\subsection{Sự thật cho việc dựng ở M2}
+
+\begin{itemize}
+\item Công nghệ theo nhãn trên sơ đồ: React, React Router, Redux, Axios; cookie \wcode{HttpOnly} và header CSRF (c4/02 mục 1; K68).
+\item Gateway chỉ đòi header CSRF trên \wcode{POST}, \wcode{PUT}, \wcode{PATCH} và \wcode{DELETE}, nên request \wcode{GET} không cần header này (sdd/18 mục 5).
+\item Frontend dùng đường dẫn đã chốt trong sdd/18 mục 5 và c4/05 mục 2; URL gốc của backend đọc từ URL Config (FE-S02).
+\item Thanh toán PayPal là chuyển trang toàn phần, như trong spike sandbox. Việc không dùng PayPal JavaScript SDK còn chờ Đạt và Bách xác nhận (c4/02 mục 7 điểm 1).
+\item Tên Search, Booking, Premium và Notification Components là tên mới ở T17; wireframe và section báo cáo của các tính năng đó dùng cùng tên (c4/02 mục 7 điểm 5).
+\item Các wireframe T49 dùng lại Status View ở Auth và Profile Components. Sơ đồ T17 và T38 chưa vẽ mũi tên cho các chỗ này (c4/02 mục 7 điểm 2).
+\end{itemize}
+
+\begin{gapbox}\label{gap:w3-1}
+\textbf{Chưa chốt.} Giao diện trên điện thoại. Các wireframe T49 chỉ vẽ màn hình desktop, còn rubric UX/UI của M2 đòi thiết kế responsive cho di động và desktop ở mức Good và Excellent (wireframes T49 mục 7 điểm 5). Tài liệu chưa nói responsive nằm ở container nào.
+
+\textbf{Đề xuất chung.} Nhận đây là giới hạn đã biết của M1. Hướng M2: responsive là việc của Layout và Reusable (chúng giữ khung trang và phần tử nguyên tử), các container tính năng giữ nguyên, và Quân cùng các chủ wireframe vẽ thêm màn hình di động trước khi code.
+\end{gapbox}
+
+\subsection{Liên kết}
+
+Backend của đăng nhập: Identity Service (\ref{ch:identity}). Đường vào, CSRF, rate limit: API Gateway (\ref{ch:gateway}). Backend của review: Review Service (\ref{ch:review}). Thông báo thời gian thực: Notification Service (\ref{ch:notification}). Luồng: J1 (\ref{ch:j1}), J2 (\ref{ch:j2}), J10 (\ref{ch:j10}).

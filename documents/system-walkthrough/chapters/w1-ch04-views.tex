@@ -1,0 +1,155 @@
+% w1-ch04-views.tex -- Part I, chapter 4. Writer W1.
+% Sources: c4/01 (T27), c4/02, c4/07, sdd/15, sdd/04, K37, K52, K64, K66, K53.
+\providecommand{\code}[1]{\texttt{\detokenize{#1}}}
+\providecommand{\wfigl}[4]{%
+\begin{figure}[p]
+\centering
+\includegraphics[width=250mm,height=148mm,keepaspectratio]{#1}
+\caption{#3}\label{#4}
+\end{figure}}
+\section{Bản đồ hệ thống trong các view nhỏ}
+\label{ch:views}
+
+Sơ đồ backend chính thức có 58 mũi tên, quá dày để đọc một lần. Chương này cắt nó thành các view nhỏ, mỗi view có tối đa khoảng mười hai hộp: context, đường vào, hàng xóm của từng service, các topic Kafka và quyền sở hữu dữ liệu. Các hình mới giữ đúng tên trong sơ đồ chính thức và nằm trên trang dọc. Các sơ đồ chính thức đầy đủ nằm trên trang ngang ở cuối chương (Mục~\ref{sec:w1-official}).
+
+\begin{knowbox}
+\textbf{Cách đọc các view.} Mũi tên chỉ chiều của cuộc gọi hoặc của tin nhắn. Hộp xám là hệ thống ngoài. Nhãn \code{Kafka} nghĩa là tin đi qua broker, và sơ đồ chính thức không vẽ broker. Cặp topic \code{.request} và \code{.response} là hai mũi tên ngược chiều. Dấu \code{*} chỉ để rút gọn nhãn, hình chính thức ghi từng topic.
+\src{c4/01 mục 4 và 7; c4-rules/03 mục 3}
+\end{knowbox}
+
+\subsection{View context}
+\label{sec:w1-ctx}
+Hình~\ref{fig:w1-context} cho thấy hai người dùng, Frontend, Backend và năm hệ thống ngoài. Khách và admin chỉ nói chuyện với Frontend. Backend nối PP và PMS bằng Kafka, PayPal bằng REST, Google Identity bằng OpenID Connect và Email Provider bằng SMTP.
+
+\wfig{w1-context.png}{0.9\textwidth}{View context của Customer Portal. Nguồn: c4/07 mục 2 và 3.}{fig:w1-context}
+
+\begin{examplebox}
+Linh mở trang đặt phòng ở Frontend, và Frontend chỉ gọi API Gateway. Khi Linh trả tiền, Order Service nói chuyện với PayPal. Khi Linh đăng nhập bằng Google, Identity Service nói chuyện với Google Identity.
+\src{c4/07 mục 3}
+\end{examplebox}
+
+\subsection{View đường vào}
+\label{sec:w1-entry}
+Hình~\ref{fig:w1-entry} cho thấy mọi request của Frontend đi qua API Gateway. Gateway đọc và ghi bộ đếm ở Rate Limit Store, kiểm token ở Token Revocation Store, hỏi Service Discovery instance nào khỏe, rồi chuyển request tới đúng service theo tiền tố tên số ít. Kênh thông báo WebSocket cũng đi qua gateway tới Notification Service.
+
+\wfig{w1-entry.png}{0.92\textwidth}{View đường vào: Frontend, API Gateway và sáu route. Nguồn: c4/01 mục 4, K58.}{fig:w1-entry}
+
+Ba điều cần nhớ: gateway trả 503 khi không có instance khỏe; gateway chỉ làm kiểm token lần đầu, vì mỗi service cũng kiểm lại; và các cuộc gọi Kafka tới PP và PMS không đi qua gateway.
+\src{c4/01 mục 3, bảng API Gateway; K32; c4/01 mục 9 điểm mở 1}
+
+\begin{examplebox}
+Linh tìm phòng: Frontend gọi \code{GET /api/search/providers}, gateway kiểm token, hỏi Service Discovery, rồi chuyển tới Search Service. Linh đặt phòng: request tới \code{/api/order/**} và đi tới Order Service.
+\src{wireframes/04 mục 5 bước 1; c4/01 mục 5}
+\end{examplebox}
+
+\subsection{Hàng xóm của từng service}
+\label{sec:w1-hoods}
+Mỗi hình dưới đây đặt một service ở bên trái và liệt kê mọi thứ nối trực tiếp với nó ở bên phải: gateway, Service Discovery, các store của nó, các service khác và hệ thống ngoài. Chiều mũi tên là chiều của tin hoặc cuộc gọi. Hàng nào có hai mũi tên thì tin đi cả hai chiều. Chi tiết từng service nằm ở Phần II.
+
+\subsubsection*{Identity Service}
+Identity Service đăng ký, đăng nhập, phát và thu hồi token. Nó là nơi duy nhất ghi vào Token Revocation Store.
+\wfig{w1-hood-identity.png}{0.92\textwidth}{Hàng xóm của Identity Service. Nguồn: c4/01 mục 4. Chi tiết ở Chương~\ref{ch:identity}.}{fig:w1-hood-identity}
+
+\subsubsection*{Search Service}
+Search Service chỉ có một store là Search Cache. Với thành phố của Squad 9 nó hỏi PP, với thành phố của Squad 10 nó hỏi PMS.
+\wfig{w1-hood-search.png}{0.92\textwidth}{Hàng xóm của Search Service. Nguồn: c4/01 mục 4. Chi tiết ở Chương~\ref{ch:search}.}{fig:w1-hood-search}
+
+\subsubsection*{Order Service}
+Order Service có nhiều hàng xóm nhất. Nó nhận hai luồng bản sao dữ liệu từ Premium Service và Review Service, và báo kết quả booking cho Notification Service.
+\wfig{w1-hood-order.png}{0.92\textwidth}{Hàng xóm của Order Service. Nguồn: c4/01 mục 4. Chi tiết ở Chương~\ref{ch:order}.}{fig:w1-hood-order}
+
+\subsubsection*{Premium Service}
+Premium Service bán gói Premium qua PayPal, quản lý sự kiện, gửi favorite cho PP và nhận gợi ý từ PP.
+\wfig{w1-hood-premium.png}{0.92\textwidth}{Hàng xóm của Premium Service. Nguồn: c4/01 mục 4. Chi tiết ở Chương~\ref{ch:premium}.}{fig:w1-hood-premium}
+
+\subsubsection*{Review Service}
+Review Service chạy hai instance, đọc đúng một shard cho mỗi yêu cầu và trả lời cả PP lẫn PMS. Nó báo review mới và review đã lưu trữ cho Order Service.
+\wfig{w1-hood-review.png}{0.92\textwidth}{Hàng xóm của Review Service. Nguồn: c4/01 mục 4 và 5. Chi tiết ở Chương~\ref{ch:review}.}{fig:w1-hood-review}
+
+\subsubsection*{Notification Service}
+Notification Service nhận yêu cầu từ ba service và không gửi tin Kafka nào đi. Ba service gửi yêu cầu thông báo tới nó, nó gửi email tới Email Provider và đẩy thông báo qua WebSocket, hoặc giữ trong inbox khi khách offline.
+\wfig{w1-hood-notification.png}{0.92\textwidth}{Hàng xóm của Notification Service. Nguồn: c4/01 mục 4 và 5. Chi tiết ở Chương~\ref{ch:notification}.}{fig:w1-hood-notification}
+
+\subsection{Các topic Kafka}
+\label{sec:w1-topics}
+Tên topic cho biết topic thuộc ai. Topic dùng chung giữa CP và PP bắt đầu bằng \code{rs.}. Topic nội bộ của CP có dạng \code{cp.<domain>.<event>}, topic nội bộ của PP bắt đầu bằng \code{pp.}, và topic với PMS bắt đầu bằng \code{pms.}. User SASL của team này không có quyền trên topic nội bộ của team kia. Service nhận tạo topic và đặt 3 partition.
+\src{K52, K54, K62}
+
+\subsubsection*{Topic nội bộ của CP}
+Hình~\ref{fig:w1-topics-internal} liệt kê năm cặp người gửi và người nhận. Mỗi hàng là một mối quan hệ, nên một service có thể xuất hiện ở nhiều hàng.
+\wfig{w1-topics-internal.png}{0.92\textwidth}{Topic nội bộ \code{cp.*}. Nguồn: c4/01 mục 4.}{fig:w1-topics-internal}
+
+\begin{examplebox}
+Admin tạo Hung King's Temple Festival. Khi Linh favorite sự kiện, PP trả gợi ý, Premium Service gửi \code{cp.notification.requested}, và Notification Service đẩy toast tới Linh, hoặc giữ trong inbox nếu Linh đang offline.
+\src{c4/01 mục 5, Event favorite and notification; wireframes/02 mục 5}
+\end{examplebox}
+
+\subsubsection*{Topic với Provider Portal}
+Hình~\ref{fig:w1-topics-pp} liệt kê các topic \code{rs.*}. Request và response là hai mũi tên ngược chiều và được ghép bằng \code{correlationId}. Hai API chạy REST thay vì Kafka là PP-API-01 (danh sách thành phố) và PP-API-09 (đọc trạng thái booking khi thiếu kết quả).
+\wfig{w1-topics-pp.png}{0.92\textwidth}{Topic với Provider Portal. Nguồn: c4/01 mục 4, K17.}{fig:w1-topics-pp}
+
+\subsubsection*{Topic với PMS}
+Hình~\ref{fig:w1-topics-pms} liệt kê các topic \code{pms.*}. PMS nối vào broker Kafka của từng squad bằng user SASL riêng, và ACL của user đó chỉ cho các topic \code{pms.*}. Họ \code{pms.search.*} gồm providers, rooms và cities (\code{pms.search.cities.request} và \code{.response}). Kết quả booking đến trên \code{pms.booking.outcome}.
+\wfig{w1-topics-pms.png}{0.92\textwidth}{Topic với PMS. Nguồn: c4/01 mục 4 và 6, K62, K64.}{fig:w1-topics-pms}
+
+\begin{gapbox}
+\textbf{(a) Điều tài liệu để ngỏ.} Tên các topic \code{pms.*} là bản nháp. Mô tả backend container ghi rằng chúng tạm thời cho tới khi contract PMS merge. Phần tìm kiếm và phần booking của contract đã merge ở bản nháp, nhưng trạng thái vẫn là Proposed cho tới khi Squad 10 xác nhận.
+\textbf{(b) Đề xuất chung.} Coi đây là giới hạn đã biết: tên topic có thể đổi nếu Squad 10 sửa contract. Hướng M2: khóa tên topic trong contract PMS khi Squad 10 chuyển trạng thái từ Proposed sang Agreed, rồi cập nhật sơ đồ container và các chương dịch vụ cùng lúc.
+\label{gap:w1-1}
+\src{c4/01 mục 6; c4/07 mục 5 điểm 2; decisions log, ghi chú ngày 02/12}
+\end{gapbox}
+
+\subsection{Quyền sở hữu dữ liệu}
+\label{sec:w1-data}
+Mỗi store có đúng một service chủ. Bảng~\ref{tab:w1-data} liệt kê store của từng service. Hai store là hạ tầng dùng chung chứ không phải database của một service: Rate Limit Store (gateway đọc và ghi) và Token Revocation Store (Identity Service ghi, gateway và các service đọc).
+
+\begin{table}[H]
+\centering
+\caption{Store của từng service và khóa chia shard.}
+\label{tab:w1-data}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.8cm}X L{3.7cm}@{}}
+\toprule
+\textbf{Service} & \textbf{Store sở hữu} & \textbf{Khóa shard} \\
+\midrule
+Identity Service & Identity Directory Database (email và số điện thoại), Account Shard 1 và 2 Database (PostgreSQL), Identity Cache (Redis), Avatar Storage (MinIO) & Country of residence (K66) \\
+Search Service & Search Cache (Redis): thành phố và trang kết quả & Không \\
+Order Service & Order Database (PostgreSQL): đơn, thanh toán, outbox và bản sao & Không chia shard \\
+Premium Service & Premium Database (PostgreSQL), Premium Cache (Redis): danh sách sự kiện đã xuất bản & Không \\
+Review Service & Review Routing Database, Review Shard 1 đến 3 Database (PostgreSQL), Review Cache (Redis) & \code{providerId} (K53) \\
+Notification Service & Notification Database (PostgreSQL): thông báo, inbox, email & Không \\
+API Gateway & Rate Limit Store (Redis) & Không \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{c4/01 mục 3; sdd/15 mục 2; sdd/09 mục 1 (Order Database không chia shard)}
+
+Ba bản sao dữ liệu đáng nhớ.
+\begin{itemize}
+\item Order Service giữ \code{membership\_replica} và \code{reviewed\_provider\_replica}, cập nhật từ \code{cp.membership.changed}, \code{cp.review.created} và \code{cp.review.archived} (sdd/09 mục 1; sdd/10 mục 9).
+\item Premium Service giữ bản sao danh sách thành phố của PP, lấy qua PP-API-01 (c4/01 mục 3, dòng Premium Database).
+\item PMS giữ bản sao các phòng được chia sẻ kèm rating, và tự trả lời tìm kiếm (K37).
+\end{itemize}
+
+\begin{examplebox}
+Linh viết đánh giá cho Sunrise Residence. Review Service lưu vào shard theo \code{providerId} và gửi \code{cp.review.created}. Order Service cập nhật \code{reviewed\_provider\_replica}, nên booking của Linh chuyển sang mục Past thay vì Not Reviewed.
+\src{wireframes/01 mục 5 bước 5; sdd/09 mục 1; c4/01 mục 4}
+\end{examplebox}
+
+\subsection{Sơ đồ chính thức đầy đủ}
+\label{sec:w1-official}
+Các hình sau là sơ đồ chính thức, dùng lại nguyên bản và đặt trên trang ngang. Hình~\ref{fig:w1-official-context} là C1 dùng cho Progress Meeting. Hình~\ref{fig:w1-official-container} là backend container diagram nộp theo ARCH-D01. Hình~\ref{fig:w1-official-frontend} là frontend container diagram. Hình~\ref{fig:w1-official-erd} là ảnh tổng data model của CP (T36).
+\src{c4/07; c4/01; c4/02; sdd/15; K55}
+
+\begin{landscape}
+\wfigl{c4-07-context.png}{0.9\textheight}{Sơ đồ chính thức: System Context của Customer Portal. Nguồn: c4/07.}{fig:w1-official-context}
+\end{landscape}
+\begin{landscape}
+\wfigl{c4-01-container-backend.png}{0.9\textheight}{Sơ đồ chính thức: Container Diagram của backend. Nguồn: c4/01.}{fig:w1-official-container}
+\end{landscape}
+\begin{landscape}
+\wfigl{c4-02-container-frontend.png}{0.9\textheight}{Sơ đồ chính thức: Container Diagram của frontend. Nguồn: c4/02.}{fig:w1-official-frontend}
+\end{landscape}
+\begin{landscape}
+\wfigl{erd-cp-all-services.png}{0.9\textheight}{Ảnh tổng data model của Customer Portal. Nguồn: sdd/15, K55.}{fig:w1-official-erd}
+\end{landscape}

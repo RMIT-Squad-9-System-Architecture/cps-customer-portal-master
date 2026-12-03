@@ -1,0 +1,64 @@
+% preamble.tex -- A4 layout of the M1 report, XeLaTeX, Vietnamese-capable fonts, grey/black boxes.
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{TeX Gyre Cursor}[Scale=0.88]
+\usepackage[top=22mm,bottom=22mm,left=20mm,right=20mm]{geometry}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{pdflscape}
+\usepackage[table]{xcolor}
+\usepackage{setspace}
+\usepackage{float}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks,bookmarksdepth=2]{hyperref}
+\raggedbottom
+\sloppy
+\graphicspath{{./figures/}{./figures/official/}{../reports/m1-report/figures/}}
+\captionsetup{font=small,labelfont={bf,it},textfont=it}
+\setlist{nosep}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.15}
+
+% Figure macro: \wfig{file}{width}{caption}{label}. Missing file -> visible placeholder.
+\newcommand{\wfig}[4]{%
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/#1}{\includegraphics[width=#2,keepaspectratio]{figures/#1}}%
+{\IfFileExists{figures/official/#1}{\includegraphics[width=#2,keepaspectratio]{figures/official/#1}}%
+{\IfFileExists{../reports/m1-report/figures/#1}{\includegraphics[width=#2,keepaspectratio]{../reports/m1-report/figures/#1}}%
+{\fbox{\parbox[c][4cm][c]{0.9\textwidth}{\centering\textbf{[FIGURE PENDING]}\\texttt{\detokenize{#1}}}}}}}%
+\caption{#3}\label{#4}
+\end{figure}}
+
+% Boxes (grey and black only).
+\tcbset{boxsep=3pt,left=6pt,right=6pt,top=4pt,bottom=4pt,arc=2pt,boxrule=0.7pt,fonttitle=\bfseries\sffamily\small}
+\newtcolorbox{knowbox}[1][]{colback=black!4,colframe=black,title={Ai cũng phải biết},breakable,#1}
+\newtcolorbox{examplebox}[1][]{colback=white,colframe=black!60,title={Ví dụ},breakable,#1}
+\newtcolorbox{gapbox}[1][]{colback=black!10,colframe=black!80,title={Thiết kế chưa chốt},breakable,#1}
+\newcommand{\src}[1]{\par\smallskip{\footnotesize\itshape Nguồn: #1}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape \coursecode\ \coursename}
+\fancyhead[R]{\small\itshape \doctitle}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Cross-reference names in Vietnamese
+\renewcommand{\sectionautorefname}{mục}
+\renewcommand{\subsectionautorefname}{mục}
+\renewcommand{\subsubsectionautorefname}{mục}
+\renewcommand{\figureautorefname}{Hình}
+\renewcommand{\tableautorefname}{Bảng}
+\renewcommand{\partautorefname}{Phần}
+\renewcommand{\appendixautorefname}{Phụ lục}
+\setlength{\tabcolsep}{2pt}

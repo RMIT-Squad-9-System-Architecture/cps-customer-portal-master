@@ -1,0 +1,123 @@
+\providecommand{\tx}[1]{\nolinkurl{#1}}
+\providecommand{\wsgap}[1]{\phantomsection\label{gap:w6-#1}\textbf{Gap W6-#1.}}
+\providecommand{\gapref}[1]{\hyperref[gap:w6-#1]{W6-#1}}
+\section{J9: Sự kiện vùng và gợi ý}\label{ch:j9}
+
+Hành trình này có hai phần nối nhau: admin tạo một sự kiện vùng, rồi khách đang có Premium yêu thích sự kiện đó và nhận gợi ý hai nhà cung cấp từ Provider Portal. Dữ liệu và quy tắc nằm ở \autoref{ch:premium}. Cách Notification Service đưa thông báo tới khách nằm ở \autoref{ch:notification}.
+
+\subsection{Câu chuyện}
+
+Ngày 10/01/2027 admin tạo Hung King's Temple Festival ở Phú Thọ, từ 12 đến 14/04/2027, trong danh sách thành phố của Squad 9. Ngày 20/01 Linh, đã có Premium, mở Events, đọc sự kiện và bấm yêu thích. Sự kiện còn xa hơn 60 ngày nên PP chờ tới mốc 60 ngày. Ngày 11/02 gợi ý đến dưới dạng toast và trong hộp thư: Lotus Garden Hospitality và Hill View Homestay, kèm liên kết tìm kiếm cả thành phố. Linh bấm liên kết và đặt Lotus Garden Viet Tri. \src{wireframes T48 mục 5, bước 1 đến 4; mốc 11/02 theo mục 6 điểm 1}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth,keepaspectratio]{figures/w6-wf-favorites.png}
+\caption{Trang yêu thích và gợi ý (wireframe T48 mục 3). Chú thích 2 là hai nhà cung cấp PP gợi ý, 5 là bỏ yêu thích, 6 là toast.}\label{fig:w6-wf-favorites}
+\end{figure}
+
+\begin{examplebox}
+Linh không bao giờ gửi tên mình cho PP. PP chỉ nhận \tx{favoriteId} (một mã mờ), sự kiện, thành phố và liên kết tìm kiếm. Khi gợi ý quay về, Premium Service tra \tx{favoriteId} để biết gợi ý này của ai.
+\end{examplebox}
+
+\subsection{Luồng thành công}
+
+\subsubsection{Admin tạo sự kiện}
+
+\wfig{w6-seq-admin-event.png}{0.96\textwidth}{J9, admin tạo sự kiện (wireframes T48 mục 4, c4/04 mục 2).}{fig:w6-seq-admin}
+
+\begin{longtable}{@{}L{0.9cm}L{6.2cm}L{7.5cm}@{}}
+\caption{Bước của \autoref{fig:w6-seq-admin} và dữ liệu được ghi.}\label{tab:w6-j9-admin}\\
+\toprule Bước & Việc xảy ra & Dữ liệu ghi \\ \midrule \endfirsthead
+\toprule Bước & Việc xảy ra & Dữ liệu ghi \\ \midrule \endhead
+1 & Form lấy thành phố Squad 9 từ \tx{GET /api/search/cities} với \tx{partnerSquad} là false. & Không ghi. \\
+2 & Frontend gửi \tx{POST /api/premium/admin/events}. Premium Security Filter ép vai trò \tx{ADMIN}. & Không ghi. \\
+3 & Event Service kiểm tra thành phố có trong \tx{city_replica}, rồi lưu sự kiện. & \tx{regional_event}: \tx{event_id}, \tx{name} (tối đa 120 ký tự), \tx{summary} (tối đa 300), \tx{description}, \tx{city_code}, \tx{start_date}, \tx{end_date}, \tx{status} \tx{PUBLISHED}, \tx{created_by}, \tx{created_at}. \\
+4 & Xóa cache danh sách. & Xóa khóa \tx{premium:events:published}. \\
+\end{longtable}
+\src{wireframes T48 mục 4 chú thích 2 đến 5; sdd/05 mục 2.3, 5; sdd/25 mục 1.5 (Admin event management)}
+
+\subsubsection{Khách yêu thích và nhận gợi ý}
+
+\wfig{w6-seq-favorite.png}{0.96\textwidth}{J9, yêu thích và nhận gợi ý (sdd/25 mục 1.5, c4/04 mục 2). PP sở hữu lịch phát hành (CP-EVENT-U03).}{fig:w6-seq-favorite}
+
+\begin{longtable}{@{}L{0.9cm}L{6.2cm}L{7.5cm}@{}}
+\caption{Bước của \autoref{fig:w6-seq-favorite} và dữ liệu được ghi.}\label{tab:w6-j9-favorite}\\
+\toprule Bước & Việc xảy ra & Dữ liệu ghi \\ \midrule \endfirsthead
+\toprule Bước & Việc xảy ra & Dữ liệu ghi \\ \midrule \endhead
+1, 2 & Frontend gửi POST yêu thích. Event Service hỏi Membership Service xem Premium còn hiệu lực không, nạp sự kiện, rồi trong một transaction lưu yêu thích và message. & \tx{event_favorite}: \tx{favorite_id}, \tx{event_id}, \tx{customer_id}, \tx{status} \tx{ACTIVE}, \tx{favorited_at}. \tx{outbox_message}: \tx{EventFavorite} cho \tx{rs.event.favorite}. \\
+(phản hồi) & Phản hồi cho khách; yêu thích được giữ sau khi tải lại trang. & Không ghi thêm. \\
+3 & Outbox Relay gửi \tx{rs.event.favorite} với key \tx{eventId}, \tx{correlationId} bằng \tx{favoriteId}, kèm sự kiện, thành phố và \tx{searchLink}. & \tx{outbox_message} được đánh dấu đã gửi. \\
+(ghi chú) & PP lưu yêu thích, tạo gợi ý ngay nếu sự kiện đang diễn ra hoặc bắt đầu trong 60 ngày, nếu không tới mốc 60 ngày trước ngày bắt đầu, tính theo múi giờ thành phố sự kiện (bonus M1). & Thuộc PP (hộp đen). \\
+4 & PP gửi \tx{EventSuggestion} trên \tx{rs.event.notification}. Suggestion Listener nhận. & Không ghi. \\
+5 & Ghi \tx{messageId}; khóa dòng yêu thích bằng \tx{SELECT ... FOR UPDATE}; kiểm tra yêu thích còn \tx{ACTIVE} và Premium còn hiệu lực. & \tx{processed_message}: \tx{message_id}, nhóm consumer. \\
+6, 7 & Nếu cả hai đúng: lưu gợi ý và yêu cầu thông báo. & \tx{event_suggestion_replica}: \tx{favorite_id}, \tx{providers} (0 đến 2, tốt nhất trước), \tx{display_status} \tx{FORWARDED}, \tx{generated_at}, \tx{received_at}. \tx{outbox_message}: \tx{cp.notification.requested} loại \tx{EVENT_SUGGESTION}, kênh \tx{IN_APP}, có \tx{premiumValidUntil}. \\
+8 & Notification Service đẩy qua WebSocket, hoặc giữ trong hộp thư tới khi khách kết nối. & Thuộc Notification Service. \\
+\end{longtable}
+\src{sdd/05 mục 2.5, 2.6, 4, 6; sdd/06 mục 6; sdd/25 mục 1.5; wireframes T48 mục 3}
+
+\subsubsection{Admin đổi ngày hoặc lưu trữ}
+
+Khi admin đổi \tx{startDate} hoặc \tx{endDate}, Premium Service gửi lại \tx{ADDED} cho mọi yêu thích còn hiệu lực với ngày mới, và PP thay bản ghi theo \tx{favoriteId} để dời mốc 60 ngày. Các lần sửa khác không được gửi và không đổi giờ phát hành. Mọi lần tạo, sửa, lưu trữ, khôi phục đều xóa \tx{premium:events:published}. \src{contract cp-provided/03; sdd/05 mục 4, 5}
+
+\subsection{Lỗi kỹ thuật}
+
+\wfig{w6-seq-withdraw.png}{0.96\textwidth}{J9, bỏ yêu thích trong lúc gợi ý đang chờ (K71, sdd/06 mục 6). Khung \emph{opt} là gợi ý đến sau khi đã bỏ.}{fig:w6-seq-withdraw}
+
+\begin{longtable}{@{}L{2.9cm}L{3.2cm}L{2.5cm}L{3.5cm}L{2.2cm}@{}}
+\caption{Lỗi kỹ thuật của J9.}\label{tab:w6-j9-failure}\\
+\toprule Điều xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\ \midrule \endfirsthead
+\toprule Điều xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\ \midrule \endhead
+Kafka ngừng khi khách yêu thích & Yêu thích đã lưu; message chờ trong outbox và gửi khi broker chạy lại & Yêu thích được lưu bình thường & Transactional Outbox & K51; sdd/05 mục 4 \\
+Gợi ý chưa sẵn sàng & PP chưa phát hành; ở Medium \tx{GET {PP}/event-suggestions/{favoriteId}} trả \tx{404 SUGGESTION_NOT_READY} tới khi sẵn sàng, nên thử lại là an toàn & Thẻ ghi chưa có gợi ý & Chờ PP; mức Medium có đường lấy lại & sdd/06 mục 8; T48 mục 3 ch.4 \\
+Cùng một message đến hai lần & Bỏ bản lặp & Không thấy & \tx{processed_message} & sdd/05 mục 4 \\
+PP gửi gợi ý thứ hai dưới \tx{messageId} khác & Khóa chính \tx{favorite_id} từ chối & Không thấy & Một gợi ý mỗi yêu thích & sdd/05 mục 4 \\
+Gợi ý đến sau khi đã bỏ yêu thích hoặc Premium đã hết hạn & Lưu \tx{DROPPED}, không gửi gì & Không thấy thông báo & Kiểm tra lại lúc nhận (CP-EVENT-U02) & sdd/05 mục 2.6 \\
+Bỏ yêu thích đúng lúc gợi ý đến & Hai việc xếp hàng theo khóa dòng: bỏ trước thì consumer thấy \tx{REMOVED} và không ghi gợi ý; consumer trước thì lần bỏ chờ rồi ghi yêu cầu thu hồi & Không thấy gợi ý của yêu thích đã bỏ & \tx{SELECT ... FOR UPDATE}; relay gửi theo \tx{created_at} & K71; sdd/05 mục 4 \\
+Gợi ý đang chờ khi khách bỏ yêu thích & \tx{EVENT_SUGGESTION_WITHDRAWN} cùng \tx{REMOVED} ghi trong một transaction; Notification Service bỏ gợi ý đang chờ & Gợi ý không hiện & Outbox, cùng topic và key & K71; sdd/06 mục 6 \\
+Khách offline lúc gợi ý đến & Gợi ý nằm trong hộp thư; trang yêu thích đọc từ \tx{event_suggestion_replica} & Thấy gợi ý khi vào lại & Bản sao cục bộ & C6; T48 mục 3 ch.2 \\
+Premium hết hạn giữa chừng & Notification Service bỏ gợi ý khi hiển thị nếu \tx{premiumValidUntil} đã qua & Không thấy & Trường \tx{premiumValidUntil} & sdd/05 mục 4 \\
+Admin lưu sự kiện bị từ chối (ví dụ thành phố PP không còn hỗ trợ) & Giữ giá trị trên form & Lỗi dưới form & Khóa ngoại \tx{city_replica} & T48 mục 4 ch.8 \\
+Ngày kết thúc trước ngày bắt đầu & Từ chối khi gửi & Lỗi dưới End date, giữ giá trị & \tx{CHECK (end_date >= start_date)} & T48 mục 4 ch.5; sdd/05 mục 2.3 \\
+Thành phố PP mới chưa có & Phải chờ lần làm mới 24 giờ & Thành phố chưa hiện & \tx{city_replica} & sdd/05 mục 8.2 \\
+\end{longtable}
+
+\subsection{Lạm dụng}
+
+\begin{longtable}{@{}L{3.1cm}L{3.5cm}L{2.7cm}L{3.2cm}L{2.0cm}@{}}
+\caption{Lạm dụng trong J9.}\label{tab:w6-j9-misuse}\\
+\toprule Điều xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\ \midrule \endfirsthead
+\toprule Điều xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\ \midrule \endhead
+Khách Standard hoặc gói đã hết hạn mở sự kiện & API từ chối nội dung & Lời mời mua Premium & Kiểm Premium trong cùng request, đọc \tx{membership} (không cache) & T48 mục 2 ch.7; sdd/05 mục 5 \\
+Khách chưa đăng nhập & Từ chối & Yêu cầu đăng nhập trước & Security & T48 mục 2 ch.7 \\
+Gói hết hạn sau khi trang đã tải, rồi bấm yêu thích & Từ chối yêu thích & Trái tim vẫn trống & Kiểm Premium lại ở mỗi lần yêu thích & T48 mục 2 ch.8 \\
+Yêu thích hai lần cùng một sự kiện & Chỉ một dòng \tx{ACTIVE} & Một yêu thích & Chỉ mục unique một phần & sdd/05 mục 2.5 \\
+Mô tả đầy đủ cho người không có Premium & Không bao giờ cache; đọc database sau khi kiểm Premium & Không thấy mô tả & \tx{description} không nằm trong cache & sdd/05 mục 5 \\
+Khách gọi endpoint admin & Filter chỉ cho vai trò \tx{ADMIN} vào \tx{/api/premium/admin/**}; mã lỗi chưa nói & Chưa nói & Premium Security Filter & sdd/06 mục 5 \\
+Danh tính khách bị lộ ra PP & Không xảy ra: PP chỉ nhận \tx{favoriteId} mờ & Không thấy & \tx{customer_id} không bao giờ gửi PP & sdd/05 mục 2.5 \\
+\end{longtable}
+
+\subsection{Thiết kế chưa chốt}
+
+\begin{gapbox}
+\wsgap{11} \textbf{Chưa chốt.} Lưu trữ một sự kiện đang có yêu thích: tài liệu không nói yêu thích có thành \tx{REMOVED} không, PP có nhận \tx{REMOVED} không, và gợi ý đang chờ có bị thu hồi không. Hộp thoại chỉ hứa khách không còn thấy sự kiện (wireframes T48 mục 6 điểm 4).\\
+\textbf{Đề xuất chung (giới hạn đã biết).} Lưu trữ chỉ ẩn sự kiện khỏi danh sách; yêu thích và gợi ý đã có vẫn giữ. Hướng M2: nếu muốn thu hồi, dùng đúng đường K71 (ghi \tx{REMOVED} và \tx{EVENT_SUGGESTION_WITHDRAWN} trong cùng transaction) cho từng yêu thích \tx{ACTIVE} của sự kiện.
+\end{gapbox}
+
+\begin{gapbox}
+\wsgap{12} \textbf{Chưa chốt.} Contract nói chỉ được yêu thích sự kiện chưa kết thúc (CP-EVENT-M01), nhưng tài liệu service không nói danh sách có ẩn sự kiện đã qua, và ai kiểm tra.\\
+\textbf{Đề xuất chung.} Event Service từ chối yêu thích khi \tx{end_date} đã qua theo múi giờ của thành phố, và danh sách khách chỉ hiện sự kiện chưa kết thúc. Hướng M2: ghi quy tắc vào Event Service cùng kiểm tra Premium.
+\end{gapbox}
+
+\begin{gapbox}
+\wsgap{13} \textbf{Chưa chốt.} City Client làm gì khi \tx{GET {PP}/locations/cities} lỗi: tài liệu chỉ nói làm mới mỗi 24 giờ, và đây là REST duy nhất tới PP ở mọi mức (K17).\\
+\textbf{Đề xuất chung.} Giữ \tx{city_replica} cũ, ghi \tx{refreshed_at} không đổi và thử lại ở chu kỳ sau. Hướng M2: cảnh báo khi \tx{refreshed_at} quá cũ, vì admin vẫn tạo được sự kiện bằng thành phố cũ.
+\end{gapbox}
+
+\begin{gapbox}
+\wsgap{14} \textbf{Chưa chốt.} Khi Premium hết hạn, các dòng \tx{event_favorite} còn \tx{ACTIVE} có đổi không. Tài liệu chỉ nói gợi ý đến sau khi hết hạn bị \tx{DROPPED} và trang hiện lời mời mua.\\
+\textbf{Đề xuất chung.} Giữ nguyên các dòng; nếu khách mua lại, yêu thích cũ hiện lại. Hướng M2: ghi rõ hành vi này trong test chấp nhận để hai service khỏi lệch.
+\end{gapbox}
+
+\subsection{Xem thêm}
+
+Dữ liệu và quy tắc: \autoref{ch:premium}. Thông báo thời gian thực và hộp thư: \autoref{ch:notification}. Tìm kiếm theo liên kết \tx{searchLink}: \autoref{ch:search}. Hộp đen của PP: \autoref{ch:partners}. Thành phố từ Search Service: \autoref{ch:j3}.

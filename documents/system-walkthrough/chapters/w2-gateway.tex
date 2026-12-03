@@ -1,0 +1,329 @@
+% Chapter 5: API Gateway, Service Discovery and shared infrastructure (writer W2)
+% w2 code macro: keeps spaces, allows line breaks after / . _ : - ,
+\ifdefined\wcode\else
+\ExplSyntaxOn
+\str_new:N \l__wtwo_code_str
+\NewDocumentCommand{\wcode}{m}{{\small\ttfamily
+ \str_set:Nx \l__wtwo_code_str {\detokenize{#1}}
+ \str_map_inline:Nn \l__wtwo_code_str
+  {\str_case:nnF {##1}
+   { {/}{/\allowbreak} {.}{.\allowbreak} {_}{_\allowbreak} {:}{:\allowbreak} {-}{-\allowbreak} {,}{,\allowbreak} {~}{\ \allowbreak} }
+   {##1}}}}
+\ExplSyntaxOff
+\fi
+\section{API Gateway, Service Discovery và hạ tầng dùng chung}
+\label{ch:gateway}
+
+Chương này nói về những phần của backend mà lead giữ chung cho cả sáu service: API Gateway, Service Discovery, sáu instance Redis và Kafka (K20). Các phần này không chứa luật nghiệp vụ nào. Chúng quyết định request của khách đi vào backend bằng đường nào, và điều gì xảy ra khi một service không trả lời.
+
+\begin{knowbox}
+\textbf{Việc của chương này, trong một câu.} API Gateway là cửa vào duy nhất của backend cho trình duyệt. Nó kiểm tra phiên và CSRF token, đếm số request, tìm một instance còn sống trong Service Discovery rồi chuyển request đến đó.\src{sdd/13 mục 2.1, BE-U05}
+
+\textbf{Ví dụ.} Khách Linh mở trang tìm phòng ở Đà Nẵng. Trình duyệt gọi \wcode{GET /api/search/providers}. Gateway thấy đây là route công khai, đếm request này trong Rate Limit Store, hỏi Service Discovery còn instance \wcode{cp-search-service} nào, rồi chuyển request đi và chờ tối đa 60 giây.
+
+\textbf{Gateway và hạ tầng sở hữu gì.}
+\begin{itemize}
+\item Gateway sở hữu Rate Limit Store (bộ đếm request).
+\item Identity Service sở hữu Token Revocation Store. Gateway và mọi service chỉ đọc.
+\item Mỗi service sở hữu một Redis riêng, ví dụ Search Cache của Search Service.
+\item Kafka là một broker trên Machine 4, dùng chung với PP và PMS.
+\end{itemize}
+\src{sdd/13 mục 4 và 5, K51, K59}
+
+\textbf{Gateway không sở hữu.} Không có luật nghiệp vụ và không có dữ liệu của service nào. Gateway cũng không đăng ký vào Eureka, vì không có request nào đi vào gateway qua Eureka.\src{sdd/13 mục 2.1 và 3}
+
+\textbf{Bản sao cục bộ.} Gateway giữ một bản danh sách instance lấy từ Service Discovery và làm mới mỗi 5 giây. Nếu cả hai peer Eureka dừng, gateway vẫn chuyển request bằng bản cuối cùng.\src{sdd/13 mục 2.5 và 3}
+
+\textbf{Ba luật chính.}
+\begin{enumerate}
+\item Gateway kiểm tra phiên trước, và mỗi service kiểm tra lại (O2, K32).
+\item Gateway không bao giờ chuyển lại một request đã gửi được tới service, nên một thao tác ghi không bị làm hai lần.
+\item Khi không còn instance nào, gateway trả \wcode{503 SERVICE_UNAVAILABLE} và khách thử lại sau 5 giây.
+\end{enumerate}
+\src{sdd/13 mục 2.3 và 2.5}
+\end{knowbox}
+
+\wfig{w2-gw-neighbours.png}{0.95\textwidth}{Các thành phần xung quanh API Gateway. Kafka không có hộp, vì mỗi mũi tên của service mang tên topic.}{fig:w2-gw-neighbours}
+\src{c4/01, sdd/13 mục 6, c4-rules/01}
+
+\subsection{Gateway: công nghệ và nơi chạy}
+\begingroup\small
+\begin{longtable}{L{3.2cm}L{13.0cm}}
+\caption{API Gateway, thông tin chính (sdd/13 mục 2.1)}\label{tab:w2-gw-tech}\\
+\toprule Mục & Nội dung \\ \midrule \endfirsthead
+\toprule Mục & Nội dung \\ \midrule \endhead
+Công nghệ & Spring Cloud Gateway trên Java 21 (Reactor Netty), Spring Cloud LoadBalancer với Eureka client, Spring Security cho WebFlux (cookie và CSRF token), Resilience4j cho circuit breaker, reactive Redis client cho Rate Limit Store và Token Revocation Store \\
+Nơi chạy & Machine 4 cùng Kafka và Service Discovery (DEP-U04), trong file Compose riêng của CP. Phần dùng chung của Machine 4 chỉ do chủ tài khoản C khởi động lại (K80) \\
+TLS & Gateway giữ chứng chỉ của \wcode{api-cp.<domain>} và tự mở TLS. Edge Proxy của squad chuyển luồng đã mã hóa theo SNI và thêm PROXY protocol header, nên gateway thấy IP thật của khách để đếm giới hạn theo IP (K77) \\
+Quy tắc trình duyệt & CORS chỉ cho phép origin của frontend CP là \wcode{https://app-cp.<domain>}, có credentials. \wcode{app-cp} và \wcode{api-cp} cùng một site nên cookie \wcode{SameSite=Strict} đến được gateway (K68, K76) \\
+Số instance & Một, đúng như T27 vẽ (MI-5). Gateway không giữ phiên và bộ đếm nằm trong Redis, nên thêm instance thứ hai không cần sửa code \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{examplebox}
+Một admin tạo sự kiện vùng Hung King's Temple Festival ở Phú Thọ. Request đi qua đúng gateway này, vào route \wcode{/api/premium/**}. Route này chỉ cho phiên đã đăng nhập và có timeout 10 giây. Việc kiểm tra vai trò \wcode{ADMIN} không phải của gateway mà của Security Filter trong Premium Service.
+\end{examplebox}
+
+\subsection{Các route}
+Mỗi route chuyển request đến \wcode{lb://<tên Eureka>}, nên gateway luôn dùng đúng các instance mà Service Discovery liệt kê (BE-U06).
+
+\begingroup\small
+\begin{longtable}{L{3.4cm}L{3.1cm}L{4.2cm}L{5.5cm}}
+\caption{Route của API Gateway (sdd/13 mục 2.2, K58)}\label{tab:w2-gw-routes}\\
+\toprule Route & Tên Eureka & Quyền truy cập & Timeout \\ \midrule \endfirsthead
+\toprule Route & Tên Eureka & Quyền truy cập & Timeout \\ \midrule \endhead
+\wcode{/api/identity/**} & \wcode{cp-identity-service} & Công khai đúng mười path mà T16 mục 5 đánh dấu Public (đăng ký, kích hoạt và gửi lại, đăng nhập mật khẩu, bắt đầu và callback Google, đăng ký Google, làm mới phiên, đặt lại mật khẩu, danh sách quốc gia). Các path khác cần phiên & 10 giây. \wcode{POST /api/identity/sessions} còn có circuit breaker \\
+\wcode{/api/search/**} & \wcode{cp-search-service} & Công khai, chỉ \wcode{GET} & 60 giây \\
+\wcode{/api/order/**} & \wcode{cp-order-service} & Cần phiên & 60 giây \\
+\wcode{/api/premium/**} & \wcode{cp-premium-service} & Cần phiên & 10 giây \\
+\wcode{/api/review/**} & \wcode{cp-review-service} & Cần phiên, trừ hai \wcode{GET} công khai: reviews và rating-statistics của provider & 60 giây \\
+\wcode{/api/notification/**} & \wcode{cp-notification-service} & Cần phiên. \wcode{/api/notification/ws} nâng cấp thành WebSocket (\wcode{lb:ws://}) & 10 giây, WebSocket đang mở không có timeout \\
+\wcode{/api/v1/partner/**} & \wcode{cp-review-service} cho CP-API-01 đến 03, \wcode{cp-order-service} cho CP-API-04 & Chỉ Simplex và Medium, có partner key (INT-M03). Đóng ở Ultimo vì PP dùng Kafka & 10 giây \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Gateway chỉ kiểm tra phiên có hợp lệ hay không. Vai trò và quyền sở hữu do Security Filter và logic từng service kiểm tra, ví dụ vai trò \wcode{ADMIN} trên \wcode{/api/premium/admin/**} hoặc chủ của một order.\src{sdd/13 mục 2.2}
+
+\textbf{Vì sao có timeout 60 giây.} Một service chờ Kafka có thể chờ 54 giây trước khi lần gửi thứ tư thất bại, gồm bốn lần chờ 10 giây và các quãng nghỉ 2, 4, 8 giây (contract 8.3). Search Service chờ ở mọi request, Order Service chờ quote, Review Service chờ trả lời eligibility. Các route đó có 60 giây để gateway không cắt một request mà service vẫn đang gửi lại. Các route còn lại có 10 giây, đủ cho một cuộc gọi PayPal và một lần ghi database.\src{sdd/13 mục 2.2}
+
+\subsection{Kiểm tra phiên và CSRF}
+\wfig{w2-gw-checks.png}{0.9\textwidth}{Một request từ trình duyệt đến một service qua gateway (ví dụ Search Service).}{fig:w2-gw-checks}
+\src{sdd/13 mục 2.3, 2.4 và 2.5}
+
+\begingroup\small
+\begin{longtable}{cL{11.6cm}L{3.6cm}}
+\caption{Bảy bước kiểm tra của gateway (sdd/13 mục 2.3, O2, K32, K68)}\label{tab:w2-gw-checks}\\
+\toprule Bước & Kiểm tra & Khi thất bại \\ \midrule \endfirsthead
+\toprule Bước & Kiểm tra & Khi thất bại \\ \midrule \endhead
+1 & JWE access token lấy từ cookie \wcode{HttpOnly}, \wcode{Secure}, \wcode{SameSite=Strict} do Identity Service đặt, không bao giờ từ header do script viết & \\
+2 & Có cookie thì gateway giải mã JWE, kiểm tra chữ ký bằng public key của Identity Service, kiểm tra hạn dùng và tra ID token trong Token Revocation Store (CP-LOGIN-M03, M04). Bước này áp dụng cả trên route công khai, trừ năm path đăng nhập và làm mới phiên & \wcode{401} theo error object của contract. Frontend làm mới phiên một lần rồi gọi lại (CP-LOGIN-U02) \\
+3 & Không có cookie: route cần phiên từ chối, route công khai cho qua như khách & \wcode{401} \\
+4 & Với \wcode{POST}, \wcode{PUT}, \wcode{PATCH}, \wcode{DELETE}, header \wcode{X-XSRF-TOKEN} phải bằng cookie \wcode{XSRF-TOKEN}. Gateway đặt cookie này ở câu trả lời đầu tiên cho trình duyệt. Frontend gọi \wcode{GET /api/search/cities} khi khởi động nên đã có cookie trước khi gửi \wcode{POST} đầu tiên & \wcode{403} \\
+5 & Với WebSocket, \wcode{Origin} phải là frontend CP, vì trình duyệt không áp dụng CORS cho WebSocket & \wcode{403} \\
+6 & Request đến service cùng cookie, Security Filter của service kiểm tra lại JWE (O2). Gateway thêm \wcode{X-Request-Id} nếu chưa có & \\
+7 & Route partner (Simplex và Medium): \wcode{X-Partner-Id} và \wcode{X-Api-Key} phải khớp key CP cấp cho PP. Không có phiên, không có CSRF & \wcode{401} nếu thiếu hoặc lạ, \wcode{403} nếu endpoint không được dùng \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Nếu Token Revocation Store không trả lời trong 100 mili giây, gateway không đoán. Request có phiên nhận \wcode{503 AUTH_STATE_UNAVAILABLE} với \wcode{retryable} true, vì không có store thì không thể chứng minh token chưa bị thu hồi. Khách trên route công khai không bị ảnh hưởng.\src{sdd/13 mục 2.3}
+
+Năm path đăng nhập và làm mới phiên (\wcode{POST /api/identity/sessions}, ba path \wcode{/api/identity/sso/google}, \wcode{POST /api/identity/sessions/refresh}) bỏ qua cookie \wcode{cp_access}. Nhờ vậy một cookie cũ không giải mã được sẽ không chặn chính request thay thế nó. CSRF và rate limit vẫn áp dụng.\src{sdd/13 mục 2.3, T16 mục 5}
+
+\subsection{Rate limit (BE-U04)}
+Gateway đếm bằng sliding window trong Rate Limit Store. Request có phiên hợp lệ tính theo \wcode{accountId}, request không có phiên tính theo IP lấy từ PROXY protocol (K77).
+
+\begingroup\small
+\begin{longtable}{lL{3.8cm}L{2.4cm}L{1.3cm}L{7.7cm}}
+\caption{Giới hạn tần suất (sdd/13 mục 2.4)}\label{tab:w2-gw-rl}\\
+\toprule ID & Phạm vi & Ngưỡng & Cửa sổ & Lý do \\ \midrule \endfirsthead
+\toprule ID & Phạm vi & Ngưỡng & Cửa sổ & Lý do \\ \midrule \endhead
+RL-1 & Mỗi IP: đăng nhập, local và Google & 20 request & 60 s & Khóa tài khoản chặn đoán một tài khoản sau 5 lần sai trong 60 giây (CP-LOGIN-M02). Giới hạn này chặn một máy thử nhiều tài khoản \\
+RL-2 & Mỗi IP: đăng ký, kích hoạt và gửi lại, đặt lại mật khẩu & 5 request & 60 s & Mỗi thao tác có thể gửi email \\
+RL-3 & Mỗi IP: làm mới phiên & 60 request & 60 s & Mỗi tab một lần làm mới cho mỗi access token \\
+RL-4 & Mỗi IP: khách trên route công khai & 20 request & 1 s & Trang provider gọi khoảng năm request khi mở \\
+RL-5 & Mỗi \wcode{accountId}: mọi request có phiên, kể cả WebSocket upgrade & 20 request & 1 s & Trang bận nhất của khách đã đăng nhập gọi khoảng tám request khi mở \\
+RL-6 & Mỗi partner key (chỉ Simplex và Medium) & CP-API-02: 25; CP-API-01 và 03: 10; CP-API-04: 30 & 1 s & Contract \wcode{03-quality-attributes.md} mục 4 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Vượt ngưỡng thì gateway trả \wcode{429} với mã \wcode{RATE_LIMITED}, \wcode{retryable} true và header \wcode{Retry-After}. Nếu Rate Limit Store hỏng, gateway cho request đi qua không đếm và ghi log, để một lỗi Redis không làm dừng cả cổng. Khóa tài khoản và kiểm tra thu hồi không dùng store này nên vẫn hoạt động.\src{sdd/13 mục 2.4}
+
+\subsection{Không còn instance và circuit breaker đăng nhập}
+\textbf{Không có instance khỏe (BE-U07).} Spring Cloud LoadBalancer chọn trong các instance mà Service Discovery ghi \wcode{UP}, danh sách làm mới mỗi 5 giây. Thời gian kết nối là 500 mili giây. Nếu kết nối thất bại, gateway thử một instance khác. Gateway chỉ gửi lại khi kết nối chưa bao giờ được tạo, nên thao tác ghi không bị áp dụng hai lần. Hết instance thì trả \wcode{503 SERVICE_UNAVAILABLE}, \wcode{retryable} true, \wcode{Retry-After: 5}.\src{sdd/13 mục 2.5}
+
+\textbf{Đăng nhập (BE-U08, CP-LOGIN-U06).} \wcode{POST /api/identity/sessions} có một circuit breaker Resilience4j cho mỗi instance của Identity Service (đang chạy hai instance).
+
+\wfig{w2-gw-breaker.png}{0.9\textwidth}{Các trạng thái của circuit breaker đăng nhập. Tên Probe là tên của walkthrough cho lúc breaker cho 2 lần gọi thử đi qua.}{fig:w2-gw-breaker}
+\src{sdd/13 mục 2.5}
+
+\begingroup\small
+\begin{longtable}{L{3cm}L{13.2cm}}
+\caption{Giá trị của circuit breaker (sdd/13 mục 2.5)}\label{tab:w2-gw-cb}\\
+\toprule Mục & Giá trị \\ \midrule \endfirsthead
+\toprule Mục & Giá trị \\ \midrule \endhead
+Cửa sổ & 10 cuộc gọi gần nhất của instance đó, cần ít nhất 5 cuộc gọi trước khi breaker mở \\
+Mở khi & 50\% cuộc gọi lỗi, hoặc 80\% mất hơn 2 giây. Lỗi là lỗi kết nối, timeout hoặc \wcode{5xx} \\
+Không tính là lỗi & Câu trả lời \wcode{4xx}, ví dụ sai mật khẩu hoặc tài khoản bị khóa (CP-LOGIN-U06 yêu cầu tách sai thông tin khỏi mất dịch vụ) \\
+Khi mở & Load balancer bỏ qua instance đó, đăng nhập đi tiếp qua instance kia \\
+Thăm dò & Sau 10 giây breaker cho 2 cuộc gọi thử. Thành công thì instance nhận lại đăng nhập \\
+Cả hai cùng mở & \wcode{503 LOGIN_UNAVAILABLE}, \wcode{retryable} true, \wcode{Retry-After: 10}. Trang đăng nhập nói đăng nhập tạm thời không dùng được, khác thông báo sai mật khẩu \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Breaker đặt theo từng instance vì CP-LOGIN-U06 yêu cầu tiếp tục gửi request cho đích đã phục hồi. Với một breaker cho cả route, một instance lỗi trong hai instance cho tỉ lệ lỗi gần 50\% và đóng đăng nhập cả ở instance khỏe. Breaker chỉ áp dụng cho đăng nhập bằng mật khẩu. Ba path Google chỉ có RL-1 và luật instance ngừng, nên Google chậm không đóng được đăng nhập mật khẩu.\src{sdd/13 mục 2.5, T16 mục 5}
+
+\begin{gapbox}
+\textbf{Chưa chốt (gap:w2-1).} Tài liệu cho biết breaker mở rồi thăm dò sau 10 giây với 2 cuộc gọi thử, và nói trường hợp thử thành công. Tài liệu chưa nói trường hợp một cuộc gọi thử thất bại. Ngưỡng 50\%, 80\%, 2 giây cũng chỉ chọn theo số cuộc gọi của từng trang, chưa đo (sdd/13 mục 7, điểm 4).\\
+\textbf{Đề xuất chung.} Ghi là giới hạn đã biết: ngưỡng là cấu hình và sẽ đo ở M2. Hướng M2 là nếu một cuộc gọi thử thất bại thì instance quay lại trạng thái mở thêm 10 giây, đúng cách Resilience4j hoạt động mặc định, và không đổi thiết kế nào khác.\label{gap:w2-1}
+\end{gapbox}
+
+\subsection{Service Discovery}
+\begingroup\small
+\begin{longtable}{L{3cm}L{13.2cm}}
+\caption{Service Discovery (sdd/13 mục 3)}\label{tab:w2-sd}\\
+\toprule Mục & Nội dung \\ \midrule \endfirsthead
+\toprule Mục & Nội dung \\ \midrule \endhead
+Việc & Sổ ghi mỗi instance của service CP chạy ở đâu. Gateway đọc để định tuyến (BE-U06) \\
+Công nghệ & Spring Cloud Netflix Eureka Server với Spring Security, HTTP Basic trên TLS \\
+Instance & 2 peer trên Machine 4 chép sổ của nhau, vẽ là \wcode{Service Discovery x 2} (K72, K76) \\
+Dùng chung với PP & Một Eureka cho cả squad. Mỗi team một user. Tên app của CP bắt đầu bằng \wcode{cp-}, của PP bằng \wcode{pp-}, nên route CP không bao giờ đến instance PP. Server nằm trong file Compose chung, chủ tài khoản C khởi động lại với thông báo trước 30 phút (K80) \\
+Thông tin đăng nhập & Service không có user Eureka của CP thì không đăng ký được. User và mật khẩu là biến triển khai, không lưu trong vault \\
+TLS & HTTPS với chứng chỉ do CA nội bộ của PP ký. CP tin CA đó trong truststore chỉ dùng cho Kafka và Eureka (K78) \\
+Tên của CP & \wcode{cp-identity-service}, \wcode{cp-search-service}, \wcode{cp-order-service}, \wcode{cp-premium-service}, \wcode{cp-review-service}, \wcode{cp-notification-service} \\
+Thời gian & Mỗi instance gửi heartbeat 5 giây một lần, lease hết hạn sau 15 giây không có heartbeat. Server dùng chung loại lease hết hạn mỗi 5 giây và tắt self-preservation. Gateway làm mới bản sao mỗi 5 giây \\
+Cả hai peer dừng & Gateway tiếp tục định tuyến bằng bản sổ cuối, các service tiếp tục chạy. Chỉ instance mới khởi động không đăng ký được cho đến khi một peer trở lại \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{examplebox}
+Khách Linh tìm phòng và request đến route \wcode{/api/search/**}. Gateway nhìn sổ, thấy hai tên \wcode{cp-} và \wcode{pp-} cùng nằm trong một Eureka, và chỉ chọn instance có tên \wcode{cp-search-service}. Một instance của PP không bao giờ nhận request này.
+\end{examplebox}
+
+\subsection{Sáu instance Redis}
+Mỗi Redis có một vai trò và một hộp (c4-rules/02 mục 2.1, K59). Bốn instance thuộc một service và chỉ service đó kết nối (BE-M08, Database per Service). Hai instance còn lại là kho dùng chung: Rate Limit Store của gateway, và Token Revocation Store của Identity Service mà gateway cùng mọi service đọc.
+
+\begingroup\small
+\begin{longtable}{L{2.7cm}L{1.9cm}L{2.6cm}L{3.6cm}L{5.4cm}}
+\caption{Sáu Redis (sdd/13 mục 4)}\label{tab:w2-redis}\\
+\toprule Hộp & Ghi & Đọc & Chứa & Hết hạn \\ \midrule \endfirsthead
+\toprule Hộp & Ghi & Đọc & Chứa & Hết hạn \\ \midrule \endhead
+Rate Limit Store & API Gateway & API Gateway & Một bộ đếm sliding window cho mỗi luật RL và mỗi account, IP hoặc partner key & Theo cửa sổ của luật \\
+Token Revocation Store & identity-service & API Gateway và Security Filter của mọi service & Token bị thu hồi khi đăng xuất hoặc kết thúc phiên (CP-LOGIN-M03). Instance riêng (CP-LOGIN-M04) & Đến lúc token vốn đã hết hạn \\
+Identity Cache & identity-service & identity-service & Email và số điện thoại tới shard tài khoản, bộ đếm đăng nhập sai & Do identity-service đặt \\
+Search Cache & search-service & search-service & Thành phố, trang kết quả, chi tiết provider và phòng & 24 giờ cho thành phố, 60 giây cho phần còn lại \\
+Review Cache & review-service & review-service & Shard của provider, thống kê rating, câu trả lời đã gửi PP hoặc PMS & Không hết hạn cho shard, 5 phút cho thống kê, 1 giờ cho câu trả lời \\
+Premium Cache & premium-service & premium-service & Danh sách sự kiện đã công bố & 5 phút, xóa khi admin đổi sự kiện \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Mỗi instance có mật khẩu riêng. Chỉ chủ mới có user ghi. Token Revocation Store còn có một user chỉ đọc cho gateway và các service, nên chỉ identity-service thu hồi được token.\src{sdd/13 mục 4}
+
+\subsection{Kafka}
+\begingroup\small
+\begin{longtable}{L{2.8cm}L{13.4cm}}
+\caption{Broker Kafka dùng chung (sdd/13 mục 5.1)}\label{tab:w2-kafka}\\
+\toprule Mục & Nội dung \\ \midrule \endfirsthead
+\toprule Mục & Nội dung \\ \midrule \endhead
+Broker & Một broker trên Machine 4, dùng chung CP, PP và PMS (K51, K62, DEP-U04). CP ghi message quan trọng vào \wcode{outbox_message} trước, nên broker dừng chỉ làm trễ, không làm mất (K51) \\
+Trên sơ đồ & Không có hộp broker. Mỗi mũi tên giữa producer và consumer mang tên topic (c4-rules/01, c4-rules/03 mục 3) \\
+Kết nối & \wcode{SASL_SSL} cổng 9093. Chứng chỉ broker do CA nội bộ của PP ký, CP tin CA đó (K78) \\
+User & Mỗi service CP một user SASL/SCRAM. ACL cho phép ghi đúng topic service sinh ra và đọc đúng topic service nhận. PMS có user riêng chỉ cho topic \wcode{pms.*} và địa chỉ của Machine 5 (K62, K75) \\
+Quota (BE-U04, B6) & \wcode{producer_byte_rate} theo user. Các user của CP cộng lại tối đa 1 MiB mỗi giây, các user của PP cộng lại tối đa 5 MiB mỗi giây (K75). User PMS 5 MiB mỗi giây trên broker của Squad 9 (contract PMS mục 4.4, bản nháp) \\
+Topic & 3 partition mỗi topic. Bên consumer tạo topic (contract 8.4, K54), trừ hai topic sự kiện do CP tạo (PP-EVENT-U01) \\
+Tên & \wcode{rs.*} cho topic dùng chung với PP, \wcode{cp.*} cho sự kiện nội bộ CP đặt tên theo sự kiện, \wcode{pms.*} cho topic với PMS (K52, K64). Topic nội bộ \wcode{pp.*} của PP đóng với user của CP \\
+Message & Envelope của contract. Request và response khớp nhau bằng \wcode{correlationId}. Bên gửi chờ 10 giây rồi gửi lại sau 2, 4 và 8 giây (contract 8.2 và 8.3, INT-U02, INT-U03) \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{longtable}{L{2.6cm}L{2.6cm}L{8.4cm}L{1.8cm}}
+\caption{21 mũi tên Kafka trên T27 và tên topic của chúng (sdd/13 mục 5.2). Các tên pms.* còn tạm cho đến khi Squad 10 đồng ý.}\label{tab:w2-topics}\\
+\toprule Từ & Đến & Topic & Nguồn chi tiết \\ \midrule \endfirsthead
+\toprule Từ & Đến & Topic & Nguồn chi tiết \\ \midrule \endhead
+\small Search Service & Provider Portal & \small\wcode{rs.search.providers.request}, \wcode{rs.search.rooms.request} & \small sdd/11 \\
+\small Provider Portal & Search Service & \small\wcode{rs.search.providers.response}, \wcode{rs.search.rooms.response} & \small sdd/11 \\
+\small Search Service & PMS & \small\wcode{pms.search.cities.request}, \wcode{pms.search.providers.request}, \wcode{pms.search.rooms.request} & \small sdd/11 \\
+\small PMS & Search Service & \small\wcode{pms.search.cities.response}, \wcode{pms.search.providers.response}, \wcode{pms.search.rooms.response} & \small sdd/11 \\
+\small Order Service & Provider Portal & \small\wcode{rs.booking.quote.request}, \wcode{rs.booking.create.request}, \wcode{rs.booking.cancel.request} & \small T03 \\
+\small Provider Portal & Order Service & \small\wcode{rs.booking.quote.response}, \wcode{rs.booking.create.response}, \wcode{rs.booking.cancel.response}, \wcode{rs.booking.outcome} & \small T03 \\
+\small Order Service & PMS & \small\wcode{pms.booking.quote.request}, \wcode{pms.booking.create.request}, \wcode{pms.booking.cancel.request} & \small T03, T66 \\
+\small PMS & Order Service & \small\wcode{pms.booking.quote.response}, \wcode{pms.booking.create.response}, \wcode{pms.booking.cancel.response}, \wcode{pms.booking.outcome} & \small T03, T66 \\
+\small Provider Portal & Review Service & \small\wcode{rs.rating.statistics.request}, \wcode{rs.rating.summaries.request}, \wcode{rs.rating.reviews.request} & \small T35 \\
+\small Review Service & Provider Portal & \small\wcode{rs.rating.statistics.response}, \wcode{rs.rating.summaries.response}, \wcode{rs.rating.reviews.response} & \small T35 \\
+\small Review Service & Provider Portal & \small\wcode{rs.booking.eligibility.request} & \small T35 \\
+\small Provider Portal & Review Service & \small\wcode{rs.booking.eligibility.response} & \small T35 \\
+\small PMS & Review Service & \small\wcode{pms.rating.summaries.request}, \wcode{pms.rating.reviews.request} & \small T35 \\
+\small Review Service & PMS & \small\wcode{pms.rating.summaries.response}, \wcode{pms.rating.reviews.response} & \small T35 \\
+\small Premium Service & Provider Portal & \small\wcode{rs.event.favorite} & \small T10 \\
+\small Provider Portal & Premium Service & \small\wcode{rs.event.notification} & \small T10 \\
+\small Identity Service & Notification Service & \small\wcode{cp.account.registered}, \wcode{cp.account.locked} & \small T16 \\
+\small Premium Service & Notification Service & \small\wcode{cp.notification.requested} & \small T10 \\
+\small Order Service & Notification Service & \small\wcode{cp.order.confirmed}, \wcode{cp.order.cancelled} & \small T03 \\
+\small Premium Service & Order Service & \small\wcode{cp.membership.changed} & \small T10, T03 \\
+\small Review Service & Order Service & \small\wcode{cp.review.created}, \wcode{cp.review.archived} & \small T35, T03 \\
+\bottomrule
+\end{longtable}
+
+21 mũi tên mang 46 topic, gồm 21 topic \wcode{rs.*}, 8 topic \wcode{cp.*} và 17 topic \wcode{pms.*}. Topic \wcode{rs.event.favorite.dlt} chỉ PP ghi và đọc nên không có mũi tên trên sơ đồ của CP. ACL của mỗi user được suy ra từ bảng này: user của một service được ghi topic ở các dòng mà service đứng ở cột Từ, được đọc và tạo topic ở các dòng mà service đứng ở cột Đến, và được dùng consumer group có tên bắt đầu bằng tên service.\src{sdd/13 mục 5.2 và 5.3}
+
+\begin{examplebox}
+Khách Linh đặt phòng của Squad 9. Order Service ghi \wcode{rs.booking.create.request} cho PP. Khi PP trả lời bằng \wcode{rs.booking.outcome}, Order Service ghi tiếp \wcode{cp.order.confirmed} và Notification Service đọc topic đó để gửi email xác nhận. Một người đọc tên topic đủ biết ai gửi, ai nhận, và topic thuộc ai.
+\end{examplebox}
+
+\subsection{Cấu hình, Docker và triển khai theo tài liệu}
+\begin{itemize}
+\item Mọi service chạy trong Docker container, dùng Docker Compose cho môi trường dev (design-rationales/architecture-design-rationales/01, report M1 ch. 8).
+\item Kế hoạch M2 theo DEP-U01: Machine 1 và 2 chạy các microservice của CP cùng database và cache, Machine 3 chạy frontend, Machine 4 chạy Kafka, hai instance Eureka và gateway dùng chung với PP, Machine 5 chạy PMS.
+\item Thầy xác nhận Kafka, gateway và Service Discovery được ở chung một máy nếu Kafka đủ ổ cứng (K09), và triển khai trên hai máy được chấp nhận với điểm Deployment thấp hơn (K10).
+\item Rubric M2 chỉ nói đến Kubernetes như phần thưởng cộng thêm nếu hệ thống được điều phối bằng Kubernetes. Tài liệu thiết kế của CP chọn Eureka cho việc khám phá service và chưa nói gì về Kubernetes.
+\item Host, user và mật khẩu của Eureka, Kafka, Redis, email là biến triển khai, không lưu trong vault. Bảng biến triển khai (\wcode{technical-documents/devops/}) chưa khai báo biến nào.
+\end{itemize}
+\src{documents/reports/m1-report ch. 8, K09, K10, K51, K76, K80, sdd/13, assignment-requirements/milestone-2, AGENTS.md mục 1}
+
+\subsection{Khi hạ tầng lỗi, và phần của hạ tầng trong các chất lượng}
+\begingroup\small
+\begin{longtable}{L{3.2cm}L{10.4cm}L{2.6cm}}
+\caption{Lỗi cục bộ của hạ tầng và cách xử lý}\label{tab:w2-fail}\\
+\toprule Lỗi & Gateway hoặc hạ tầng làm gì & Nguồn \\ \midrule \endfirsthead
+\toprule Lỗi & Gateway hoặc hạ tầng làm gì & Nguồn \\ \midrule \endhead
+Một instance service dừng & Load balancer chọn instance khác trong danh sách \wcode{UP}, làm mới mỗi 5 giây & sdd/13 mục 2.5 \\
+Hết instance & \wcode{503 SERVICE_UNAVAILABLE}, \wcode{Retry-After: 5} & sdd/13 mục 2.5 \\
+Rate Limit Store hỏng & Cho qua không đếm, ghi log & sdd/13 mục 2.4 \\
+Token Revocation Store không trả lời trong 100 ms & \wcode{503 AUTH_STATE_UNAVAILABLE} cho request có phiên, khách không bị ảnh hưởng & sdd/13 mục 2.3 \\
+Cả hai peer Eureka dừng & Gateway dùng bản sổ cuối, chỉ instance mới không đăng ký được & sdd/13 mục 3 \\
+Kafka dừng & CP ghi message quan trọng vào \wcode{outbox_message} nên chỉ trễ, không mất & K51 \\
+Identity Service chậm hoặc lỗi & Circuit breaker theo instance, \wcode{503 LOGIN_UNAVAILABLE} khi cả hai mở & sdd/13 mục 2.5 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Phần của chương này trong các chất lượng: Performance (giới hạn 2 trong sdd/24 nói mọi request tốn thời gian ở một gateway và Redis trước khi tới service), Scalability (instance thứ hai của gateway không cần sửa code vì bộ đếm nằm trong Redis; Kafka chia 3 partition cho mỗi topic để các instance của consumer chia tải, sdd/03), Security (kiểm tra hai lần, CSRF, CORS một origin, sdd/20) và Resilience (503, breaker, outbox, sdd/21).\src{sdd/24, sdd/03, sdd/20, sdd/21}
+
+\subsection{Pattern và SOLID nằm ở đâu}
+\begingroup\small
+\begin{longtable}{L{3.3cm}L{4.2cm}L{8.7cm}}
+\caption{Pattern của hạ tầng (sdd/23 mục 3) và cách đọc theo SOLID}\label{tab:w2-patterns}\\
+\toprule Pattern & Nằm ở đâu & Đọc theo SOLID (diễn giải của walkthrough) \\ \midrule \endfirsthead
+\toprule Pattern & Nằm ở đâu & Đọc theo SOLID (diễn giải của walkthrough) \\ \midrule \endhead
+API Gateway & Hộp API Gateway trên T27 & Single Responsibility: gateway chỉ lo cửa vào, không giữ luật nghiệp vụ hay dữ liệu của service \\
+Chain of Responsibility & Các kiểm tra phiên, CSRF, rate limit của gateway, mỗi bước trả lỗi hoặc chuyển bước sau & Open/Closed: thêm một kiểm tra là thêm một bước vào chuỗi \\
+Service Discovery & \wcode{Service Discovery x 2} và hai mũi tên của nó & Dependency Inversion: gateway định tuyến theo tên \wcode{lb://cp-...}, không theo địa chỉ cứng \\
+Rate limiting sliding window & Rate Limit Store & Không gắn với một nguyên tắc SOLID cụ thể trong tài liệu \\
+Circuit Breaker & Route đăng nhập, theo instance & Không gắn với một nguyên tắc SOLID cụ thể trong tài liệu \\
+Database per Service & Mỗi Redis chỉ một service kết nối & Single Responsibility ở mức dữ liệu \\
+\bottomrule
+\end{longtable}
+\endgroup
+\src{sdd/23 mục 3, sdd/13}
+
+\subsection{Những gì đã nói cho M2}
+\begin{itemize}
+\item Gateway là Spring Cloud Gateway trên Java 21 với các thư viện ở bảng~\ref{tab:w2-gw-tech}. Mười path công khai của Identity Service và bảng route~\ref{tab:w2-gw-routes} là danh sách cần code.
+\item Giá trị ở bảng~\ref{tab:w2-gw-rl} và~\ref{tab:w2-gw-cb} là cấu hình, được đo ở M2 (sdd/13 mục 7, điểm 4).
+\item Mỗi service đăng ký Eureka với tên \wcode{cp-...} và user riêng, kết nối Kafka bằng user SASL/SCRAM riêng.
+\item Chưa nói: số máy cuối cùng, thông số ổ cứng của Kafka, cách dùng Kubernetes.
+\end{itemize}
+
+\begin{gapbox}
+\textbf{Chưa chốt (gap:w2-2).} Gateway chạy một instance duy nhất. Nếu instance đó dừng thì toàn bộ backend mất cửa vào, dù mỗi service có thể còn sống. Tài liệu chỉ nói thêm instance thứ hai không cần sửa code.\\
+\textbf{Đề xuất chung.} Ghi là giới hạn đã biết của M1. Hướng M2 là chạy hai instance gateway sau Edge Proxy khi có đủ máy, vì phiên và bộ đếm đã nằm ngoài gateway.\label{gap:w2-2}
+\end{gapbox}
+
+\begin{gapbox}
+\textbf{Chưa chốt (gap:w2-3).} Tên miền phía sau \wcode{app-cp} và \wcode{api-cp} chưa có. Chứng chỉ, CORS origin và cookie domain cần nó, và đang chờ chủ tên miền (PQ-106 của PP, sdd/13 mục 7 điểm 5).\\
+\textbf{Đề xuất chung.} Giới hạn đã biết. Hướng M2 là dùng tên miền tạm trong Compose cục bộ để code không đợi, và điền tên miền thật vào biến triển khai khi có.\label{gap:w2-3}
+\end{gapbox}
+
+\begin{gapbox}
+\textbf{Chưa chốt (gap:w2-4).} Quota Kafka của user PMS (5 MiB mỗi giây trên broker của Squad 9) mới ở bản nháp và chưa được Squad 10 đồng ý (sdd/13 mục 7 điểm 2).\\
+\textbf{Đề xuất chung.} Dùng con số đề xuất vì nó bằng tổng của các user PP, ghi là giới hạn đã biết cho đến khi Squad 10 trả lời. Hướng M2 là đặt \wcode{producer_byte_rate} là biến cấu hình để đổi mà không sửa code.\label{gap:w2-4}
+\end{gapbox}
+
+\textbf{Xem thêm.} Hành trình khách đi qua gateway: \autoref{ch:j3}. Chương dịch vụ dùng route: \autoref{ch:search}, \autoref{ch:notification}, \autoref{ch:identity}, \autoref{ch:order}, \autoref{ch:review}, \autoref{ch:premium}. Phiên và token: \autoref{ch:identity}.

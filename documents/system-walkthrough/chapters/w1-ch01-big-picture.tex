@@ -1,0 +1,114 @@
+% w1-ch01-big-picture.tex -- Part I, chapter 1. Writer W1.
+% Sources: c4/01, c4/07, sdd/15, M1 report chapter 3, wireframes T47 to T51, decisions log.
+\providecommand{\code}[1]{\texttt{\detokenize{#1}}}
+\section{Bức tranh tổng thể}
+\label{ch:big-picture}
+
+Chương này cho bạn một cái nhìn trong một lần đọc: Customer Portal làm gì, gồm những khối nào, và mỗi khối tham gia vào hành trình nào của khách. Các chương sau đi sâu từng khối (Phần II) và từng hành trình (Phần III).
+
+\begin{knowbox}
+\textbf{Năm điều ai cũng phải nhớ về hệ thống.}
+\begin{enumerate}
+\item Customer Portal (CP) là phần dành cho khách của nền tảng RoomScanner. Team 18 thiết kế CP, Team 17 thiết kế Provider Portal (PP). Hai team tạo thành Squad 9.
+\item CP không sở hữu dữ liệu phòng. Nó hỏi PP để tìm phòng, báo giá và đặt phòng, và trả lời PP khi PP cần điểm đánh giá.
+\item Backend gồm sáu microservice, một API Gateway và Service Discovery. Mỗi service có cơ sở dữ liệu riêng và không service nào đọc cơ sở dữ liệu của service khác.
+\item Service nói chuyện với nhau và với PP, PMS bằng Kafka. Ngoại lệ chỉ có hai API của PP chạy bằng REST: PP-API-01 và PP-API-09.
+\item Mọi booking có trả tiền đều đi qua PayPal vào tài khoản platform và giữ ở trạng thái escrow, không đi thẳng tới provider.
+\end{enumerate}
+\src{M1 report chương 3; sdd/15 mục 2; c4/01 mục 3 và 4; K17, K47 trong design-rationales/01-decisions-log.md}
+\end{knowbox}
+
+\subsection{Câu chuyện chạy xuyên tài liệu}
+\label{sec:w1-story}
+Tài liệu dùng ba câu chuyện ngắn để mọi khái niệm có một ví dụ cụ thể. Tên người, thành phố và số tiền lấy từ các wireframe T47 đến T51.
+
+\begin{examplebox}
+\textbf{Câu chuyện 1: Linh đặt phòng của Squad 9 rồi viết đánh giá.} Ngày 30/11 Linh chọn Deluxe Double Room ở Sunrise Residence Riverside, Đà Nẵng, cho đêm 24 đến 27/12 và trả 180.00 USD bằng PayPal. Booking chờ lễ tân duyệt, rồi chuyển sang Confirmed và Linh nhận email. Ngày 24/12 tiền escrow được trả cho khách sạn, ngày 25/12 Linh viết đánh giá. Tháng 1/2027 Linh mua Premium. Câu chuyện này đi qua J1 đến J4, J7, J8 và J10.
+\src{wireframes/01 mục 5, wireframes/02 mục 5}
+\end{examplebox}
+
+\begin{examplebox}
+\textbf{Câu chuyện 2: khách đặt phòng của Squad 10 qua PMS.} Nếu Linh chọn Tokyo thay vì Đà Nẵng, search-service hỏi PMS mà không gửi ngày, nên mỗi thẻ phòng ghi rằng tình trạng phòng được kiểm tra khi đặt. Order Service đặt phòng qua PMS, thu tiền vào tài khoản PayPal platform của Squad 9 và chờ kết quả trên \code{pms.booking.outcome}. Câu chuyện này là J5, và J6 khi khách hủy.
+\src{wireframes/04 mục 5 bước 6; K63, K70; c4/01 mục 5}
+\end{examplebox}
+
+\begin{examplebox}
+\textbf{Câu chuyện 3: admin tạo sự kiện vùng.} Ngày 10/01/2027 admin tạo Hung King's Temple Festival ở Phú Thọ, từ 12 đến 14/04/2027. Khách Premium bấm favorite, PP gợi ý hai provider tốt nhất, và gợi ý đến Linh dưới dạng toast cùng một dòng trong inbox. Câu chuyện này là J9.
+\src{wireframes/02 mục 5 bước 1 đến 4; c4/01 mục 5}
+\end{examplebox}
+
+\subsection{Bản đồ một trang}
+\label{sec:w1-map}
+Hình~\ref{fig:w1-map} là bản đồ ngắn nhất của hệ thống. Frontend gọi backend chỉ qua API Gateway. Gateway tìm instance khỏe nhờ Service Discovery và chuyển request tới service theo tiền tố \code{/api/<service>/**}. Search, Order, Premium và Review Service nói chuyện với PP hoặc PMS bằng Kafka. Order Service và Premium Service gọi PayPal bằng REST. Hình đầy đủ nằm ở Chương~\ref{ch:views}.
+
+\wfig{w1-map.png}{0.92\textwidth}{Bản đồ một trang của Customer Portal. Nguồn: c4/07 mục 2 và 3, c4/01 mục 3 và 4.}{fig:w1-map}
+
+\subsection{Sáu service và dữ liệu mỗi service sở hữu}
+\label{sec:w1-services}
+Nhóm đã so sánh ba cách chia (bốn, sáu và tám service) và chọn sáu. Bảng~\ref{tab:w1-services} cho biết mỗi service làm gì và giữ dữ liệu nào. Quy tắc chung: các service không dùng chung cơ sở dữ liệu. Service nào cần dữ liệu của service khác thì giữ một bản sao, và chủ dữ liệu cập nhật bản sao đó qua Kafka.
+
+\begin{table}[H]
+\centering
+\caption{Sáu service, việc chính và dữ liệu sở hữu.}
+\label{tab:w1-services}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.5cm}X L{4.4cm}@{}}
+\toprule
+\textbf{Service} & \textbf{Việc chính (mục SRS)} & \textbf{Dữ liệu sở hữu} \\
+\midrule
+Identity Service (2 instance) & Đăng ký, đăng nhập thường và Google SSO, token, profile và avatar (2.1 đến 2.3) & Identity Directory Database, hai Account Shard Database, Identity Cache, Token Revocation Store, Avatar Storage \\
+Search Service & Tìm phòng và xem chi tiết phòng qua PP, hoặc qua PMS cho thành phố của squad đối tác (2.4) & Chỉ Search Cache \\
+Order Service & Báo giá, thanh toán escrow và saga đặt phòng qua PP hoặc PMS, kết quả booking (2.7) & Order Database \\
+Premium Service & Gói Premium, sự kiện vùng, favorite gửi cho PP (2.5) & Premium Database, Premium Cache \\
+Review Service (2 instance) & Đánh giá và thống kê rating, trả lời PP và PMS (2.6, mục 3) & Review Routing Database, ba Review Shard Database, Review Cache \\
+Notification Service & Email, thông báo thời gian thực trong ứng dụng, inbox cho khách offline & Notification Database \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\src{M1 report chương 3 bảng services; sdd/15 mục 2; c4/01 mục 3}
+
+\begin{examplebox}
+Linh đặt phòng Squad 9: Order Service giữ đơn và khoản thanh toán trong Order Database. Order Service cũng giữ một bản sao hạng thành viên của Linh, do Premium Service cập nhật qua \code{cp.membership.changed}, nên không phải hỏi Premium Service mỗi lần báo giá.
+\src{c4/01 mục 3 và 4 (N3); M1 report chương 3}
+\end{examplebox}
+
+\subsection{Ma trận service theo hành trình}
+\label{sec:w1-matrix}
+Mười hành trình của Phần III là J1 sign-up, J2 sign-in, J3 tìm phòng, J4 đặt phòng Squad 9, J5 đặt phòng Squad 10 qua PMS, J6 hủy và hoàn tiền, J7 ngày check-in và booking của tôi, J8 mua Premium, J9 sự kiện và gợi ý, J10 đánh giá. Bảng~\ref{tab:w1-matrix} cho biết service nào tham gia hành trình nào. Chữ P là service làm bước chính của hành trình. Chữ S là service tham gia ở một bước. Dấu gạch là service không tham gia theo tài liệu hiện có.
+
+\begin{table}[H]
+\centering
+\caption{Ma trận service theo hành trình (P: bước chính, S: tham gia, gạch: không tham gia).}
+\label{tab:w1-matrix}
+\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}L{3.6cm}*{10}{c}@{}}
+\toprule
+ & J1 & J2 & J3 & J4 & J5 & J6 & J7 & J8 & J9 & J10 \\
+\midrule
+Frontend & S & S & S & S & S & S & S & S & S & S \\
+API Gateway, Service Discovery & S & S & S & S & S & S & S & S & S & S \\
+Identity Service & P & P & -- & -- & -- & -- & -- & -- & -- & -- \\
+Search Service & -- & -- & P & S & S & -- & -- & -- & S & -- \\
+Order Service & -- & -- & -- & P & P & P & P & S & -- & S \\
+Premium Service & -- & -- & -- & S & -- & -- & -- & P & P & -- \\
+Review Service & -- & -- & S & -- & -- & -- & S & -- & -- & P \\
+Notification Service & S & S & -- & S & S & S & S & S & S & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Lý do cho từng cột, kèm nguồn.
+\begin{itemize}
+\item \textbf{J1.} Identity Service đăng ký tài khoản và gửi yêu cầu email kích hoạt trên \code{cp.account.registered}; Notification Service gửi email (c4/01 mục 4).
+\item \textbf{J2.} Identity Service đăng nhập và thu hồi token. Gateway kiểm token lần đầu và có circuit breaker cho đăng nhập. Khi khóa tài khoản, Identity Service gửi \code{cp.account.locked} để Notification Service gửi email mở khóa (c4/01 mục 3 và 4; c4/07 mục 2).
+\item \textbf{J3.} Search Service trả kết quả từ PP hoặc PMS. Trang provider còn có khối review lấy từ review-service (wireframes/04 mục 5 bước 4).
+\item \textbf{J4.} Order Service báo giá, thu tiền và đặt phòng qua PP. Khách đi từ phòng ở trang tìm kiếm sang nút Book this room (wireframes/04 mục 5 bước 5). Order Service đọc bản sao hạng thành viên mà Premium Service gửi để áp giảm giá Squad 9 cho khách Premium (sdd/10 mục 3 bước 1; sdd/09 mục 2.6). Notification Service gửi email khi nhận \code{cp.order.confirmed}.
+\item \textbf{J5.} Giống J4 nhưng Search Service hỏi PMS và Order Service đặt qua PMS. Phòng của squad đối tác không có giảm giá Premium nên Premium Service không tham gia (c4/01 mục 5; K36, K63, K70; sdd/09 mục 3, cột discount).
+\item \textbf{J6.} Order Service hủy booking và hoàn tiền qua PayPal, rồi gửi \code{cp.order.cancelled} để Notification Service báo khách (c4/01 mục 4; K63, K84).
+\item \textbf{J7.} Order Service giữ booking, áp kết quả từ PP và hiển thị danh sách booking. Notification Service gửi email xác nhận. Review Service tham gia vì Order Service giữ bản sao review đã tạo để phân loại Past và Not Reviewed (wireframes/01 mục 5 bước 5; c4/01 mục 4 dòng \code{cp.review.created}).
+\item \textbf{J8.} Premium Service tạo và capture khoản thanh toán Premium rồi gửi \code{cp.membership.changed} cho Order Service. Thông báo hết hạn đi qua \code{cp.notification.requested} tới Notification Service (c4/01 mục 4; wireframes/02 mục 5 bước 8).
+\item \textbf{J9.} Premium Service gửi favorite cho PP trên \code{rs.event.favorite} và nhận gợi ý trên \code{rs.event.notification}. Notification Service đẩy thông báo. Nút xem các chỗ ở trong tỉnh mở trang tìm kiếm của Search Service (c4/01 mục 5; wireframes/02 mục 5 bước 4).
+\item \textbf{J10.} Review Service tạo review và thống kê. Review Service báo \code{cp.review.created} và \code{cp.review.archived} cho Order Service (c4/01 mục 4).
+\end{itemize}
+Các chương dịch vụ trong Phần II (\ref{ch:gateway}, \ref{ch:identity}, \ref{ch:search}, \ref{ch:order}, \ref{ch:premium}, \ref{ch:review}, \ref{ch:notification}, \ref{ch:frontend}) giải thích từng hàng của bảng. Các chương hành trình \ref{ch:j1} đến \ref{ch:j10} giải thích từng cột.

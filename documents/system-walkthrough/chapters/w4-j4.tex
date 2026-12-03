@@ -1,0 +1,126 @@
+% W4: journey J4, book and pay a Squad 9 room. Fragment, no documentclass.
+\providecommand{\code}[1]{{\def\UrlBigBreaks{\do\:\do\-\do\_\do\.\do\/}\path{#1}}}
+\providecommand{\codec}[1]{\texttt{\detokenize{#1}}}
+
+\section{Hành trình J4: đặt và trả tiền một phòng của Squad 9}\label{ch:j4}
+
+Hành trình này là phần lớn của luồng checkout (CP-BOOK-S01, CP-MONEY-M01, CP-MONEY-U01, CP-MONEY-U04). Thứ tự các bước nằm ở chương này. Luật, dữ liệu và cách xử lý lỗi của từng service nằm ở chương \ref{ch:order} và chương \ref{ch:partners}. Phòng của Squad 10 đi qua PMS ở hành trình J5.
+
+\subsection{Câu chuyện}\label{sec:w4-j4-story}
+
+\begin{examplebox}
+Khách Linh Nguyen có Premium. Linh chọn Deluxe Double Room của Sunrise Residence ở Đà Nẵng, nhận phòng 24/12, trả phòng 27/12, 2 phòng, 3 người lớn và 1 trẻ em. Màn hình checkout hiện tổng 243.00 USD sau giảm Premium 27.00 USD. Linh bấm Pay, duyệt thanh toán trên PayPal, quay về trang booking và thấy ``Waiting for the hotel''. Khi lễ tân duyệt, Linh nhận email xác nhận. \src{số liệu theo contract PP-API-06 và PP-API-07; chữ trên màn hình theo wireframes T47 callout 1 và 5}
+\end{examplebox}
+
+\wfig{T47-wireframe-1-checkout.png}{0.55\textwidth}{Wireframe màn hình checkout. Nguồn: technical-documents/wireframes, T47 mục 1.}{fig:w4-j4-wireframe}
+
+Mốc thời gian quan trọng với khách: báo giá có hạn 15 phút và \emph{không giữ phòng}, nên checkout phải xong trước khi báo giá hết hạn (T47 callout 2; K67). Hình \ref{fig:w4-j4-c4-08} là sơ đồ sequence chính thức dùng ở buổi Progress Meeting, hình \ref{fig:w4-j4-pay} và \ref{fig:w4-j4-book} là bản chi tiết hơn, có đánh số theo bảng dữ liệu bên dưới.
+
+\wfig{c4-08-sequence-checkout.png}{\textwidth}{Sequence diagram chính thức của checkout và booking một phòng Squad 9. Nguồn: c4/08.}{fig:w4-j4-c4-08}
+
+\subsection{Luồng thành công}\label{sec:w4-j4-happy}
+
+Biểu đồ không vẽ API Gateway: mọi lời gọi từ Frontend đi qua nó. Gateway kiểm tra JWE, thu hồi token và CSRF, rồi route \code{/api/order/**} tới một instance Order Service khỏe qua Service Discovery (sdd/22 mục 1.4, bước 2).
+
+\wfig{w4-j4-pay.png}{\textwidth}{J4 phần 1: báo giá, checkout và thanh toán. Nguồn: sdd/09 mục 4 và 8.1, sdd/10 mục 5, sdd/22 mục 1.4, c4/08.}{fig:w4-j4-pay}
+
+\wfig{w4-j4-book.png}{\textwidth}{J4 phần 2: booking, duyệt và thông báo. Nguồn: sdd/09 mục 4 và 8.1, c4/03 mục 5 workflow A, contract pp-provided/02.}{fig:w4-j4-book}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{Dữ liệu được ghi ở mỗi bước. Số bước theo hình \ref{fig:w4-j4-pay} và \ref{fig:w4-j4-book}. Nguồn: sdd/09 mục 2, 4 và 8.1; sdd/10 mục 5.}\label{tab:w4-j4-data}
+\begin{tabularx}{\textwidth}{L{1.2cm}L{3.2cm}X}
+\toprule
+Bước & Nơi ghi & Dữ liệu \\
+\midrule
+1 đến 3 & \code{quote_snapshot} (Order Service) & Một dòng cho báo giá của PP: \code{quote_id}, giá mỗi đêm, \code{subtotal}, \code{discount}, \code{total}, \code{expires_at}, \code{membership_tier} chép từ \code{membership_replica}. \\
+4 và 5 & \code{customer_order}, \code{payment} & Đơn PAYMENT\_PENDING với \code{guest} (ảnh chụp bốn trường của khách), \code{adults}, \code{children}; payment CREATED với \code{paypal_order_id}. Hai dòng được tạo cùng transaction. \\
+8 và 9 & \code{payment}, \code{customer_order}, \code{outbox_message} & Payment đi AUTHORIZED (\code{authorization_id}) rồi CAPTURED\_HELD (\code{payment_reference}, \code{captured_at}). Đơn thành PAID. Dòng outbox \code{rs.booking.create.request}. Cả ba trong một transaction. \\
+11 và 12 & \code{customer_order} & Đơn PENDING\_APPROVAL với \code{booking_id}, \code{provider_id}, \code{stay_snapshot} lấy từ \code{Booking} của PP. \\
+13 và 14 & \code{booking_outcome}, \code{customer_order}, \code{outbox_message} & Dòng outcome (\code{outcome_id}, BOOKING\_CONFIRMED); đơn CONFIRMED; dòng outbox \code{cp.order.confirmed}. \\
+15 và 16 & \code{notification-service} & Nhận \code{cp.order.confirmed}, tạo thông báo BOOKING\_CONFIRMED và gửi email. Dữ liệu ở chương \ref{ch:notification}. \\
+17 và 18 & \code{funds_movement} & Dòng ESCROW\_RELEASE, \code{status} SUCCEEDED, vào ngày check-in theo múi giờ chi nhánh (K48). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các điểm cần nhớ của luồng này.
+\begin{itemize}
+\item Bước 5 tạo PayPal order với intent AUTHORIZE (T02). Bước 8 gồm hai thao tác escrow: authorize rồi capture vào tài khoản platform (CP-MONEY-U04, K47).
+\item Bước 9 là điểm an toàn: tiền đã capture, đơn PAID và tin nhắn booking cùng commit một lần. Nếu service dừng sau đó, Outbox Relay vẫn gửi tin nhắn (K51).
+\item Bước 11 là điểm PP giữ phòng. Phòng được giữ không hết hạn cho đến khi lễ tân quyết định (PP-BOOK-S02). \src{contract pp-provided/02}
+\item Bước 13 chỉ chạy khi lễ tân duyệt. Từ bước 11 đến bước 13 khách thấy ``Waiting for the hotel'' vì PAID và PENDING\_APPROVAL cùng hiển thị như vậy (T47 callout 1).
+\end{itemize}
+
+\subsection{Lỗi kỹ thuật}\label{sec:w4-j4-failures}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{Lỗi kỹ thuật trong J4. Cột cuối là nơi tài liệu nói về lỗi đó.}\label{tab:w4-j4-tech}
+\begin{tabularx}{\textwidth}{L{2.6cm}L{3.3cm}L{2.7cm}L{2.6cm}X}
+\toprule
+Chuyện xảy ra & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+PayPal từ chối authorize hoặc capture & Đơn PAYMENT\_FAILED, payment FAILED. Không gửi gì cho PP & Lý do chính xác của PayPal, nút Try again & \code{failure_code}, \code{failure_message} & T47 callout 9; sdd/22 1.4 \\
+Khách hủy hoặc đóng tab trên PayPal & Không ai gọi Order Service. Try again tạo đơn mới và kết thúc đơn cũ; nếu khách không quay lại, job 5 phút kết thúc đơn khi PayPal không có authorization hay capture. Đơn: PAYMENT\_FAILED, \code{NOT_APPROVED} & Thông báo chưa bị trừ tiền, Try again & Job 5 phút; khóa lạc quan \code{version} & sdd/10 mục 5; T47 callout 12 \\
+Báo giá hết hạn trước capture & \code{409 QUOTE_EXPIRED} trước khi gọi PayPal & Giá cũ và báo giá mới giữ nguyên ngày ở và số khách & Kiểm tra hạn trước khi capture & sdd/10 mục 5; T47 callout 7 \\
+Phòng cuối đã mất trong lúc trả tiền & PP trả NOT\_ENOUGH\_ROOMS; đơn REJECTED, refund phần capture & Đơn trong tab Cancelled; lời cảnh báo của thầy rằng ngân hàng có thể hoàn tiền sau vài giờ đến một ngày & Saga với bước bù (hình \ref{fig:w4-j4-fail}) & K67; sdd/09 8.1; T47 callout 7 \\
+PP bận (BOOKING\_UNAVAILABLE, 503) & Gửi lại cùng \code{orderId}; đơn vẫn PAID & Đơn chờ & Idempotency key \code{orderId} & sdd/09 8.1; contract pp-provided/02 \\
+Không có câu trả lời trong 10 giây & Gửi lại sau 2, 4, 8 giây; sau lần thứ tư giữ PAID và chờ \code{rs.booking.outcome} & Đơn chờ & Request-reply, correlation ID (hình \ref{fig:w4-j4-lost}) & contract 8.3; c4/03 mục 10 \\
+Broker Kafka dừng & Dòng outbox chờ; gửi sau khi broker trở lại. Bước xin báo giá không có outbox nên lỗi & Báo giá lỗi sau khoảng 54 giây; booking đã trả tiền không mất & Transactional Outbox & sdd/21 mục 1 \\
+Order Service dừng sau khi commit & Outbox Relay tìm dòng khi service chạy lại & Không thấy gì & Transactional Outbox & sdd/21 mục 1 \\
+BOOKING\_CONFIRMED bị lỡ & Booking Status Client đọc PP-API-09 và sửa đơn & Trạng thái đúng sau khi sửa & Gateway client & sdd/22 1.4 bước 8 \\
+Refund của CP lỗi & Payment REFUND\_FAILED, thử lại & Refund đang xử lý & Retry & sdd/09 8.1 \\
+Release escrow của PP lỗi & \code{funds_movement} FAILED kèm \code{failure_reason}; lễ tân thử lại và mỗi lần là một FUNDS\_UPDATED & Lý do lỗi hiển thị cho khách & Outcome FUNDS\_UPDATED & sdd/09 2.4 \\
+Capture xong ở PayPal nhưng Order Service chưa ghi & Chưa nói (gap W4-8) & Chưa nói & Chưa nói & sdd/10 mục 10 điểm 6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\wfig{w4-j4-fail.png}{\textwidth}{J4, hai lỗi sau checkout: PayPal từ chối, hoặc PayPal capture rồi phòng đã hết. Nguồn: sdd/09 mục 8.1, c4/03 mục 5 workflow B, sdd/22 mục 1.4 bước 5 và 6.}{fig:w4-j4-fail}
+
+\wfig{w4-j4-lost.png}{0.8\textwidth}{J4, broker dừng, câu trả lời hoặc outcome bị mất. Nguồn: sdd/21 mục 1, contract 8.3, sdd/22 mục 1.4 bước 8.}{fig:w4-j4-lost}
+
+\subsection{Lạm dụng}\label{sec:w4-j4-misuse}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\_}{\textunderscore\hspace{0pt}}
+\caption{Lạm dụng trong J4. ``Chưa nói'' nghĩa là tài liệu không cho mã lỗi hay thông báo.}\label{tab:w4-j4-misuse}
+\begin{tabularx}{\textwidth}{L{2.8cm}L{4.0cm}L{2.2cm}L{2.4cm}X}
+\toprule
+Hành vi & Hệ thống làm gì & Khách thấy & Cơ chế & Nguồn \\
+\midrule
+Dùng báo giá của người khác để checkout & Chỉ khách có \code{customer_id} của báo giá mới checkout được. Order Service xác minh báo giá thuộc khách đang đăng nhập & Chưa nói & Kiểm tra sở hữu & sdd/09 2.1; sdd/10 mục 5 \\
+Gửi customer ID giả & Không tin ID từ trình duyệt; lấy \code{accountId} và vai trò từ token & Chưa nói & Order Security Filter & sdd/10 mục 5 \\
+Gọi API mà không đăng nhập, sai vai trò hoặc thiếu CSRF & Gateway từ chối; Order Security Filter kiểm tra lại JWE, thu hồi token và vai trò CUSTOMER & Chưa nói & Hai lần kiểm tra token (O2, K32, K68) & sdd/10 mục 5 \\
+Bấm Pay hai lần hoặc mở hai tab với cùng báo giá & Checkout mới kết thúc mọi đơn PAYMENT\_PENDING cũ của báo giá đó; nếu một đơn cũ đã trả hoặc PayPal đã authorize thì đơn mới bị từ chối bằng \code{409 QUOTE_IN_USE} & Thẻ báo một khoản thanh toán cho giá này đã bắt đầu & Một báo giá chỉ trả nhiều nhất một lần & sdd/10 mục 5; T47 callout 12 \\
+Gọi lại capture của đơn đã kết thúc & Từ chối vì đơn không còn PAYMENT\_PENDING; CP chưa bao giờ authorize nên không lấy tiền & Chưa nói & Kiểm tra trạng thái đơn & sdd/10 mục 5 \\
+Số phòng lớn hơn số người & Form chặn nút Pay; Order Service kiểm tra lại, và cột có \code{CHECK (quantity <= adults + children)}; PP kiểm tra lần nữa và trả \code{QUANTITY_EXCEEDS_GUESTS} & Nút Pay bị tắt & Ba lớp kiểm tra (CP-BOOK-S02a) & T47 callout 3 và 8; sdd/09 2.2; contract pp-provided/02 \\
+Gọi PP bỏ qua form của CP & PP từ chối các lời gọi không qua form, ví dụ số tiền hoặc trạng thái payment không khớp & Không áp dụng & PP kiểm tra lại & contract pp-provided/02 \\
+Hủy sau ngày check-in & Order Service chỉ cho hủy khi hôm nay, theo múi giờ chi nhánh, còn trước \code{check_in}. Nếu hai bên lệch nhau, PP trả \code{CHECK_IN_REACHED} và đơn quay về trạng thái trước & Từ ngày check-in nút Cancel biến mất & Múi giờ chi nhánh trong \code{stay_snapshot} & sdd/09 8.1; T47 callout 10 \\
+Hủy đơn của người khác & Order Service xác minh quyền sở hữu; PP trả \code{NOT_BOOKING_OWNER} (403) nếu \code{customerId} hoặc \code{orderId} không khớp & Chưa nói & Kiểm tra sở hữu hai lớp & sdd/10 mục 5; contract pp-provided/02 \\
+Giả mạo outcome hoặc gửi \code{orderId} và \code{bookingId} không khớp & Trả lỗi \code{ORDER_BOOKING_MISMATCH}; outcome trùng \code{outcomeId} bị bỏ. Ở Ultimo mỗi hệ thống con dùng thông tin SASL/SCRAM riêng và ACL theo topic & Không áp dụng & \code{booking_outcome}, ACL của broker & sdd/09 mục 6; sdd/10 mục 7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Điểm chưa chốt và liên kết}\label{sec:w4-j4-gaps}
+
+Các gap của hành trình này nằm ở chương \ref{ch:order}: gap W4-1 (mất câu trả lời tạo trước khi có \code{bookingId}), gap W4-8 (capture xong mà chưa ghi) và gap W4-2 (tên endpoint). Mỗi sự thật chỉ nằm ở một nơi, nên chúng không lặp lại ở đây.
+
+\begin{gapbox}\label{gap:w4-10}
+\textbf{W4-10. Cách khách biết đã quá lâu ở trạng thái ``Waiting for the hotel''.}
+(a) Với phòng Squad 9, PAID và PENDING\_APPROVAL không có hạn tự hết: PP giữ phòng cho đến khi lễ tân quyết định (PP-BOOK-S02, thầy xác nhận ở thread 8). Tài liệu chỉ mô tả lời mời chờ hoặc hủy sau 30 phút cho phòng Squad 10 và chưa nói gì tương tự cho phòng Squad 9 (sdd/09 mục 8.1; sdd/21 limitation 2).
+(b) Đề xuất chung: hạn chế đã biết. Khách vẫn hủy được trước ngày check-in (CP-MONEY-M03). Hướng cho M2: dùng cùng thông báo 30 phút của phòng Squad 10 cho phòng Squad 9, nếu nhóm đồng ý.
+\end{gapbox}
+
+Các chương liên quan.
+\begin{itemize}
+\item Chương \ref{ch:order}: dữ liệu, state machine, job và pattern của Order Service.
+\item Chương \ref{ch:partners}: lời hứa của PP và PMS, và cách CP xử lý khi chúng lỗi.
+\item Chương \ref{ch:gateway} và \ref{ch:identity}: kiểm tra token và CSRF ở cổng vào.
+\item Chương \ref{ch:premium}: nguồn của \code{cp.membership.changed}, tức giảm giá Premium trong báo giá.
+\item Chương \ref{ch:notification}: gửi email xác nhận và thông báo hủy.
+\item Chương \ref{ch:frontend}: Booking Components và trang checkout.
+\item Hành trình \ref{ch:j5} (phòng Squad 10) và \ref{ch:j6} (hủy và hoàn tiền); chương \ref{ch:states} gom mọi state machine.
+\end{itemize}

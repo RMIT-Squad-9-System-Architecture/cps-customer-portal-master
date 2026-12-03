@@ -86,6 +86,18 @@ Gateway route: `/api/review/**` → review-service.
 | `GET` | `/api/review/preset-options` | The 18 preset options for the review form | CP-RATING-M02 |
 | `GET` | `/api/review/eligibility?providerId=` | Show or hide "Write a review" | CP-RATING-S01 |
 
+Errors. Every error uses the error object of the API contract (conventions section 6), so HttpUtil turns them into one shape (T37).
+
+| Status | Code | When |
+|---|---|---|
+| 400 | `INVALID_REVIEW` | A score outside 1 to 5, more than two options in a star group, an option of another group, or a comment over 1,000 words |
+| 401 | Set by the API Gateway | No valid session on an endpoint that needs one (infrastructure note, section 2.3); review-service does not send it |
+| 403 | `NOT_REVIEW_OWNER` | `PUT` or `DELETE` on a review of another customer |
+| 404 | `REVIEW_NOT_FOUND` | Unknown `reviewId`, or a review already archived |
+| 409 | `REVIEW_EXISTS` | The customer already has a review of this provider (`customer_review` key) |
+| 422 | `NOT_ELIGIBLE` | PP answers that the stay has not started (CP-RATING-S01) |
+| 503 | `ELIGIBILITY_UNAVAILABLE`, `REVIEW_STORE_UNAVAILABLE` | PP has not answered the fourth attempt (section 7, contract 8.3), or the provider's shard or the Review Routing Database is down; `retryable` true |
+
 Partner REST (Simplex, Medium): PP calls `{CP_GATEWAY_URL}/api/v1/partner/providers/{providerId}/rating-statistics`, `/rating-summaries` and `/providers/{providerId}/reviews`; the gateway checks `X-Api-Key` (INT-M03) and routes to review-service. At Ultimo the same calls use Kafka (section 7) and do not pass the gateway.
 
 ## 6. Token checks

@@ -33,6 +33,7 @@
 \reportfigure{c4-01-container-backend-view-6-premium.png}{170mm}{C4 Container diagram of the Customer Portal backend, view 6: Premium.}{fig:container-view-6}
 \reportfigure{c4-01-container-backend-view-7-review.png}{167mm}{C4 Container diagram of the Customer Portal backend, view 7: Review.}{fig:container-view-7}
 % SRC: c4/01-container-backend sections 1, 3, 5, 6 and 8 (T27)
+\sloppy % long topic names in \texttt; \fussy before the synced service sections
 \noindent\textbf{Explanatory note.} Figure~\ref{fig:container} is the one backend container diagram (ARCH-D01). It shows the API Gateway (Spring Cloud Gateway), Service Discovery (Eureka, two instances shared with the Provider Portal on Machine 4), the six Spring Boot microservices, their PostgreSQL databases and shards, the Redis stores, Avatar Storage on MinIO, the Frontend, the Provider Portal, the PMS, PayPal, Google Identity and the email provider. Identity Service and Review Service run two instances each and are drawn as two stacked boxes. The Kafka broker is not drawn: every arrow labelled \texttt{[Kafka over SASL, <topic>]} is a message on that topic. With 58 arrows the diagram is dense, so Figures~\ref{fig:container-view-1} to~\ref{fig:container-view-7} show it in seven views: entry and routing, then one view per microservice with everything that service talks to. Together the views show all 58 arrows, with the same names, boundaries and labels; a box without a description is described on the full diagram. They are reading aids, not further diagrams. Four representative workflows can be traced on it (M1-P02):
 \begin{enumerate}
 \item \textbf{Find and book a room of the squad.} The Frontend calls the API Gateway, which checks the Token Revocation Store and routes \texttt{/api/search/**} to Search Service. Search Service reads the Search Cache and, on a miss, sends \texttt{rs.search.providers.request} to the Provider Portal and receives \texttt{rs.search.providers.response}. To book, the gateway routes \texttt{/api/order/**} to Order Service, which reads the customer's membership copy in the Order Database, asks the Provider Portal for a quote on \texttt{rs.booking.quote.request}, authorizes and captures the payment through PayPal into escrow, and sends \texttt{rs.booking.create.request}. When the receptionist approves, the Provider Portal sends \texttt{rs.booking.outcome}; Order Service reports \texttt{cp.order.confirmed}, and Notification Service writes the Notification Database and sends the email through the Email Provider.
@@ -86,6 +87,7 @@ Patterns on the diagram: Saga with compensation (Booking Saga), Transactional Ou
 
 \emph{Workflow: buy Premium.} Membership Service creates a PayPal order through PayPal Client and saves the attempt as \texttt{CREATED}; after the customer approves, it captures the payment. Only a successful capture sets the purchase to \texttt{CAPTURED}, updates \texttt{membership} and saves \texttt{cp.membership.changed}, all in one transaction, so a failed payment grants no benefit (CP-SUB-S01).
 
+\fussy
 \subsection{Identity Service}
 \label{sec:svc-identity}
 % SRC: sdd/19-identity-service-report section 1 (T18)

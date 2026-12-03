@@ -63,7 +63,7 @@ Bảng dưới đây gom mọi ô "Thiết kế chưa chốt" trong các chươn
 \midrule
 \hyperref[gap:w6-6]{W6-6} & \ref{ch:review} & Review Service chưa có sơ đồ component backend, nên chưa thấy Controller, Service, Repository, Model, Interface, DTO của nó. & Giới hạn đã biết. M2 dùng khuôn của T11: Security Filter, Dispatcher, controller cho review và cho đọc công khai, Internal Interface, Review Service và Provider Router, Repository theo database, Kafka Listener, Outbox Relay. Tên cụ thể là đề xuất, cần vẽ trước M2. & $\square$ \\
 \hyperref[gap:w6-7]{W6-7} & \ref{ch:review} & Không tài liệu nào gắn từng nguyên tắc SOLID với Review Service. & Cách giải thích, không phải quyết định đã duyệt. Single Responsibility: chỉ lưu review và tính thống kê. Open/Closed: thêm nhóm con rating là thêm cột và migration. Dependency Inversion: phụ thuộc hợp đồng eligibility, không phụ thuộc cách PP xác định đặt phòng. M2: Router của shard nằm sau một interface. & $\square$ \\
-\hyperref[gap:w6-8]{W6-8} & \ref{ch:review} & Thẻ My Reviews cần tên nhà cung cấp nhưng bảng \texttt{review} chỉ có \texttt{provider\_\allowbreak{}id} và \texttt{booking\_\allowbreak{}id}, và \texttt{GET /\allowbreak{}api/\allowbreak{}review/\allowbreak{}reviews/\allowbreak{}me} chưa có thân phản hồi. & Giới hạn đã biết: lưu \texttt{provider\_\allowbreak{}name} cùng review như \texttt{reviewer\_\allowbreak{}name} và trả cả \texttt{providerId}. M2: nếu muốn tên luôn mới, đọc tiêu đề nhà cung cấp theo từng thẻ, đổi lại là thêm một lời gọi mỗi thẻ. & $\square$ \\
+\hyperref[gap:w6-8]{W6-8} & \ref{ch:review} & Thẻ My Reviews cần tên nhà cung cấp nhưng bảng \texttt{review} chỉ có \texttt{provider\_\allowbreak{}id} và \texttt{booking\_\allowbreak{}id}, và \texttt{GET /\allowbreak{}api/\allowbreak{}review/\allowbreak{}reviews/\allowbreak{}me} chưa có thân phản hồi. & Đã chốt 3/12 (PR \#201): \texttt{reviews/\allowbreak{}me} trả \texttt{providerId} và các trường của review; My Reviews đọc tên từ \texttt{GET /\allowbreak{}api/\allowbreak{}search/\allowbreak{}providers/\allowbreak{}\{providerId\}} (PP-API-03), data model không đổi. Giới hạn đã biết: thêm một lời gọi mỗi thẻ. M2: snapshot \texttt{provider\_\allowbreak{}name} nếu danh sách chậm. & $\boxtimes$ \\
 \midrule
 \multicolumn{5}{l}{\textbf{\ref{ch:partners}\ Partners và PMS}} \\
 \midrule
@@ -122,8 +122,8 @@ Bảng dưới đây gom mọi ô "Thiết kế chưa chốt" trong các chươn
 \midrule
 \multicolumn{5}{l}{\textbf{\ref{ch:j10}\ Hành trình 10}} \\
 \midrule
-\hyperref[gap:w6-15]{W6-15} & \ref{ch:j10} & Review Service chờ 10 giây rồi gửi lại yêu cầu eligibility nhưng chưa nói gửi lại tối đa mấy lần và khi nào bỏ cuộc. & Giới hạn đã biết: gửi lại tối đa hai lần rồi trả lỗi cho endpoint eligibility, giữ form đóng với Try again. M2: số lần là cấu hình; \texttt{POST} không bao giờ lưu khi PP chưa trả lời. & $\square$ \\
-\hyperref[gap:w6-16]{W6-16} & \ref{ch:j10} & Chỉ nêu \texttt{409} cho review trùng; mã lỗi cho review của người khác, dữ liệu sai và shard ngừng chưa được nêu. & \texttt{403} khi không phải chủ review, \texttt{400} khi dữ liệu sai, \texttt{404} khi không có review, \texttt{503} khi shard hay routing database không dùng được. M2: ghi bảng mã lỗi vào note container cùng \texttt{409}. & $\square$ \\
+\hyperref[gap:w6-15]{W6-15} & \ref{ch:j10} & Review Service chờ 10 giây rồi gửi lại yêu cầu eligibility nhưng chưa nói gửi lại tối đa mấy lần và khi nào bỏ cuộc. & Đã chốt 3/12 (PR \#199): theo contract 8.3, gửi lại sau 2, 4 và 8 giây, bỏ cuộc sau lần thử thứ tư (tối đa 54 giây), rồi trả \texttt{503 ELIGIBILITY\_\allowbreak{}UNAVAILABLE}, giữ form đóng với Try again; \texttt{POST} không bao giờ lưu khi PP chưa trả lời. & $\boxtimes$ \\
+\hyperref[gap:w6-16]{W6-16} & \ref{ch:j10} & Chỉ nêu \texttt{409} cho review trùng; mã lỗi cho review của người khác, dữ liệu sai và shard ngừng chưa được nêu. & Đã chốt 3/12 (PR \#200): bảng mã lỗi ở sdd/02 mục 5 gồm \texttt{400}, \texttt{403}, \texttt{404}, \texttt{409}, \texttt{422}, \texttt{503}, mỗi mã một code; \texttt{401} do API Gateway trả. & $\boxtimes$ \\
 \midrule
 \multicolumn{5}{l}{\textbf{\ref{ch:states}\ Máy trạng thái}} \\
 \midrule
@@ -172,7 +172,7 @@ SOLID chưa ghi theo service & W3-5, W6-2, W6-7, W7-4 & Cùng kết luận: gi�
 \midrule
 Đường dẫn endpoint đang đề xuất & W4-2, W5-3, W6-1 & Cùng câu trả lời: dùng danh sách đường dẫn trong note làm bản gốc cho M2, nếu đổi thì sửa các nơi cùng lúc (W4-2 nêu T03 và T04; W6-1 nêu sdd/06, T48, T27, gateway). Khớp nhau. \\
 \midrule
-Mã lỗi chưa ghi & W3-4, W3-6, W6-10, W6-16 & Cùng cách làm: ghi mã còn thiếu vào note container trước khi viết controller. Mỗi gap nói về mã khác nhau nên không đụng nhau. \\
+Mã lỗi chưa ghi & W3-4, W3-6, W6-10, W6-16 & Cùng cách làm: ghi mã còn thiếu vào note container trước khi viết controller. Mỗi gap nói về mã khác nhau nên không đụng nhau. W6-16 đã làm xong theo cách này (sdd/02 mục 5, PR \#200). \\
 \midrule
 \texttt{keyClosed} của \texttt{BOOKING\_NOT\_FOUND} & W4-7, W5-5 & Khác nhau ở hướng M2. W4-7: dùng quy trình replay của người vận hành Booking Relay và báo Team 17 khi đơn nằm lâu, không yêu cầu Squad 10 đổi. W5-5: chờ Team 20 lưu khóa đã đóng và xác nhận cờ, rồi chuyển cho Order Service xử lý như Squad 9. Cần chọn một (W4-9 phụ thuộc vào lựa chọn replay). \\
 \midrule

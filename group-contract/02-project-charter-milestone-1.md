@@ -1,7 +1,7 @@
 ---
 tags: [group-contract, teamwork, project-charter, milestone-1, pps]
 aliases: [Project Charter Team 18, Project Charter M1]
-status: draft
+status: signed
 ---
 # 📜 Project Charter of Team 18 (Customer Portal) — Milestone 1 draft
 
@@ -17,7 +17,7 @@ status: draft
 | Template | `ProjectCharterTemplate.docx` / `.pdf` on Canvas (copy in the PP vault: `templates/03-team-charters/`) |
 | Section order | General Project Information → Project Details (Vision, Success Metrics, Risks, Milestones, Team Rules) → Approval Signatures |
 | Owner / reviewer | Quan Le Dam (`damquan1001`) / Lam Dao Duc (`ddl0620`) |
-| Internal deadline | 01/12/2026 (K26 set 27/11; the lead's decision of 26/11 moved it to 29/11; revised on 29/11 so the team agrees and signs at stand-up 1 of the week of 30/11). Agreement and signatures are still open |
+| Internal deadline | 01/12/2026 (K26 set 27/11; the lead's decision of 26/11 moved it to 29/11; revised on 29/11 so the team agrees and signs at stand-up 1 of the week of 30/11). All five members signed on 3/12 |
 | Sources | [[design-rationales/01-decisions-log\|Decisions Log]], [[group-contract/01-board-rules-and-definition-of-done\|Board Rules and DoD]], [[assignment-requirements/milestone-1/01-milestone-1-overview\|M1 brief]], [[assignment-requirements/milestone-2/01-milestone-2-overview\|M2 brief]], [[assignment-requirements/announcements/00-index\|lecturer announcements]], [[design-rationales/architecture-design-rationales/01-cp-architecture-levels-and-stack\|architecture-level rationale]], [[design-rationales/integration-design-rationales/01-cp-pp-integration-and-payment-positions\|integration rationale]], task table on Customer-Portal-Board |
 
 Notes:
@@ -41,7 +41,7 @@ Notes:
 | # | Name | GitHub | Role and ownership in Milestone 1 |
 |---|---|---|---|
 | 1 | Dat Tran Van | `trandat1305` | Owner of order-service (booking, payment, escrow); backend component diagram of order-service; Resilience; squad data model; booking part of the PMS contract |
-| 2 | Bach Nguyen | `bnt-R` | Owner of premium-service (Premium membership and events); backend component diagram of premium-service; Extensibility and Maintainability |
+| 2 | Bach Nguyen | `bnt-R` | Owner of premium-service (Premium membership and events); backend component diagram of premium-service; Extensibility and Maintainability; Premium and events part of the API contract; Premium and events wireframes |
 | 3 | Quan Le Dam | `damquan1001` | Owner of identity-service (registration, login, profile); frontend container diagram; Security; Project Charter, Contribution Declaration, interview rehearsal |
 | 4 | Lam Dao Duc | `ddl0620` | Team lead. Owner of search-service, notification-service, API Gateway, Service Discovery and Kafka; backend container diagram; Performance; board, report assembly, submission, PMS plan and the room-search part of the PMS contract |
 | 5 | Ngoc Duong Bao | `ngocbduong` | Owner of review-service (ratings and reviews); two frontend component diagrams; Scalability; consolidated Customer Portal data model; review part of the API contract |
@@ -146,10 +146,10 @@ By signing below, each member commits to the objectives, rules, and guidelines o
 | Member 1 | Member 2 | Member 3 | Member 4 | Member 5 |
 |---|---|---|---|---|
 | Dat Tran Van | Bach Nguyen | Quan Le Dam | Lam Dao Duc | Ngoc Duong Bao |
-|  |  |  |  |  |
-|  |  |  |  |  |
+| Signed | Signed | Signed | Signed | Signed |
+| 3rd Dec, 2026 | 3rd Dec, 2026 | 3rd Dec, 2026 | 3rd Dec, 2026 | 3rd Dec, 2026 |
 
-Each member signs in the second row and writes the date in the third row when the team agrees the charter, planned for stand-up 1 of the week of 30/11 (T45, #46).
+All five members signed the `.docx` on 3/12; Bach, Quan, Lam and Ngoc also wrote their agreement on #15. Bach's row 2 addition, asked on #15 on 4/12, was put into the signed copy before the submission. The signed copy is `02-project-charter-milestone-1.docx` in this folder, the same file as in the M1 submission zip.
 
 ## 5. Evidence for each section
 

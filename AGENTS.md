@@ -24,7 +24,7 @@ Số liệu lấy lúc 01:34 ngày 02/12/2026 từ board, các PR và xác nhậ
 | Lịch gần nhất | Ghép report M1 (T30) và tập dượt phỏng vấn (T55) hạn 03/12. Nộp bài M1 lúc 18:00 ngày 04/12 (T32), cùng hạn với Contribution Declaration (T31), stand-up 2 của tuần 30/11–4/12 (T46), sprint review và retrospective (T67). Phỏng vấn M1 tại trường theo thông báo ngày 26/11 của thầy: SGS ngày 5/12 hoặc 9/12, Hà Nội ngày 7/12 |
 | Milestone 2 | N/A |
 | Repository ứng dụng | Chưa clone; `codebase/` đang để trống và được Git ignore |
-| DevOps variable registry | Chưa khai báo biến triển khai; cập nhật tại `technical-documents/devops/` trước khi cấu hình deploy |
+| DevOps variable registry | Biến của môi trường live (T151, K96) khai báo tại `technical-documents/devops/01-live-variable-registry.md` ngày 15/12; biến mới khai báo ở đó cùng PR với thay đổi Compose |
 
 Chỉ cập nhật trạng thái khi có bằng chứng trong tài liệu hoặc xác nhận của người dùng. Không tự suy diễn tiến độ, quyết định đã duyệt, đóng góp thành viên hay trạng thái triển khai.
 

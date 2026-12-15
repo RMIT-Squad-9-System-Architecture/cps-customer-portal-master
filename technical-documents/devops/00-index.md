@@ -11,14 +11,13 @@ aliases: [DevOps and Deployment Configuration]
 
 ## 📚 Danh sách
 
-Chưa có quy trình hoặc deploy variables nào được xác nhận.
-
 | # | Tài liệu | Nội dung |
 |---|---|---|
+| 01 | [[technical-documents/devops/01-live-variable-registry\|Live Variable Registry]] | Biến, secret và file của môi trường live trên Oracle Cloud (T151, K96), theo từng máy: nơi lưu, người giữ, ràng buộc giá trị và ảnh hưởng khi đổi |
 
 ## 📋 Deploy variable registry
 
-Trước lần deploy đầu tiên, khai báo từng biến bằng các trường sau:
+Registry của môi trường live nằm ở [[technical-documents/devops/01-live-variable-registry|Live Variable Registry]]. Biến mới khai báo ở đó, cùng PR với thay đổi Compose, bằng các trường sau:
 
 | Variable | Purpose | Environment/scope | Required | Source/owner | Value constraints/default | Secret? | Change impact |
 |---|---|---|---|---|---|---|---|
